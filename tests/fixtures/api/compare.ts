@@ -337,6 +337,7 @@ type DocumentFields = Pick<
   | 'limitations'
   | 'security_identity'
   | 'status'
+  | 'explanation'
 >;
 
 export function documentOf(
@@ -346,6 +347,7 @@ export function documentOf(
   effectiveAsOf: string,
   warnings: string[] = [],
   limitations: string[] = [],
+  explanation: Schemas['ExplanationPart'] | null = null,
 ): RunDocument {
   const fields: DocumentFields = {
     ticker,
@@ -355,6 +357,7 @@ export function documentOf(
     warnings,
     limitations,
     status: 'ok',
+    explanation,
     security_identity: {
       ticker,
       instrument_name: name,
