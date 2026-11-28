@@ -427,7 +427,14 @@ test.describe('the identity a saved run kept', () => {
     await page.keyboard.press('Escape');
 
     // The run detail's title starts with the same name.
-    await page.locator('tbody tr').first().getByRole('link').first().click();
+    // Other tests save runs of other tickers on this engine, so pick this ticker's row.
+    await page
+      .locator('tbody tr')
+      .filter({ hasText: overview.ticker })
+      .first()
+      .getByRole('link')
+      .first()
+      .click();
     const title = squash(
       (await page.getByRole('heading', { level: 1 }).textContent()) ?? '',
     );
@@ -469,7 +476,14 @@ test.describe('the identity a saved run kept', () => {
       .getByRole('navigation', { name: words.nav.label })
       .getByRole('link', { name: words.nav.runs })
       .click();
-    await page.locator('tbody tr').first().getByRole('link').first().click();
+    // Other tests save runs of other tickers on this engine, so pick this ticker's row.
+    await page
+      .locator('tbody tr')
+      .filter({ hasText: overview.ticker })
+      .first()
+      .getByRole('link')
+      .first()
+      .click();
     const heading = page.getByRole('heading', { level: 1 });
     await expect(heading).toContainText(overview.ticker);
     const trigger = heading.getByRole('button', {
