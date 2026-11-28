@@ -10,7 +10,8 @@
 
 | Unit | Scope | Status | Completed |
 | :--- | :--- | :--- | :--- |
-| GUI.5a | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Next | |
+| GUI.5a1 | [Re-vendor and the new engine content](#gui5a-managed-engine-installation-and-lifecycle) | Next | |
+| GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Planned | |
 | GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | Planned | |
 | GUI.5d | [Updates and data safety](#gui5d-updates-and-data-safety) | Planned | |
 | GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | Planned | |
@@ -25,8 +26,12 @@ The units run in the table's order, and keep their letters so that existing link
 - **Problem:** An installed desktop application must work without asking an investor to install development tools or configure an engine.
 - **Decision:** Install and manage the pinned, compatible IAN environment as part of the desktop product, preserve the current developer discovery workflow, and keep all engine communication on the published API. The managed engine lives in a folder that belongs to the application (D386); the first launch needs the internet and says so (D387); the compatibility check reads the engine's version from its API (D388).
 - **Scope:** Establish the runtime and engine environment from a pinned engine release and its checked dependency list (D385); locate, start and stop the managed engine; check desktop/engine compatibility; report startup failures clearly; and provide a recoverable path for a missing, incomplete or damaged installation.
-- **Branch:** `feat/gui-5a-managed-engine`.
-- **Detail:** No lower-level slice plan exists yet.
+- **Part 5a1, re-vendor and the new engine content (D396, D397, D415):** re-vendors the engine's API description once, to IAN `main` at `9d44f35a7a8c4475ff65b70e9c1d95c980b9d312`, and shows the entry warning and the four Canadian venues (IAD #54) and a run's explanation (IAD #61, #62).
+  - **Branch:** `feat/gui-5a1-revendor-api-23-24`.
+  - **Detail:** [Spec GUI.5a1](specs/gui-5a1.md).
+- **Part 5a2, the managed engine (D398 to D405, D407):** everything in the scope above.
+  - **Branch:** `feat/gui-5a2-managed-engine`.
+  - **Detail:** No spec yet.
 
 ### GUI.5b: First-run and sample onboarding
 
@@ -40,7 +45,7 @@ The units run in the table's order, and keep their letters so that existing link
 
 - **Problem:** The installable product needs a practical distribution format and verified trust path on each supported desktop platform.
 - **Decision:** Start with a signed Windows NSIS `.exe`, a signed and notarized macOS `.dmg`, and an AppImage candidate for Linux; consider `.deb` and Flatpak as later alternatives.
-- **Scope:** Validate packaging and architecture compatibility for Windows, macOS and Linux; establish signing and notarization requirements; and make recurring costs, certificates, credentials and operational responsibilities explicit. Do not claim signing or notarization until the release process has been established and verified. Builds made for a release pin an engine pre-release (D385).
+- **Scope:** Validate packaging and architecture compatibility for Windows, macOS and Linux; establish signing and notarization requirements; and make recurring costs, certificates, credentials and operational responsibilities explicit. Do not claim signing or notarization until the release process has been established and verified. Builds made for a release pin an engine pre-release (D385). IAD #24 (macOS quit) is part of this unit, checked during its Mac time (D406).
 - **Branch:** `feat/gui-5c-platform-packaging`.
 - **Detail:** No lower-level slice plan exists yet.
 
@@ -192,3 +197,50 @@ The diagnostic report of D351 takes the engine's part only from `/v1/info` and I
 ### D395 — The planning spec's own filename
 
 The GUI.5 planning spec lists itself as `gui-5-planning-update.md` in its Allowed files, but it is committed as `specs/planning.md`. The entry is corrected and the spec's Change log says so.
+
+## Appendix C: 2026-11-28 decisions for GUI.5a
+
+Approved by the project owner on 2026-11-28 (D406 amended: #24 moves to GUI.5c). They build on D344 to D352 and D385 to D395 in Appendices A and B above and on the engine's A.25. Numbers continue from D395; D408 to D414 are in the [charter's Appendix C](../../../CHARTER.md#appendix-c-2026-11-28-spec-workflow-adopted).
+
+**D396 — Two sub-slices.** GUI.5a1 is the re-vendor and the new engine content (#54, #61). GUI.5a2 is the managed engine. Each has its own spec and PR. 5a1 first, because 5a2's managed engine serves API.23 and API.24 content that the screens must already show.
+Recommended. Alternative: one PR for both, which is much larger and mixes a screen change with installer plumbing.
+
+**D397 — Re-vendor target.** 5a1 re-vendors once, to IAN main `5372723` (#317 merge, which contains API.23 at #308 and API.24 at `88b5581`). #54 and #61 close in that PR. The issues' own "Expected" lists are 5a1's scope; nothing more is added.
+
+### GUI.5a2: the managed engine
+
+**D398 — Bundled `uv`.** The application ships one pinned `uv` executable per platform target as a Tauri `externalBin`. Its version and the SHA-256 of each platform's archive live in one checked-in file, and a build script downloads it from `uv`'s GitHub release and refuses a checksum mismatch. No `uv` is committed to the repository. Approval needed: this is a new build input, though not a package dependency.
+
+**D399 — The engine pin.** One checked-in file names the engine version, the wheel, the hashed dependency list (A.25 R2) and their SHA-256. Until API.26 makes the first pre-release (D385), 5a2 points it at a wheel and dependency list built locally from the vendored IAN commit by a dev script. The install code is the same either way, so moving to a real pre-release in 5c only changes the pin file.
+
+**D400 — Checksums and hashes.** The application checks the wheel's and the dependency list's SHA-256 before installing, and installs dependencies only with their hashes enforced. The checksum check uses the `sha2` crate (new Cargo dependency: approval needed). If `uv tool install` (D386) cannot enforce the dependency hashes, the implementer escalates instead of dropping the hash check. The fallback is a `uv venv` with `uv pip install --require-hashes` in the same managed folder.
+
+**D401 — Folders.** The managed engine lives in `<app local data dir>/engine/`, with `UV_TOOL_DIR`, `UV_TOOL_BIN_DIR`, `UV_PYTHON_INSTALL_DIR` and `UV_CACHE_DIR` pointed inside it (D386). The application does not set `IAN_DATA_DIR`, `IAN_CONFIG_DIR` or `IAN_DATABASE_URL`, so the engine keeps the user's data in its own default folders (D332, D342). It passes its own environment through to the engine unchanged, so a developer who sets `IAN_DATABASE_URL` or `IAN_DATA_DIR` (for example to open a database that shows a bug) gets that database from the managed engine too. A developer's own `ian` sees the same default data, which is intended: the data belongs to the user, not to one engine copy. Nothing in GUI.5a creates, moves, copies or deletes a database, so backup and restore stay entirely with the engine (API.25, D389).
+
+**D402 — Which engine runs.** In a release build, `IAD_IAN_PATH` comes first when it is set. Otherwise the managed engine runs, and it is installed first if it is missing. PATH lookup stays in development builds only, where it comes after `IAD_IAN_PATH` as today. A release build never runs a stray `ian` from PATH. The D388 version check applies: it leads to repair for the managed engine and only warns for `IAD_IAN_PATH` or PATH.
+Alternative: PATH lookup in release builds too, after the managed engine. Rejected, because it can never be reached once the managed engine exists.
+
+**D403 — Install, interruption and repair.** The engine installs into a staging folder, which replaces the live one only after the install and `ian about --json` succeed, and a marker file is written last. An interrupted install therefore leaves the previous engine, or no engine, never half of one. The application offers "Repair the analysis engine", which reinstalls the managed folder from the pin, in these cases:
+- the marker is missing;
+- the version differs from the pin (D388);
+- the engine fails to start.
+
+Repair never touches the user's data (D350, D389).
+
+**D404 — The setup and failure screens.** 5a2 adds one setup screen that is shown while the engine installs. It says first that this needs the internet (D387), shows step progress, and then goes to the normal start screen. For a failure, it explains in investor words and offers Try again (and Repair, where D403 applies). There are three failure cases: no connection, a download that failed its check, and an engine that will not start. GUI.5b's first-run screen later sits after this screen and does not replace it. New strings go through the existing i18n files, as for every other screen.
+
+**D405 — Shutdown.** The existing shutdown, closing the engine's standard input (D255), is unchanged for the managed engine.
+
+**D406 — Issue #24 (macOS quit) moves to GUI.5c.** #24 needs a real Mac run before it ships (D260), and no Mac is available for long periods. GUI.5c needs a Mac anyway for signing and notarization, so #24 is bundled there and checked during that Mac time. The 5a2 spec records the move, and the GUI.5c entry of the slice plan names #24.
+
+**D407 — Tests.** CI covers the following with Rust unit tests and the mock engine:
+- pin and checksum parsing;
+- the discovery order of D402;
+- the marker and staging rules of D403;
+- the setup screen.
+
+A real managed install, followed by `pnpm test:engine` against that engine, is a local check that the implementer runs before handing over. It is not part of CI, like `test:engine` today (D308), because it needs the network and a built wheel. GUI.5e covers clean machines.
+
+### GUI.5a1 addition
+
+**D415 — Re-vendor commit.** GUI.5a1 re-vendors to IAN `main` at `9d44f35a7a8c4475ff65b70e9c1d95c980b9d312`, not `5372723` (D397), because the reworded glossary of IAD #62 merged after `5372723` in engine #326. The OpenAPI documents of the two commits are identical, so only the commit named in `SOURCE.md` and the engine the real-engine tests run against differ.
