@@ -836,7 +836,7 @@ export interface components {
         };
         /**
          * ExplanationPart
-         * @description Why a run has no number: what the analysis needs, what was found, why no number is right, what to do.
+         * @description Why a run has no result: what the analysis needs, what was found, why no result is right, what to do.
          *
          *     It is built from stored structure only. A part is null where there is nothing to say.
          */
@@ -859,7 +859,7 @@ export interface components {
             term: "unavailable-by-design";
             /**
              * Why No Number
-             * @description Why giving no number is the right outcome.
+             * @description Why giving no result is the right outcome.
              */
             why_no_number: string | null;
             /**
