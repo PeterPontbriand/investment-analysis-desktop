@@ -175,10 +175,10 @@
     "warnings": "[ar-XB] Warnings",
     "limitations": "[ar-XB] Limitations",
     "explanation": {
-      "heading": "[ar-XB] No number for this run",
+      "heading": "[ar-XB] No result for this run",
       "needs": "[ar-XB] What the analysis needs",
       "found": "[ar-XB] What was found",
-      "whyNoNumber": "[ar-XB] Why there is no number",
+      "whyNoNumber": "[ar-XB] Why there is no result",
       "youCan": "[ar-XB] What you can do"
     },
     "tabs": {

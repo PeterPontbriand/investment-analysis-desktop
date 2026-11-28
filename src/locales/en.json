@@ -175,10 +175,10 @@
     "warnings": "Warnings",
     "limitations": "Limitations",
     "explanation": {
-      "heading": "No number for this run",
+      "heading": "No result for this run",
       "needs": "What the analysis needs",
       "found": "What was found",
-      "whyNoNumber": "Why there is no number",
+      "whyNoNumber": "Why there is no result",
       "youCan": "What you can do"
     },
     "tabs": {
