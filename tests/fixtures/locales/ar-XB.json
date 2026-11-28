@@ -174,6 +174,13 @@
     "savedByDirect": "[ar-XB] Saved by direct analysis",
     "warnings": "[ar-XB] Warnings",
     "limitations": "[ar-XB] Limitations",
+    "explanation": {
+      "heading": "[ar-XB] No number for this run",
+      "needs": "[ar-XB] What the analysis needs",
+      "found": "[ar-XB] What was found",
+      "whyNoNumber": "[ar-XB] Why there is no number",
+      "youCan": "[ar-XB] What you can do"
+    },
     "tabs": {
       "label": "[ar-XB] Views of this run",
       "summary": "[ar-XB] Summary",

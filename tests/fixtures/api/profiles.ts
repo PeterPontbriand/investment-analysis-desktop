@@ -30,6 +30,8 @@ export const profile = (
 export const venues = {
   nasdaq: { code: 'nasdaq', provider_value: 'NMS' },
   nyse: { code: 'nyse', provider_value: 'New York Stock Exchange' },
+  // A Canadian venue, named by its term like the United States ones.
+  tsx: { code: 'tsx', provider_value: 'TOR' },
   unmapped: { code: null, provider_value: 'PNK' },
   // A code the references do not map: the codes are an open vocabulary, so a
   // newer engine can serve one this application's types do not list.

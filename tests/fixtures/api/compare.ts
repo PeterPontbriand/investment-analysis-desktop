@@ -635,3 +635,13 @@ export function textFor(
     ].join('\n'),
   };
 }
+
+// A run's explanation of why it has no number, as the engine serves it: the
+// words are made up, the term id is the one the engine names.
+export const explanationParts: Schemas['ExplanationPart'] = {
+  term: 'unavailable-by-design',
+  needs: 'Made-up statement of what the analysis needs.',
+  found: 'Made-up statement of what was found.',
+  why_no_number: 'Made-up statement of why there is no number.',
+  you_can: 'Made-up statement of what you can do.',
+};

@@ -32,6 +32,7 @@ import {
 } from '../fixtures/api/refresh.ts';
 import {
   lookedUp,
+  profile,
   profiles,
   venues,
   withoutVenue,
@@ -513,6 +514,34 @@ for (const direction of directions) {
           name: venues.nyse.provider_value,
           wording: venues.nyse.provider_value,
         }),
+      );
+    });
+
+    test('shows a Canadian venue by its term, and the panel opens that term', async ({
+      page,
+    }) => {
+      await start(page, direction, (url) =>
+        url.pathname === profilePath('ACME')
+          ? ok(profile('ACME', 'Acme Corp', venues.tsx, 'equity', 'CAD'))
+          : undefined,
+      );
+      await openCore(page);
+      const trigger = tickerButton(page, 'ACME');
+      await trigger.hover();
+      await expect(popup(page)).toContainText(venueShown(words, venues.tsx));
+      await trigger.click();
+      const venueTermId = references.code_sets.ListingVenue!.tsx!;
+      await panel(page)
+        .getByRole('button', {
+          name: venueShown(words, venues.tsx),
+          exact: true,
+        })
+        .click();
+      await expect(panelHeading(page)).toHaveText(termName(venueTermId));
+      await expect(panel(page)).toContainText(
+        helpIndex.groups
+          .flatMap((group) => group.terms)
+          .find((term) => term.id === venueTermId)!.definition,
       );
     });
 

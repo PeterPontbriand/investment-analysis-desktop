@@ -595,3 +595,65 @@ test.describe('a duplicate entry', () => {
     await expect(page.getByText(twice.text)).toBeVisible();
   });
 });
+
+// The ticker a company listed outside the United States trades under: SEC
+// EDGAR's ticker list names companies by their US ticker only, so the engine
+// warns that the strategies reading SEC filings will be unavailable for it.
+const canadianTicker = 'NTR.TO';
+
+test.describe('a ticker SEC EDGAR lists no company for', () => {
+  test('is added with the not-in-SEC-list warning, named by the term the engine serves for it', async ({
+    page,
+    engine,
+  }, testInfo) => {
+    test.skip(!engine.providers, noProviders);
+    const name = `Canadian ${testInfo.project.name}`;
+    expect((await engine.cli(['watchlist', 'create', name])).code).toBe(0);
+    const strategies = (
+      await engine.get<components['schemas']['StrategiesDocument']>(
+        '/v1/strategies',
+      )
+    ).body.items;
+    const strategy = strategies.find((item) => item.method === 'graham_number');
+    expect(strategy, 'the engine lists a Graham Number strategy').toBeDefined();
+    await openWatchlist(page, engine, name);
+    await page
+      .getByRole('button', { name: words.watchlist.addEntries })
+      .click();
+    await page
+      .getByRole('checkbox', { name: strategy!.label, exact: true })
+      .check();
+    await page.getByLabel(words.addEntries.tickers).fill(canadianTicker);
+    await page
+      .getByRole('button', { name: words.addEntries.add, exact: true })
+      .click();
+
+    const status = (text: string) =>
+      page.getByRole('status').filter({ hasText: text });
+    const addedOne = words.watchlist.added
+      .split(' | ')[0]!
+      .replace('{count}', '1');
+    await expect(status(addedOne)).toBeVisible();
+    const warning = async (termId: string) =>
+      status(
+        fill(words.watchlist.entryWarning, {
+          ticker: canadianTicker,
+          warning: await engine.termById(termId),
+        }),
+      );
+    const notInList = await warning('entry-warning-ticker-not-in-sec-list');
+    const notChecked = await warning('entry-warning-ticker-not-checked');
+    const notRecognized = await warning('entry-warning-ticker-not-recognized');
+    await expect(notInList.or(notChecked).or(notRecognized)).toBeVisible();
+    test.skip(
+      (await notChecked.isVisible()) || (await notRecognized.isVisible()),
+      noProviders,
+    );
+    await expect(notInList).toBeVisible();
+    await expect(
+      notInList.locator(
+        '[data-term-id="entry-warning-ticker-not-in-sec-list"]',
+      ),
+    ).toHaveText(await engine.termById('entry-warning-ticker-not-in-sec-list'));
+  });
+});

@@ -12,7 +12,11 @@ import {
   status,
   tickers,
 } from './add-entries-helpers.ts';
-import { notChecked, notRecognized } from '../fixtures/api/actions.ts';
+import {
+  notChecked,
+  notInSecList,
+  notRecognized,
+} from '../fixtures/api/actions.ts';
 import * as selection from '../fixtures/api/selection.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
@@ -52,6 +56,24 @@ test.describe('warnings of an add', () => {
         '[data-term-id="entry-warning-ticker-not-checked"]',
       ),
     ).toBeVisible();
+  });
+
+  test('shows the warning for a ticker missing from the SEC list, with its term', async ({
+    page,
+  }) => {
+    await openAdd(page, { warnings: () => [notInSecList('NTR.TO')] });
+    await choose(page, 'Piotroski F-Score');
+    await tickers(page).fill('NTR.TO');
+    await add(page).click();
+    await expect(heading(page)).toHaveText('Core');
+    const warning = status(
+      page,
+      line('NTR.TO', "Ticker Not in SEC EDGAR's List"),
+    );
+    await expect(warning).toBeVisible();
+    await expect(
+      warning.locator('[data-term-id="entry-warning-ticker-not-in-sec-list"]'),
+    ).toHaveText("Ticker Not in SEC EDGAR's List");
   });
 
   test('shows a ticker warned under several strategies once', async ({
