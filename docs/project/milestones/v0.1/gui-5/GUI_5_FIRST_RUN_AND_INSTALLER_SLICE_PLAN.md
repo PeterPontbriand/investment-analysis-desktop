@@ -26,7 +26,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Problem:** An installed desktop application must work without asking an investor to install development tools or configure an engine.
 - **Decision:** Install and manage the pinned, compatible IAN environment as part of the desktop product, preserve the current developer discovery workflow, and keep all engine communication on the published API. The managed engine lives in a folder that belongs to the application (D386); the first launch needs the internet and says so (D387); the compatibility check reads the engine's version from its API (D388).
 - **Scope:** Establish the runtime and engine environment from a pinned engine release and its checked dependency list (D385); locate, start and stop the managed engine; check desktop/engine compatibility; report startup failures clearly; and provide a recoverable path for a missing, incomplete or damaged installation.
-- **Part 5a1, re-vendor and the new engine content (D396, D397, D415):** re-vendors the engine's API description once, to IAN `main` at `9d44f35a7a8c4475ff65b70e9c1d95c980b9d312`, and shows the entry warning and the four Canadian venues (IAD #54) and a run's explanation (IAD #61, #62).
+- **Part 5a1, re-vendor and the new engine content (D396, D397, D415):** re-vendors the engine's API description once, to IAN `main` at `c8e44d38b0bd919715637c6d77b521937b797e8b`, and shows the entry warning and the four Canadian venues (IAD #54) and a run's explanation (IAD #61, #62).
   - **Branch:** `feat/gui-5a1-revendor-api-23-24`.
   - **Detail:** [Spec GUI.5a1](specs/gui-5a1.md).
 - **Part 5a2, the managed engine (D398 to D405, D407):** everything in the scope above.
@@ -243,4 +243,4 @@ A real managed install, followed by `pnpm test:engine` against that engine, is a
 
 ### GUI.5a1 addition
 
-**D415 — Re-vendor commit.** GUI.5a1 re-vendors to IAN `main` at `9d44f35a7a8c4475ff65b70e9c1d95c980b9d312`, not `5372723` (D397), because the reworded glossary of IAD #62 merged after `5372723` in engine #326. The OpenAPI documents of the two commits are identical, so only the commit named in `SOURCE.md` and the engine the real-engine tests run against differ.
+**D415 — Re-vendor commit.** GUI.5a1 re-vendors to IAN `main` at `c8e44d38b0bd919715637c6d77b521937b797e8b`, not `5372723` (D397). Two engine changes merged after `5372723` that the desktop needs: the reworded glossary of IAD #62 (engine #326) and the "result, not number" wording (engine #329, issue 328). Compared with `9d44f35`, only two description strings of the OpenAPI document differ.
