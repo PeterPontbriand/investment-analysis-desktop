@@ -8,7 +8,7 @@
 - The GUI adds no new same-computer assumption: every new interaction with the engine goes through IAN's API, never through environment variables, files or command-line calls, apart from starting `ian serve` ([D342 in the v0.1 plan](milestones/v0.1/IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer)). The SEC identity row of [Appendix A.1](#a1-a-separate-gui-application-over-a-local-api) is superseded by D341: the identity is sent to the engine through its API.
 - IAD is one application in a suite whose boundaries are recorded in IAN's Master Plan, in the [Product boundaries section](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/MASTER_PLAN.md#25-product-boundaries).
 - GUI.1 technology decisions were approved on 2026-10-31 and are recorded in the [GUI.1 slice plan](milestones/v0.1/gui-1/GUI_1_TECHNOLOGY_AND_SCAFFOLD_SLICE_PLAN.md).
-- Units are handed off through a spec, checked locally by the slice check, and merged after pull-request CI; the decisions are recorded in [Appendix B](#appendix-b-2026-11-23-development-workflow-decisions) and the process is in the [spec workflow](SPEC_WORKFLOW.md).
+- Units are handed off through a spec, checked locally by the slice check, and merged after pull-request CI; the decisions are recorded in [Appendix B](#appendix-b-2026-11-23-development-workflow-decisions) and [Appendix C](#appendix-c-2026-11-28-spec-workflow-adopted), and the process is in the [spec workflow](SPEC_WORKFLOW.md).
 
 ## Out of scope
 
@@ -92,3 +92,19 @@ Approved by the project owner on 2026-11-23. D344 to D347 were implemented in pu
 | D353 | Fast lane: a change with no decision in it skips the decision list (P11) |
 | D354 | One decision list per slice; the next is drafted while the current pull request waits; one implementer per repository at a time (P12) |
 | D355 | The spec workflow is piloted on every unit in both repositories from issue #39 on, and judged after the first three spec-driven units merge, as the engine's spec workflow §7 says (P13) |
+
+## Appendix C: 2026-11-28 spec workflow adopted
+
+Approved by the project owner on 2026-11-28. The pilot of D355 ran on far more than its first three units without an
+outcome being recorded; these usage rules are that outcome. The engine records the same decisions as A.26 in its
+[Step 3.5 plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/step-3.5/STEP_3_5_CONTRACT_AND_SLICE_PLAN.md#a26-spec-workflow-adopted-with-usage-rules-2026-11-28).
+
+| Id | Decision |
+| :--- | :--- |
+| D408 | The spec author may approve spec corrections and added allowed files. Decisions, stored formats, dependencies and what the application assumes about the engine's API still go to the project owner (U1) |
+| D409 | Approving a decision list also covers opening the unit's pull request once the spec author's review is clean; the project owner is told it is ready to merge once its CI is green, with no extra CI run before it opens. Merging stays the owner's (U2) |
+| D410 | Specs reference the decision list and records instead of restating them, with a target under 15 KB; a target, not checked by a script, and a longer spec says why (U3) |
+| D411 | A unit's work ends at merge; the next unit starts fresh from a short handoff note, the spec's Handoff section, and the owning plan's sequence table (U4) |
+| D412 | Opus writes decision lists and specs and reviews code; a documentation-only or mechanical unit may be reviewed by Sonnet (U5) |
+| D413 | Small wording and documentation fixes are batched into one spec and pull request (U6) |
+| D414 | The pilot of D355 ends: its measures, the "Pilot measures" report line and the "temporary rule" wording are removed |
