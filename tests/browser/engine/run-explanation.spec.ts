@@ -19,8 +19,9 @@ test.describe('the explanation of a run with no number', () => {
     engine,
   }) => {
     test.skip(!engine.providers, noProviders);
-    const saved = await engine.cli(['graham-number', ticker, '--save-run']);
-    test.skip(saved.code !== 0, noProviders);
+    // The command ends with a failure code when the run has no number; the
+    // run is saved all the same.
+    await engine.cli(['graham-number', ticker, '--save-run']);
     const runs = await engine.get<components['schemas']['RunsListDocument']>(
       `/v1/runs?ticker=${ticker}`,
     );
