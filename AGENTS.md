@@ -39,19 +39,19 @@ A design decision must be made or escalated to the project owner; do not leave i
 
 ## Escalation in a spec-driven unit
 
-Temporary rule: it applies to every unit handed off through a spec while the [spec workflow](docs/project/SPEC_WORKFLOW.md) is piloted, and the change that records the pilot's outcome keeps, rewrites or removes it. The implementer handles each situation as the table says; the roles are defined in the spec workflow.
+It applies to every unit handed off through a spec. The implementer handles each situation as the table says; the roles are defined in the spec workflow.
 
 | Situation | What the implementer does |
 | :--- | :--- |
 | A step's checks pass and only allowed files changed | Commits and goes on to the next step |
 | A check fails because of an implementation mistake (a failing test, a lint, type or formatting error) | Fixes it within the allowed files and re-runs only what failed. After three attempts at the same failure, stops and escalates to the spec author |
 | The spec is ambiguous, misses a decision, or contradicts the code, its plan or another current document | Stops that step and escalates to the spec author, who corrects the spec before work continues. Never settles it in code |
-| The work needs a file outside the spec's allowed files | Stops and escalates to the spec author (see the approved file scope above) |
+| The work needs a file outside the spec's allowed files | Stops and escalates to the spec author, who may add the file to the spec (D408; see the approved file scope above) |
 | The work would add a financial calculation, create a label, status, code or unit in the GUI, or change what the application assumes about the engine's API beyond what the spec names | Stops and escalates to the spec author, who takes it to the project owner |
 | The work needs a new or upgraded dependency, a `pnpm-lock.yaml` or Cargo lock change, a Tauri capability or permission change, a re-vendor to an engine commit the spec does not name, or a step the Approval gates reserve for the owner | Stops and escalates to the spec author, who takes it to the project owner |
 | The work needs a GitHub action other than pushing the unit's branch, opening its pull request after a clean review, starting or cancelling a CI run on that branch, or filing an issue the flake rule calls for | Stops and escalates to the spec author, who takes it to the project owner |
 
-An escalation names the table row, the step, and what was found. The spec author settles what the approved decisions already cover and records it in the spec; anything that would change a decision, the scope, a dependency, or a step that cannot be undone goes to the project owner.
+An escalation names the table row, the step, and what was found. The spec author settles what the approved decisions already cover, including spec corrections and added allowed files, and records it in the spec; anything that would change a decision, a stored format, a dependency, what the application assumes about the engine's API, or a step that cannot be undone goes to the project owner.
 
 ## Planning documents
 

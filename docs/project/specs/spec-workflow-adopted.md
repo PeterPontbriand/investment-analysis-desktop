@@ -80,7 +80,7 @@ Commit hash, diff stat, the two check results, and escalations with their table 
 
 ## Handoff
 
-Filled in step 3.
+Nothing follows from this unit: the engine's matching record (A.26) is its own unit, on branch `docs/usage-rules-and-wording` there, and this unit filed no issue. The charter's Appendix C and the engine's A.26 link to each other, so the A.26 link here resolves once the engine pull request merges. Step 1's links in this spec were adjusted from charter-relative to spec-relative so `pnpm docs:check` passes; the wording is unchanged. The next unit starts from the owning plan's sequence table.
 
 ## PR text
 
