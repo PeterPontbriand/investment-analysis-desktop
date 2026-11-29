@@ -16,7 +16,7 @@ The ticker details panel of a current ticker shows an "About the company" sectio
 - **D416 (AB12): layout.** Under the existing lines of the panel, a section with a heading, then the description (in full when it fits in ten lines; a longer one is cut at ten lines with "Show more" and "Show less", which appear only when text is actually cut), then labelled lines Website (an external link, D368), Country, Employees (written for the person's locale), Chief executive (name, and the title when there is one) and Industry; then the line "Checked (date) from (source)" and a note that the details are current and not part of any analysis, linking to its term. The hover preview is unchanged.
 - **D417 (AB13): when it asks.** Opening the panel reads the stored details (`GET /v1/company-about/{ticker}`). With none stored the section offers one button, "Look up company details"; with some stored it offers "Check again". A lookup (`POST .../lookup`) runs only when the person presses the button and its result replaces the shown details and the cached copy. A lookup that finds nothing says so in investor words; a failure uses the existing failure display with Try again. Nothing is fetched by hovering, by a refresh or by an analysis.
 - **D418 (AB14, desktop half): wording.** Strings go through the existing catalog and name no internal concept. No source name is written into any string: the source in "Checked (date) from (source)" is looked up from the document's `provider_id` in the engine's provider names, exactly as the existing "Checked" line does, falling back to the identifier.
-- **Concrete readings within the approved text (the spec author's, U1):** (a) the section is shown only in a panel opened for a current ticker, never for a run's identity (AB1: a saved run never shows these details; it also avoids relabelling a past run with today's company); (b) it is shown whether or not the ticker has a stored instrument profile; (c) every field is optional, because real answers are partial (NTR.TO has no employees count, SPY only a description); (d) a lookup whose answer is 404 `provider_no_data` is not a failure screen: it shows the "none found" message; (e) the section heading and the industry label are term triggers for the engine's glossary entries `company-about` and `company-industry`.
+- **Concrete readings within the approved text (the spec author's, U1):** (a) the section is shown only in a panel opened for a current ticker, never for a run's identity (AB1: a saved run never shows these details; it also avoids relabelling a past run with today's company); (b) it is shown whether or not the ticker has a stored instrument profile; (c) every field is optional, because real answers are partial (NTR.TO has no employees count, SPY only a description); (d) a lookup whose answer is 404 `provider_no_data` is not a failure screen: it shows the "none found" message; (e) the section heading and the industry label are term triggers for the engine's glossary entries `company-about` and `company-industry`; (f) the website is a link only when its address is https, because the opener allows https only (D368); other addresses are shown as text; (g) a lookup that finds nothing keeps the details already shown and adds the none-found message beneath them.
 
 ## Out of scope
 
@@ -71,7 +71,7 @@ Commit hash, diff stat, last slice-check result, each acceptance check, the `pnp
 
 ## Handoff
 
-Filled by the spec author before the pull request opens.
+Nothing in this unit changes the managed engine (GUI.5a2) or packaging. GUI.5c is next and needs a Mac. The engine's first pre-release (API.26) should be cut now that API.27 has merged, so the first installable engine already serves the company details. The panel's website link opens https addresses only (D368); an http address is shown as text. The engine's decisions are in its API plan record A.28.
 
 ## PR text
 
@@ -97,3 +97,4 @@ This is GUI.4d (spec in `docs/project/milestones/v0.1/gui-4/specs/gui-4d.md`). I
 ## Change log
 
 - 2026-11-29: the two ticker-details browser specs are allowed for the panel-heading locator change (the new section adds a second heading); approved by the spec author (U1).
+- 2026-11-29: readings (f) and (g) added after the spec author's review (an http website link would do nothing; a lookup that found nothing hid stored details); approved by the spec author (U1).
