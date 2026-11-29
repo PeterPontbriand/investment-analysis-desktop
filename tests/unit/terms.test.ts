@@ -154,6 +154,23 @@ describe('term names', () => {
     expect((await terms.term('ListingVenue', 'otc')).termId).toBeNull();
   });
 
+  it('names the Canadian venues and the SEC list warning by their terms', async () => {
+    const { terms } = setup();
+
+    expect(await terms.term('ListingVenue', 'tsx')).toEqual({
+      text: 'Toronto Stock Exchange',
+      termId: 'listing-venue-tsx',
+      lang: 'en',
+    });
+    expect(
+      await terms.term('EntryWarningCode', 'ticker_not_in_sec_list'),
+    ).toEqual({
+      text: "Ticker Not in SEC EDGAR's List",
+      termId: 'entry-warning-ticker-not-in-sec-list',
+      lang: 'en',
+    });
+  });
+
   it('asks for the references and the help index once per locale, never for a term', async () => {
     let tag = 'en';
     const { terms, fetchStub } = setup(() => tag);

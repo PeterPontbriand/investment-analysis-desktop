@@ -779,7 +779,8 @@ export interface components {
          * EntriesAddedDocument
          * @description The outcome of ``watchlist add-selection --json`` and of adding entries through the API.
          *
-         *     Every entry is added whatever the warnings; a warning only says that a ticker could not be confirmed.
+         *     Every entry is added whatever the warnings; a warning only says that a ticker could not be confirmed or is not in
+         *     SEC EDGAR's ticker list.
          */
         EntriesAddedDocument: {
             /**
@@ -790,7 +791,7 @@ export interface components {
             schema_version: 1;
             /**
              * Warnings
-             * @description One warning for each ticker that could not be confirmed; empty when every ticker was.
+             * @description One warning for each ticker that could not be confirmed or is not in SEC EDGAR's ticker list; empty when there is none.
              */
             warnings: components["schemas"]["EntryWarningDocument"][];
             watchlist: components["schemas"]["WatchlistDocument"];
@@ -800,10 +801,10 @@ export interface components {
          * @description Why a ticker added to a watchlist could not be confirmed; a value is never renamed or removed.
          * @enum {string}
          */
-        EntryWarningCode: "ticker_not_recognized" | "ticker_not_checked";
+        EntryWarningCode: "ticker_not_recognized" | "ticker_not_checked" | "ticker_not_in_sec_list";
         /**
          * EntryWarningDocument
-         * @description One warning about a ticker that was added but could not be confirmed.
+         * @description One warning about a ticker that was added: it could not be confirmed, or SEC EDGAR's list does not include it.
          *
          *     It has the shape of a rule error: filling every placeholder of ``template`` with its ``arguments`` gives
          *     ``message``.
@@ -816,14 +817,14 @@ export interface components {
             arguments: {
                 [key: string]: components["schemas"]["JsonValue"];
             };
-            /** @description Why the ticker could not be confirmed. */
+            /** @description Why the ticker could not be confirmed, or that SEC EDGAR's list does not include it. */
             code: components["schemas"]["EntryWarningCode"];
             /**
              * Message
              * @description The warning for a person; it carries no guarantee.
              */
             message: string;
-            /** @description The failure reason code that kept the ticker from being checked: a provider failure code or a database failure code. Null when the ticker was not recognized. */
+            /** @description The failure reason code that kept the ticker from being checked: a provider failure code or a database failure code. Null when the ticker was not recognized or is not in SEC EDGAR's ticker list. */
             reason_code: components["schemas"]["FailureReasonCode"] | null;
             /**
              * Template
@@ -832,6 +833,40 @@ export interface components {
             template: string;
             /** Ticker */
             ticker: string;
+        };
+        /**
+         * ExplanationPart
+         * @description Why a run has no result: what the analysis needs, what was found, why no result is right, what to do.
+         *
+         *     It is built from stored structure only. A part is null where there is nothing to say.
+         */
+        ExplanationPart: {
+            /**
+             * Found
+             * @description What the data source gave this analysis, never what the filings contain.
+             */
+            found: string | null;
+            /**
+             * Needs
+             * @description What the analysis needs, in words for an investor.
+             */
+            needs: string | null;
+            /**
+             * Term
+             * @description The glossary term that explains the four parts.
+             * @constant
+             */
+            term: "unavailable-by-design";
+            /**
+             * Why No Number
+             * @description Why giving no result is the right outcome.
+             */
+            why_no_number: string | null;
+            /**
+             * You Can
+             * @description What the investor can do, or null when nothing can be done.
+             */
+            you_can: string | null;
         };
         /**
          * FCFClassificationBasis
@@ -866,6 +901,7 @@ export interface components {
              */
             effective_as_of: string;
             eps_cagr: components["schemas"]["MetricResultPart"];
+            explanation: components["schemas"]["ExplanationPart"] | null;
             fcf_cagr: components["schemas"]["MetricResultPart"];
             fcf_per_share_cagr: components["schemas"]["MetricResultPart"];
             fcf_yield: components["schemas"]["MetricResultPart"];
@@ -1400,6 +1436,7 @@ export interface components {
              * @description A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.
              */
             effective_as_of: string;
+            explanation: components["schemas"]["ExplanationPart"] | null;
             inputs: components["schemas"]["GrahamGrowthInputsPart"];
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
             /** Left Out Years */
@@ -1509,7 +1546,7 @@ export interface components {
         GrahamGrowthSelectionEPSBasis: "three_year_average" | "fiscal_year";
         /**
          * GrahamNumberDocument
-         * @description The Graham Number document, version 12, as ``graham-number --json`` and ``runs show --json`` write it.
+         * @description The Graham Number document, as ``graham-number --json`` and ``runs show --json`` write it.
          *
          *     The shared header and tail come from :mod:`investment_analysis_engine.reporting.documents.strategy_document`.
          */
@@ -1527,6 +1564,7 @@ export interface components {
              * @description A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.
              */
             effective_as_of: string;
+            explanation: components["schemas"]["ExplanationPart"] | null;
             inputs: components["schemas"]["GrahamNumberInputsPart"];
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
             /** Left Out Years */
@@ -1993,7 +2031,7 @@ export interface components {
          * @description A reviewed listing venue: one exchange, a group of exchanges or the over-the-counter market.
          * @enum {string}
          */
-        ListingVenue: "nasdaq" | "nyse" | "nyse_group" | "nyse_arca" | "nyse_american" | "cboe" | "cboe_bzx" | "txse" | "otc";
+        ListingVenue: "nasdaq" | "nyse" | "nyse_group" | "nyse_arca" | "nyse_american" | "cboe" | "cboe_bzx" | "txse" | "otc" | "tsx" | "tsxv" | "cboe_canada" | "cse";
         /**
          * ListingVenuePart
          * @description A listing venue: the provider's own wording and the reviewed code it maps to.
@@ -2060,7 +2098,7 @@ export interface components {
         };
         /**
          * MomentumDocument
-         * @description The Momentum document, version 10, as ``momentum --json`` and ``runs show --json`` write it.
+         * @description The Momentum document, as ``momentum --json`` and ``runs show --json`` write it.
          *
          *     The shared header and tail come from :mod:`investment_analysis_engine.reporting.documents.strategy_document`.
          */
@@ -2079,6 +2117,7 @@ export interface components {
              * @description A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.
              */
             effective_as_of: string;
+            explanation: components["schemas"]["ExplanationPart"] | null;
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
             /** Limitations */
             limitations: string[];
@@ -2239,6 +2278,7 @@ export interface components {
              * @description A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.
              */
             effective_as_of: string;
+            explanation: components["schemas"]["ExplanationPart"] | null;
             industry_class: components["schemas"]["IndustryClass"] | null;
             industry_class_unknown: components["schemas"]["PiotroskiUnavailablePart"] | null;
             input_failure: components["schemas"]["PiotroskiInputFailurePart"] | null;

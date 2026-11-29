@@ -692,7 +692,7 @@
       },
       "EntriesAddedDocument": {
         "additionalProperties": false,
-        "description": "The outcome of ``watchlist add-selection --json`` and of adding entries through the API.\n\nEvery entry is added whatever the warnings; a warning only says that a ticker could not be confirmed.",
+        "description": "The outcome of ``watchlist add-selection --json`` and of adding entries through the API.\n\nEvery entry is added whatever the warnings; a warning only says that a ticker could not be confirmed or is not in\nSEC EDGAR's ticker list.",
         "properties": {
           "schema_version": {
             "const": 1,
@@ -701,7 +701,7 @@
             "type": "integer"
           },
           "warnings": {
-            "description": "One warning for each ticker that could not be confirmed; empty when every ticker was.",
+            "description": "One warning for each ticker that could not be confirmed or is not in SEC EDGAR's ticker list; empty when there is none.",
             "items": {
               "$ref": "#/components/schemas/EntryWarningDocument"
             },
@@ -723,14 +723,15 @@
         "description": "Why a ticker added to a watchlist could not be confirmed; a value is never renamed or removed.",
         "enum": [
           "ticker_not_recognized",
-          "ticker_not_checked"
+          "ticker_not_checked",
+          "ticker_not_in_sec_list"
         ],
         "title": "EntryWarningCode",
         "type": "string"
       },
       "EntryWarningDocument": {
         "additionalProperties": false,
-        "description": "One warning about a ticker that was added but could not be confirmed.\n\nIt has the shape of a rule error: filling every placeholder of ``template`` with its ``arguments`` gives\n``message``.",
+        "description": "One warning about a ticker that was added: it could not be confirmed, or SEC EDGAR's list does not include it.\n\nIt has the shape of a rule error: filling every placeholder of ``template`` with its ``arguments`` gives\n``message``.",
         "properties": {
           "arguments": {
             "additionalProperties": {
@@ -742,7 +743,7 @@
           },
           "code": {
             "$ref": "#/components/schemas/EntryWarningCode",
-            "description": "Why the ticker could not be confirmed."
+            "description": "Why the ticker could not be confirmed, or that SEC EDGAR's list does not include it."
           },
           "message": {
             "description": "The warning for a person; it carries no guarantee.",
@@ -758,7 +759,7 @@
                 "type": "null"
               }
             ],
-            "description": "The failure reason code that kept the ticker from being checked: a provider failure code or a database failure code. Null when the ticker was not recognized."
+            "description": "The failure reason code that kept the ticker from being checked: a provider failure code or a database failure code. Null when the ticker was not recognized or is not in SEC EDGAR's ticker list."
           },
           "template": {
             "description": "The message with each value written as a placeholder named as in arguments, such as {ticker}; replacing every placeholder with its text gives message. A template never contains a literal brace.",
@@ -779,6 +780,75 @@
           "template"
         ],
         "title": "EntryWarningDocument",
+        "type": "object"
+      },
+      "ExplanationPart": {
+        "additionalProperties": false,
+        "description": "Why a run has no result: what the analysis needs, what was found, why no result is right, what to do.\n\nIt is built from stored structure only. A part is null where there is nothing to say.",
+        "properties": {
+          "found": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the data source gave this analysis, never what the filings contain.",
+            "title": "Found"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the analysis needs, in words for an investor.",
+            "title": "Needs"
+          },
+          "term": {
+            "const": "unavailable-by-design",
+            "description": "The glossary term that explains the four parts.",
+            "title": "Term",
+            "type": "string"
+          },
+          "why_no_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why giving no result is the right outcome.",
+            "title": "Why No Number"
+          },
+          "you_can": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the investor can do, or null when nothing can be done.",
+            "title": "You Can"
+          }
+        },
+        "required": [
+          "needs",
+          "found",
+          "why_no_number",
+          "you_can",
+          "term"
+        ],
+        "title": "ExplanationPart",
         "type": "object"
       },
       "FCFClassificationBasis": {
@@ -870,6 +940,16 @@
           },
           "eps_cagr": {
             "$ref": "#/components/schemas/MetricResultPart"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationPart"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "fcf_cagr": {
             "$ref": "#/components/schemas/MetricResultPart"
@@ -1067,6 +1147,7 @@
           "classification",
           "classification_reason_code",
           "classification_reason",
+          "explanation",
           "selected_horizon_years",
           "selected_observation_count",
           "used_horizon_fallback",
@@ -2378,6 +2459,16 @@
             "description": "A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.",
             "title": "Effective As Of"
           },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationPart"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "inputs": {
             "$ref": "#/components/schemas/GrahamGrowthInputsPart"
           },
@@ -2533,6 +2624,7 @@
           "price_comparison",
           "reason_code",
           "reason",
+          "explanation",
           "result",
           "inputs",
           "left_out_years",
@@ -2734,7 +2826,7 @@
       },
       "GrahamNumberDocument": {
         "additionalProperties": false,
-        "description": "The Graham Number document, version 12, as ``graham-number --json`` and ``runs show --json`` write it.\n\nThe shared header and tail come from :mod:`investment_analysis_engine.reporting.documents.strategy_document`.",
+        "description": "The Graham Number document, as ``graham-number --json`` and ``runs show --json`` write it.\n\nThe shared header and tail come from :mod:`investment_analysis_engine.reporting.documents.strategy_document`.",
         "properties": {
           "analysis": {
             "const": "graham_number",
@@ -2778,6 +2870,16 @@
             ],
             "description": "A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.",
             "title": "Effective As Of"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationPart"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "inputs": {
             "$ref": "#/components/schemas/GrahamNumberInputsPart"
@@ -2931,6 +3033,7 @@
           "price_comparison",
           "reason_code",
           "reason",
+          "explanation",
           "result",
           "inputs",
           "left_out_years",
@@ -3700,7 +3803,11 @@
           "cboe",
           "cboe_bzx",
           "txse",
-          "otc"
+          "otc",
+          "tsx",
+          "tsxv",
+          "cboe_canada",
+          "cse"
         ],
         "title": "ListingVenue",
         "type": "string"
@@ -3875,7 +3982,7 @@
       },
       "MomentumDocument": {
         "additionalProperties": false,
-        "description": "The Momentum document, version 10, as ``momentum --json`` and ``runs show --json`` write it.\n\nThe shared header and tail come from :mod:`investment_analysis_engine.reporting.documents.strategy_document`.",
+        "description": "The Momentum document, as ``momentum --json`` and ``runs show --json`` write it.\n\nThe shared header and tail come from :mod:`investment_analysis_engine.reporting.documents.strategy_document`.",
         "properties": {
           "analysis": {
             "const": "momentum",
@@ -3929,6 +4036,16 @@
             ],
             "description": "A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.",
             "title": "Effective As Of"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationPart"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "instrument_kind": {
             "anyOf": [
@@ -4071,6 +4188,7 @@
           "instrument_kind",
           "reason_code",
           "reason",
+          "explanation",
           "result",
           "parameters",
           "source",
@@ -4444,6 +4562,16 @@
             "description": "A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.",
             "title": "Effective As Of"
           },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationPart"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "industry_class": {
             "anyOf": [
               {
@@ -4651,6 +4779,7 @@
           "method_version",
           "reason_code",
           "reason",
+          "explanation",
           "industry_class",
           "industry_class_unknown",
           "source_filings",

@@ -337,6 +337,7 @@ type DocumentFields = Pick<
   | 'limitations'
   | 'security_identity'
   | 'status'
+  | 'explanation'
 >;
 
 export function documentOf(
@@ -346,6 +347,7 @@ export function documentOf(
   effectiveAsOf: string,
   warnings: string[] = [],
   limitations: string[] = [],
+  explanation: Schemas['ExplanationPart'] | null = null,
 ): RunDocument {
   const fields: DocumentFields = {
     ticker,
@@ -355,6 +357,7 @@ export function documentOf(
     warnings,
     limitations,
     status: 'ok',
+    explanation,
     security_identity: {
       ticker,
       instrument_name: name,
@@ -632,3 +635,13 @@ export function textFor(
     ].join('\n'),
   };
 }
+
+// A run's explanation of why it has no number, as the engine serves it: the
+// words are made up, the term id is the one the engine names.
+export const explanationParts: Schemas['ExplanationPart'] = {
+  term: 'unavailable-by-design',
+  needs: 'Made-up statement of what the analysis needs.',
+  found: 'Made-up statement of what was found.',
+  why_no_number: 'Made-up statement of why there is no number.',
+  you_can: 'Made-up statement of what you can do.',
+};

@@ -247,6 +247,12 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
             "When an entry was added, the ticker could not be checked, because a data provider or the engine's database was not available. The entry was still added.",
         },
         {
+          id: 'entry-warning-ticker-not-in-sec-list',
+          name: "Ticker Not in SEC EDGAR's List",
+          definition:
+            "When an entry was added, the ticker was recognized but is not in SEC EDGAR's ticker list. The entry was still added.",
+        },
+        {
           id: 'verdict-healthy',
           name: 'Healthy',
           definition: 'The provider answered.',
@@ -302,6 +308,36 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           name: 'New York Stock Exchange',
           definition:
             'The New York Stock Exchange, a national securities exchange in the United States, with the market identifier code XNYS.',
+        },
+        {
+          id: 'listing-venue-tsx',
+          name: 'Toronto Stock Exchange',
+          definition:
+            "The Toronto Stock Exchange, Canada's main exchange for senior companies, with the market identifier code XTSE.",
+        },
+        {
+          id: 'listing-venue-tsxv',
+          name: 'TSX Venture Exchange',
+          definition:
+            'The TSX Venture Exchange, a Canadian exchange for early-stage and smaller companies, with the market identifier code XTSX.',
+        },
+        {
+          id: 'listing-venue-cboe-canada',
+          name: 'Cboe Canada',
+          definition:
+            'Cboe Canada, a Canadian exchange formerly called the NEO Exchange, with the market identifier code NEOE.',
+        },
+        {
+          id: 'listing-venue-cse',
+          name: 'Canadian Securities Exchange',
+          definition:
+            'The Canadian Securities Exchange, a Canadian exchange for smaller and emerging companies, with the market identifier code XCNQ.',
+        },
+        {
+          id: 'unavailable-by-design',
+          name: 'Why a Result Can Be Unavailable',
+          definition:
+            "An analysis gives no number rather than one built on a guess. An unavailable result tells you something about the company's data, and is not a fault.",
         },
       ],
     },
@@ -452,6 +488,7 @@ export const references: Schemas['HelpReferencesDocument'] = {
     EntryWarningCode: {
       ticker_not_recognized: 'entry-warning-ticker-not-recognized',
       ticker_not_checked: 'entry-warning-ticker-not-checked',
+      ticker_not_in_sec_list: 'entry-warning-ticker-not-in-sec-list',
     },
     InstrumentKind: {
       equity: 'instrument-kind-equity',
@@ -469,6 +506,10 @@ export const references: Schemas['HelpReferencesDocument'] = {
       cboe_bzx: 'listing-venue-cboe-bzx',
       txse: 'listing-venue-txse',
       otc: 'listing-venue-otc',
+      tsx: 'listing-venue-tsx',
+      tsxv: 'listing-venue-tsxv',
+      cboe_canada: 'listing-venue-cboe-canada',
+      cse: 'listing-venue-cse',
     },
     ProviderCheckVerdict: {
       healthy: 'verdict-healthy',

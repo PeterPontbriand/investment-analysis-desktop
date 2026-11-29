@@ -48,6 +48,19 @@ export const notChecked = (
   message: `${ticker} could not be checked.`,
 });
 
+export const notInSecList = (
+  ticker: string,
+  strategies = 'Graham Number',
+): Schemas['EntryWarningDocument'] => ({
+  ticker,
+  code: 'ticker_not_in_sec_list',
+  reason_code: null,
+  template:
+    "{ticker} is not in SEC EDGAR's ticker list, so {strategies} will be unavailable for it.",
+  arguments: { ticker, strategies },
+  message: `${ticker} is not in SEC EDGAR's ticker list, so ${strategies} will be unavailable for it.`,
+});
+
 export const newWatchlistId = '44444444-4444-4444-8444-444444444444';
 
 export const createdWatchlist: Schemas['WatchlistDocument'] = {

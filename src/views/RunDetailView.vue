@@ -6,6 +6,7 @@ import { useEngine } from '../api/engine.ts';
 import { runIdentitySource } from '../api/identitySource.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import HeadlineCards from '../components/HeadlineCards.vue';
+import RunExplanation from '../components/RunExplanation.vue';
 import OutcomePill from '../components/OutcomePill.vue';
 import RunTabs from '../components/RunTabs.vue';
 import ScreenState from '../components/ScreenState.vue';
@@ -214,6 +215,10 @@ registerScreen({
       :lang="state.data.overview.contentLanguage"
     />
     <template v-if="state.data.document.ok">
+      <RunExplanation
+        :explanation="state.data.document.result.data.explanation"
+        :lang="state.data.document.result.contentLanguage"
+      />
       <section
         v-if="state.data.document.result.data.warnings.length > 0"
         aria-labelledby="run-warnings"
