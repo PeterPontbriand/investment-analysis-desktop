@@ -45,8 +45,10 @@ const isEmpty = (about: CompanyAbout): boolean =>
   about.chief_executive === null &&
   about.industry === null;
 
+// What the engine holds stays shown when a lookup finds nothing: such a lookup
+// leaves the stored record as it is.
 const stored = computed(() =>
-  state.value.kind === 'stored' && !noneFound.value ? state.value.about : null,
+  state.value.kind === 'stored' ? state.value.about : null,
 );
 const showsDetails = computed(
   () => stored.value !== null && !isEmpty(stored.value),
@@ -55,9 +57,12 @@ const showsDetails = computed(
 const showsNone = computed(
   () =>
     (state.value.kind === 'stored' || state.value.kind === 'none') &&
-    !showsDetails.value &&
-    (noneFound.value || state.value.kind === 'stored'),
+    (noneFound.value || !showsDetails.value),
 );
+
+// The opener allows https addresses only (D368): any other address is shown as
+// text.
+const isLink = (address: string): boolean => address.startsWith('https://');
 
 const checked = computed(() => {
   const about = stored.value;
@@ -73,7 +78,7 @@ const canAct = computed(
 );
 const actionLabel = computed(() => {
   if (lookup.pending.value) return t('companyAbout.lookingUp');
-  return state.value.kind === 'stored' && !noneFound.value
+  return state.value.kind === 'stored'
     ? t('companyAbout.checkAgain')
     : t('companyAbout.lookUp');
 });
@@ -102,9 +107,12 @@ const actionLabel = computed(() => {
           <template v-if="stored.website !== null">
             <dt>{{ t('companyAbout.website') }}</dt>
             <dd>
-              <ExternalLink :href="stored.website">{{
-                stored.website
-              }}</ExternalLink>
+              <ExternalLink
+                v-if="isLink(stored.website)"
+                :href="stored.website"
+                >{{ stored.website }}</ExternalLink
+              >
+              <template v-else>{{ stored.website }}</template>
             </dd>
           </template>
           <template v-if="stored.country !== null">
@@ -140,9 +148,6 @@ const actionLabel = computed(() => {
           </template>
         </dl>
       </template>
-      <p v-if="showsNone" class="none-found">
-        {{ t('companyAbout.noneFound', { ticker: source.ticker }) }}
-      </p>
       <p v-if="checked !== null" class="stamp">{{ checked }}</p>
       <p v-if="showsDetails" class="stamp">
         <TermTrigger
@@ -150,6 +155,9 @@ const actionLabel = computed(() => {
           :name="t('companyAbout.heading')"
           >{{ t('companyAbout.currentNote') }}</TermTrigger
         >
+      </p>
+      <p v-if="showsNone" class="none-found">
+        {{ t('companyAbout.noneFound', { ticker: source.ticker }) }}
       </p>
       <p v-if="canAct" class="actions">
         <button

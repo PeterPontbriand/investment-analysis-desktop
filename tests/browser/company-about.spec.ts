@@ -247,6 +247,79 @@ for (const direction of directions) {
       await expect(lookUpButton(page)).toBeVisible();
     });
 
+    test('"Check again" that finds nothing keeps the stored details and says so beneath them, and a later lookup clears the message', async ({
+      page,
+    }) => {
+      let empty = true;
+      const replaced = aboutDocument('ACME', {
+        refreshed_at: '2026-11-29T15:00:00+00:00',
+        description: 'A new description.',
+      });
+      await start(page, direction, (url, request) =>
+        request.method === 'POST' &&
+        url.pathname === `${aboutPath('ACME')}/lookup`
+          ? empty
+            ? failure(404, 'provider_no_data', 'The source has nothing.')
+            : ok(replaced)
+          : undefined,
+      );
+      await openPanel(page, 'ACME');
+      const stored = aboutDocuments.ACME!;
+      await checkAgainButton(page).click();
+      const none = fill(words.noneFound, { ticker: 'ACME' });
+      await expect(section(page)).toContainText(none);
+      // Everything stored is still shown, with its checked line and button.
+      await expect(section(page)).toContainText(firstLine(stored));
+      await expect(section(page)).toContainText(stored.country!);
+      await expect(section(page)).toContainText(
+        fill(words.checked, {
+          date: await instantText(page, stored.refreshed_at, locale),
+          source: 'Yahoo Finance',
+        }),
+      );
+      await expect(section(page).getByRole('alert')).toHaveCount(0);
+      await expect(checkAgainButton(page)).toBeVisible();
+      // The message sits beneath the details.
+      const below = await section(page).evaluate((element, text) => {
+        const message = [...element.querySelectorAll('p')].find((p) =>
+          p.textContent?.includes(text),
+        );
+        const list = element.querySelector('dl');
+        return (
+          message !== undefined &&
+          list !== null &&
+          Boolean(
+            list.compareDocumentPosition(message) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          )
+        );
+      }, none);
+      expect(below).toBe(true);
+      empty = false;
+      await checkAgainButton(page).click();
+      await expect(section(page)).toContainText('A new description.');
+      await expect(section(page)).not.toContainText(none);
+    });
+
+    for (const [address, isLink] of [
+      ['https://www.example.com/acme', true],
+      ['http://www.example.com/acme', false],
+    ] as const)
+      test(`shows the website ${address} as ${isLink ? 'a link' : 'text with no link'}`, async ({
+        page,
+      }) => {
+        await start(page, direction, (url) =>
+          url.pathname === aboutPath('ACME')
+            ? ok({ ...aboutDocuments.ACME!, website: address })
+            : undefined,
+        );
+        await openPanel(page, 'ACME');
+        await expect(section(page)).toContainText(address);
+        await expect(section(page).getByRole('link')).toHaveCount(
+          isLink ? 1 : 0,
+        );
+      });
+
     test('a lookup that fails shows the failure with Try again, which asks again', async ({
       page,
     }) => {
