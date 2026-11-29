@@ -167,6 +167,8 @@ for (const direction of directions) {
       await tickerButton(page, 'ACME').hover();
       await expect(popup(page)).toBeVisible();
       await expect(popup(page)).not.toContainText(words.companyAbout.heading);
+      await page.mouse.move(2, 2);
+      await expect(popup(page)).toHaveCount(0);
       await focusByKeyboard(page, tickerButton(page, 'ZED'));
       await expect(popup(page)).toBeVisible();
       expect(
