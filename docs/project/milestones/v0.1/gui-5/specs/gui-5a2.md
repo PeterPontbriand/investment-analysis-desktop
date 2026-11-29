@@ -89,7 +89,7 @@ Commit hash and the `main` commit the branch started from, diff stat, last slice
 
 ## Handoff
 
-Filled by the spec author before the pull request opens.
+Next unit: GUI.5c (packaging, signing, notarization), per the plan's sequence; GUI.5b waits for engine API.20 and API.21. Issues filed: #65 (run test:engine against a package-installed engine). GUI.5c must know: (1) it brings #24 (macOS quit) and needs a real Mac; (2) the pin's source is a local folder found by the path compiled into the build, and its wheel checksum matches only the machine that built it, so 5c replaces it with a download from the first engine pre-release and needs an HTTP client, which is a new dependency for the project owner to approve; (3) the install failed inside a virtualised app-data folder (the Claude desktop app's MSIX package) because uv could not create its Python link there, so a packaged build must be tested for that; (4) the install uses the hash-enforced uv venv and uv pip install --require-hashes route, because uv tool install cannot enforce dependency hashes; (5) the bundled uv is 0.13.10, fetched by pnpm uv:fetch and checksum-verified for six targets, and CI fetches it before the Cargo steps.
 
 ## PR text
 
