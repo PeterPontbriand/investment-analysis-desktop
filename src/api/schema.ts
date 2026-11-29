@@ -21,6 +21,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/company-about/{ticker}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the stored company details of a ticker, however old, without contacting a data source. */
+        get: operations["get_company_about"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company-about/{ticker}/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look up the company details of a ticker: the stored ones while they are fresh, else a live lookup. */
+        post: operations["look_up_company_about"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/help": {
         parameters: {
             query?: never;
@@ -614,11 +648,84 @@ export interface components {
          */
         CheckOutcome: "pass" | "fail" | "unavailable";
         /**
+         * ChiefExecutivePart
+         * @description A company's chief executive: the name and the title, both as the data source writes them.
+         */
+        ChiefExecutivePart: {
+            /**
+             * Name
+             * @description The chief executive's name, as the data source writes it.
+             */
+            name: string;
+            /**
+             * Title
+             * @description The chief executive's title, as the data source writes it; null when none.
+             */
+            title: string | null;
+        };
+        /**
          * Classification
          * @description Headline historical screening conclusion.
          * @enum {string}
          */
         Classification: "pass" | "fail" | "indeterminate";
+        /**
+         * CompanyAboutDocument
+         * @description The current details of one company, with when they were checked and which data source gave them.
+         *
+         *     ``schema_version`` is this document's own lineage and is independent of every other document's.
+         */
+        CompanyAboutDocument: {
+            /** @description The company's chief executive; null when the data source names none. */
+            chief_executive: components["schemas"]["ChiefExecutivePart"] | null;
+            /**
+             * Country
+             * @description The country the company is based in, as the data source writes it.
+             */
+            country: string | null;
+            /**
+             * Description
+             * @description What the company does, in the data source's words, with line breaks kept; null when none.
+             */
+            description: string | null;
+            /**
+             * Employees
+             * @description The number of full-time employees; null when none is given.
+             */
+            employees: number | null;
+            /**
+             * Industry
+             * @description The industry the data source places the company in, as it writes it; no classification scheme is applied, and null when none is given.
+             */
+            industry: string | null;
+            /**
+             * Provider Id
+             * @description The data source that gave the details; /v1/info lists the data sources with their names.
+             */
+            provider_id: string;
+            /**
+             * Refreshed At
+             * Format: date-time
+             * @description When the details were last checked with the data source, as an ISO 8601 instant with its offset. Details that are older than the configured freshness window are still served.
+             */
+            refreshed_at: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Ticker
+             * @description The ticker the details describe, trimmed and upper-cased.
+             */
+            ticker: string;
+            /**
+             * Website
+             * @description The company's web address, an http or https address; null when none.
+             */
+            website: string | null;
+        };
         /**
          * CompareCellDocument
          * @description One headline cell of a run.
@@ -1356,7 +1463,7 @@ export interface components {
          *     category.
          * @enum {string}
          */
-        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found";
+        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found" | "company_about_not_found";
         /**
          * FailureRuleError
          * @description One rejected argument: the rule that rejected it, the parameters it names, the values and the message.
@@ -3576,6 +3683,278 @@ export interface operations {
             };
             /** @description An unexpected failure. */
             500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_company_about: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The ticker, which is trimmed and upper-cased. */
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAboutDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    look_up_company_about: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The ticker, which is trimmed and upper-cased. */
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAboutDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description A data provider asked the engine to wait before asking again. */
+            429: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No data provider gave a usable answer: none could be reached, or one answered in a form the engine does not read. */
+            502: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
