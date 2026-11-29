@@ -235,6 +235,24 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
             'No instrument profile is stored for the ticker, so there are no details to show.',
         },
         {
+          id: 'failure-company-about-not-found',
+          name: 'Company Details Not Found',
+          definition:
+            'No company details are stored for the ticker, so there is nothing to show.',
+        },
+        {
+          id: 'company-about',
+          name: 'About the company',
+          definition:
+            'Current details about a company: what it does, where it is based and who runs it. They are not part of any analysis.',
+        },
+        {
+          id: 'company-industry',
+          name: 'Industry (as the data source describes it)',
+          definition:
+            "The industry a data source assigns to the company, in the source's own words.",
+        },
+        {
           id: 'entry-warning-ticker-not-recognized',
           name: 'Ticker Not Recognized',
           definition:
@@ -482,6 +500,7 @@ export const references: Schemas['HelpReferencesDocument'] = {
       help_term_not_found: 'failure-not-found',
       help_document_not_found: 'failure-not-found',
       instrument_profile_not_found: 'failure-instrument-profile-not-found',
+      company_about_not_found: 'failure-company-about-not-found',
     },
     // The engine's ENTRY_WARNING_CODE_TERMS and INSTRUMENT_KIND_TERMS at the
     // vendored engine commit (D262, D282).
