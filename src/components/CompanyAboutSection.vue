@@ -18,7 +18,13 @@ import TermTrigger from './TermTrigger.vue';
 // and which source gave it. Every value is shown as served; a missing field
 // has no line. Opening the panel reads the stored details; the engine's data
 // source is asked only when the user presses the button.
-const props = defineProps<{ source: IdentitySource }>();
+// With no identity stored, the button that looks the details up also asks the
+// panel to look the identity up (D419): two independent requests.
+const props = defineProps<{
+  source: IdentitySource;
+  identityMissing: boolean;
+}>();
+const emit = defineEmits<{ lookUpIdentity: [] }>();
 
 const { t, locale } = useMessages();
 const engine = useEngine();
@@ -29,6 +35,12 @@ const lookup = useAction();
 const headingId = useId();
 
 async function lookUp(): Promise<void> {
+  if (props.identityMissing && state.value.kind === 'none')
+    emit('lookUpIdentity');
+  await lookUpDetails();
+}
+
+async function lookUpDetails(): Promise<void> {
   const result = await lookup.run(() =>
     engine.companyAbout.lookUp(props.source.ticker),
   );
@@ -98,6 +110,13 @@ const actionLabel = computed(() => {
       @retry="reload()"
     />
     <template v-else>
+      <p v-if="showsDetails" class="stamp">
+        <TermTrigger
+          term-id="company-about"
+          :name="t('companyAbout.heading')"
+          >{{ t('companyAbout.currentNote') }}</TermTrigger
+        >
+      </p>
       <template v-if="showsDetails && stored !== null">
         <ClampedText
           v-if="stored.description !== null"
@@ -149,13 +168,6 @@ const actionLabel = computed(() => {
         </dl>
       </template>
       <p v-if="checked !== null" class="stamp">{{ checked }}</p>
-      <p v-if="showsDetails" class="stamp">
-        <TermTrigger
-          term-id="company-about"
-          :name="t('companyAbout.heading')"
-          >{{ t('companyAbout.currentNote') }}</TermTrigger
-        >
-      </p>
       <p v-if="showsNone" class="none-found">
         {{ t('companyAbout.noneFound', { ticker: source.ticker }) }}
       </p>
@@ -170,7 +182,7 @@ const actionLabel = computed(() => {
       </p>
     </template>
     <div v-if="lookup.failure.value !== null" role="alert">
-      <ActionFailure :error="lookup.failure.value" @retry="lookUp()" />
+      <ActionFailure :error="lookup.failure.value" @retry="lookUpDetails()" />
     </div>
   </section>
 </template>

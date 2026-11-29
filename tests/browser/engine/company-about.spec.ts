@@ -100,4 +100,50 @@ test.describe('company details', () => {
     expect(stored.status).toBe(200);
     expect(stored.body.provider_id).toBe(served.provider_id);
   });
+  test('one press on a known ticker fills the identity lines and the company details', async ({
+    page,
+    engine,
+  }) => {
+    test.skip(!engine.providers, noProviders);
+    await openPanel(page, engine);
+    const identity = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response
+          .url()
+          .endsWith(`/v1/instrument-profiles/${knownTicker}/lookup`),
+    );
+    const details = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().endsWith(`/v1/company-about/${knownTicker}/lookup`),
+    );
+    const button = section(page).getByRole('button', {
+      name: new RegExp(`^(${words.lookUp}|${words.checkAgain})$`),
+    });
+    // A new database stores no identity: the same press asks for both.
+    test.skip(
+      (await button.textContent())?.trim() !== words.lookUp,
+      'The ticker already has company details stored.',
+    );
+    await button.click();
+    const [identityResponse, detailsResponse] = await Promise.all([
+      identity,
+      details,
+    ]);
+    test.skip(
+      identityResponse.status() !== 200 || detailsResponse.status() !== 200,
+      'The data source answered one of the two lookups with no data or a failure.',
+    );
+    const profile = (await identityResponse.json()) as {
+      instrument_name: string | null;
+    };
+    if (profile.instrument_name !== null)
+      await expect(panel(page)).toContainText(profile.instrument_name);
+    const served = (await detailsResponse.json()) as About;
+    if (served.country !== null)
+      await expect(section(page)).toContainText(served.country);
+    const stored = await engine.get<About>(`/v1/company-about/${knownTicker}`);
+    expect(stored.status).toBe(200);
+  });
 });

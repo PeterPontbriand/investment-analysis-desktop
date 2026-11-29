@@ -238,7 +238,7 @@
     "chiefExecutiveWithTitle": "[ar-XB] {name}, {title}",
     "industry": "[ar-XB] Industry",
     "checked": "[ar-XB] Checked {date} from {source}",
-    "currentNote": "[ar-XB] Current details, not part of any analysis",
+    "currentNote": "[ar-XB] This is current company information only, not used for any analysis.",
     "lookUp": "[ar-XB] Look up company details",
     "checkAgain": "[ar-XB] Check again",
     "lookingUp": "[ar-XB] Looking up…",

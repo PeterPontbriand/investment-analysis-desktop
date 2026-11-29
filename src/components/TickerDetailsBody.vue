@@ -81,6 +81,8 @@ const canLookUp = computed(
   <CompanyAboutSection
     v-if="source.kind === 'currentProfile'"
     :source="source"
+    :identity-missing="canLookUp"
+    @look-up-identity="lookUp()"
   />
 </template>
 

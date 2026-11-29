@@ -11,7 +11,8 @@ import {
   aboutDocuments,
   lookedUpAbout,
 } from '../fixtures/api/companyAbout.ts';
-import { failure, ok } from '../fixtures/api/server.ts';
+import { lookedUp } from '../fixtures/api/profiles.ts';
+import { failure, ok, type Reply } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 import ar from '../fixtures/locales/ar-XB.json' with { type: 'json' };
 
@@ -431,6 +432,179 @@ for (const direction of directions) {
           }),
         );
       });
+
+    // The identity (instrument profile) of a ticker is stored only after a
+    // lookup stores it; the two lookups answer as the options say (D419).
+    function noIdentity(
+      ticker: string,
+      options: { identity?: () => Reply; about?: () => Reply } = {},
+    ): Handler {
+      let stored = false;
+      return (url, request) => {
+        const profile = `/v1/instrument-profiles/${ticker}`;
+        if (url.pathname === profile && request.method === 'GET' && !stored)
+          return failure(
+            404,
+            'instrument_profile_not_found',
+            'No profile is stored.',
+          );
+        if (url.pathname === `${profile}/lookup` && request.method === 'POST') {
+          const reply = options.identity?.() ?? ok(lookedUp(ticker));
+          if (reply.status === 200) stored = true;
+          return reply;
+        }
+        if (
+          url.pathname === `${aboutPath(ticker)}/lookup` &&
+          request.method === 'POST'
+        )
+          return options.about?.();
+        return undefined;
+      };
+    }
+    const identityLookups = (
+      engine: Awaited<ReturnType<typeof mockEngine>>,
+      ticker: string,
+    ) => engine.actions('POST', `/v1/instrument-profiles/${ticker}/lookup`);
+    const detailsLookups = (
+      engine: Awaited<ReturnType<typeof mockEngine>>,
+      ticker: string,
+    ) => engine.actions('POST', `${aboutPath(ticker)}/lookup`);
+    const identityLine = () => lookedUp('DIVI').instrument_name!;
+
+    test('with no identity stored, one press fills the identity and the company details', async ({
+      page,
+    }) => {
+      const engine = await start(page, direction, noIdentity('DIVI'));
+      await openPanel(page, 'DIVI');
+      await expect(panel(page)).not.toContainText(identityLine());
+      await lookUpButton(page).click();
+      await expect(panel(page)).toContainText(identityLine());
+      await expect(section(page)).toContainText(
+        lookedUpAbout('DIVI').description!,
+      );
+      expect(identityLookups(engine, 'DIVI')).toHaveLength(1);
+      expect(detailsLookups(engine, 'DIVI')).toHaveLength(1);
+      // The identity's own button is gone, the details' became "Check again".
+      await expect(checkAgainButton(page)).toBeVisible();
+      await expect(panel(page).getByRole('alert')).toHaveCount(0);
+    });
+
+    test('an identity lookup that fails does not stop the company details, and each has its own Try again', async ({
+      page,
+    }) => {
+      let busy = true;
+      const engine = await start(
+        page,
+        direction,
+        noIdentity('DIVI', {
+          identity: () =>
+            busy
+              ? failure(503, 'database_busy', 'The database is busy.')
+              : ok(lookedUp('DIVI')),
+        }),
+      );
+      await openPanel(page, 'DIVI');
+      await lookUpButton(page).click();
+      await expect(section(page)).toContainText(
+        lookedUpAbout('DIVI').description!,
+      );
+      // The failure shows in the panel, outside the section.
+      await expect(panel(page).getByRole('alert')).toHaveCount(1);
+      await expect(section(page).getByRole('alert')).toHaveCount(0);
+      busy = false;
+      await panel(page)
+        .getByRole('button', { name: direction.words.common.tryAgain })
+        .click();
+      await expect(panel(page)).toContainText(identityLine());
+      expect(identityLookups(engine, 'DIVI')).toHaveLength(2);
+      expect(detailsLookups(engine, 'DIVI')).toHaveLength(1);
+    });
+
+    test('a company details lookup that fails does not stop the identity, and each has its own Try again', async ({
+      page,
+    }) => {
+      let busy = true;
+      const engine = await start(
+        page,
+        direction,
+        noIdentity('DIVI', {
+          about: () =>
+            busy
+              ? failure(503, 'database_busy', 'The database is busy.')
+              : ok(lookedUpAbout('DIVI')),
+        }),
+      );
+      await openPanel(page, 'DIVI');
+      await lookUpButton(page).click();
+      await expect(panel(page)).toContainText(identityLine());
+      await expect(section(page).getByRole('alert')).toBeVisible();
+      busy = false;
+      await section(page)
+        .getByRole('button', { name: direction.words.common.tryAgain })
+        .click();
+      await expect(section(page)).toContainText(
+        lookedUpAbout('DIVI').description!,
+      );
+      expect(identityLookups(engine, 'DIVI')).toHaveLength(1);
+      expect(detailsLookups(engine, 'DIVI')).toHaveLength(2);
+    });
+
+    test('with an identity stored, the button looks up company details only', async ({
+      page,
+    }) => {
+      const engine = await start(page, direction);
+      await openPanel(page, 'DIVI');
+      await lookUpButton(page).click();
+      await expect(section(page)).toContainText(
+        lookedUpAbout('DIVI').description!,
+      );
+      expect(detailsLookups(engine, 'DIVI')).toHaveLength(1);
+      expect(identityLookups(engine, 'DIVI')).toEqual([]);
+    });
+
+    test('"Check again" makes no identity request', async ({ page }) => {
+      const engine = await start(page, direction, noIdentity('ACME'));
+      await openPanel(page, 'ACME');
+      await checkAgainButton(page).click();
+      await expect(checkAgainButton(page)).toBeVisible();
+      await expect.poll(() => detailsLookups(engine, 'ACME').length).toBe(1);
+      expect(identityLookups(engine, 'ACME')).toEqual([]);
+    });
+
+    test('the note sits under the heading, before the description, and links to its term', async ({
+      page,
+    }) => {
+      await start(page, direction);
+      await openPanel(page, 'ACME');
+      const note = section(page).getByRole('button', {
+        name: words.currentNote,
+        exact: true,
+      });
+      await expect(note).toBeVisible();
+      const order = await section(page).evaluate((element) =>
+        [...element.children].slice(0, 2).map((child) => child.tagName),
+      );
+      // The heading, then the note's paragraph.
+      expect(order).toEqual(['H3', 'P']);
+      const noteFirst = await section(page).evaluate((element, text) => {
+        const found = [...element.querySelectorAll('button')].find(
+          (button) => button.textContent?.trim() === text,
+        );
+        const description = element.querySelector('p.text');
+        return (
+          found !== undefined &&
+          description !== null &&
+          Boolean(
+            found.compareDocumentPosition(description) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          )
+        );
+      }, words.currentNote);
+      expect(noteFirst).toBe(true);
+      await note.click();
+      await expect(section(page)).toHaveCount(0);
+      await expect(panel(page).getByRole('heading')).toBeVisible();
+    });
 
     test('a panel opened for a saved run’s identity has no section and asks for no details', async ({
       page,
