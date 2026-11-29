@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../src/api/client.ts';
+import { viewOf } from '../../src/api/engine.ts';
 import { connectionMessage, failureView } from '../../src/api/engineState.ts';
 
 describe('engine state messages', () => {
@@ -24,6 +25,25 @@ describe('engine state messages', () => {
       'engine.state.timedOut',
     );
     expect(connectionMessage({ state: 'no_engine' })).toBe('engine.noEngine');
+  });
+});
+
+describe('the setup view', () => {
+  it('shows only an installation or a failure', () => {
+    const common = { pinVersion: '1', managed: false };
+    expect(viewOf({ ...common, state: 'idle' })).toEqual({ kind: 'none' });
+    expect(viewOf({ ...common, state: 'installing', step: 'verify' })).toEqual({
+      kind: 'installing',
+      step: 'verify',
+    });
+    expect(
+      viewOf({
+        ...common,
+        state: 'failed',
+        failure: 'offline',
+        repair: false,
+      }),
+    ).toEqual({ kind: 'failed', failure: 'offline', repair: false });
   });
 });
 

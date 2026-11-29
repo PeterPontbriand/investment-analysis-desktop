@@ -23,6 +23,14 @@ describe('useScreenData.replace', () => {
         onCloseRequested: () => {},
         closeWindow: () => Promise.resolve(),
         openExternal: () => Promise.resolve(),
+        engineSetup: () =>
+          Promise.resolve({
+            state: 'idle' as const,
+            pinVersion: null,
+            managed: false,
+          }),
+        retryEngine: () => Promise.resolve(),
+        repairEngine: () => Promise.resolve(),
       },
       () => 'en',
     );

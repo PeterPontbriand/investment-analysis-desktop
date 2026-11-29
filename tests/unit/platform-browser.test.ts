@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { EngineSetup } from '../../src/platform/index.ts';
 import {
   createBrowserPlatform,
   parseEngineFragment,
@@ -10,6 +11,13 @@ function host(hash: string) {
     history: { replaceState: vi.fn() },
     document: { title: '' },
     openedExternalUrls: undefined as string[] | undefined,
+    engineSetupScript: undefined as
+      | {
+          read(): EngineSetup;
+          retry(): void;
+          repair(): void;
+        }
+      | undefined,
   };
 }
 
@@ -77,5 +85,35 @@ describe('browser platform', () => {
     ]);
     expect(open).not.toHaveBeenCalled();
     open.mockRestore();
+  });
+
+  it('reports an idle setup, and follows a test script when there is one', async () => {
+    const plain = createBrowserPlatform(host(''));
+    expect(await plain.engineSetup()).toEqual({
+      state: 'idle',
+      pinVersion: null,
+      managed: false,
+    });
+    await plain.retryEngine();
+    await plain.repairEngine();
+
+    const page = host('');
+    const calls: string[] = [];
+    page.engineSetupScript = {
+      read: () => ({
+        state: 'installing',
+        step: 'python',
+        pinVersion: '1',
+        managed: false,
+      }),
+      retry: () => calls.push('retry'),
+      repair: () => calls.push('repair'),
+    };
+    const scripted = createBrowserPlatform(page);
+
+    expect(await scripted.engineSetup()).toMatchObject({ state: 'installing' });
+    await scripted.retryEngine();
+    await scripted.repairEngine();
+    expect(calls).toEqual(['retry', 'repair']);
   });
 });

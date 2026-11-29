@@ -27,8 +27,10 @@ pub const EXECUTABLE_VARIABLE: &str = "IAD_IAN_PATH";
 pub enum ExecutableSource {
     /// The `IAD_IAN_PATH` environment variable.
     Environment,
-    /// A search of `PATH`.
+    /// A search of `PATH`, in a development build only.
     Path,
+    /// The engine the application installed into its own folder.
+    Managed,
 }
 
 impl ExecutableSource {
@@ -36,6 +38,7 @@ impl ExecutableSource {
         match self {
             Self::Environment => EXECUTABLE_VARIABLE,
             Self::Path => "PATH",
+            Self::Managed => "managed",
         }
     }
 }
@@ -64,23 +67,44 @@ fn find_in_directories(path_variable: &OsString) -> Option<PathBuf> {
         .find(|candidate| candidate.is_file())
 }
 
-/// Chooses the engine executable: `IAD_IAN_PATH` when it is set and not empty, otherwise the first `ian` on `PATH`.
-/// When nothing is found the bare name `ian` is returned, so that starting it fails as "not found".
+/// What `choose_executable` decides.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Choice {
+    Run(Executable),
+    /// A release build with no managed engine to run: install it first.
+    InstallFirst,
+}
+
+/// Chooses the engine executable. `IAD_IAN_PATH` comes first when it is set and not empty. In a release build the
+/// managed engine is next (`managed` is its `ian`, when a live install exists), and `PATH` is never searched. In a
+/// development build the first `ian` on `PATH` is next, and the managed engine is never used; when nothing is found
+/// the bare name `ian` is returned, so that starting it fails as "not found".
 pub fn choose_executable(
     iad_ian_path: Option<OsString>,
     path_variable: Option<OsString>,
-) -> Executable {
+    release: bool,
+    managed: Option<PathBuf>,
+) -> Choice {
     if let Some(configured) = iad_ian_path.filter(|value| !value.is_empty()) {
-        return Executable {
+        return Choice::Run(Executable {
             path: PathBuf::from(configured),
             source: ExecutableSource::Environment,
+        });
+    }
+    if release {
+        return match managed {
+            Some(path) => Choice::Run(Executable {
+                path,
+                source: ExecutableSource::Managed,
+            }),
+            None => Choice::InstallFirst,
         };
     }
     let found = path_variable.as_ref().and_then(find_in_directories);
-    Executable {
+    Choice::Run(Executable {
         path: found.unwrap_or_else(|| PathBuf::from("ian")),
         source: ExecutableSource::Path,
-    }
+    })
 }
 
 /// The origin of a webview URL, as `scheme://host[:port]`, which is what the engine's `--allow-origin` takes.
@@ -195,7 +219,7 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl Engine {
-    fn resolve(&self, connection: Connection) {
+    pub fn resolve(&self, connection: Connection) {
         *locked(&self.connection) = connection;
         self.resolved.notify_all();
     }
@@ -212,7 +236,12 @@ impl Engine {
         connection.clone()
     }
 
-    fn is_running(&self) -> bool {
+    /// Forgets the outcome of an earlier launch, so a new launch can be waited for.
+    pub fn reset(&self) {
+        *locked(&self.connection) = Connection::Pending;
+    }
+
+    pub fn is_running(&self) -> bool {
         match locked(&self.child).as_mut() {
             Some(child) => matches!(child.try_wait(), Ok(None)),
             None => false,
@@ -220,7 +249,7 @@ impl Engine {
     }
 
     /// Kills the engine if it is still running, so that no engine is left listening after a failed launch.
-    fn kill_if_running(&self) {
+    pub fn kill_if_running(&self) {
         if let Some(child) = locked(&self.child).as_mut() {
             if matches!(child.try_wait(), Ok(None)) {
                 let _ = child.kill();
@@ -298,13 +327,10 @@ fn read_output(stdout: impl Read, sender: mpsc::Sender<Launch>) {
     let _ = sender.send(classify_output(&first_line, &remainder));
 }
 
-/// Starts the engine and records the outcome. Runs on a background thread started in `setup`.
-pub fn launch(engine: &Engine, origin: &str) {
-    let executable = choose_executable(
-        std::env::var_os(EXECUTABLE_VARIABLE),
-        std::env::var_os("PATH"),
-    );
-    let mut child = match spawn_engine(&executable, origin) {
+/// Starts the given engine and returns the outcome without recording it, so the caller can decide what a failure
+/// means. A failed engine is not left running.
+pub fn attempt(engine: &Engine, origin: &str, executable: &Executable) -> Connection {
+    let mut child = match spawn_engine(executable, origin) {
         Ok(child) => child,
         Err(error) => {
             let outcome = if error.kind() == io::ErrorKind::NotFound {
@@ -317,46 +343,44 @@ pub fn launch(engine: &Engine, origin: &str) {
             } else {
                 "launch_failed"
             };
-            log_outcome(name, &executable, &None, &Some(error.to_string()));
-            engine.resolve(outcome);
-            return;
+            log_outcome(name, executable, &None, &Some(error.to_string()));
+            return outcome;
         }
     };
     let stdout = child.stdout.take();
     *locked(&engine.child) = Some(child);
     let Some(stdout) = stdout else {
         engine.kill_if_running();
-        engine.resolve(Connection::LaunchFailed { reason_code: None });
-        return;
+        return Connection::LaunchFailed { reason_code: None };
     };
 
     let (sender, receiver) = mpsc::channel();
     thread::spawn(move || read_output(stdout, sender));
     match receiver.recv_timeout(LAUNCH_TIMEOUT) {
         Ok(Launch::Ready { port, token }) => {
-            log_outcome("ready", &executable, &None, &None);
-            engine.resolve(Connection::Ready {
+            log_outcome("ready", executable, &None, &None);
+            Connection::Ready {
                 base_url: format!("http://127.0.0.1:{port}"),
                 token,
-            });
+            }
         }
         Ok(Launch::Failed {
             reason_code,
             reason,
         }) => {
-            log_outcome("launch_failed", &executable, &reason_code, &reason);
+            log_outcome("launch_failed", executable, &reason_code, &reason);
             engine.kill_if_running();
-            engine.resolve(Connection::LaunchFailed { reason_code });
+            Connection::LaunchFailed { reason_code }
         }
         Err(RecvTimeoutError::Timeout) => {
-            log_outcome("timed_out", &executable, &None, &None);
+            log_outcome("timed_out", executable, &None, &None);
             engine.kill_if_running();
-            engine.resolve(Connection::TimedOut);
+            Connection::TimedOut
         }
         Err(RecvTimeoutError::Disconnected) => {
-            log_outcome("launch_failed", &executable, &None, &None);
+            log_outcome("launch_failed", executable, &None, &None);
             engine.kill_if_running();
-            engine.resolve(Connection::LaunchFailed { reason_code: None });
+            Connection::LaunchFailed { reason_code: None }
         }
     }
 }
@@ -384,7 +408,7 @@ pub fn engine_status(engine: tauri::State<'_, Engine>) -> tauri::ipc::Response {
     tauri::ipc::Response::new(state.to_string())
 }
 
-fn json_string(text: &str) -> String {
+pub fn json_string(text: &str) -> String {
     let mut out = String::with_capacity(text.len() + 2);
     out.push('"');
     for character in text.chars() {
@@ -405,7 +429,7 @@ fn json_string(text: &str) -> String {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-enum JsonValue {
+pub enum JsonValue {
     Object(HashMap<String, JsonValue>),
     Array,
     String(String),
@@ -415,7 +439,7 @@ enum JsonValue {
 }
 
 /// Parses one JSON document, or returns `None` when the text is not exactly one valid document.
-fn parse_json(text: &str) -> Option<JsonValue> {
+pub fn parse_json(text: &str) -> Option<JsonValue> {
     let mut parser = JsonParser {
         bytes: text.as_bytes(),
         position: 0,
@@ -606,52 +630,90 @@ mod tests {
         Some(OsString::from(text))
     }
 
-    #[test]
-    fn the_environment_variable_wins_over_path() {
-        let directory = std::env::temp_dir().join("iad-engine-test-wins");
-        fs::create_dir_all(&directory).unwrap();
-        fs::write(directory.join(executable_names()[0]), "").unwrap();
-        let path = std::env::join_paths([&directory]).unwrap();
-
-        let chosen = choose_executable(os("custom-ian"), Some(path));
-
-        assert_eq!(
-            chosen,
-            Executable {
-                path: PathBuf::from("custom-ian"),
-                source: ExecutableSource::Environment,
-            }
-        );
-        fs::remove_dir_all(directory).unwrap();
-    }
-
-    #[test]
-    fn an_empty_variable_is_ignored_and_path_is_searched() {
-        let directory = std::env::temp_dir().join("iad-engine-test-search");
+    fn directory_with_ian(name: &str) -> (PathBuf, PathBuf) {
+        let directory = std::env::temp_dir().join(name);
         fs::create_dir_all(&directory).unwrap();
         let file = directory.join(executable_names()[0]);
         fs::write(&file, "").unwrap();
-        assert!(file.is_file());
+        (directory, file)
+    }
+
+    fn managed() -> Option<PathBuf> {
+        Some(PathBuf::from("managed-ian"))
+    }
+
+    #[test]
+    fn the_environment_variable_wins_in_both_build_kinds() {
+        let (directory, _) = directory_with_ian("iad-engine-test-wins");
         let path = std::env::join_paths([&directory]).unwrap();
+        let expected = Choice::Run(Executable {
+            path: PathBuf::from("custom-ian"),
+            source: ExecutableSource::Environment,
+        });
 
-        let chosen = choose_executable(os(""), Some(path));
-
-        assert_eq!(chosen.source, ExecutableSource::Path);
-        assert_eq!(chosen.path, file);
+        for release in [false, true] {
+            assert_eq!(
+                choose_executable(os("custom-ian"), Some(path.clone()), release, managed()),
+                expected
+            );
+            assert_eq!(
+                choose_executable(os("custom-ian"), Some(path.clone()), release, None),
+                expected
+            );
+        }
         fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]
-    fn nothing_on_path_falls_back_to_the_bare_name() {
+    fn a_development_build_searches_path_and_never_uses_the_managed_engine() {
+        let (directory, file) = directory_with_ian("iad-engine-test-search");
+        let path = std::env::join_paths([&directory]).unwrap();
+
+        for variable in [None, os("")] {
+            assert_eq!(
+                choose_executable(variable, Some(path.clone()), false, managed()),
+                Choice::Run(Executable {
+                    path: file.clone(),
+                    source: ExecutableSource::Path,
+                })
+            );
+        }
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn a_development_build_with_nothing_on_path_falls_back_to_the_bare_name() {
         let empty = std::env::temp_dir().join("iad-engine-test-empty");
         fs::create_dir_all(&empty).unwrap();
         let path = std::env::join_paths([&empty]).unwrap();
 
-        let chosen = choose_executable(None, Some(path));
-
-        assert_eq!(chosen.path, PathBuf::from("ian"));
-        assert_eq!(chosen.source, ExecutableSource::Path);
+        assert_eq!(
+            choose_executable(None, Some(path), false, managed()),
+            Choice::Run(Executable {
+                path: PathBuf::from("ian"),
+                source: ExecutableSource::Path,
+            })
+        );
         fs::remove_dir_all(empty).unwrap();
+    }
+
+    #[test]
+    fn a_release_build_runs_the_managed_engine_and_never_searches_path() {
+        let (directory, _) = directory_with_ian("iad-engine-test-release");
+        let path = std::env::join_paths([&directory]).unwrap();
+
+        assert_eq!(
+            choose_executable(None, Some(path.clone()), true, managed()),
+            Choice::Run(Executable {
+                path: PathBuf::from("managed-ian"),
+                source: ExecutableSource::Managed,
+            })
+        );
+        assert_eq!(
+            choose_executable(os(""), Some(path), true, None),
+            Choice::InstallFirst
+        );
+        fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

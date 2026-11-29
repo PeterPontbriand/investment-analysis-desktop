@@ -89,6 +89,13 @@ const steps: Step[] = [
     args: ['test:browser'],
   },
   {
+    // Tauri's build checks that the bundled uv exists.
+    name: 'Fetch the pinned uv',
+    shell: true,
+    command: packageManager,
+    args: ['uv:fetch'],
+  },
+  {
     name: 'Rust formatting check',
     shell: true,
     command: 'cargo',

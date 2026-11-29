@@ -1,4 +1,7 @@
 mod engine;
+mod install;
+mod pin;
+mod setup;
 
 use std::thread;
 use std::time::Duration;
@@ -30,18 +33,19 @@ pub fn run() {
 
     let application = builder
         .manage(engine::Engine::default())
+        .manage(setup::Setup::default())
         .invoke_handler(tauri::generate_handler![
             engine::engine_connection,
-            engine::engine_status
+            engine::engine_status,
+            setup::engine_setup,
+            setup::engine_retry,
+            setup::engine_repair
         ])
         .setup(|app| {
             let handle = app.handle().clone();
             thread::spawn(move || {
-                let engine = handle.state::<engine::Engine>();
-                match main_window_origin(&handle) {
-                    Some(origin) => engine::launch(&engine, &origin),
-                    None => engine::fail_without_origin(&engine),
-                }
+                let origin = main_window_origin(&handle);
+                setup::start(handle, origin);
             });
             Ok(())
         })

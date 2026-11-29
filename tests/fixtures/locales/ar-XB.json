@@ -128,6 +128,33 @@
       "direct": "[ar-XB] Direct analysis"
     }
   },
+  "engineSetup": {
+    "heading": "[ar-XB] Setting up the analysis engine",
+    "failedHeading": "[ar-XB] The analysis engine could not be set up",
+    "internetNotice": "[ar-XB] The first start needs an internet connection. The analysis engine and what it runs on are downloaded, which can take a few minutes.",
+    "stepsLabel": "[ar-XB] Setup steps",
+    "step": "[ar-XB] {step}: {status}",
+    "steps": {
+      "connection": "[ar-XB] Check the internet connection",
+      "python": "[ar-XB] Prepare what the engine runs on",
+      "engine": "[ar-XB] Install the analysis engine",
+      "verify": "[ar-XB] Check that it starts"
+    },
+    "status": {
+      "done": "[ar-XB] done",
+      "current": "[ar-XB] in progress",
+      "waiting": "[ar-XB] waiting"
+    },
+    "announce": {
+      "installing": "[ar-XB] Setting up the analysis engine. Current step: {step}."
+    },
+    "failure": {
+      "offline": "[ar-XB] The internet could not be reached. Connect to the internet, then try again. Nothing you saved was changed.",
+      "checkFailed": "[ar-XB] A downloaded file did not pass its safety check, so it was not used. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed.",
+      "wouldNotStart": "[ar-XB] The analysis engine could not start. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed."
+    },
+    "repair": "[ar-XB] Repair the analysis engine"
+  },
   "engine": {
     "heading": "[ar-XB] Analysis engine",
     "loading": "[ar-XB] Connecting to the analysis engine…",

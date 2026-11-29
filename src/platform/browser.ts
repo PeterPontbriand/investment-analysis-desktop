@@ -1,4 +1,9 @@
-import type { EngineConnection, EngineStatus, Platform } from './types.ts';
+import type {
+  EngineConnection,
+  EngineSetup,
+  EngineStatus,
+  Platform,
+} from './types.ts';
 
 type Host = {
   location: Pick<Location, 'hash' | 'pathname' | 'search'>;
@@ -6,6 +11,13 @@ type Host = {
   document: Pick<Document, 'title'>;
   // The addresses the application asked to open, which the browser tests read.
   openedExternalUrls?: string[];
+  // A test stands in for the managed engine's installation by setting this
+  // before the application starts; a browser has none of its own.
+  engineSetupScript?: {
+    read(): EngineSetup;
+    retry(): void;
+    repair(): void;
+  };
 };
 
 // The fragment is #engine=<base URL>&token=<token> (D58).
@@ -42,9 +54,34 @@ export function createBrowserPlatform(host: Host = window): Platform {
   const openedExternalUrls: string[] = [];
   host.openedExternalUrls = openedExternalUrls;
   return {
-    engineConnection: () => Promise.resolve(connection),
+    // As in the desktop shell, the connection waits while a scripted setup is
+    // installing or has failed.
+    engineConnection: async () => {
+      while (
+        host.engineSetupScript?.read().state === 'installing' ||
+        host.engineSetupScript?.read().state === 'failed'
+      )
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      return connection;
+    },
     // A browser cannot see the engine's process.
     engineStatus: (): Promise<EngineStatus> => Promise.resolve('running'),
+    engineSetup: (): Promise<EngineSetup> =>
+      Promise.resolve(
+        host.engineSetupScript?.read() ?? {
+          state: 'idle',
+          pinVersion: null,
+          managed: false,
+        },
+      ),
+    retryEngine: () => {
+      host.engineSetupScript?.retry();
+      return Promise.resolve();
+    },
+    repairEngine: () => {
+      host.engineSetupScript?.repair();
+      return Promise.resolve();
+    },
     setWindowTitle: (title) => {
       host.document.title = title;
       return Promise.resolve();
