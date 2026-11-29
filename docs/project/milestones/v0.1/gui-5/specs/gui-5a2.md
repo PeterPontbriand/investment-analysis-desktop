@@ -51,6 +51,7 @@ D398 to D405 and D407 are this unit's; D396, D397, D415 and D406 only place it. 
 - `src/platform/types.ts`, `src/platform/tauri.ts`, `src/platform/browser.ts`, `src/api/engine.ts`, `src/api/engineState.ts`, `src/App.vue`
 - `src/components/EngineSetup.vue` (new), `src/locales/en.json`, `tests/fixtures/locales/ar-XB.json`
 - `tests/unit/engine-setup.test.ts` (new), `tests/unit/engine-state.test.ts`, `tests/unit/platform-browser.test.ts`
+- `tests/unit/close-request.test.ts`, `tests/unit/compare-detail.test.ts`, `tests/unit/help-markdown.test.ts`, `tests/unit/run-explanation.test.ts`, `tests/unit/screens.test.ts`, `tests/unit/use-screen-data.test.ts` (only the three Platform members in each fake host)
 - `tests/browser/engine-setup.spec.ts` (new), `tests/browser/engine-mock.ts`, `tests/browser/fixtures.ts`
 
 An unlisted file is an escalation to the spec author, who may add it (D408).
@@ -117,4 +118,4 @@ This is GUI.5a2 of the GUI.5 slice plan (spec in `docs/project/milestones/v0.1/g
 
 ## Change log
 
-None yet.
+- 2026-11-29: the six unit tests whose fake host is typed `Platform` are added to the allowed files, only to add the three required Platform members (D408, spec author). The D400 fallback route (`uv venv` with `uv pip install --require-hashes`) is accepted as the install route.
