@@ -13,6 +13,7 @@ import { useEngine } from './api/engine.ts';
 import AppBreadcrumb from './components/AppBreadcrumb.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import DetailsPanel from './components/DetailsPanel.vue';
+import EngineSetup from './components/EngineSetup.vue';
 import PreviewSwitch from './components/PreviewSwitch.vue';
 import RefreshMarker from './components/RefreshMarker.vue';
 import { closePanel } from './composables/useDetailsPanel.ts';
@@ -226,7 +227,8 @@ onBeforeUnmount(() => headingWatch?.disconnect());
       <div ref="bar" class="trail-bar" :class="{ sticky }">
         <AppBreadcrumb :crumbs="crumbs" />
       </div>
-      <div v-if="renderFailed" role="alert" class="failure">
+      <EngineSetup v-if="engine.setup.value.kind !== 'none'" />
+      <div v-else-if="renderFailed" role="alert" class="failure">
         <p>{{ t('state.renderFailed') }}</p>
       </div>
       <RouterView v-else v-slot="{ Component, route: shown }">
