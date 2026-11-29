@@ -15,7 +15,6 @@ declare global {
   interface Window {
     __setup: Scripted & { pinVersion: string; managed: boolean };
     __calls: string[];
-    engineSetupScript: unknown;
   }
 }
 
@@ -23,7 +22,7 @@ async function start(page: Page, initial: Scripted) {
   await page.addInitScript((first) => {
     window.__setup = { ...first, pinVersion: '0.1.0', managed: false };
     window.__calls = [];
-    window.engineSetupScript = {
+    (window as unknown as { engineSetupScript: unknown }).engineSetupScript = {
       read: () => window.__setup,
       // The shell starts the launch again; a good launch ends the setup.
       retry: () => {

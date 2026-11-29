@@ -27,6 +27,14 @@ function host() {
       state.handler = handler;
     },
     openExternal: () => Promise.resolve(),
+    engineSetup: () =>
+      Promise.resolve({
+        state: 'idle' as const,
+        pinVersion: null,
+        managed: false,
+      }),
+    retryEngine: () => Promise.resolve(),
+    repairEngine: () => Promise.resolve(),
     closeWindow: () => {
       state.closed += 1;
       return Promise.resolve();
