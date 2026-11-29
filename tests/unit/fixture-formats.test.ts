@@ -6,6 +6,7 @@ import {
   textFor,
   textModes,
 } from '../fixtures/api/compare.ts';
+import { aboutDocuments, lookedUpAbout } from '../fixtures/api/companyAbout.ts';
 import * as data from '../fixtures/api/data.ts';
 import { lookedUp, profiles } from '../fixtures/api/profiles.ts';
 
@@ -150,6 +151,14 @@ const documents: [string, string, unknown][] = [
       document,
     ],
   ),
+  ...Object.entries(aboutDocuments).map(
+    ([ticker, document]): [string, string, unknown] => [
+      `company details ${ticker}`,
+      'CompanyAboutDocument',
+      document,
+    ],
+  ),
+  ['looked-up company details', 'CompanyAboutDocument', lookedUpAbout('BOLT')],
   ['looked-up profile', 'InstrumentProfileDocument', lookedUp('BOLT')],
   ...Object.entries(runDetails).flatMap(
     ([id, detail]): [string, string, unknown][] => [

@@ -7,6 +7,7 @@ import { useAction } from '../composables/useAction.ts';
 import { useTickerDetails } from '../composables/useTickerDetails.ts';
 import { useMessages } from '../i18n/index.ts';
 import ActionFailure from './ActionFailure.vue';
+import CompanyAboutSection from './CompanyAboutSection.vue';
 import ScreenState from './ScreenState.vue';
 import TickerDetailLines from './TickerDetailLines.vue';
 
@@ -76,6 +77,11 @@ const canLookUp = computed(
   <div v-if="lookup.failure.value !== null" role="alert">
     <ActionFailure :error="lookup.failure.value" @retry="lookUp()" />
   </div>
+  <!-- A saved run never shows today's company details (D416). -->
+  <CompanyAboutSection
+    v-if="source.kind === 'currentProfile'"
+    :source="source"
+  />
 </template>
 
 <style scoped>

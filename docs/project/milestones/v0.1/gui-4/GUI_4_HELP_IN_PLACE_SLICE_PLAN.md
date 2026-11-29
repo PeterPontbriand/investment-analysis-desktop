@@ -15,6 +15,7 @@
 | GUI.4b | [Term popups](#gui4b--term-popups) | Complete | 2026-11-22 |
 | GUI.4c1 | [Venue help](#gui4c1--venue-help) | Complete | 2026-11-24 |
 | GUI.4c2 | [Help content and Getting started](#gui4c2--help-content-and-getting-started) | Complete | 2026-11-25 |
+| GUI.4d | [Company details in the ticker panel](#gui4d--company-details-in-the-ticker-panel) | Next | |
 
 ## Sub-slices
 
@@ -49,6 +50,14 @@
 - **Scope:** the full entry and the group line in the panel (D364, D365); the Markdown renderer and its links (D366, D367); further-reading links that open in the browser (D368); the Help screen (D369, D370); the "Getting started" screen and its GUI.5 coordination (D371 to D374); tests (D375).
 - **Branch:** `feat/gui-4c2-help-content`, from main after GUI.4c1 merges; its own pull request, which closes IAD issue #32.
 - **Detail:** [GUI.4c decisions](#gui4c-venue-help-help-content-and-getting-started) in Appendix A of this plan, and the [GUI.4c2 spec](specs/gui-4c2.md).
+
+### GUI.4d — Company details in the ticker panel
+
+- **Problem:** The ticker details panel says what a ticker is, but not what the company does, where it is based or who runs it, although the engine now holds those details (engine API.27).
+- **Decision:** Show an "About the company" section in the panel of a current ticker, read from what the engine has stored, with a button to look the details up or check them again (D416 to D418).
+- **Scope:** the re-vendor to engine `main` at `18240927a74785a6ce87589b9c67abd9024ea8b4`; the section's layout (D416); when it asks (D417); its wording and glossary terms (D418); tests and real-engine tests.
+- **Branch:** `feat/gui-4d-company-about`, from main; its own pull request, which closes IAD issue #67.
+- **Detail:** [GUI.4d decisions](#gui4d-company-details) in Appendix A of this plan, and the [GUI.4d spec](specs/gui-4d.md).
 
 ### Application labels and help (settled)
 
@@ -286,3 +295,13 @@ Approved by the project owner on 2026-11-24, as one decision list for both sub-s
 | D382 | Each screen supplies a short crumb label (a stable name where the heading is one: a watchlist's name, a guide's title, a run's "TICKER — strategy"; a fixed catalog message elsewhere, for example "Refresh comparison", "Refresh progress", "Analyze a ticker"); a screen not yet loaded or failed has its fixed generic name; served parts of a label carry their own language (D370). |
 | D383 | The trail is never shortened; each screen appears at most once; the bar wraps; if the bar would take more than a quarter of the window's height it stops being sticky and scrolls with the page; a crumb restores the location including Saved runs filters; not restored: the Analyze form's text, Saved runs rows past "Show more", the run's tab, the scroll position. |
 | D384 | One sticky bar in `App.vue` above the screen, above the comparison's sticky columns and below the details panel and the preview; it stays when a screen fails to render; a heading a link scrolls to stays clear of it; after a crumb is used, focus moves to the screen's main heading; guides keep D369's focus rule. |
+
+### GUI.4d: company details
+
+Approved by the project owner on 2026-11-29 as the engine's decisions AB1 to AB18 (AB12 and AB14 amended by the project owner that day). The desktop's decisions D416 to D418 are AB12 to AB14, with their wording unchanged. The engine's decisions are in its API plan, record A.28.
+
+| # | Decision |
+| :--- | :--- |
+| D416 | **AB12 — Sidebar layout.** In the ticker details panel, under the existing lines, a section headed "About the company": - the description, shown in full when it fits in ten lines; only a longer one is cut at ten lines, with "Show more" and "Show less" (the buttons appear only when text is actually cut; amended by Peter: no fixed short cut for ordinary descriptions); - then labelled lines: Website (opens in the system browser, as other external links do), Country, Employees (written for the person's locale), Chief executive (name, title), Industry; - a closing line: "Checked (date) from (source)." The source name is looked up from the document's `provider_id` in the engine's list of provider names, exactly as the existing "Checked" line does; no source name is written into the desktop's strings, so another or an additional source needs no desktop change, and a note "Current details, not part of any analysis" linking to the glossary entry. The hover preview stays as it is: no company details there, so hovering asks for nothing. Recommended. Alternative: also show a short first sentence in the preview. Rejected: the preview is small and the first sentence of a description often reads badly alone. |
+| D417 | **AB13 — When the panel asks.** Opening the panel reads the stored details (`GET`). With none stored the section shows one button, "Look up company details"; with some stored it shows "Check again". A lookup runs only when the person presses it, like the existing "Look up" (D291), and its result replaces the shown details and the cached copy. A lookup that finds nothing says so in investor words ("No company details were found for (ticker)"); a failure uses the existing failure display with Try again. Nothing is fetched on a refresh. Recommended. Alternative: one combined button for the profile and the details. Rejected: the two have different freshness and results, and a combined button would hide which one failed. |
+| D418 | **AB14 — Wording and glossary.** New investor-facing strings go through the existing i18n files and name no internal concept (no "engine", no "provider"; the source is named only through the engine's provider names, never written into a string; amended by Peter). The engine adds glossary entries for "About the company" (current, not evidence, where it comes from) and "Industry (as the data source describes it)"; "Employees" and "Chief executive" need no entry. The regenerated help bundle is re-vendored by the desktop unit. Recommended. |

@@ -159,6 +159,25 @@ for (const direction of directions) {
       await expect(trigger).toHaveAttribute('aria-describedby', id ?? '');
     });
 
+    test('asks for no company details, which only the details panel reads (D417)', async ({
+      page,
+    }) => {
+      const engine = await start(page, direction);
+      await openCore(page);
+      await tickerButton(page, 'ACME').hover();
+      await expect(popup(page)).toBeVisible();
+      await expect(popup(page)).not.toContainText(words.companyAbout.heading);
+      await page.mouse.move(2, 2);
+      await expect(popup(page)).toHaveCount(0);
+      await focusByKeyboard(page, tickerButton(page, 'ZED'));
+      await expect(popup(page)).toBeVisible();
+      expect(
+        engine.requests.filter((r) =>
+          r.url.pathname.includes('/company-about'),
+        ),
+      ).toEqual([]);
+    });
+
     test('shows no venue for a profile the engine serves without one', async ({
       page,
     }) => {
@@ -334,7 +353,9 @@ for (const direction of directions) {
       await page.keyboard.press('Enter');
       await expect(panel(page)).toBeVisible();
       await expect(popup(page)).toHaveCount(0);
-      await expect(panel(page).getByRole('heading')).toBeFocused();
+      await expect(
+        panel(page).getByRole('heading', { level: 2 }),
+      ).toBeFocused();
       await panel(page)
         .getByRole('button', { name: words.detailsPanel.close })
         .click();
@@ -350,7 +371,9 @@ for (const direction of directions) {
       const trigger = tickerButton(page, 'ACME');
       await focusByKeyboard(page, trigger);
       await page.keyboard.press('Enter');
-      await expect(panel(page).getByRole('heading')).toBeFocused();
+      await expect(
+        panel(page).getByRole('heading', { level: 2 }),
+      ).toBeFocused();
       const close = panel(page).getByRole('button', {
         name: words.detailsPanel.close,
       });
@@ -374,7 +397,9 @@ for (const direction of directions) {
       await expect(panel(page)).toBeVisible();
       // A click in the content behind the panel takes focus out of it.
       await page.locator('tbody tr').first().locator('td').first().click();
-      await expect(panel(page).getByRole('heading')).not.toBeFocused();
+      await expect(
+        panel(page).getByRole('heading', { level: 2 }),
+      ).not.toBeFocused();
       await page.keyboard.press('Escape');
       await expect(panel(page)).toHaveCount(0);
       await expect(trigger).toBeFocused();
@@ -436,7 +461,9 @@ for (const direction of directions) {
       await expect(panel(page)).toHaveCount(1);
       await expect(panel(page)).toContainText('Zedco Group');
       await expect(panel(page)).not.toContainText('Acme Corp');
-      await expect(panel(page).getByRole('heading')).toBeFocused();
+      await expect(
+        panel(page).getByRole('heading', { level: 2 }),
+      ).toBeFocused();
       await expect(first).toHaveAttribute('aria-expanded', 'false');
       await expect(tickerButton(page, 'ZED')).toHaveAttribute(
         'aria-expanded',
