@@ -50,7 +50,7 @@ Commit hash, diff stat, last slice-check result, each acceptance check, the `pnp
 
 ## Handoff
 
-Filled by the spec author before the pull request opens.
+GUI.4e: with no identity stored and no company details stored, Look up company details also runs the identity lookup via the panel body’s own lookup; the two requests are independent with separate failures and Try again. Check again and the stored-identity case ask for company details only. A press while the identity read is still loading looks up details only. The note moved under the About the company heading with the D420 text. Verified: gate:slice, and test:engine 36 passed 0 skipped against engine 18240927 on Hera with ian installed by scripts.install_command (undo: uv tool uninstall ian-launcher). Next: GUI.5c needs a Mac; GUI.5b waits for engine API.20/21.
 
 ## PR text
 
