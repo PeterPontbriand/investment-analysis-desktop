@@ -33,20 +33,100 @@ const panel = (page: Page) => page.locator('#details-panel');
 const section = (page: Page) =>
   panel(page).getByRole('region', { name: words.heading });
 
-async function openPanel(page: Page, engine: RealEngine) {
+async function openPanel(
+  page: Page,
+  engine: RealEngine,
+  ticker: string = knownTicker,
+) {
   await openApp(page, engine);
   await page.getByRole('link', { name: watchlistName, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     watchlistName,
   );
-  await page
-    .getByRole('button', { name: knownTicker, exact: true })
-    .first()
-    .click();
+  await page.getByRole('button', { name: ticker, exact: true }).first().click();
   await expect(panel(page)).toBeVisible();
 }
 
 test.describe('company details', () => {
+  // A second known ticker that nothing has looked up: the engine of a worker is
+  // shared, and the first ticker's details are stored by its setup.
+  test('one press on a known ticker looks up the details, and the identity when none is stored', async ({
+    page,
+    engine,
+  }) => {
+    test.skip(!engine.providers, noProviders);
+    const ticker = 'PEP';
+    await engine.cli([
+      'watchlist',
+      'add-selection',
+      'momentum',
+      watchlistName,
+      ticker,
+    ]);
+    await openPanel(page, engine, ticker);
+    const button = section(page).getByRole('button', {
+      name: words.lookUp,
+      exact: true,
+    });
+    // The section reads what is stored before it offers a button.
+    await expect(
+      section(page).getByRole('button', {
+        name: new RegExp(`^(${words.lookUp}|${words.checkAgain})$`),
+      }),
+    ).toBeVisible();
+    test.skip(
+      (await button.count()) === 0,
+      'The ticker already has company details stored.',
+    );
+    // With an SEC identity the engine already stores the identity; without
+    // one the same press must ask for it too.
+    const identityStored =
+      (await engine.get(`/v1/instrument-profiles/${ticker}`)).status === 200;
+    // The identity is read too, and a press before it is known asks for the
+    // details only.
+    if (!identityStored)
+      await expect(panel(page)).toContainText(
+        en.tickerDetails.noneStored.replace('{ticker}', ticker),
+      );
+    const identityRequests: string[] = [];
+    page.on('request', (request) => {
+      if (
+        request.method() === 'POST' &&
+        request.url().endsWith(`/v1/instrument-profiles/${ticker}/lookup`)
+      )
+        identityRequests.push(request.url());
+    });
+    const details = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().endsWith(`/v1/company-about/${ticker}/lookup`),
+    );
+    const identity = identityStored
+      ? null
+      : page.waitForResponse(
+          (response) =>
+            response.request().method() === 'POST' &&
+            response.url().endsWith(`/v1/instrument-profiles/${ticker}/lookup`),
+        );
+    await button.click();
+    const detailsResponse = await details;
+    test.skip(
+      detailsResponse.status() !== 200,
+      'The data source has no company details for the known ticker.',
+    );
+    const served = (await detailsResponse.json()) as About;
+    if (served.country !== null)
+      await expect(section(page)).toContainText(served.country);
+    if (identity === null) expect(identityRequests).toEqual([]);
+    else {
+      const profile = (await (await identity).json()) as {
+        instrument_name: string | null;
+      };
+      if (profile.instrument_name !== null)
+        await expect(panel(page)).toContainText(profile.instrument_name);
+    }
+  });
+
   test('looks up a known ticker through the panel and shows what the engine then serves', async ({
     page,
     engine,

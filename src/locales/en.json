@@ -238,7 +238,7 @@
     "chiefExecutiveWithTitle": "{name}, {title}",
     "industry": "Industry",
     "checked": "Checked {date} from {source}",
-    "currentNote": "Current details, not part of any analysis",
+    "currentNote": "This is current company information only, not used for any analysis.",
     "lookUp": "Look up company details",
     "checkAgain": "Check again",
     "lookingUp": "Looking up…",
