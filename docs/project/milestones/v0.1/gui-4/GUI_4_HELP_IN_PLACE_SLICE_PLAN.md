@@ -15,6 +15,7 @@
 | GUI.4b | [Term popups](#gui4b--term-popups) | Complete | 2026-11-22 |
 | GUI.4c1 | [Venue help](#gui4c1--venue-help) | Complete | 2026-11-24 |
 | GUI.4c2 | [Help content and Getting started](#gui4c2--help-content-and-getting-started) | Complete | 2026-11-25 |
+| GUI.4e | [One press fills the identity and the company details](#gui4e--one-press-fills-the-identity-and-the-company-details) | In progress | |
 | GUI.4d | [Company details in the ticker panel](#gui4d--company-details-in-the-ticker-panel) | Next | |
 
 ## Sub-slices
@@ -58,6 +59,14 @@
 - **Scope:** the re-vendor to engine `main` at `18240927a74785a6ce87589b9c67abd9024ea8b4`; the section's layout (D416); when it asks (D417); its wording and glossary terms (D418); tests and real-engine tests.
 - **Branch:** `feat/gui-4d-company-about`, from main; its own pull request, which closes IAD issue #67.
 - **Detail:** [GUI.4d decisions](#gui4d-company-details) in Appendix A of this plan, and the [GUI.4d spec](specs/gui-4d.md).
+
+### GUI.4e — One press fills the identity and the company details
+
+- **Problem:** In a panel with no stored identity, "Look up company details" fills only the company details, so the person must press a second button for the name, venue, kind and currency; and the note about current information sits below the details it seems to cover.
+- **Decision:** One press fills both when no identity is stored, as two independent requests (D419); the note moves under the section heading and is reworded (D420).
+- **Scope:** the section and panel body; the note's text and place; tests and real-engine tests.
+- **Branch:** `feat/gui-4e-one-press-lookup`, from main; its own pull request, which closes IAD issue #69.
+- **Detail:** [GUI.4e decisions](#gui4e-one-press-lookup) in Appendix A of this plan, and the [GUI.4e spec](specs/gui-4e.md).
 
 ### Application labels and help (settled)
 
@@ -303,5 +312,14 @@ Approved by the project owner on 2026-11-29 as the engine's decisions AB1 to AB1
 | # | Decision |
 | :--- | :--- |
 | D416 | **AB12 — Sidebar layout.** In the ticker details panel, under the existing lines, a section headed "About the company": - the description, shown in full when it fits in ten lines; only a longer one is cut at ten lines, with "Show more" and "Show less" (the buttons appear only when text is actually cut; amended by Peter: no fixed short cut for ordinary descriptions); - then labelled lines: Website (opens in the system browser, as other external links do), Country, Employees (written for the person's locale), Chief executive (name, title), Industry; - a closing line: "Checked (date) from (source)." The source name is looked up from the document's `provider_id` in the engine's list of provider names, exactly as the existing "Checked" line does; no source name is written into the desktop's strings, so another or an additional source needs no desktop change, and a note "Current details, not part of any analysis" linking to the glossary entry. The hover preview stays as it is: no company details there, so hovering asks for nothing. Recommended. Alternative: also show a short first sentence in the preview. Rejected: the preview is small and the first sentence of a description often reads badly alone. |
-| D417 | **AB13 — When the panel asks.** Opening the panel reads the stored details (`GET`). With none stored the section shows one button, "Look up company details"; with some stored it shows "Check again". A lookup runs only when the person presses it, like the existing "Look up" (D291), and its result replaces the shown details and the cached copy. A lookup that finds nothing says so in investor words ("No company details were found for (ticker)"); a failure uses the existing failure display with Try again. Nothing is fetched on a refresh. Recommended. Alternative: one combined button for the profile and the details. Rejected: the two have different freshness and results, and a combined button would hide which one failed. |
+| D417 | **AB13 — When the panel asks.** Opening the panel reads the stored details (`GET`). With none stored the section shows one button, "Look up company details"; with some stored it shows "Check again". A lookup runs only when the person presses it, like the existing "Look up" (D291), and its result replaces the shown details and the cached copy. A lookup that finds nothing says so in investor words ("No company details were found for (ticker)"); a failure uses the existing failure display with Try again. Nothing is fetched on a refresh. Recommended. Alternative: one combined button for the profile and the details. Rejected: the two have different freshness and results, and a combined button would hide which one failed. D419 amends this: with no identity stored, the same button also looks up the identity. |
 | D418 | **AB14 — Wording and glossary.** New investor-facing strings go through the existing i18n files and name no internal concept (no "engine", no "provider"; the source is named only through the engine's provider names, never written into a string; amended by Peter). The engine adds glossary entries for "About the company" (current, not evidence, where it comes from) and "Industry (as the data source describes it)"; "Employees" and "Chief executive" need no entry. The regenerated help bundle is re-vendored by the desktop unit. Recommended. |
+
+### GUI.4e: one press lookup
+
+Approved by the project owner on 2026-11-29 (option B and the reworded note). D419 amends D417 and D420 amends D416; the rejection of one combined button stays for the failure displays and Try again.
+
+| # | Decision |
+| :--- | :--- |
+| D419 | When no identity (instrument profile) is stored for the ticker, pressing "Look up company details" runs the existing identity lookup (the D291 request) and the company details lookup. They are independent requests: either may succeed or fail alone, each shows its own result or its own failure display with its own Try again, and neither waits for the other's failure. With an identity already stored, the button looks up company details only. "Check again" refreshes company details only and never touches a stored identity. The existing identity "Look up" button stays and behaves as before. Nothing is fetched except by a button press. |
+| D420 | The note moves directly under the "About the company" heading and before the description, so it covers only that section. The text becomes "This is current company information only, not used for any analysis." (key under `companyAbout.*`). It still links to the `company-about` term and names no source and no internal concept. |
