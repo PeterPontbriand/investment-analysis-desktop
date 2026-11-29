@@ -119,3 +119,4 @@ This is GUI.5a2 of the GUI.5 slice plan (spec in `docs/project/milestones/v0.1/g
 ## Change log
 
 - 2026-11-29: the six unit tests whose fake host is typed `Platform` are added to the allowed files, only to add the three required Platform members (D408, spec author). The D400 fallback route (`uv venv` with `uv pip install --require-hashes`) is accepted as the install route.
+- 2026-11-29: step 9's `pnpm test:engine` run against the managed engine is replaced by a run against the checkout engine at the vendored commit (32 passed, 0 skipped), plus the real managed install check (project owner and spec author). The tool requires a source checkout; a desktop issue records running it against a managed engine.
