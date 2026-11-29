@@ -110,3 +110,4 @@ Closes #54, #61, #62
 
 - 2026-11-28: the heading and one label read "result", not "number" (project owner, option 3): "No result for this run" and "Why there is no result". The engine's own wording is raised with IAN, and the merge waits for it.
 - 2026-11-28: the re-vendor target moved to `c8e44d38b0bd919715637c6d77b521937b797e8b`, with the project owner's approval on 2026-11-28 (D415 amended).
+- 2026-11-28: the unit's new real-engine test saves a run beside the fixture's, so the existing tests in `engine/ticker-details.spec.ts` pick their saved-run row by ticker, not the first row; found by the project owner's run on 2026-11-28.
