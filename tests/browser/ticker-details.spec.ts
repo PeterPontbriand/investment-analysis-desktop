@@ -159,6 +159,23 @@ for (const direction of directions) {
       await expect(trigger).toHaveAttribute('aria-describedby', id ?? '');
     });
 
+    test('asks for no company details, which only the details panel reads (D417)', async ({
+      page,
+    }) => {
+      const engine = await start(page, direction);
+      await openCore(page);
+      await tickerButton(page, 'ACME').hover();
+      await expect(popup(page)).toBeVisible();
+      await expect(popup(page)).not.toContainText(words.companyAbout.heading);
+      await focusByKeyboard(page, tickerButton(page, 'ZED'));
+      await expect(popup(page)).toBeVisible();
+      expect(
+        engine.requests.filter((r) =>
+          r.url.pathname.includes('/company-about'),
+        ),
+      ).toEqual([]);
+    });
+
     test('shows no venue for a profile the engine serves without one', async ({
       page,
     }) => {

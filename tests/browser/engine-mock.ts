@@ -1,4 +1,5 @@
 import { expect, type Page, type Route } from '@playwright/test';
+import { companyAboutReply } from '../fixtures/api/companyAbout.ts';
 import { failure, respond, type Reply } from '../fixtures/api/server.ts';
 
 export const engineOrigin = 'http://127.0.0.1:4999';
@@ -33,7 +34,8 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isLookup = (method: string, path: string) =>
-  method === 'POST' && /^\/v1\/instrument-profiles\/[^/]+\/lookup$/.test(path);
+  method === 'POST' &&
+  /^\/v1\/(instrument-profiles|company-about)\/[^/]+\/lookup$/.test(path);
 
 const hasOnly = (body: unknown, key: string, type: 'string' | 'array') =>
   isObject(body) &&
@@ -166,6 +168,7 @@ export async function mockEngine(
       problem !== null
         ? failure(400, 'invalid_parameter', problem)
         : ((await handler(url, { method, body })) ??
+          companyAboutReply(url.pathname, method) ??
           (method === 'GET' || isLookup(method, url.pathname)
             ? respond(url, method)
             : failure(404, 'endpoint_not_found', 'No such endpoint.')));
