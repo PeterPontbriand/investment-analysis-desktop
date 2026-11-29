@@ -186,7 +186,9 @@ test.describe('the details of a watchlist entry', () => {
 
     // Escape closes the panel after a click in the content behind it.
     await page.locator('tbody tr').first().locator('td').first().click();
-    await expect(panel(page).getByRole('heading')).not.toBeFocused();
+    await expect(
+      panel(page).getByRole('heading', { level: 2 }),
+    ).not.toBeFocused();
     await page.keyboard.press('Escape');
     await expect(panel(page)).toHaveCount(0);
     await expect(trigger).toBeFocused();
@@ -201,7 +203,7 @@ test.describe('the details of a watchlist entry', () => {
     const trigger = tickerButton(page, knownTicker);
     await focusByKeyboard(page, trigger);
     await page.keyboard.press('Enter');
-    await expect(panel(page).getByRole('heading')).toBeFocused();
+    await expect(panel(page).getByRole('heading', { level: 2 })).toBeFocused();
     await focusByKeyboard(
       page,
       panel(page).getByRole('button', { name: words.detailsPanel.close }),
