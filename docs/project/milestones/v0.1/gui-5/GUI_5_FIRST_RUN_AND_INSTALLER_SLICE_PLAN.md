@@ -10,8 +10,8 @@
 
 | Unit | Scope | Status | Completed |
 | :--- | :--- | :--- | :--- |
-| GUI.5a1 | [Re-vendor and the new engine content](#gui5a-managed-engine-installation-and-lifecycle) | Next | |
-| GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Planned | |
+| GUI.5a1 | [Re-vendor and the new engine content](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-28 |
+| GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Next | |
 | GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | Planned | |
 | GUI.5d | [Updates and data safety](#gui5d-updates-and-data-safety) | Planned | |
 | GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | Planned | |
@@ -31,7 +31,7 @@ The units run in the table's order, and keep their letters so that existing link
   - **Detail:** [Spec GUI.5a1](specs/gui-5a1.md).
 - **Part 5a2, the managed engine (D398 to D405, D407):** everything in the scope above.
   - **Branch:** `feat/gui-5a2-managed-engine`.
-  - **Detail:** No spec yet.
+  - **Detail:** [Spec GUI.5a2](specs/gui-5a2.md).
 
 ### GUI.5b: First-run and sample onboarding
 
@@ -240,6 +240,13 @@ Repair never touches the user's data (D350, D389).
 - the setup screen.
 
 A real managed install, followed by `pnpm test:engine` against that engine, is a local check that the implementer runs before handing over. It is not part of CI, like `test:engine` today (D308), because it needs the network and a built wheel. GUI.5e covers clean machines.
+
+### GUI.5a2 spec notes
+
+Recorded 2026-11-29 when the GUI.5a2 spec was written. They make D403 and D399 concrete and change neither.
+
+- **Staging by pointer (D403).** A Python environment cannot be moved after it is made, so each install goes into its own new folder, `installs/<id>/`, and never moves. The marker file names the live install and is written last, by renaming a temporary file over it. Folders of earlier installs are deleted after a successful install.
+- **The pin source (D399).** In GUI.5a2 the pin names a folder (`source_dir`) next to the checked-in pin that holds the wheel and the hashed dependency list, filled by the dev script. Downloading them from a release belongs to GUI.5c.
 
 ### GUI.5a1 addition
 
