@@ -229,6 +229,23 @@
     "nameAndTicker": "[ar-XB] {name} ({ticker})",
     "venueWithWording": "[ar-XB] {name} ({wording})"
   },
+  "companyAbout": {
+    "heading": "[ar-XB] About the company",
+    "website": "[ar-XB] Website",
+    "country": "[ar-XB] Country",
+    "employees": "[ar-XB] Employees",
+    "chiefExecutive": "[ar-XB] Chief executive",
+    "chiefExecutiveWithTitle": "[ar-XB] {name}, {title}",
+    "industry": "[ar-XB] Industry",
+    "checked": "[ar-XB] Checked {date} from {source}",
+    "currentNote": "[ar-XB] Current details, not part of any analysis",
+    "lookUp": "[ar-XB] Look up company details",
+    "checkAgain": "[ar-XB] Check again",
+    "lookingUp": "[ar-XB] Looking up…",
+    "noneFound": "[ar-XB] No company details were found for {ticker}",
+    "showMore": "[ar-XB] Show more",
+    "showLess": "[ar-XB] Show less"
+  },
   "previewSwitch": {
     "label": "[ar-XB] Show popups"
   },

@@ -7,6 +7,7 @@ import type {
   SetupStep,
 } from '../platform/index.ts';
 import { ApiError, createApiClient, type ApiClient } from './client.ts';
+import { createCompanyAbout, type CompanyAboutCache } from './companyAbout.ts';
 import { connectionMessage } from './engineState.ts';
 import { createInfoCache, type InfoCache } from './info.ts';
 import {
@@ -54,6 +55,8 @@ export type Engine = {
   follower: Follower;
   // The profile and run-identity caches behind ticker details (D294).
   identities: TickerIdentities;
+  // The stored company details of a ticker (D417).
+  companyAbout: CompanyAboutCache;
 };
 
 export const engineKey: InjectionKey<Engine> = Symbol('engine');
@@ -108,6 +111,7 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
   const client = () => connected;
   const info = createInfoCache(client);
   const identities = createTickerIdentities(client);
+  const companyAbout = createCompanyAbout(client);
   const follower = createFollower(
     client,
     (watchlistId) => lookUpWatchlistName(client, watchlistId),
@@ -156,6 +160,7 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     info,
     follower,
     identities,
+    companyAbout,
   };
 }
 
