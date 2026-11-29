@@ -33,7 +33,8 @@ The ticker details panel of a current ticker shows an "About the company" sectio
 - New `src/composables/useCompanyAbout.ts`; new `src/components/CompanyAboutSection.vue`, and a helper component only if the clamped description needs one (`ClampedText.vue`).
 - `src/components/TickerDetailsBody.vue` (render the section for a current-ticker source only).
 - `src/locales/en.json`, `tests/fixtures/locales/ar-XB.json`.
-- New `tests/fixtures/api/companyAbout.ts`; `tests/fixtures/api/data.ts`, `tests/fixtures/api/help.ts` (the two glossary terms and the mock routes' data only); `tests/browser/engine-mock.ts`; `tests/browser/ticker-details.spec.ts` (the preview-asks-nothing check only).
+- New `tests/fixtures/api/companyAbout.ts`; `tests/fixtures/api/data.ts`, `tests/fixtures/api/help.ts` (the two glossary terms and the mock routes' data only); `tests/browser/engine-mock.ts`; `tests/browser/ticker-details.spec.ts` (the preview-asks-nothing check, and the panel-heading locators).
+- `tests/browser/engine/ticker-details.spec.ts` (the panel-heading locator change only).
 - New `tests/browser/company-about.spec.ts`, `tests/browser/engine/company-about.spec.ts`, `tests/unit/company-about.test.ts`; `tests/browser/engine/real-engine.ts` (only where a helper is needed); `tests/unit/fixture-formats.test.ts`.
 - `src/i18n/format.ts` only if no existing function formats a whole count (`formatCount` exists and should be used).
 
@@ -95,4 +96,4 @@ This is GUI.4d (spec in `docs/project/milestones/v0.1/gui-4/specs/gui-4d.md`). I
 
 ## Change log
 
-None yet.
+- 2026-11-29: the two ticker-details browser specs are allowed for the panel-heading locator change (the new section adds a second heading); approved by the spec author (U1).
