@@ -17,3 +17,5 @@ gate-output.txt
 playwright-report/
 test-results/
 blob-report/
+src-tauri/binaries/
+src-tauri/engine-dev/

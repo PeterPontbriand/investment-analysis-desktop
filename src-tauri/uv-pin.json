@@ -1,0 +1,30 @@
+{
+  "version": "0.13.10",
+  "base_url": "https://github.com/astral-sh/uv/releases/download/0.13.10/",
+  "archives": {
+    "x86_64-pc-windows-msvc": {
+      "file": "uv-x86_64-pc-windows-msvc.zip",
+      "sha256": "297b3881fe1adfb922becc2c1613202abb41dc83ea5ff43d472aa087ca1f8683"
+    },
+    "aarch64-pc-windows-msvc": {
+      "file": "uv-aarch64-pc-windows-msvc.zip",
+      "sha256": "f223bcd3fa010174ffeeb885cc1d5334bb81388640c65baa5b8b42b47017337e"
+    },
+    "x86_64-apple-darwin": {
+      "file": "uv-x86_64-apple-darwin.tar.gz",
+      "sha256": "153e03197588204c04fc4c81cc4bafbfa4280222a385e4ee36a87aeec0ae63b4"
+    },
+    "aarch64-apple-darwin": {
+      "file": "uv-aarch64-apple-darwin.tar.gz",
+      "sha256": "e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "file": "uv-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
+    },
+    "aarch64-unknown-linux-gnu": {
+      "file": "uv-aarch64-unknown-linux-gnu.tar.gz",
+      "sha256": "14590f644805a6234ffe071154340669e38137f38e60aa9629690119704107d2"
+    }
+  }
+}
