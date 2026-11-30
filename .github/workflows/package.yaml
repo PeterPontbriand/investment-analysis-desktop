@@ -79,7 +79,12 @@ jobs:
             echo "signed=unsigned" >> "$GITHUB_OUTPUT"
             echo "::warning::This build is unsigned: its signing secrets are not set."
           fi
-      - name: Build the bundle
+      # Tauri signs whenever its Apple variables exist, even when empty, so the unsigned build must not set them.
+      - name: Build the bundle (unsigned)
+        if: steps.signing.outputs.signed == 'unsigned'
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
+      - name: Build the bundle (signed and notarized)
+        if: steps.signing.outputs.signed == 'signed'
         run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
