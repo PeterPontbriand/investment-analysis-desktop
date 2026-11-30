@@ -2,7 +2,7 @@
 
 - **Owning plan:** [GUI.5c in the GUI.5 slice plan](../GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#gui5c-platform-packaging-and-signing).
 - **Branch:** `feat/gui-5c-platform-packaging`, from `origin/main` at `36be564`.
-- **Decisions approved:** not yet. D421 to D443 in [Appendix D](../GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-d-2026-11-30-decisions-for-gui5c) are proposed; this branch was built on their recommended options while the project owner was away. D424, D425 and D434 to D436 need his approval.
+- **Decisions approved:** D424 and D425 on 2026-11-30, and D436 answered the same day (no Apple Developer account, budget USD 0). The other rows of D421 to D443 in [Appendix D](../GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-d-2026-11-30-decisions-for-gui5c) were built on their recommended options and await his approval; D435 (Windows signing) is his to arrange.
 - **Lane:** normal.
 
 ## Goal
@@ -16,7 +16,7 @@ D421 (#24), D422 (#65), D424 (pin format), D425 (HTTP client), D426 (the flow), 
 ## Out of scope
 
 - Publishing a release, the signed updater, update metadata (5e, 5d); the first-run screen and samples (5b).
-- Actually signing: no certificate or secret exists. The workflow's signing inputs and the document that names them are in scope; a Windows signing command is not (D435).
+- Actually signing: no certificate or secret exists, and macOS builds stay unsigned for now (D436). The workflow's signing inputs and the document that names them are in scope; a Windows signing command is not (D435).
 - Re-vendoring to the engine release's commit (D443).
 - A catalog for native menu text; a Linux `.deb` or Flatpak; a universal macOS binary.
 

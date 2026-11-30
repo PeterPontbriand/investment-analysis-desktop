@@ -21,7 +21,9 @@ Every bundle contains the pinned `uv` (checksum-verified by `pnpm uv:fetch`) and
 
 Nothing below exists yet. The build runs without it and produces unsigned bundles.
 
-### macOS: Apple Developer Program
+### macOS: Apple Developer Program (not planned)
+
+The project's budget is USD 0 for now (D436), so macOS builds are unsigned and not notarized. A user opens one by choosing Open Anyway in System Settings > Privacy & Security, as the [Mac test guide](MAC_TEST_GUIDE.md) shows. The rest of this section is what to do if that changes.
 
 1. Enroll in the Apple Developer Program (about USD 99 a year) with the Apple ID that will own the releases.
 2. In the developer account, create a Developer ID Application certificate, export it with its private key as a `.p12` file with a password, and encode it: `base64 -i certificate.p12 | pbcopy` on a Mac.
@@ -30,9 +32,9 @@ Nothing below exists yet. The build runs without it and produces unsigned bundle
 
 With these, the Package workflow signs the application and its bundled `uv`, enables the hardened runtime, and submits the disk image for notarization (Tauri does all of it from these variables). A first signed build is installed and opened on a Mac before anything calls it signed.
 
-### Windows: a code-signing route
+### Windows: a code-signing route (the project owner arranges it)
 
-Choose one; each needs the project owner's identity checks:
+The cheapest is SignPath Foundation. Choose one; each needs the project owner's identity checks:
 
 - SignPath Foundation: free for open-source projects, by application. Recommended first.
 - Azure Trusted Signing: about USD 10 a month, needs an Azure account and identity validation.

@@ -254,7 +254,7 @@ Recorded 2026-11-29 when the GUI.5a2 spec was written. They make D403 and D399 c
 
 ## Appendix D: 2026-11-30 decisions for GUI.5c
 
-Numbers continue after D420. **Status:** each row is *proposed* until the project owner approves the decision list; rows that need his approval by rule (a dependency, a stored format, a cost or a credential) say **PETER**. The branch is built on the recommended option of every row, so a changed answer is a change to the branch.
+Numbers continue after D420. **Status:** on 2026-11-30 the project owner approved D424 and D425 and answered D436 (see it); every other row is *proposed* until he approves the decision list; rows that need his approval by rule (a dependency, a stored format, a cost or a credential) say **PETER**. The branch is built on the recommended option of every row, so a changed answer is a change to the branch.
 
 ### Bundled issues
 
@@ -266,9 +266,9 @@ Numbers continue after D420. **Status:** each row is *proposed* until the projec
 
 ### The engine download
 
-**D424 — The pin names a release address. PETER (stored format).** `engine-pin.json` drops `source_dir` and gains `base_url` (an `https://` folder address ending in `/`). `wheel` and `requirements` keep `file` and `sha256`; the values are those recorded for engine v0.2.0a1. A file name must be a plain name (letters, digits, `.`, `_`, `-`, `+`), so a pin cannot point outside the release folder.
+**D424 — The pin names a release address (approved 2026-11-30).** `engine-pin.json` drops `source_dir` and gains `base_url` (an `https://` folder address ending in `/`). `wheel` and `requirements` keep `file` and `sha256`; the values are those recorded for engine v0.2.0a1. A file name must be a plain name (letters, digits, `.`, `_`, `-`, `+`), so a pin cannot point outside the release folder.
 
-**D425 — HTTP client. PETER (new dependency).** `ureq` `=3.5.2` with default features off and `rustls` on: a small blocking client with built-in certificate roots, HTTPS only, five redirects, a connect and a total timeout, and an 8 MB size cap per file. Alternatives: `reqwest` (large, needs an async runtime); or letting `uv` fetch the URL (no new crate, but the application could not check the file before uv uses it, which weakens D400).
+**D425 — HTTP client (approved 2026-11-30).** `ureq` `=3.5.2` with default features off and `rustls` on: a small blocking client with built-in certificate roots, HTTPS only, five redirects, a connect and a total timeout, and an 8 MB size cap per file. Alternatives: `reqwest` (large, needs an async runtime); or letting `uv` fetch the URL (no new crate, but the application could not check the file before uv uses it, which weakens D400).
 
 **D426 — The flow.** Download both files into the install's own folder, check each file's SHA-256 against the pin before anything else runs, then `uv venv`, `uv pip install --require-hashes -r requirements.txt` and `uv pip install --no-deps <wheel>`. A mismatch is a check failure and is never retried or relaxed. No download cache: a repair downloads again. A refused or oversized download is a "would not start" failure; a connection failure is the offline failure. No file or host name is shown to the user.
 
@@ -290,11 +290,11 @@ Numbers continue after D420. **Status:** each row is *proposed* until the projec
 
 ### Signing and notarization
 
-**D434 — Signing steps exist, run only when their secrets do. PETER (cost, credentials).** The workflow passes the Apple secrets to the build and names its artifacts `unsigned` when they are missing. Nothing claims signing until a signed build has been verified (plan rule).
+**D434 — Signing steps exist, run only when their secrets do.** The workflow passes the Apple secrets to the build and names its artifacts `unsigned` when they are missing. Nothing claims signing until a signed build has been verified (plan rule).
 
-**D435 — Windows certificate. PETER chooses and enrolls.** Options: SignPath Foundation (free for open-source projects; needs an application), Azure Trusted Signing (about USD 10 a month), or an EV/OV certificate (recurring cost, hardware or cloud key). Recommended: apply to SignPath Foundation first, Azure Trusted Signing second. Wiring a signing command into the NSIS build needs the choice, so it is not built in this unit.
+**D435 — Windows certificate. PETER arranges (answered 2026-11-30).** Options: SignPath Foundation (free for open-source projects; needs an application), Azure Trusted Signing (about USD 10 a month), or an EV/OV certificate (recurring cost, hardware or cloud key). Recommended: SignPath Foundation, the only one that costs nothing. The project owner arranges it; wiring a signing command into the NSIS build waits for that, so it is not built in this unit.
 
-**D436 — macOS signing. PETER enrolls.** Apple Developer Program (USD 99 a year) for a Developer ID certificate and notarization. The secrets are `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. Tauri signs the bundled `uv` with the application; a signed build is checked on a Mac before anything is claimed.
+**D436 — macOS signing: no Apple Developer account for now (answered 2026-11-30).** The project's budget for such things is USD 0 until the applications earn revenue, so macOS builds stay unsigned and not notarized; the Package workflow's signing path stays in place but unused. Consequence, in the Mac test guide and the release notes of 5e: a macOS user must approve the application once in System Settings (Privacy & Security > Open Anyway) before it opens. This is a known cost of the first preview, to be weighed again in 5e and GUI.6 (a free Apple account cannot notarize). Revisit if revenue allows. The secret names stay recorded in [RELEASE_SIGNING.md](../../../RELEASE_SIGNING.md).
 
 **D437 — Linux.** The AppImage is unsigned in this unit; checksums are published in GUI.5e.
 
@@ -310,4 +310,4 @@ Numbers continue after D420. **Status:** each row is *proposed* until the projec
 
 ### Still open
 
-**D442 — Waiting for Peter:** D424, D425, D434 to D436, the Windows MSIX check (D428), and the Mac run (D439). **D443 — Before a release:** re-vendor to the engine release's commit (`pnpm vendor-ian <commit>`) so that the vendored API description is the release's; not done here because the vendored description is the first change of a slice that needs a newer engine, and this one does not change what the application asks of the engine.
+**D442 — Waiting for Peter:** arranging Windows signing (D435), the Windows MSIX check (D428), and the Mac run (D439). **D443 — Before a release:** re-vendor to the engine release's commit (`pnpm vendor-ian <commit>`) so that the vendored API description is the release's; not done here because the vendored description is the first change of a slice that needs a newer engine, and this one does not change what the application asks of the engine.
