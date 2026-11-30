@@ -26,21 +26,25 @@ jobs:
             target: x86_64-pc-windows-msvc
             bundles: nsis
             bundle_folder: nsis
+            pattern: '*.exe'
           - name: macOS (Apple silicon)
             runner: macos-latest
             target: aarch64-apple-darwin
             bundles: dmg
             bundle_folder: dmg
+            pattern: '*.dmg'
           - name: macOS (Intel)
             runner: macos-latest
             target: x86_64-apple-darwin
             bundles: dmg
             bundle_folder: dmg
+            pattern: '*.dmg'
           - name: Linux
             runner: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             bundles: appimage
             bundle_folder: appimage
+            pattern: '*.AppImage'
     env:
       APPIMAGE_EXTRACT_AND_RUN: '1'
     steps:
@@ -98,10 +102,13 @@ jobs:
         run: |
           cd src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}
           ls -l
-          sha256sum * > SHA256SUMS.txt 2>/dev/null || shasum -a 256 * > SHA256SUMS.txt
+          # Only the installer files: a bundle folder can also hold build folders.
+          sha256sum ${{ matrix.pattern }} > SHA256SUMS.txt 2>/dev/null || shasum -a 256 ${{ matrix.pattern }} > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.signing.outputs.signed }}-${{ matrix.target }}
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}/*
+          path: |
+            src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}/${{ matrix.pattern }}
+            src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}/SHA256SUMS.txt
           if-no-files-found: error
