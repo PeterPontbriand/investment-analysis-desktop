@@ -1,13 +1,13 @@
 //! The engine pin: which engine the application installs, and the checksums of what it installs it from.
 //!
 //! `engine-pin.json` is checked in and compiled into the application. It names the engine version, the Python
-//! version, a folder (relative to `src-tauri/`) that holds the wheel and the hashed dependency list, and the SHA-256
-//! of both files. A file is checked against its checksum before it is used, never after.
+//! version, the release address the wheel and the hashed dependency list are downloaded from, and the SHA-256 of
+//! both files. A file is checked against its checksum before it is used, never after.
 
 use std::collections::HashMap;
 use std::fs;
 use std::io::{self, Read};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use sha2::{Digest, Sha256};
 
@@ -25,7 +25,8 @@ pub struct PinFile {
 pub struct Pin {
     pub engine_version: String,
     pub python: String,
-    pub source_dir: String,
+    /// The release folder both files are downloaded from: an `https://` address that ends in `/`.
+    pub base_url: String,
     pub wheel: PinFile,
     pub requirements: PinFile,
 }
@@ -37,6 +38,8 @@ pub enum PinError {
     Missing(&'static str),
     /// A checksum is not 64 lowercase hexadecimal digits.
     BadChecksum(&'static str),
+    /// The release address is not an `https://` address ending in `/`, or a file name is not a plain file name.
+    BadAddress(&'static str),
 }
 
 fn is_checksum(text: &str) -> bool {
@@ -71,27 +74,44 @@ fn pin_file(fields: &HashMap<String, JsonValue>, key: &'static str) -> Result<Pi
     })
 }
 
+fn is_plain_file_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-' | b'+'))
+        && !name.starts_with('.')
+}
+
 pub fn parse_pin(document: &str) -> Result<Pin, PinError> {
     let Some(JsonValue::Object(fields)) = parse_json(document) else {
         return Err(PinError::NotJson);
     };
+    let engine_version = text(&fields, "engine_version")?;
+    let python = text(&fields, "python")?;
+    let base_url = text(&fields, "base_url")?;
+    if !base_url.starts_with("https://") || !base_url.ends_with('/') || base_url.contains(' ') {
+        return Err(PinError::BadAddress("base_url"));
+    }
+    let wheel = pin_file(&fields, "wheel")?;
+    if !is_plain_file_name(&wheel.file) {
+        return Err(PinError::BadAddress("wheel"));
+    }
+    let requirements = pin_file(&fields, "requirements")?;
+    if !is_plain_file_name(&requirements.file) {
+        return Err(PinError::BadAddress("requirements"));
+    }
     Ok(Pin {
-        engine_version: text(&fields, "engine_version")?.to_string(),
-        python: text(&fields, "python")?.to_string(),
-        source_dir: text(&fields, "source_dir")?.to_string(),
-        wheel: pin_file(&fields, "wheel")?,
-        requirements: pin_file(&fields, "requirements")?,
+        engine_version: engine_version.to_string(),
+        python: python.to_string(),
+        base_url: base_url.to_string(),
+        wheel,
+        requirements,
     })
 }
 
 /// The pin compiled into this build.
 pub fn embedded() -> Result<Pin, PinError> {
     parse_pin(EMBEDDED_PIN)
-}
-
-/// The folder that holds the pin's two files. In 5a2 it sits beside the checked-in pin, in `src-tauri/`.
-pub fn source_folder(pin: &Pin) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join(&pin.source_dir)
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -122,7 +142,7 @@ mod tests {
     use super::*;
 
     const GOOD: &str = r#"{
-        "engine_version": "0.1.0", "python": "3.12", "source_dir": "engine-dev",
+        "engine_version": "0.1.0", "python": "3.12", "base_url": "https://example.test/releases/v0.1.0/",
         "wheel": {"file": "e.whl", "sha256": "e979d7a4238c72a9eb9866a6ff9b99342fc883109742381dad3ed45ef9e1f09b"},
         "requirements": {"file": "requirements.txt", "sha256": "4d0e5cfa9d6ce7205f815ca31f5f00f116f364ccb64c42bd835bc6549222c7f0"},
         "note": "ignored"
@@ -134,7 +154,7 @@ mod tests {
 
         assert_eq!(pin.engine_version, "0.1.0");
         assert_eq!(pin.python, "3.12");
-        assert_eq!(pin.source_dir, "engine-dev");
+        assert_eq!(pin.base_url, "https://example.test/releases/v0.1.0/");
         assert_eq!(pin.wheel.file, "e.whl");
         assert_eq!(pin.requirements.file, "requirements.txt");
     }
@@ -163,6 +183,24 @@ mod tests {
 
         assert_eq!(parse_pin(&short), Err(PinError::BadChecksum("wheel")));
         assert_eq!(parse_pin(&upper), Err(PinError::BadChecksum("wheel")));
+    }
+
+    #[test]
+    fn a_release_address_must_be_https_and_end_in_a_slash() {
+        let plain = GOOD.replace("https://example.test", "http://example.test");
+        let no_slash = GOOD.replace("v0.1.0/\"", "v0.1.0\"");
+
+        assert_eq!(parse_pin(&plain), Err(PinError::BadAddress("base_url")));
+        assert_eq!(parse_pin(&no_slash), Err(PinError::BadAddress("base_url")));
+    }
+
+    #[test]
+    fn a_file_name_cannot_leave_the_release_folder() {
+        let up = GOOD.replace("\"e.whl\"", "\"../e.whl\"");
+        let query = GOOD.replace("\"requirements.txt\"", "\"requirements.txt?x=1\"");
+
+        assert_eq!(parse_pin(&up), Err(PinError::BadAddress("wheel")));
+        assert_eq!(parse_pin(&query), Err(PinError::BadAddress("requirements")));
     }
 
     #[test]

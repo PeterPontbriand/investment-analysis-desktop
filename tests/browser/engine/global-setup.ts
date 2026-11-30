@@ -5,7 +5,10 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { EngineProblem, locateEngine } from '../../../tools/engine/engine.ts';
 import { fileSystem, run } from '../../../tools/engine/process.ts';
-import { readVendoredCommit } from '../../../tools/engine/source.ts';
+import {
+  readPinnedEngineVersion,
+  readVendoredCommit,
+} from '../../../tools/engine/source.ts';
 
 const root = resolve(import.meta.dirname, '..', '..', '..');
 
@@ -17,12 +20,16 @@ export default async function globalSetup(): Promise<void> {
   );
   let found;
   try {
-    found = await locateEngine({
-      run,
-      fs: fileSystem,
-      env: process.env,
-      platform: process.platform,
-    });
+    found = await locateEngine(
+      {
+        run,
+        fs: fileSystem,
+        env: process.env,
+        platform: process.platform,
+      },
+      undefined,
+      true,
+    );
   } catch (error) {
     if (error instanceof EngineProblem)
       throw new Error(`The real-engine tests cannot start: ${error.message}`, {
@@ -30,7 +37,17 @@ export default async function globalSetup(): Promise<void> {
       });
     throw error;
   }
-  if (found.about.commit !== wanted)
+  if (found.about.commit === '') {
+    // An engine installed as a package, such as the one the application manages, has no commit to compare: it must
+    // be the exact release the application pins.
+    const pinned = readPinnedEngineVersion(
+      readFileSync(join(root, 'src-tauri', 'engine-pin.json'), 'utf8'),
+    );
+    if (found.about.engineVersion !== pinned)
+      throw new Error(
+        `The real-engine tests need the pinned engine release ${pinned}, but \`ian\` runs engine ${found.about.engineVersion}.`,
+      );
+  } else if (found.about.commit !== wanted)
     throw new Error(
       `The real-engine tests need the engine at the vendored commit ${wanted}, but \`ian\` runs the engine at ${found.about.commit}. Switch your engine checkout to the vendored commit yourself; these tests never switch it.`,
     );

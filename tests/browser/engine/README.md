@@ -8,6 +8,7 @@ They are not part of `pnpm gate` or CI, because they need the network and the en
 
 - The `ian` command, installed from a source checkout of the engine repository, as the engine's installation guide describes. It is found the way `pnpm sandbox` finds it: `IAD_IAN_PATH`, then `PATH`, then `uv tool dir --bin`.
 - The engine checkout at the commit named in `vendor/ian/SOURCE.md`. The tests check this first and stop with a message if it is not. They never switch your checkout: switch it yourself, or let `pnpm sandbox` do it.
+- Or, instead of a checkout, an engine installed as a package, such as the one the application manages (point `IAD_IAN_PATH` at its `ian`). It has no commit, so the tests require that it reports exactly the engine version in `src-tauri/engine-pin.json`.
 - Network access to the data providers. When a provider cannot be reached, the tests that need one are skipped with the reason, not failed.
 - Playwright's Chromium and WebKit browsers, which `pnpm gate` installs.
 

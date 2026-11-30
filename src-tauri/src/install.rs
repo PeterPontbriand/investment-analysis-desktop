@@ -235,13 +235,27 @@ pub fn internet_reachable() -> bool {
         .unwrap_or(false)
 }
 
+/// Why a download did not happen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FetchError {
+    /// The connection failed or dropped: no answer, or a transfer cut short.
+    Transport,
+    /// The server answered, but not with the file (an error status, or a file larger than allowed).
+    Rejected,
+}
+
+/// Downloads one file. The real one is in `download.rs`; the tests use a fake, so nothing goes over the network.
+pub trait Fetcher {
+    fn fetch(&self, url: &str, destination: &Path) -> Result<(), FetchError>;
+}
+
 /// What an install needs.
 pub struct Install<'a> {
     pub uv: &'a Path,
     pub engine_dir: &'a Path,
     pub pin: &'a Pin,
-    /// The folder that holds the wheel and the dependency list.
-    pub source_dir: &'a Path,
+    /// Downloads the wheel and the dependency list from the pin's release address.
+    pub fetcher: &'a dyn Fetcher,
     pub runner: &'a dyn Runner,
     /// Whether the internet can be reached.
     pub online: &'a dyn Fn() -> bool,
@@ -257,6 +271,13 @@ fn uv_environment(engine_dir: &Path) -> Vec<(&'static str, OsString)> {
             engine_dir.join("python").into_os_string(),
         ),
         ("UV_CACHE_DIR", engine_dir.join("cache").into_os_string()),
+        // Python's own command links go inside the engine folder too, and are not made at all: a virtualised
+        // app-data folder (an MSIX package) refused uv's link there, and the engine needs no such link.
+        (
+            "UV_PYTHON_BIN_DIR",
+            engine_dir.join("python-bin").into_os_string(),
+        ),
+        ("UV_PYTHON_INSTALL_BIN", OsString::from("0")),
         ("UV_PYTHON_PREFERENCE", OsString::from("only-managed")),
     ]
 }
@@ -301,7 +322,6 @@ pub fn install(request: &Install<'_>, progress: &dyn Fn(Step)) -> Result<Marker,
     let Install {
         engine_dir,
         pin,
-        source_dir,
         online,
         ..
     } = request;
@@ -311,18 +331,12 @@ pub fn install(request: &Install<'_>, progress: &dyn Fn(Step)) -> Result<Marker,
         eprintln!("engine install: the internet cannot be reached");
         return Err(FailureCase::Offline);
     }
-    let wheel = source_dir.join(&pin.wheel.file);
-    let requirements = source_dir.join(&pin.requirements.file);
-    if !file_matches(&wheel, &pin.wheel.sha256)
-        || !file_matches(&requirements, &pin.requirements.sha256)
-    {
-        eprintln!("engine install: a pinned file is missing or does not match its checksum");
-        return Err(FailureCase::CheckFailed);
-    }
 
     let id = next_install_id(engine_dir, pin);
     let install_dir = installs_dir(engine_dir).join(&id);
-    let result = build(request, &install_dir, &wheel, &requirements, progress);
+    let result = download(request, &install_dir).and_then(|(wheel, requirements)| {
+        build(request, &install_dir, &wheel, &requirements, progress)
+    });
     match result {
         Ok(()) => {
             let marker = Marker::for_pin(&id, pin);
@@ -339,6 +353,40 @@ pub fn install(request: &Install<'_>, progress: &dyn Fn(Step)) -> Result<Marker,
             Err(case)
         }
     }
+}
+
+/// Downloads the pinned wheel and dependency list into the install's own folder and checks both against the pin's
+/// checksums. Nothing is handed to `uv` before both checks pass, and a mismatch is never retried or relaxed.
+fn download(request: &Install<'_>, install_dir: &Path) -> Result<(PathBuf, PathBuf), FailureCase> {
+    let pin = request.pin;
+    let folder = install_dir.join("download");
+    fs::create_dir_all(&folder).map_err(|error| {
+        eprintln!("engine install: the download folder could not be made: {error}");
+        FailureCase::WouldNotStart
+    })?;
+    let mut paths = Vec::new();
+    for file in [&pin.wheel, &pin.requirements] {
+        let url = format!("{}{}", pin.base_url, file.file);
+        let path = folder.join(&file.file);
+        request.fetcher.fetch(&url, &path).map_err(|error| {
+            eprintln!(
+                "engine install: {} could not be downloaded: {error:?}",
+                file.file
+            );
+            match error {
+                FetchError::Transport => FailureCase::Offline,
+                FetchError::Rejected => FailureCase::WouldNotStart,
+            }
+        })?;
+        if !file_matches(&path, &file.sha256) {
+            eprintln!("engine install: {} does not match its checksum", file.file);
+            return Err(FailureCase::CheckFailed);
+        }
+        paths.push(path);
+    }
+    let requirements = paths.pop().unwrap_or_default();
+    let wheel = paths.pop().unwrap_or_default();
+    Ok((wheel, requirements))
 }
 
 /// Runs `uv` and reads its result. A failure is classified here and never shown as `uv`'s own text.
@@ -437,7 +485,7 @@ fn remove_other_installs(engine_dir: &Path, keep: &str) {
 mod tests {
     use super::*;
     use crate::pin::{PinFile, sha256_of};
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
 
     /// A `uv` and an `ian` that do their work on the file system only: nothing is downloaded or started.
     struct Fake {
@@ -519,10 +567,29 @@ mod tests {
         }
     }
 
+    /// Serves the files of a folder as if they were downloaded from the pin's address.
+    struct FolderFetcher {
+        server: PathBuf,
+        fail: Cell<Option<FetchError>>,
+        urls: RefCell<Vec<String>>,
+    }
+
+    impl Fetcher for FolderFetcher {
+        fn fetch(&self, url: &str, destination: &Path) -> Result<(), FetchError> {
+            self.urls.borrow_mut().push(url.to_string());
+            if let Some(error) = self.fail.get() {
+                return Err(error);
+            }
+            let name = url.rsplit('/').next().unwrap();
+            fs::copy(self.server.join(name), destination).unwrap();
+            Ok(())
+        }
+    }
+
     struct Scene {
         root: PathBuf,
         engine_dir: PathBuf,
-        source_dir: PathBuf,
+        fetcher: FolderFetcher,
         pin: Pin,
         uv: PathBuf,
     }
@@ -545,7 +612,7 @@ mod tests {
         let pin = Pin {
             engine_version: "1.2.3".into(),
             python: "3.12".into(),
-            source_dir: "source".into(),
+            base_url: "https://example.test/releases/v1.2.3/".into(),
             wheel: PinFile {
                 file: "e.whl".into(),
                 sha256: sum("e.whl"),
@@ -559,7 +626,11 @@ mod tests {
             uv: root.join("uv-fake"),
             root,
             engine_dir,
-            source_dir,
+            fetcher: FolderFetcher {
+                server: source_dir,
+                fail: Cell::new(None),
+                urls: RefCell::new(Vec::new()),
+            },
             pin,
         }
     }
@@ -571,7 +642,7 @@ mod tests {
                 uv: &scene.uv,
                 engine_dir: &scene.engine_dir,
                 pin: &scene.pin,
-                source_dir: &scene.source_dir,
+                fetcher: &scene.fetcher,
                 runner: fake,
                 online: &|| online,
             },
@@ -636,6 +707,7 @@ mod tests {
             "UV_TOOL_BIN_DIR",
             "UV_PYTHON_INSTALL_DIR",
             "UV_CACHE_DIR",
+            "UV_PYTHON_BIN_DIR",
         ] {
             assert!(value(key).unwrap().starts_with(&scene.engine_dir), "{key}");
         }
@@ -728,7 +800,7 @@ mod tests {
                 uv: &scene.uv,
                 engine_dir: &scene.engine_dir,
                 pin: &scene.pin,
-                source_dir: &scene.source_dir,
+                fetcher: &scene.fetcher,
                 runner: &fake,
                 // Reachable for the first probe, gone for the second.
                 online: &|| {
@@ -759,7 +831,7 @@ mod tests {
     #[test]
     fn a_pinned_file_that_does_not_match_its_checksum_is_a_check_failure() {
         let scene = scene("bad-checksum");
-        fs::write(scene.source_dir.join("e.whl"), "tampered").unwrap();
+        fs::write(scene.fetcher.server.join("e.whl"), "tampered").unwrap();
         let fake = Fake::new(&scene.engine_dir);
 
         assert_eq!(
@@ -769,6 +841,42 @@ mod tests {
 
         assert!(fake.calls().is_empty());
         assert_eq!(read_marker(&scene.engine_dir), None);
+        fs::remove_dir_all(&scene.root).unwrap();
+    }
+
+    #[test]
+    fn both_files_are_downloaded_from_the_pinned_address_before_uv_runs() {
+        let scene = scene("download-urls");
+        let fake = Fake::new(&scene.engine_dir);
+
+        assert!(run_install(&scene, &fake, true).is_ok());
+
+        assert_eq!(
+            *scene.fetcher.urls.borrow(),
+            vec![
+                "https://example.test/releases/v1.2.3/e.whl".to_string(),
+                "https://example.test/releases/v1.2.3/requirements.txt".to_string()
+            ]
+        );
+        fs::remove_dir_all(&scene.root).unwrap();
+    }
+
+    #[test]
+    fn a_download_that_cannot_connect_is_offline_and_a_refused_one_is_not() {
+        let scene = scene("download-failures");
+        let fake = Fake::new(&scene.engine_dir);
+
+        scene.fetcher.fail.set(Some(FetchError::Transport));
+        assert_eq!(run_install(&scene, &fake, true), Err(FailureCase::Offline));
+        scene.fetcher.fail.set(Some(FetchError::Rejected));
+        assert_eq!(
+            run_install(&scene, &fake, true),
+            Err(FailureCase::WouldNotStart)
+        );
+
+        assert!(fake.calls().is_empty());
+        assert_eq!(read_marker(&scene.engine_dir), None);
+        assert!(!installs_dir(&scene.engine_dir).join("1.2.3-1").exists());
         fs::remove_dir_all(&scene.root).unwrap();
     }
 

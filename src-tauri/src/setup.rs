@@ -11,6 +11,7 @@ use std::thread;
 
 use tauri::Manager;
 
+use crate::download::HttpFetcher;
 use crate::engine::{
     self, Choice, Connection, EXECUTABLE_VARIABLE, Engine, ExecutableSource, choose_executable,
     json_string,
@@ -148,13 +149,12 @@ fn launch_pass(engine: &Engine, setup: &Setup, context: &Context, repair: bool) 
             .is_some_and(|marker| marker.matches(&pin))
             && install::managed_executable(&context.engine_dir).is_some();
         if !current {
-            let source = pin::source_folder(&pin);
             let result = install::install(
                 &Install {
                     uv: &context.uv,
                     engine_dir: &context.engine_dir,
                     pin: &pin,
-                    source_dir: &source,
+                    fetcher: &HttpFetcher,
                     runner: &SystemRunner,
                     online: &install::internet_reachable,
                 },

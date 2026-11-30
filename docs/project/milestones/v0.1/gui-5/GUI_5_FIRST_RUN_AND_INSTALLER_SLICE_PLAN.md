@@ -11,8 +11,8 @@
 | Unit | Scope | Status | Completed |
 | :--- | :--- | :--- | :--- |
 | GUI.5a1 | [Re-vendor and the new engine content](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-28 |
-| GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Next | |
-| GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | Planned | |
+| GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-29 |
+| GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | In progress | |
 | GUI.5d | [Updates and data safety](#gui5d-updates-and-data-safety) | Planned | |
 | GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | Planned | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
@@ -47,7 +47,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Decision:** Start with a signed Windows NSIS `.exe`, a signed and notarized macOS `.dmg`, and an AppImage candidate for Linux; consider `.deb` and Flatpak as later alternatives.
 - **Scope:** Validate packaging and architecture compatibility for Windows, macOS and Linux; establish signing and notarization requirements; and make recurring costs, certificates, credentials and operational responsibilities explicit. Do not claim signing or notarization until the release process has been established and verified. Builds made for a release pin an engine pre-release (D385). IAD #24 (macOS quit) is part of this unit, checked during its Mac time (D406).
 - **Branch:** `feat/gui-5c-platform-packaging`.
-- **Detail:** No lower-level slice plan exists yet.
+- **Detail:** The decisions are D421 to D443 in [Appendix D](#appendix-d-2026-11-30-decisions-for-gui5c); the [spec](specs/gui-5c.md) is the handoff. [Packaging and signing](../../../RELEASE_SIGNING.md) says what the project owner provides, and the [Mac test guide](../../../MAC_TEST_GUIDE.md) is for a tester with a Mac.
 
 ### GUI.5d: Updates and data safety
 
@@ -251,3 +251,63 @@ Recorded 2026-11-29 when the GUI.5a2 spec was written. They make D403 and D399 c
 ### GUI.5a1 addition
 
 **D415 — Re-vendor commit.** GUI.5a1 re-vendors to IAN `main` at `c8e44d38b0bd919715637c6d77b521937b797e8b`, not `5372723` (D397). Two engine changes merged after `5372723` that the desktop needs: the reworded glossary of IAD #62 (engine #326) and the "result, not number" wording (engine #329, issue 328). Compared with `9d44f35`, only two description strings of the OpenAPI document differ.
+
+## Appendix D: 2026-11-30 decisions for GUI.5c
+
+Numbers continue after D420. **Status:** each row is *proposed* until the project owner approves the decision list; rows that need his approval by rule (a dependency, a stored format, a cost or a credential) say **PETER**. The branch is built on the recommended option of every row, so a changed answer is a change to the branch.
+
+### Bundled issues
+
+**D421 — Issue #24 (macOS quit) is in this unit (D406).** A custom Quit item replaces Tauri's built-in one on macOS only and closes the main window, which raises the question the close button raises. The menu is built from Tauri's predefined items, so the system words them, except Quit, whose label is English only; a menu catalog is a later change. The code is built on every platform (so CI on Linux checks that it compiles) but installed on macOS only. No `test` Cargo feature is added (the earlier idea of a mock-application test is dropped), so there is no dependency to approve; its behavior is checked on a real Mac with the [Mac test guide](../../../MAC_TEST_GUIDE.md), which also covers Dock Quit, logging out, and the F1 check recorded in #24.
+
+**D422 — Issue #65 is in this unit.** The real-engine suite accepts an engine installed as a package, provided it reports exactly the engine version in `src-tauri/engine-pin.json`; for a source checkout the vendored-commit check is unchanged. `ian about` for a package engine has no commit, so a package cannot be compared with the vendored commit; the pin's exact version is the check. Re-vendoring to the release's commit before a release stays a separate step (see D443).
+
+**D423 — Not bundled.** #59, #45, #36, #34, #25, #4 and the flaky-test issues are unrelated to packaging or wait on engine work.
+
+### The engine download
+
+**D424 — The pin names a release address. PETER (stored format).** `engine-pin.json` drops `source_dir` and gains `base_url` (an `https://` folder address ending in `/`). `wheel` and `requirements` keep `file` and `sha256`; the values are those recorded for engine v0.2.0a1. A file name must be a plain name (letters, digits, `.`, `_`, `-`, `+`), so a pin cannot point outside the release folder.
+
+**D425 — HTTP client. PETER (new dependency).** `ureq` `=3.5.2` with default features off and `rustls` on: a small blocking client with built-in certificate roots, HTTPS only, five redirects, a connect and a total timeout, and an 8 MB size cap per file. Alternatives: `reqwest` (large, needs an async runtime); or letting `uv` fetch the URL (no new crate, but the application could not check the file before uv uses it, which weakens D400).
+
+**D426 — The flow.** Download both files into the install's own folder, check each file's SHA-256 against the pin before anything else runs, then `uv venv`, `uv pip install --require-hashes -r requirements.txt` and `uv pip install --no-deps <wheel>`. A mismatch is a check failure and is never retried or relaxed. No download cache: a repair downloads again. A refused or oversized download is a "would not start" failure; a connection failure is the offline failure. No file or host name is shown to the user.
+
+**D427 — Local engines.** The dev script `pnpm engine:pin`, its test and the git-ignored `engine-dev/` folder are removed. A developer who wants a local engine uses `IAD_IAN_PATH`, which already comes first (D402).
+
+**D428 — Virtualised app data.** The 5a2 install failed inside the Claude desktop app's MSIX-virtualised app-data folder because uv could not create its Python link. uv now gets `UV_PYTHON_BIN_DIR` inside the engine folder and `UV_PYTHON_INSTALL_BIN=0`, so it makes no link. Verified with the bundled uv 0.13.10 on Linux (hashed install of the real release works and no link is made); **not verified on Windows**: Peter runs the check in the [release signing and packaging notes](../../../RELEASE_SIGNING.md#virtualised-app-data-check). If it still fails there, escalate rather than loosen a check.
+
+### Packaging
+
+**D429 — Formats.** As the plan says: Windows NSIS `.exe` (per-user install, no administrator), macOS `.dmg`, Linux AppImage. `.deb` and Flatpak stay later.
+
+**D430 — macOS architectures.** Two builds, Apple silicon and Intel, each with the matching bundled `uv`; no universal binary. Minimum macOS 13.5 (what Node 26 needs).
+
+**D431 — Package workflow.** `.github/workflows/package.yaml` is started by hand only and builds the bundles on `windows-latest`, `macos-latest` (twice) and `ubuntu-latest`, keeping them and a `SHA256SUMS.txt` as workflow artifacts named `unsigned-<target>` or `signed-<target>`. It never runs on a pull request. Publishing a release is GUI.5e.
+
+**D432 — The AGENTS.md rule "do not run a full release build or bundle before GUI.5" is replaced** by: bundles are built only by the manual Package workflow (and by hand when a spec asks); the slice gate never builds one.
+
+**D433 — Version.** The bundle version stays 0.1.0 until the release number is set in GUI.5e.
+
+### Signing and notarization
+
+**D434 — Signing steps exist, run only when their secrets do. PETER (cost, credentials).** The workflow passes the Apple secrets to the build and names its artifacts `unsigned` when they are missing. Nothing claims signing until a signed build has been verified (plan rule).
+
+**D435 — Windows certificate. PETER chooses and enrolls.** Options: SignPath Foundation (free for open-source projects; needs an application), Azure Trusted Signing (about USD 10 a month), or an EV/OV certificate (recurring cost, hardware or cloud key). Recommended: apply to SignPath Foundation first, Azure Trusted Signing second. Wiring a signing command into the NSIS build needs the choice, so it is not built in this unit.
+
+**D436 — macOS signing. PETER enrolls.** Apple Developer Program (USD 99 a year) for a Developer ID certificate and notarization. The secrets are `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. Tauri signs the bundled `uv` with the application; a signed build is checked on a Mac before anything is claimed.
+
+**D437 — Linux.** The AppImage is unsigned in this unit; checksums are published in GUI.5e.
+
+**D438 — What Peter provides** is written down in [RELEASE_SIGNING.md](../../../RELEASE_SIGNING.md).
+
+### Testing
+
+**D439 — Mac testing by a person who is not on the project.** A complete step-by-step guide, [MAC_TEST_GUIDE.md](../../../MAC_TEST_GUIDE.md), written for someone who has never seen the project, using the CI artifact of D431: opening an unsigned app, first-run engine install, Cmd+Q, Quit from the menu and the Dock, F1, and what to send back.
+
+**D440 — Checks that need no hardware.** Pin parsing, the download flow with a fake downloader (addresses, checksum mismatch, offline and refused downloads, nothing installed on failure), the size and HTTPS rules of the real downloader, and the package-engine rule of D422 are unit tests. One test that downloads the real pinned dependency list is marked ignored and run by hand (`cargo test -- --ignored`).
+
+**D441 — Done here, not in CI.** The real pinned flow (download, checksums, hashed install, `ian about` reports 0.2.0a1) was run with the bundled uv 0.13.10 on Linux, and `pnpm test:engine` was run against that package engine (D422).
+
+### Still open
+
+**D442 — Waiting for Peter:** D424, D425, D434 to D436, the Windows MSIX check (D428), and the Mac run (D439). **D443 — Before a release:** re-vendor to the engine release's commit (`pnpm vendor-ian <commit>`) so that the vendored API description is the release's; not done here because the vendored description is the first change of a slice that needs a newer engine, and this one does not change what the application asks of the engine.

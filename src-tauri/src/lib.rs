@@ -1,5 +1,7 @@
+mod download;
 mod engine;
 mod install;
+mod menu;
 mod pin;
 mod setup;
 
@@ -42,6 +44,7 @@ pub fn run() {
             setup::engine_repair
         ])
         .setup(|app| {
+            menu::install(app);
             let handle = app.handle().clone();
             thread::spawn(move || {
                 let origin = main_window_origin(&handle);
