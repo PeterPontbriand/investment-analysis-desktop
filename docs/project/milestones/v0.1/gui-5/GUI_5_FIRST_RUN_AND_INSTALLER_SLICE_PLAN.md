@@ -274,7 +274,7 @@ Numbers continue after D420. **Status:** approved by the project owner on 2026-1
 
 **D427 — Local engines.** The dev script `pnpm engine:pin`, its test and the git-ignored `engine-dev/` folder are removed. A developer who wants a local engine uses `IAD_IAN_PATH`, which already comes first (D402).
 
-**D428 — Virtualised app data.** The 5a2 install failed inside the Claude desktop app's MSIX-virtualised app-data folder because uv could not create its Python link. uv now gets `UV_PYTHON_BIN_DIR` inside the engine folder and `UV_PYTHON_INSTALL_BIN=0`, so it makes no link. Verified with the bundled uv 0.13.10 on Linux (hashed install of the real release works and no link is made); **not verified on Windows**: Peter runs the check in the [release signing and packaging notes](../../../RELEASE_SIGNING.md#virtualised-app-data-check). If it still fails there, escalate rather than loosen a check.
+**D428 — Virtualised app data.** The 5a2 install failed inside the Claude desktop app's MSIX-virtualised app-data folder because uv could not create its Python link. uv now gets `UV_PYTHON_BIN_DIR` inside the engine folder and `UV_PYTHON_INSTALL_BIN=0`, so it makes no link. Verified with the bundled uv 0.13.10 on Linux (hashed install of the real release works and no link is made); and on Windows by the project owner on 2026-11-30 (the managed engine installed and started inside the Claude desktop app, then stopped at the engine's `database_upgrade_required`, which is GUI.5d's to handle); the check is described in the [release signing and packaging notes](../../../RELEASE_SIGNING.md#virtualised-app-data-check). If it still fails there, escalate rather than loosen a check.
 
 ### Packaging
 

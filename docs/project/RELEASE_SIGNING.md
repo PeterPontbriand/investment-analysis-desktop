@@ -48,8 +48,8 @@ The AppImage is unsigned. Its checksum file is the only integrity record until t
 
 ## Virtualised app-data check
 
-The Claude desktop app is packaged as an MSIX on Windows, which redirects writes to a program's app-data folder. The first managed-engine install failed there because `uv` could not create its Python link. The application now tells `uv` to make no such link and to keep any it needs inside the engine folder. This is verified on Linux and **not yet on Windows**. To check, on a Windows machine with the Claude desktop app:
+The Claude desktop app is packaged as an MSIX on Windows, which redirects writes to a program's app-data folder. The first managed-engine install failed there because `uv` could not create its Python link. The application now tells `uv` to make no such link and to keep any it needs inside the engine folder. This is verified on Linux and, by the project owner on 2026-11-30, on Windows: started from the Claude desktop app's Claude Code, the managed engine installed under the redirected folder and started. To repeat the check on a Windows machine with the Claude desktop app:
 
 1. Download the `unsigned-x86_64-pc-windows-msvc` artifact and install it.
 2. Start the application from a terminal run by the Claude desktop app's Claude Code (so the app-data redirection applies), for example by asking Claude Code to run the installed `Investment Analysis Desktop.exe`.
-3. Watch the setup screen. Expected: it finishes and the start screen appears. If it fails, repeat with Repair; if it still fails, copy the application's standard error output and report it.
+3. Watch the setup screen. Expected: the engine installs and starts. An engine that starts and reports that the database needs a set-up or upgrade (`database_upgrade_required`) counts as a pass for this check: setting up or upgrading the database belongs to GUI.5d. If the install itself fails, repeat with Repair; if it still fails, copy the application's standard error output and report it.
