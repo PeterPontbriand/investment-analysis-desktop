@@ -31,7 +31,7 @@ D421 (#24), D422 (#65), D424 (pin format), D425 (HTTP client), D426 (the flow), 
 - `.github/workflows/package.yaml` (new)
 - `AGENTS.md` (the Rust and Tauri bullet about release builds, only)
 - `tests/browser/engine/README.md` (what the suite needs)
-- `docs/project/MAC_TEST_GUIDE.md`, `docs/project/RELEASE_SIGNING.md` (new), `docs/project/SMOKE_TESTING.md` (a macOS check, P7, only)
+- `docs/project/MAC_TEST_GUIDE.pdf`, `docs/project/RELEASE_SIGNING.md` (new), `docs/project/SMOKE_TESTING.md` (a macOS check, P7, only)
 - `docs/project/milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md` (sequence row, GUI.5c detail, Appendix D), `docs/project/milestones/v0.1/gui-5/specs/gui-5c.md` (this file)
 
 ## Steps
@@ -41,7 +41,7 @@ D421 (#24), D422 (#65), D424 (pin format), D425 (HTTP client), D426 (the flow), 
 3. Package-engine rule for the real-engine suite (D422): `readAbout` and `locateEngine` take `acceptPackage`; `global-setup.ts` uses it and compares `engine_version` with the pin. Check: `tests/tools/engine-package.test.ts` and `pnpm test:engine` with `IAD_IAN_PATH` naming a package-installed engine.
 4. macOS quit (D421): `menu.rs` builds the menu and `lib.rs` installs it on macOS. Check: clippy compiles it on every platform; the macOS jobs of CI on `main` and the Package workflow compile it for macOS.
 5. Package workflow (D431), `tauri.conf.json` (D429, D430), AGENTS.md (D432). Check: `pnpm gate:slice`; start the Package workflow on the branch and report each job's result.
-6. Documents: Appendix D, the plan's sequence row and GUI.5c detail, `RELEASE_SIGNING.md`, `MAC_TEST_GUIDE.md`, the SMOKE_TESTING macOS checks, the real-engine README. Check: `pnpm docs:check` and `pnpm format:check`.
+6. Documents: Appendix D, the plan's sequence row and GUI.5c detail, `RELEASE_SIGNING.md`, `MAC_TEST_GUIDE.pdf`, the SMOKE_TESTING macOS checks, the real-engine README. Check: `pnpm docs:check` and `pnpm format:check`.
 7. Run `pnpm gate:slice`, push the branch, start CI, and report.
 
 ## Norms and safeguards

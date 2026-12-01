@@ -13,7 +13,7 @@ Open the repository's Actions page, choose Package, and Run workflow. The workfl
 | `unsigned-x86_64-apple-darwin` | the macOS disk image for Intel Macs |
 | `unsigned-x86_64-unknown-linux-gnu` | the Linux AppImage |
 
-An artifact is named `signed-...` only when the macOS signing secrets below exist. Artifacts are kept by GitHub for 90 days and need a signed-in GitHub account to download. To test on a Mac without GitHub access, download the disk image and send it to the tester, with the [Mac test guide](MAC_TEST_GUIDE.md).
+An artifact is named `signed-...` only when the macOS signing secrets below exist. Artifacts are kept by GitHub for 90 days and need a signed-in GitHub account to download. To test on a Mac without GitHub access, download the disk image and send it to the tester, with the [Mac test guide](MAC_TEST_GUIDE.pdf).
 
 Every bundle contains the pinned `uv` (checksum-verified by `pnpm uv:fetch`) and the pin file naming the engine release; the application downloads the engine from that release the first time it starts, and checks its checksums before installing.
 
@@ -23,7 +23,7 @@ Nothing below exists yet. The build runs without it and produces unsigned bundle
 
 ### macOS: Apple Developer Program (not planned)
 
-The project's budget is USD 0 for now (D436), so macOS builds are unsigned and not notarized. A user opens one by choosing Open Anyway in System Settings > Privacy & Security, as the [Mac test guide](MAC_TEST_GUIDE.md) shows. The rest of this section is what to do if that changes.
+The project's budget is USD 0 for now (D436), so macOS builds are unsigned and not notarized. A user opens one by choosing Open Anyway in System Settings > Privacy & Security, as the [Mac test guide](MAC_TEST_GUIDE.pdf) shows. The rest of this section is what to do if that changes.
 
 1. Enroll in the Apple Developer Program (about USD 99 a year) with the Apple ID that will own the releases.
 2. In the developer account, create a Developer ID Application certificate, export it with its private key as a `.p12` file with a password, and encode it: `base64 -i certificate.p12 | pbcopy` on a Mac.

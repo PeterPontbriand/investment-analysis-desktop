@@ -47,7 +47,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Decision:** Start with a signed Windows NSIS `.exe`, a signed and notarized macOS `.dmg`, and an AppImage candidate for Linux; consider `.deb` and Flatpak as later alternatives.
 - **Scope:** Validate packaging and architecture compatibility for Windows, macOS and Linux; establish signing and notarization requirements; and make recurring costs, certificates, credentials and operational responsibilities explicit. Do not claim signing or notarization until the release process has been established and verified. Builds made for a release pin an engine pre-release (D385). IAD #24 (macOS quit) is part of this unit, checked during its Mac time (D406).
 - **Branch:** `feat/gui-5c-platform-packaging`.
-- **Detail:** The decisions are D421 to D443 in [Appendix D](#appendix-d-2026-11-30-decisions-for-gui5c); the [spec](specs/gui-5c.md) is the handoff. [Packaging and signing](../../../RELEASE_SIGNING.md) says what the project owner provides, and the [Mac test guide](../../../MAC_TEST_GUIDE.md) is for a tester with a Mac.
+- **Detail:** The decisions are D421 to D443 in [Appendix D](#appendix-d-2026-11-30-decisions-for-gui5c); the [spec](specs/gui-5c.md) is the handoff. [Packaging and signing](../../../RELEASE_SIGNING.md) says what the project owner provides, and the [Mac test guide](../../../MAC_TEST_GUIDE.pdf) is for a tester with a Mac.
 
 ### GUI.5d: Updates and data safety
 
@@ -258,7 +258,7 @@ Numbers continue after D420. **Status:** approved by the project owner on 2026-1
 
 ### Bundled issues
 
-**D421 — Issue #24 (macOS quit) is in this unit (D406).** A custom Quit item replaces Tauri's built-in one on macOS only and closes the main window, which raises the question the close button raises. The menu is built from Tauri's predefined items, so the system words them, except Quit, whose label is English only; a menu catalog is a later change. The code is built on every platform (so CI on Linux checks that it compiles) but installed on macOS only. No `test` Cargo feature is added (the earlier idea of a mock-application test is dropped), so there is no dependency to approve; its behavior is checked on a real Mac with the [Mac test guide](../../../MAC_TEST_GUIDE.md), which also covers Dock Quit, logging out, and the F1 check recorded in #24.
+**D421 — Issue #24 (macOS quit) is in this unit (D406).** A custom Quit item replaces Tauri's built-in one on macOS only and closes the main window, which raises the question the close button raises. The menu is built from Tauri's predefined items, so the system words them, except Quit, whose label is English only; a menu catalog is a later change. The code is built on every platform (so CI on Linux checks that it compiles) but installed on macOS only. No `test` Cargo feature is added (the earlier idea of a mock-application test is dropped), so there is no dependency to approve; its behavior is checked on a real Mac with the [Mac test guide](../../../MAC_TEST_GUIDE.pdf), which also covers Dock Quit, logging out, and the F1 check recorded in #24.
 
 **D422 — Issue #65 is in this unit.** The real-engine suite accepts an engine installed as a package, provided it reports exactly the engine version in `src-tauri/engine-pin.json`; for a source checkout the vendored-commit check is unchanged. `ian about` for a package engine has no commit, so a package cannot be compared with the vendored commit; the pin's exact version is the check. Re-vendoring to the release's commit before a release stays a separate step (see D443).
 
@@ -302,7 +302,7 @@ Numbers continue after D420. **Status:** approved by the project owner on 2026-1
 
 ### Testing
 
-**D439 — Mac testing by a person who is not on the project.** A complete step-by-step guide, [MAC_TEST_GUIDE.md](../../../MAC_TEST_GUIDE.md), written for someone who has never seen the project, using the CI artifact of D431: opening an unsigned app, first-run engine install, Cmd+Q, Quit from the menu and the Dock, F1, and what to send back.
+**D439 — Mac testing by a person who is not on the project.** A complete step-by-step guide, [MAC_TEST_GUIDE.pdf](../../../MAC_TEST_GUIDE.pdf), written for someone who has never seen the project, using the CI artifact of D431: opening an unsigned app, first-run engine install, Cmd+Q, Quit from the menu and the Dock, F1, and cleaning up. It is a fillable PDF form, one part per page, in which every question appears once in its own part and nowhere else; the tester saves it and sends it back. The PDF is the only version (no Markdown copy) and is kept as an example of testing instructions for non-developers.
 
 **D440 — Checks that need no hardware.** Pin parsing, the download flow with a fake downloader (addresses, checksum mismatch, offline and refused downloads, nothing installed on failure), the size and HTTPS rules of the real downloader, and the package-engine rule of D422 are unit tests. One test that downloads the real pinned dependency list is marked ignored and run by hand (`cargo test -- --ignored`).
 
