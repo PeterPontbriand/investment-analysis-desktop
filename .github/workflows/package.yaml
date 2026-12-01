@@ -8,9 +8,6 @@ name: Package
 
 on:
   workflow_dispatch:
-  # TEMPORARY: lets the branch build its bundles before the workflow exists on main. Remove before merging.
-  push:
-    branches: [feat/gui-5c-platform-packaging]
 
 jobs:
   package:
