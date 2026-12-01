@@ -13,8 +13,8 @@
 | GUI.5a1 | [Re-vendor and the new engine content](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-28 |
 | GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-29 |
 | GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | In progress | |
+| GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | In progress | |
 | GUI.5d | [Updates and data safety](#gui5d-updates-and-data-safety) | Planned | |
-| GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | Planned | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of them and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
@@ -39,7 +39,8 @@ The units run in the table's order, and keep their letters so that existing link
 - **Decision:** Preserve the approved first-run SEC identity and sample workspace direction, including the sample banner, settings controls and in-app Try it guide. After the first-run screen a new user lands on Getting started, which offers Open sample workspace and, while the sample is open, a link to the Try it guide; for a new user only, this replaces Watchlists as the start screen (D393, restating D374 in the [GUI.4 slice plan](../gui-4/GUI_4_HELP_IN_PLACE_SLICE_PLAN.md#gui4c-venue-help-help-content-and-getting-started)).
 - **Scope:** Implement first-run setup and onboarding with the engine through its API. IAN API.20 and API.21 must merge before the sample workspace and SEC identity work that uses them.
 - **Branch:** `feat/gui-5b-first-run-sample`.
-- **Detail:** The existing decisions are recorded in the [v0.1 implementation plan, GUI.5 section](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer). No lower-level slice plan exists yet.
+- **Parts:** 5b1 re-vendors to the engine and adds the SEC identity (first-run screen and Settings), the active-workspace state and the sample banner (branch `feat/gui-5b1-identity-and-workspace`). 5b2 adds building, opening, rebuilding and removing the sample, the Try it guide and the new-user landing (D447).
+- **Detail:** The decisions are D332 to D343 in the [v0.1 implementation plan, GUI.5 section](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer) and D444 to D463 in [Appendix E](#appendix-e-2026-12-01-decisions-for-gui5b); the [GUI.5b1 spec](specs/gui-5b1.md) is the first handoff.
 
 ### GUI.5c: Platform packaging and signing
 
@@ -311,3 +312,65 @@ Numbers continue after D420. **Status:** approved by the project owner on 2026-1
 ### Still open
 
 **D442 — Waiting for Peter:** arranging Windows signing (D435), the Windows MSIX check (D428), and the Mac run (D439). **D443 — Before a release:** re-vendor to the engine release's commit (`pnpm vendor-ian <commit>`) so that the vendored API description is the release's; not done here because the vendored description is the first change of a slice that needs a newer engine, and this one does not change what the application asks of the engine.
+
+## Appendix E: 2026-12-01 decisions for GUI.5b
+
+Numbers continue after D443. **Status:** approved by the project owner on 2026-12-01 (all recommendations; D456's banner wording is his). They build on D332 to D343 in the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer), D393 and D394, and on the engine's decisions SW1 to SW14 (sample workspace) and SI1 to SI14 (SEC identity). GUI.5b starts before GUI.5d because GUI.5d waits for IAN API.25; D392's dependencies are unchanged.
+
+### The engine and the unit's shape
+
+**D444 — Which engine 5b needs.** 5b cannot work against `0.2.0a1`. A new engine pre-release `0.2.0a2` cut from IAN `main` now (API.20 and API.21 are in it), made by a small IAN release unit in the same way as API.26 (version bump in `pyproject.toml`, `uv.lock` version line by hand, `schemas/openapi.json`, `docs/releases/0.2.0a2.md` listing migrations 0008 and 0009; the project owner pushes the tag). It does not wait for API.25: that becomes `0.2.0a3` for GUI.5d. Rejected: waiting for API.25 and shipping one bigger release, which delays 5b for work it does not use.
+
+**D445 — How 5b gets that engine.** 5b is built and tested against IAN `main` (re-vendor, local engine package) while the release is made. Before the PR is ready, the same PR re-vendors to the release's commit and bumps `src-tauri/engine-pin.json` to `0.2.0a2` with the real checksums. This also does D443 (re-vendor to the release's commit) for this stage, so GUI.5e only repeats it if the engine moves again. The PR is not ready until the tag exists.
+
+**D446 — Compatibility floor.** The version check of D388 refuses an engine older than the first one with workspaces and the SEC identity (`0.2.0a2`) with the existing "this engine needs updating" path (Repair for the managed engine, warning for `IAD_IAN_PATH` or PATH). The application also treats a missing `IAN-Workspace` header as "unknown, show nothing", never as "your own workspace".
+
+**D447 — One PR or two.** Two parts, each with its own spec and PR, as 5a did. **5b1:** re-vendor and pin bump, workspace state and banner, SEC identity (first-run screen and Settings), landing rule. **5b2:** sample build, open, rebuild and remove, the first-run sample choice, Getting started's sample offer, Try it guide, `pnpm sandbox` change, real-engine test. 5b1 lands the safe, small part first; the sample needs the identity anyway. #36 closes in 5b2's PR ("Closes #36"); 5b1's says "Refs #36".
+
+### First run and the SEC identity
+
+**D448 — What "new user" means (D393).** The application keeps no copy of the identity and, per the project owner's design direction, the engine may later manage several user databases. First-run is derived from the engine, not from a flag about the person: the screen shows after setup (D404) when `GET /v1/sec-identity` says `configured: false` (no stored value and none from `SEC_USER_AGENT` or `.env`). A developer who has the variable set never sees it. The one thing kept locally is a presentation preference, "first-run screen was dismissed", so "Skip for now" is not asked again on every launch; the existing refresh notice (D205, D257) keeps nudging. A future second user database with no identity shows first-run again, which is correct.
+
+**D449 — Landing after first-run (D393).** Leaving the first-run screen (saved or skipped) goes to Getting started once. Every later launch opens on Watchlists as today. Nothing stored decides this beyond D448's preference, so a user who clears the identity later is not treated as new.
+
+**D450 — First-run screen content.** Investor words, no "engine" or "provider", no data source name. It explains why the identity is asked ("the public filing service asks every program to say who is using it"; the engine's glossary entry is linked through the existing term trigger), shows one text field with an example of the form ("Your Name you@example.com"), then the sample choice (D335, checked by default, only offered once an identity is saved or already set; in 5b1 the choice is absent). Buttons: Save and continue, Skip for now. "Skip for now" also unchecks and hides the sample choice with a line saying the sample needs the identity.
+
+**D451 — Saving and read-back (SI5).** Save sends `PUT /v1/sec-identity`, then shows the engine's returned value in a read-only line "Saved as: ..." with an Edit button, so a typo is caught from what the engine stored, not from what was typed. The field is trimmed by the engine; the screen mirrors only the length limit as a hint (200) and lets the engine's `sec_identity_invalid` reasons (`empty`, `too_long`, `invalid_characters`) pick the message. No email-shape check (SI8).
+
+**D452 — Identity privacy in the application.** The value is held only in the field and the engine's answer, never in preferences, local storage, logs, the diagnostic report (D394), the window title or a URL. The field has autocomplete off and spell-check off. It is shown in full only on first-run and in Settings.
+
+**D453 — Settings screen.** A new route `/settings` and a sidebar item (the one Settings addition D336 allows). Two sections: **Your identity for the filing service** (field, Save, shown stored value, Clear) and **Sample workspace** (D336's four buttons, state, and progress). Clear asks first, naming what happens ("later requests use the next source, if any, or stop until you set one"). When `source` is `environment` or `settings_file` the screen says the identity is set outside the application, shows no value (SI5), and still lets the user store one, which then takes precedence. Nothing else in Settings in this unit.
+
+**D454 — No identity yet, where it matters.** The existing refresh notice (`SecIdentityNotice`) gains a link to Settings, and now reads the identity state from `GET /v1/sec-identity` on change rather than a once-loaded copy of `/v1/info` (SI9: it takes effect on the next request, so the notice must clear without a restart). The sample build is not offered while no identity exists.
+
+### Workspaces and the sample
+
+**D455 — Knowing the active workspace (D334, SW11).** The API layer reads the `IAN-Workspace` header on every response and updates one application-wide workspace state; `GET /v1/workspace` is read at launch, on window focus and after each switch. So a switch made with `ian` shows in the next call or on focus. No polling timer.
+
+**D456 — Banner and title.** One banner above every screen while the sample is active: "Sample workspace: anything you add here is not permanent and does not affect your real data" with a term trigger for "Sample workspace" and a "Back to my workspace" button; the window title ends with "(Sample)" (D334). Coloured as caution and never hidden, including on setup and failure screens that still reach the engine.
+
+**D457 — Switching and stale screens.** Screen addresses carry ids from one workspace and mean nothing in the other. After every switch the application drops all cached screen data and the open details panel and goes to a fixed screen: Getting started after opening the sample, Watchlists after going back. Confirmations (D333) name what is discarded. Opening while the sample is active is a reset and needs the same confirmation (SW8). A switch refused during a running refresh or build (`workspace_switch_refused`) shows its investor-words message, and the buttons are disabled with the reason whenever the application knows a job runs.
+
+**D458 — Sample build screen and states (D335, D337, SW5, SW6, SW9).** A build screen that reuses the refresh progress components, reached from first-run or Settings: starts `POST /v1/sample`, reads `GET /v1/sample` on a short interval for per-entry progress, and says it uses the internet and takes a few minutes. There is no cancel (SW5), so leaving the screen does not stop it; Settings shows "building" with a link back. States: `absent` (Build), `building`, `ready` (Open, Rebuild, Remove), `outdated` (Open still works; Rebuild offered, SW9), `failed` (the reason code in investor words, never a path; Rebuild). If the application closes during a build, the next launch just shows what the engine reports. Remove is disabled while the sample is active (`sample_active`).
+
+**D459 — Getting started and the Try it guide (D338, D393).** Getting started gains a short block: with the sample ready or absent, "Open sample workspace" (building it first, D458); while the sample is open, a link to the Try it guide. The guide is a screen at `/try-it` (not a floating panel: the details panel is already a panel and a second one would fight it), opened from that link, the banner, and a sidebar item shown only while the sample is open. Six steps in the application's own catalog strings, each a link to the screen it describes: open the sample watchlist, read a run, compare the refresh, open a term's help, add a ticker, run a refresh. It names no company, strategy result, number or data source, and finds the sample's watchlist by being in the sample workspace, not by a hard-coded name. Steps carry no saved tick marks. Every analysis term in it is a trigger into the engine's help (D338). README gets the short "Try it" section.
+
+**D460 — Multiple user databases (your design direction).** Nothing in the application assumes one database: no database name, path or count appears in strings, preferences or code; "Back to my workspace" means whichever user database the engine has active. The identity UI reads and writes only through the endpoints, so an engine that later scopes the identity per user database needs no change here.
+
+**D461 — Data source names.** No string, step or message names a data source; where the application must say where something comes from it derives the name from `provider_id` as GUI.4 does (the project owner's rule of 2026-11-29).
+
+### Checks and acceptance
+
+**D462 — Tests (D339, D340).** CI: mock-engine Vitest and Playwright for first-run (saved, skipped, invalid, read-back), Settings (set, clear, environment source), banner and title, every switch and its confirmation, the stale-screen reset, refused switches, every sample state including failed and outdated, the compatibility floor, the missing header, and the Try it screen. One real-engine test in `pnpm test:engine` (outside the gate, D308) builds the sample with real providers, checks the banner and that the watchlist is the one the engine serves, naming no company or number. `pnpm sandbox` builds through the engine's sample, then adds `Sandbox Empty` and `Sandbox Scratch` (D340).
+
+**D463 — Your live-data check (IAN #296 and IAD #36).** CI and the cloud cannot reach the real providers. The GUI.5b2 pull request text carries a short checklist for the project owner to run with a build against the `0.2.0a2` engine: enter a real identity on the first-run screen, build the sample with live data, walk the six Try it steps, refresh inside the sample, go back to the own workspace and confirm it is unchanged and the identity is still shown in Settings. That walk-through is the live check for IAN API.20, API.21 and GUI.5b together (IAN #296, IAD #36). `pnpm test:engine` is run where a real network exists, and the report says where it was not.
+
+### Spec notes
+
+Recorded 2026-12-01 when the GUI.5b1 spec was written. They make D446, D450, D451 and D455 concrete and change none of them.
+
+- **The compatibility floor (D446) is a capability check.** IAN `main` still reports `0.2.0a1` until the release exists, so the application asks whether `GET /v1/info` names a `workspace`, which only an engine with workspaces and the stored SEC identity does. The managed engine's exact-version check of D388 is unchanged and moves to `0.2.0a2` with the pin.
+- **A refused identity (D451).** The engine refuses a bad identity as `invalid_parameter` with a message for a person that never holds the value, and has no separate reason codes (IAN `docs/user/API.md`, "The SEC identity"). The form shows that message in the language the response says; a blank field is refused before anything is sent.
+- **The workspace header (D455).** The webview is another origin than the engine, so it reads `IAN-Workspace` only when the engine lists it in `Access-Control-Expose-Headers`. The `0.2.0a2` release does; against any other engine the application falls back to `GET /v1/workspace` at launch, on window focus and after each switch.
+- **Words (D450).** The screens name the SEC only through the engine's own term "SEC identity", which links to its glossary entry, and name no data source.
+- **Settings position.** "Settings" is the last sidebar item, so "Help just above About" (D371) still holds.
