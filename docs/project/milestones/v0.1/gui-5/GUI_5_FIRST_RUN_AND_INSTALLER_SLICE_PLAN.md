@@ -254,7 +254,7 @@ Recorded 2026-11-29 when the GUI.5a2 spec was written. They make D403 and D399 c
 
 ## Appendix D: 2026-11-30 decisions for GUI.5c
 
-Numbers continue after D420. **Status:** on 2026-11-30 the project owner approved D424 and D425 and answered D436 (see it); every other row is *proposed* until he approves the decision list; rows that need his approval by rule (a dependency, a stored format, a cost or a credential) say **PETER**. The branch is built on the recommended option of every row, so a changed answer is a change to the branch.
+Numbers continue after D420. **Status:** approved by the project owner on 2026-11-30 (D424 and D425 first, then all rows; D436 answered: no Apple Developer account, budget USD 0). The rows that say PETER named what he provides or arranges.
 
 ### Bundled issues
 

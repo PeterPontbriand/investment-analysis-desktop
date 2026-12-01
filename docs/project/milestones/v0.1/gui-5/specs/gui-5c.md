@@ -2,7 +2,7 @@
 
 - **Owning plan:** [GUI.5c in the GUI.5 slice plan](../GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#gui5c-platform-packaging-and-signing).
 - **Branch:** `feat/gui-5c-platform-packaging`, from `origin/main` at `36be564`.
-- **Decisions approved:** D424 and D425 on 2026-11-30, and D436 answered the same day (no Apple Developer account, budget USD 0). The other rows of D421 to D443 in [Appendix D](../GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-d-2026-11-30-decisions-for-gui5c) were built on their recommended options and await his approval; D435 (Windows signing) is his to arrange.
+- **Decisions approved:** 2026-11-30, by the project owner: D421 to D443, with D436 answered as no Apple Developer account (budget USD 0). D435 (Windows signing) is his to arrange.
 - **Lane:** normal.
 
 ## Goal
