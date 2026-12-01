@@ -8,6 +8,15 @@ export function readVendoredCommit(sourceRecord: string): string {
   return match[1]!;
 }
 
+// The engine version in src-tauri/engine-pin.json: the release the application installs.
+export function readPinnedEngineVersion(pin: string): string {
+  const version = (JSON.parse(pin) as { engine_version?: unknown })
+    .engine_version;
+  if (typeof version !== 'string' || version === '')
+    throw new Error('src-tauri/engine-pin.json names no engine version.');
+  return version;
+}
+
 // The engine version in the checkout's pyproject.toml: the first `version`
 // line of its [project] table.
 export function readEngineVersion(pyproject: string): string | null {

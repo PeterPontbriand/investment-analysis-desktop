@@ -1,0 +1,152 @@
+name: Package
+
+# Builds the installable bundles for each platform and keeps them as workflow artifacts. It runs when started by hand
+# (Actions > Package > Run workflow) and when a tag named test-build-<anything> is pushed, never on a pull request.
+# A test-build tag also attaches the bundles to a public pre-release of the same name, so that a tester without a
+# GitHub account can download them from a plain link; delete that release and tag when the test is over (see
+# docs/project/RELEASE_SIGNING.md). Publishing a real release is a later unit.
+#
+# Signing and notarization run only when the repository secrets named in docs/project/RELEASE_SIGNING.md exist. Without
+# them the bundles are unsigned, and their artifact names say so.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['test-build-*']
+
+permissions:
+  contents: read
+
+jobs:
+  test-release:
+    name: Test pre-release
+    if: startsWith(github.ref, 'refs/tags/test-build-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --verify-tag \
+            --title "Unsigned test build ($TAG)" \
+            --notes "Unsigned test installers for testers. Not a release: do not use them for anything else. Each file is attached when its build finishes; SHA256SUMS files list the checksums."
+          gh release upload "$TAG" docs/project/MAC_TEST_GUIDE.pdf --repo "$GITHUB_REPOSITORY"
+
+  package:
+    name: ${{ matrix.name }}
+    needs: [test-release]
+    if: ${{ !cancelled() && (needs.test-release.result == 'success' || needs.test-release.result == 'skipped') }}
+    permissions:
+      contents: write
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+            bundle_folder: nsis
+            pattern: '*.exe'
+          - name: macOS (Apple silicon)
+            runner: macos-latest
+            target: aarch64-apple-darwin
+            bundles: dmg
+            bundle_folder: dmg
+            pattern: '*.dmg'
+          - name: macOS (Intel)
+            runner: macos-latest
+            target: x86_64-apple-darwin
+            bundles: dmg
+            bundle_folder: dmg
+            pattern: '*.dmg'
+          - name: Linux
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage
+            bundle_folder: appimage
+            pattern: '*.AppImage'
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Add the macOS target
+        if: runner.os == 'macOS'
+        run: rustup target add ${{ matrix.target }}
+      - name: Install Linux build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf xdg-utils
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch the pinned uv for this target
+        run: pnpm uv:fetch --target ${{ matrix.target }}
+      - name: Say whether this build is signed
+        id: signing
+        shell: bash
+        env:
+          APPLE_CERTIFICATE_PRESENT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+        run: |
+          if [ "${{ runner.os }}" = macOS ] && [ "$APPLE_CERTIFICATE_PRESENT" = true ]; then
+            echo "signed=signed" >> "$GITHUB_OUTPUT"
+            echo "This macOS build is signed and notarized."
+          else
+            echo "signed=unsigned" >> "$GITHUB_OUTPUT"
+            echo "::warning::This build is unsigned: its signing secrets are not set."
+          fi
+      # Tauri signs whenever its Apple variables exist, even when empty, so the unsigned build must not set them.
+      - name: Build the bundle (unsigned)
+        if: steps.signing.outputs.signed == 'unsigned'
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
+      - name: Build the bundle (signed and notarized)
+        if: steps.signing.outputs.signed == 'signed'
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Record checksums
+        shell: bash
+        run: |
+          cd src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}
+          ls -l
+          # Only the installer files: a bundle folder can also hold build folders.
+          sha256sum ${{ matrix.pattern }} > SHA256SUMS.txt 2>/dev/null || shasum -a 256 ${{ matrix.pattern }} > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.signing.outputs.signed }}-${{ matrix.target }}
+          path: |
+            src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}/${{ matrix.pattern }}
+            src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Attach the bundle to the test pre-release
+        if: startsWith(github.ref, 'refs/tags/test-build-')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}
+          mv SHA256SUMS.txt "SHA256SUMS-${{ matrix.target }}.txt"
+          gh release upload "$TAG" ${{ matrix.pattern }} "SHA256SUMS-${{ matrix.target }}.txt" --repo "$GITHUB_REPOSITORY" --clobber

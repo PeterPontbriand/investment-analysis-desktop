@@ -1,14 +1,13 @@
 {
-  "engine_version": "0.1.0",
+  "engine_version": "0.2.0a1",
   "python": "3.12",
-  "source_dir": "engine-dev",
+  "base_url": "https://github.com/PeterPontbriand/investment-analysis-engine/releases/download/v0.2.0a1/",
   "wheel": {
-    "file": "investment_analysis_engine-0.1.0-py3-none-any.whl",
-    "sha256": "37ef8832f7f0e009925dc8903af8c627a7a4da8183a60f342b49fd7d2aae2cb3"
+    "file": "investment_analysis_engine-0.2.0a1-py3-none-any.whl",
+    "sha256": "f9b39ddc2e7a5976a67f33f490276c4788d88ccc47cd6f8036b6e0bd2bd84c8d"
   },
   "requirements": {
     "file": "requirements.txt",
-    "sha256": "4d0e5cfa9d6ce7205f815ca31f5f00f116f364ccb64c42bd835bc6549222c7f0"
-  },
-  "note": "Built locally by `pnpm engine:pin` from the vendored engine commit. The wheel checksum matches only the machine that built it, until GUI.5c replaces this source with a release."
+    "sha256": "55b475b63581eee55e0581d43e00593020218e42a8ab9d9fe5d23c7c1ac45038"
+  }
 }

@@ -78,12 +78,14 @@ export function aboutSummary(about: About): string {
 
 // Runs `ian about --json` and reads the document. `log` receives the command
 // with output safe to record. Stops when the engine is older than the command,
-// is installed as a package, or is not at a Git checkout.
+// is installed as a package (unless `acceptPackage`, which returns the document
+// with an empty commit), or is not at a Git checkout.
 export async function readAbout(
   run: Runner,
   ianPath: string,
   env: EngineEnvironment,
   log: (command: string, output: string) => void = () => {},
+  acceptPackage = false,
 ): Promise<About> {
   const result = await run(ianPath, ['about', '--json'], { env });
   const parsed = result.code === 0 ? parseAbout(result.stdout) : null;
@@ -100,7 +102,8 @@ export async function readAbout(
       ),
     );
   if (parsed.installationFolder === '')
-    throw new EngineProblem(engineMessages.installedAsPackage());
+    if (acceptPackage) return parsed;
+    else throw new EngineProblem(engineMessages.installedAsPackage());
   if (parsed.commit === '')
     throw new EngineProblem(engineMessages.notCheckout());
   return parsed;
@@ -116,6 +119,7 @@ export async function locateEngine(
     platform: string;
   },
   log: (command: string, output: string) => void = () => {},
+  acceptPackage = false,
 ): Promise<LocatedEngine> {
   const { run, fs, env, platform } = deps;
   const configured = env.IAD_IAN_PATH;
@@ -126,5 +130,8 @@ export async function locateEngine(
     resolveIan(env, platform, exists) ??
     (await resolveIanInUv(run, env, platform, exists));
   if (ian === null) throw new EngineProblem(engineMessages.noIan());
-  return { ian, about: await readAbout(run, ian.path, env, log) };
+  return {
+    ian,
+    about: await readAbout(run, ian.path, env, log, acceptPackage),
+  };
 }

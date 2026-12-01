@@ -26,6 +26,7 @@ tauri-build = { version = "=2.7.4", features = [] }
 sha2 = "=0.11.2"
 tauri = { version = "=2.12.5", features = [] }
 tauri-plugin-opener = "=2.7.3"
+ureq = { version = "=3.5.2", default-features = false, features = ["rustls"] }
 tauri-plugin-wdio-webdriver = { version = "=1.5.1", optional = true }
 
 [features]

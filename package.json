@@ -25,7 +25,6 @@
     "sandbox": "node tools/sandbox/sandbox.ts",
     "vendor-ian": "node tools/vendor-ian/vendor-ian.ts",
     "uv:fetch": "node tools/uv/fetch.ts",
-    "engine:pin": "node tools/engine-pin/build.ts",
     "tauri": "tauri",
     "build:shell:e2e": "tauri build --no-bundle --debug --features e2e --config src-tauri/tauri.e2e.conf.json -- --locked",
     "test:shell": "wdio run wdio.conf.js"
