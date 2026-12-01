@@ -16,9 +16,41 @@ export const info: Schemas['InfoDocument'] = {
     { id: 'yahoo', name: 'Yahoo Finance' },
     { id: 'sec_edgar', name: 'SEC EDGAR' },
   ],
-  schema_version: 3,
+  schema_version: 5,
   sec_identity_configured: false,
+  sec_identity_source: 'none',
+  workspace: 'user',
 };
+
+export const secIdentityNone: Schemas['SecIdentityDocument'] = {
+  schema_version: 1,
+  configured: false,
+  source: 'none',
+  identity: null,
+};
+
+export const secIdentityStored = (
+  identity: string,
+): Schemas['SecIdentityDocument'] => ({
+  schema_version: 1,
+  configured: true,
+  source: 'stored',
+  identity,
+});
+
+export const workspaceDocument = (
+  active: Schemas['WorkspaceName'],
+  state: Schemas['SampleStateName'] = 'absent',
+): Schemas['WorkspaceDocument'] => ({
+  schema_version: 1,
+  active,
+  sample: {
+    state,
+    definition_version: state === 'absent' ? null : 1,
+    current_definition_version: 1,
+    build: null,
+  },
+});
 
 // The last strategy is made up: no GUI code names it.
 export const strategies: Schemas['StrategiesDocument'] = {
@@ -222,6 +254,11 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           id: 'failure-refresh-running',
           name: 'Failure refresh running',
           definition: 'Made-up definition of failure-refresh-running.',
+        },
+        {
+          id: 'failure-sample-workspace',
+          name: 'Failure sample workspace',
+          definition: 'Made-up definition of failure-sample-workspace.',
         },
         {
           id: 'failure-port-unavailable',
@@ -496,6 +533,11 @@ export const references: Schemas['HelpReferencesDocument'] = {
       endpoint_not_found: 'failure-not-found',
       refresh_job_not_found: 'failure-not-found',
       refresh_job_running: 'failure-refresh-running',
+      sample_not_built: 'failure-sample-workspace',
+      sample_build_running: 'failure-sample-workspace',
+      sample_active: 'failure-sample-workspace',
+      sample_build_failed: 'failure-sample-workspace',
+      workspace_switch_refused: 'failure-sample-workspace',
       port_unavailable: 'failure-port-unavailable',
       help_term_not_found: 'failure-not-found',
       help_document_not_found: 'failure-not-found',

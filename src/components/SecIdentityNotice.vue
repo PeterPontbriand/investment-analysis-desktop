@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { useMessages } from '../i18n/index.ts';
 
@@ -10,11 +10,24 @@ const { t } = useMessages();
 onMounted(() => {
   void engine.info.load().catch(() => {});
 });
+// The engine's identity answer wins once it is known, so the notice clears
+// when one is saved, with no restart (D454, SI9); an engine without the
+// operation is read from its information.
+const configured = computed(
+  () =>
+    engine.secIdentity.configured.value ??
+    engine.info.secIdentityConfigured.value,
+);
 </script>
 
 <template>
-  <p v-if="engine.info.secIdentityConfigured.value === false" class="notice">
+  <p v-if="configured === false" class="notice">
     {{ t('refresh.secIdentity') }}
+    <RouterLink
+      v-if="engine.info.supportsWorkspaces.value === true"
+      :to="{ name: 'settings' }"
+      >{{ t('refresh.openSettings') }}</RouterLink
+    >
   </p>
 </template>
 

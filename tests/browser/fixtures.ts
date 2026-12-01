@@ -56,6 +56,15 @@ export const test = base.extend<{
         consoleErrors.push(message.text());
       });
       page.on('pageerror', (error) => consoleErrors.push(error.message));
+      // Tests start with the first-run screen already left, so it does not
+      // stand in front of every other screen; its own tests remove this.
+      await page.addInitScript(() => {
+        try {
+          localStorage.setItem('iad.firstRunDismissed', 'yes');
+        } catch {
+          // A page without storage has no first-run memory either.
+        }
+      });
       await page.addInitScript(() => {
         window.__cspViolations = [];
         document.addEventListener('securitypolicyviolation', (event) => {

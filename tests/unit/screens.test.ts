@@ -88,6 +88,7 @@ describe('app shell', () => {
       en.nav.runs,
       en.nav.help,
       en.nav.about,
+      en.nav.settings,
     ]);
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe(en.meta.direction);

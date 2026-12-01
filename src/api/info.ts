@@ -9,8 +9,13 @@ export type InfoCache = {
   info: ShallowRef<InfoDocument | null>;
   // Loads it once per connection. A failed load is not kept, so the next call asks again.
   load(): Promise<InfoDocument>;
+  // Reads it again, after a change that can alter it (a switch of workspace).
+  reload(): Promise<InfoDocument>;
   // Whether an SEC identity is configured; null while the answer is unknown (D242).
   secIdentityConfigured: ComputedRef<boolean | null>;
+  // Whether the engine has workspaces and the stored SEC identity: an older
+  // engine names neither (D446). null while the information is unknown.
+  supportsWorkspaces: ComputedRef<boolean | null>;
   // A provider's name for a person, by identifier; null when the engine lists none.
   providerName(providerId: string): string | null;
 };
@@ -41,11 +46,21 @@ export function createInfoCache(client: () => Promise<ApiClient>): InfoCache {
     return loading;
   }
 
+  function reload(): Promise<InfoDocument> {
+    info.value = null;
+    loading = null;
+    return load();
+  }
+
   return {
     info,
     load,
+    reload,
     secIdentityConfigured: computed(
       () => info.value?.sec_identity_configured ?? null,
+    ),
+    supportsWorkspaces: computed(() =>
+      info.value === null ? null : 'workspace' in info.value,
     ),
     providerName: (providerId) =>
       info.value?.providers.find((provider) => provider.id === providerId)

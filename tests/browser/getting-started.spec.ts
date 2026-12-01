@@ -86,7 +86,7 @@ for (const direction of directions) {
   ] as const;
 
   test.describe(`getting started (${direction.name})`, () => {
-    test('is first in the sidebar, with Help just above About, and the application opens on Watchlists', async ({
+    test('is first in the sidebar, with Help just above About and Settings last, and the application opens on Watchlists', async ({
       page,
     }) => {
       await start(page, direction);
@@ -94,6 +94,7 @@ for (const direction of directions) {
       await expect(sidebar(page, direction).getByRole('link')).toHaveText([
         nav.gettingStarted,
         ...screens.map((screen) => nav[screen]),
+        nav.settings,
       ]);
     });
 

@@ -33,6 +33,8 @@ export type RealEngine = {
   // The engine's answer to a request, as the application would see it.
   get<T = unknown>(path: string): Promise<Reply<T>>;
   post<T = unknown>(path: string, body?: unknown): Promise<Reply<T>>;
+  put<T = unknown>(path: string, body?: unknown): Promise<Reply<T>>;
+  delete<T = unknown>(path: string): Promise<Reply<T>>;
   // An `ian` command on the throwaway database.
   cli(args: string[]): Promise<{ code: number | null; output: string }>;
   // False when the data providers could not be reached from this machine.
@@ -150,7 +152,7 @@ export const test = base.extend<
         throw new Error(`ian db upgrade failed: ${upgraded.output}`);
       const started = await startEngine(ian, env);
       const call = async <T>(
-        method: 'GET' | 'POST',
+        method: 'GET' | 'POST' | 'PUT' | 'DELETE',
         path: string,
         body?: unknown,
       ): Promise<Reply<T>> => {
@@ -177,6 +179,8 @@ export const test = base.extend<
         token: started.token,
         get,
         post: (path, body) => call('POST', path, body),
+        put: (path, body) => call('PUT', path, body),
+        delete: (path) => call('DELETE', path),
         cli,
         providers: false,
         savedRunId: null,
@@ -230,7 +234,17 @@ export const test = base.extend<
 });
 
 // Opens the application against this worker's engine.
-export async function openApp(page: Page, engine: RealEngine): Promise<void> {
+export async function openApp(
+  page: Page,
+  engine: RealEngine,
+  options: { firstRun?: boolean } = {},
+): Promise<void> {
+  // The shared fixtures leave the first-run screen (tests/browser/fixtures.ts);
+  // a test about it brings it back.
+  if (options.firstRun === true)
+    await page.addInitScript(() =>
+      localStorage.removeItem('iad.firstRunDismissed'),
+    );
   await page.goto(`/#engine=${engine.origin}&token=${engine.token}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
