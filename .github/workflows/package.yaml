@@ -1,17 +1,46 @@
 name: Package
 
-# Builds the installable bundles for each platform and keeps them as workflow artifacts. It runs only when started by
-# hand (Actions > Package > Run workflow), never on a pull request. Publishing a release is a later unit.
+# Builds the installable bundles for each platform and keeps them as workflow artifacts. It runs when started by hand
+# (Actions > Package > Run workflow) and when a tag named test-build-<anything> is pushed, never on a pull request.
+# A test-build tag also attaches the bundles to a public pre-release of the same name, so that a tester without a
+# GitHub account can download them from a plain link; delete that release and tag when the test is over (see
+# docs/project/RELEASE_SIGNING.md). Publishing a real release is a later unit.
 #
 # Signing and notarization run only when the repository secrets named in docs/project/RELEASE_SIGNING.md exist. Without
 # them the bundles are unsigned, and their artifact names say so.
 
 on:
   workflow_dispatch:
+  push:
+    tags: ['test-build-*']
+
+permissions:
+  contents: read
 
 jobs:
+  test-release:
+    name: Test pre-release
+    if: startsWith(github.ref, 'refs/tags/test-build-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --verify-tag \
+            --title "Unsigned test build ($TAG)" \
+            --notes "Unsigned test installers for testers. Not a release: do not use them for anything else. Each file is attached when its build finishes; SHA256SUMS files list the checksums."
+
   package:
     name: ${{ matrix.name }}
+    needs: [test-release]
+    if: ${{ !cancelled() && (needs.test-release.result == 'success' || needs.test-release.result == 'skipped') }}
+    permissions:
+      contents: write
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -109,3 +138,13 @@ jobs:
             src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}/${{ matrix.pattern }}
             src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}/SHA256SUMS.txt
           if-no-files-found: error
+      - name: Attach the bundle to the test pre-release
+        if: startsWith(github.ref, 'refs/tags/test-build-')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle_folder }}
+          mv SHA256SUMS.txt "SHA256SUMS-${{ matrix.target }}.txt"
+          gh release upload "$TAG" ${{ matrix.pattern }} "SHA256SUMS-${{ matrix.target }}.txt" --repo "$GITHUB_REPOSITORY" --clobber

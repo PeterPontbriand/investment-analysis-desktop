@@ -17,6 +17,21 @@ An artifact is named `signed-...` only when the macOS signing secrets below exis
 
 Every bundle contains the pinned `uv` (checksum-verified by `pnpm uv:fetch`) and the pin file naming the engine release; the application downloads the engine from that release the first time it starts, and checks its checksums before installing.
 
+## Giving a tester a build
+
+Mail services refuse to carry installers, and a workflow artifact needs a GitHub login. To give a tester a plain download link, push a tag whose name starts with `test-build-`, for example `test-build-1`, on the commit to be tested:
+
+```
+git tag test-build-1
+git push origin test-build-1
+```
+
+The Package workflow then builds all four installers and attaches them, with their checksum files, to a public pre-release named after the tag, at `https://github.com/PeterPontbriand/investment-analysis-desktop/releases/tag/test-build-1`. Anyone with the link can download them without an account; the builds are unsigned and the release says they are not for use. When the test is over, remove it so nothing stays public:
+
+```
+gh release delete test-build-1 --cleanup-tag --yes
+```
+
 ## What the project owner provides
 
 Nothing below exists yet. The build runs without it and produces unsigned bundles.
