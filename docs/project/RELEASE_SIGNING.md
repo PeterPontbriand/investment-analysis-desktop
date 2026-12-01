@@ -26,7 +26,7 @@ git tag test-build-1
 git push origin test-build-1
 ```
 
-The Package workflow then builds all four installers and attaches them, with their checksum files, to a public pre-release named after the tag, at `https://github.com/PeterPontbriand/investment-analysis-desktop/releases/tag/test-build-1`. Anyone with the link can download them without an account; the builds are unsigned and the release says they are not for use. When the test is over, remove it so nothing stays public:
+The Package workflow then builds all four installers and attaches them, with their checksum files and the Mac test guide PDF, to a public pre-release named after the tag, at `https://github.com/PeterPontbriand/investment-analysis-desktop/releases/tag/test-build-1`. Anyone with the link can download them without an account; the builds are unsigned and the release says they are not for use. When the test is over, remove it so nothing stays public:
 
 ```
 gh release delete test-build-1 --cleanup-tag --yes
