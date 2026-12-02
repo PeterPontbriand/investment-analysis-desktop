@@ -1,10 +1,10 @@
 {
-  "engine_version": "0.2.0a1",
+  "engine_version": "0.2.0a2",
   "python": "3.12",
-  "base_url": "https://github.com/PeterPontbriand/investment-analysis-engine/releases/download/v0.2.0a1/",
+  "base_url": "https://github.com/PeterPontbriand/investment-analysis-engine/releases/download/v0.2.0a2/",
   "wheel": {
-    "file": "investment_analysis_engine-0.2.0a1-py3-none-any.whl",
-    "sha256": "f9b39ddc2e7a5976a67f33f490276c4788d88ccc47cd6f8036b6e0bd2bd84c8d"
+    "file": "investment_analysis_engine-0.2.0a2-py3-none-any.whl",
+    "sha256": "98ab7b0ab04317086086e417e7a1c23edc227437074701a755450814cfae9f53"
   },
   "requirements": {
     "file": "requirements.txt",
