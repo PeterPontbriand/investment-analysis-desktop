@@ -38,6 +38,16 @@ export const secIdentityStored = (
   identity,
 });
 
+export const sampleDocument = (
+  state: Schemas['SampleStateName'] = 'absent',
+): Schemas['SampleDocument'] => ({
+  schema_version: 1,
+  state,
+  definition_version: state === 'absent' ? null : 1,
+  current_definition_version: 1,
+  build: null,
+});
+
 export const workspaceDocument = (
   active: Schemas['WorkspaceName'],
   state: Schemas['SampleStateName'] = 'absent',

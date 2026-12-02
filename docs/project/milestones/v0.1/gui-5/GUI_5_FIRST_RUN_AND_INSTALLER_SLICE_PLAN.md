@@ -40,7 +40,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Scope:** Implement first-run setup and onboarding with the engine through its API. IAN API.20 and API.21 must merge before the sample workspace and SEC identity work that uses them.
 - **Branch:** `feat/gui-5b-first-run-sample`.
 - **Parts:** 5b1 re-vendors to the engine and adds the SEC identity (first-run screen and Settings), the active-workspace state and the sample banner (branch `feat/gui-5b1-identity-and-workspace`). 5b2 adds building, opening, rebuilding and removing the sample, the Try it guide and the new-user landing (D447).
-- **Detail:** The decisions are D332 to D343 in the [v0.1 implementation plan, GUI.5 section](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer) and D444 to D463 in [Appendix E](#appendix-e-2026-12-01-decisions-for-gui5b); the [GUI.5b1 spec](specs/gui-5b1.md) is the first handoff.
+- **Detail:** The decisions are D332 to D343 in the [v0.1 implementation plan, GUI.5 section](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer) and D444 to D463 in [Appendix E](#appendix-e-2026-12-01-decisions-for-gui5b); the [GUI.5b1 spec](specs/gui-5b1.md) and the [GUI.5b2 spec](specs/gui-5b2.md) are the handoffs.
 
 ### GUI.5c: Platform packaging and signing
 

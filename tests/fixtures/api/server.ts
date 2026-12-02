@@ -88,6 +88,8 @@ export function respond(url: URL, method = 'GET'): Reply {
       return ok(data.info);
     case '/v1/sec-identity':
       return ok(data.secIdentityNone);
+    case '/v1/sample':
+      return ok(data.sampleDocument());
     case '/v1/workspace':
       return ok(data.workspaceDocument('user'));
     case '/v1/strategies':

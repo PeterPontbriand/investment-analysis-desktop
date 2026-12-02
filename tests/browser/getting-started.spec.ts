@@ -21,6 +21,8 @@ type Direction = (typeof directions)[number];
 const panel = (page: Page) => page.locator('#details-panel');
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
 const main = (page: Page) => page.getByRole('main');
+// The lines of the guide's own text, not the sample block's (GUI.5b2).
+const paragraphs = (page: Page) => main(page).locator('p:not(.sample p)');
 const sidebar = (page: Page, direction: Direction) =>
   page.getByRole('navigation', { name: direction.words.nav.label });
 
@@ -157,7 +159,7 @@ for (const direction of directions) {
       page,
     }) => {
       await open(page, direction);
-      await expect(main(page).locator('p').last()).toHaveText(
+      await expect(paragraphs(page).last()).toHaveText(
         fill(said.guide, { guide: guideTitle }),
       );
       await main(page).getByRole('link', { name: guideTitle }).click();
@@ -179,7 +181,7 @@ for (const direction of directions) {
           : undefined,
       );
       await expect(main(page).getByRole('button').first()).toBeVisible();
-      await expect(main(page).locator('p')).toHaveCount(1);
+      await expect(paragraphs(page)).toHaveCount(1);
     });
   });
 

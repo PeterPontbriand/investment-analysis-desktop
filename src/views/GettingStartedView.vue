@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import ScreenState from '../components/ScreenState.vue';
+import OpenSampleButton from '../components/OpenSampleButton.vue';
 import TermTrigger from '../components/TermTrigger.vue';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
@@ -34,6 +35,13 @@ async function retry(): Promise<void> {
 }
 
 // The trail's label for this screen (D382); it has no screen above it.
+// The sample's offer reads the engine's state when the screen opens (D459).
+const sampleState = engine.sample.state;
+onMounted(() => {
+  if (engine.info.supportsWorkspaces.value === true)
+    void engine.sample.load().catch(() => {});
+});
+
 registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
 </script>
 
@@ -146,6 +154,53 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
       >
     </template>
   </i18n-t>
+  <section
+    v-if="engine.info.supportsWorkspaces.value === true"
+    class="text sample"
+    aria-labelledby="sample-offer"
+  >
+    <h2 id="sample-offer">{{ t('gettingStarted.sample.heading') }}</h2>
+    <i18n-t
+      v-if="engine.workspace.active.value === 'sample'"
+      keypath="gettingStarted.sample.inside"
+      scope="global"
+      tag="p"
+    >
+      <template #guide>
+        <RouterLink :to="{ name: 'try-it' }">{{ t('nav.tryIt') }}</RouterLink>
+      </template>
+    </i18n-t>
+    <template v-else-if="sampleState === 'ready' || sampleState === 'outdated'">
+      <p>{{ t('gettingStarted.sample.ready') }}</p>
+      <OpenSampleButton />
+    </template>
+    <p v-else-if="sampleState === 'building'">
+      {{ t('gettingStarted.sample.building') }}
+      <RouterLink :to="{ name: 'sample-build' }">{{
+        t('sample.seeProgress')
+      }}</RouterLink>
+    </p>
+    <i18n-t
+      v-else-if="engine.secIdentity.configured.value !== true"
+      keypath="gettingStarted.sample.needsIdentity"
+      scope="global"
+      tag="p"
+    >
+      <template #settings>
+        <RouterLink :to="{ name: 'settings' }">{{
+          t('nav.settings')
+        }}</RouterLink>
+      </template>
+    </i18n-t>
+    <template v-else-if="sampleState !== null">
+      <p v-if="sampleState === 'failed'">
+        {{ t('gettingStarted.sample.failed') }}
+      </p>
+      <RouterLink :to="{ name: 'sample-build' }">{{
+        t('gettingStarted.sample.build')
+      }}</RouterLink>
+    </template>
+  </section>
 </template>
 
 <style scoped>

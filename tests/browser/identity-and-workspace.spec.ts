@@ -3,15 +3,11 @@
 // the active workspace; the mock stands in for both.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
-import {
-  info,
-  secIdentityNone,
-  secIdentityStored,
-  workspaceDocument,
-} from '../fixtures/api/data.ts';
+import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineWorld, newWorld, type World } from './engine-world.ts';
+import { info } from '../fixtures/api/data.ts';
 import { selectionHandler } from '../fixtures/api/selection.ts';
-import { failure, ok } from '../fixtures/api/server.ts';
+import { ok } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -19,55 +15,6 @@ const navLink = (page: Page, name: string) =>
   page
     .getByRole('navigation', { name: en.nav.label })
     .getByRole('link', { name });
-
-type World = {
-  identity: string | null;
-  workspace: 'user' | 'sample';
-  // The identity the environment supplies, which is never shown.
-  fromEnvironment: boolean;
-};
-
-// An engine that keeps the identity and the workspace between requests.
-function engineWorld(world: World): Handler {
-  const document = () =>
-    world.identity !== null
-      ? secIdentityStored(world.identity)
-      : world.fromEnvironment
-        ? {
-            ...secIdentityNone,
-            configured: true,
-            source: 'environment' as const,
-          }
-        : secIdentityNone;
-  return (url, request) => {
-    if (url.pathname === '/v1/info')
-      return ok({
-        ...info,
-        sec_identity_configured: document().configured,
-        sec_identity_source: document().source,
-        workspace: world.workspace,
-      });
-    if (url.pathname === '/v1/sec-identity') {
-      if (request.method === 'PUT') {
-        const text = (request.body as { identity: string }).identity.trim();
-        if (text === 'bad')
-          return failure(
-            400,
-            'invalid_parameter',
-            'The identity must not have line breaks.',
-          );
-        world.identity = text;
-      }
-      if (request.method === 'DELETE') world.identity = null;
-      return ok(document());
-    }
-    if (url.pathname === '/v1/workspace') {
-      if (request.method === 'POST') world.workspace = 'user';
-      return ok(workspaceDocument(world.workspace, 'ready'));
-    }
-    return undefined;
-  };
-}
 
 async function start(
   page: Page,
@@ -78,12 +25,7 @@ async function start(
     await page.addInitScript(() =>
       localStorage.removeItem('iad.firstRunDismissed'),
     );
-  const state: World = {
-    identity: null,
-    workspace: 'user',
-    fromEnvironment: false,
-    ...world,
-  };
+  const state = newWorld(world);
   const served = engineWorld(state);
   const forms = selectionHandler();
   const engine = await mockEngine(
@@ -121,8 +63,10 @@ test.describe('the first-run screen', () => {
     expect(puts[0]?.body).toEqual({
       identity: '  Ada Lovelace ada@example.com ',
     });
+    await page.getByLabel(en.firstRun.sampleChoice).uncheck();
     await page.getByRole('button', { name: en.firstRun.continue }).click();
     await expect(h1(page)).toHaveText(en.nav.gettingStarted);
+    expect(engine.actions('POST', '/v1/sample')).toHaveLength(0);
     await expect(page.getByText(en.refresh.secIdentity)).toHaveCount(0);
     expect(engine.rejected).toEqual([]);
   });

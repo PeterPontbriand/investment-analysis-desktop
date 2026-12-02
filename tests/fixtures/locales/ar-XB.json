@@ -20,7 +20,8 @@
     "refreshRunning": "[ar-XB] Refresh running · {finished} of {total}",
     "refreshFinished": "[ar-XB] Refresh finished",
     "refreshStopped": "[ar-XB] Refresh stopped",
-    "refreshFailed": "[ar-XB] Refresh failed"
+    "refreshFailed": "[ar-XB] Refresh failed",
+    "tryIt": "[ar-XB] Try it"
   },
   "breadcrumb": {
     "label": "[ar-XB] Breadcrumb"
@@ -273,6 +274,15 @@
       "entries": "[ar-XB] entries",
       "refresh": "[ar-XB] refresh",
       "run": "[ar-XB] analysis run"
+    },
+    "sample": {
+      "heading": "[ar-XB] Try it with a sample",
+      "needsIdentity": "[ar-XB] To build the sample you first need an SEC identity. Set one up in {settings}.",
+      "build": "[ar-XB] Build the sample workspace",
+      "building": "[ar-XB] The sample workspace is being built.",
+      "failed": "[ar-XB] The last build of the sample workspace did not finish.",
+      "ready": "[ar-XB] A sample workspace is ready to explore.",
+      "inside": "[ar-XB] You are in the sample workspace. Follow the {guide} to see what the application does."
     }
   },
   "help": {
@@ -398,7 +408,14 @@
     "back": "[ar-XB] Back to my workspace",
     "backing": "[ar-XB] Going back…",
     "backTitle": "[ar-XB] Go back to your own workspace?",
-    "backBody": "[ar-XB] Everything you added in the sample workspace is discarded. Your own workspace is unchanged."
+    "backBody": "[ar-XB] Everything you added in the sample workspace is discarded. Your own workspace is unchanged.",
+    "open": "[ar-XB] Open sample workspace",
+    "opening": "[ar-XB] Opening…",
+    "openTitle": "[ar-XB] Open the sample workspace?",
+    "openBody": "[ar-XB] It starts from a fresh copy every time. Anything you add there is not permanent and does not affect your real data; it is discarded when you go back to your own workspace.",
+    "resetTitle": "[ar-XB] Start the sample workspace again?",
+    "resetBody": "[ar-XB] Everything you added in the sample workspace so far is discarded, and it starts again from a fresh copy.",
+    "busy": "[ar-XB] A refresh or a sample build is running. Try again when it ends."
   },
   "identity": {
     "heading": "[ar-XB] SEC identity",
@@ -432,9 +449,52 @@
     "intro": "[ar-XB] Before you start, tell the SEC who you are. This is needed once.",
     "later": "[ar-XB] Without it, strategies that read company filings cannot run. You can set it later in Settings.",
     "continue": "[ar-XB] Continue",
-    "skip": "[ar-XB] Skip for now"
+    "skip": "[ar-XB] Skip for now",
+    "sampleChoice": "[ar-XB] Start with a sample workspace (recommended; takes a few minutes and uses the internet)"
   },
   "settings": {
     "heading": "[ar-XB] Settings"
+  },
+  "sample": {
+    "heading": "[ar-XB] Sample workspace",
+    "intro": "[ar-XB] A set of example watchlists and saved runs for well-known companies, to explore. It is built once on your computer from real data, so it needs an SEC identity and the internet.",
+    "state": {
+      "absent": "[ar-XB] Not built yet.",
+      "building": "[ar-XB] Being built…",
+      "ready": "[ar-XB] Ready.",
+      "failed": "[ar-XB] The last build did not finish.",
+      "outdated": "[ar-XB] Ready. A newer version of the sample is available."
+    },
+    "build": "[ar-XB] Build sample workspace",
+    "rebuild": "[ar-XB] Rebuild sample workspace",
+    "starting": "[ar-XB] Starting…",
+    "remove": "[ar-XB] Remove sample workspace",
+    "removing": "[ar-XB] Removing…",
+    "removeTitle": "[ar-XB] Remove the sample workspace?",
+    "removeBody": "[ar-XB] The built sample is deleted. Your own workspace is not touched, and you can build the sample again.",
+    "needsIdentity": "[ar-XB] Building the sample needs an SEC identity. Set one up first.",
+    "progress": "[ar-XB] {done} of {total} steps",
+    "buildHeading": "[ar-XB] Building the sample workspace",
+    "buildIntro": "[ar-XB] This needs the internet and takes a few minutes. You can leave this screen; the build keeps going.",
+    "buildReady": "[ar-XB] The sample workspace is ready.",
+    "buildFailed": "[ar-XB] The build did not finish.",
+    "seeProgress": "[ar-XB] See its progress"
+  },
+  "tryIt": {
+    "heading": "[ar-XB] Try it",
+    "intro": "[ar-XB] Follow these steps in the sample workspace to see what the application does. Nothing you do here is kept.",
+    "notOpen": "[ar-XB] The sample workspace is not open. Open it from Getting started to follow these steps.",
+    "steps": {
+      "watchlist": "[ar-XB] Open the sample watchlist on the {watchlists} screen and read its entries.",
+      "run": "[ar-XB] Open a result on the {runs} screen and read what it says and why.",
+      "compare": "[ar-XB] Open the {refreshes} screen and compare the results of the sample's refresh.",
+      "term": "[ar-XB] Select an underlined term anywhere, such as {term}, to read what it means.",
+      "add": "[ar-XB] Add a {ticker} to the sample watchlist: open it, then choose Add entries.",
+      "refresh": "[ar-XB] Run a refresh of the sample watchlist and follow it from the {refreshes} screen."
+    },
+    "terms": {
+      "run": "[ar-XB] analysis run",
+      "ticker": "[ar-XB] ticker"
+    }
   }
 }
