@@ -36,6 +36,7 @@ test.describe('shell and navigation', () => {
       en.nav.runs,
       en.nav.help,
       en.nav.about,
+      en.nav.settings,
     ]);
     await expect(
       nav.getByRole('link', { name: en.nav.watchlists }),

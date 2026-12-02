@@ -10,7 +10,8 @@ const corsHeaders = {
   'Access-Control-Allow-Origin': appOrigin,
   'Access-Control-Allow-Headers':
     'Authorization, Content-Type, Accept-Language',
-  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
+  'Access-Control-Expose-Headers': 'WWW-Authenticate, IAN-Workspace',
   Vary: 'Origin',
 };
 
@@ -69,6 +70,14 @@ export function bodyProblem(
       : hasOnly(body, 'watchlist_id', 'string')
         ? null
         : 'bad refresh body';
+  if (path === '/v1/sec-identity' && method === 'PUT')
+    return hasOnly(body, 'identity', 'string') ? null : 'bad identity body';
+  if (path === '/v1/workspace' && method === 'POST')
+    return isObject(body) &&
+      Object.keys(body).length === 1 &&
+      (body.kind === 'user' || body.kind === 'sample')
+      ? null
+      : 'bad workspace body';
   if (/\/remove-tickers$/.test(path))
     return hasOnly(body, 'tickers', 'array') ? null : 'bad remove-tickers body';
   if (/\/remove-method$/.test(path))
@@ -132,6 +141,8 @@ export async function mockEngine(
 ): Promise<{
   requests: RecordedRequest[];
   rejected: string[];
+  // Changes the workspace the responses name in their header.
+  setWorkspace: (name: 'user' | 'sample') => void;
   paths: (path: string) => URL[];
   actions: (method: string, path: string) => RecordedRequest[];
   // The action requests, once at least `count` of them have been recorded: a
@@ -145,6 +156,8 @@ export async function mockEngine(
 }> {
   const requests: RecordedRequest[] = [];
   const rejected: string[] = [];
+  // The workspace every response says it came from.
+  let workspaceHeader = 'user';
   await page.route(`${engineOrigin}/**`, async (route: Route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') {
@@ -177,6 +190,7 @@ export async function mockEngine(
       headers: {
         ...corsHeaders,
         'Content-Type': 'application/json',
+        'IAN-Workspace': workspaceHeader,
         ...(reply.language === null
           ? {}
           : { 'Content-Language': reply.language }),
@@ -187,6 +201,9 @@ export async function mockEngine(
   return {
     requests,
     rejected,
+    setWorkspace: (name: 'user' | 'sample') => {
+      workspaceHeader = name;
+    },
     paths: (path) =>
       requests.filter((r) => r.url.pathname === path).map((r) => r.url),
     actions: (method, path) =>

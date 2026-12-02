@@ -4,7 +4,8 @@
   },
   "app": {
     "name": "[ar-XB] Investment Analysis Desktop",
-    "preReleaseNotice": "[ar-XB] Pre-release: this application is under development."
+    "preReleaseNotice": "[ar-XB] Pre-release: this application is under development.",
+    "sampleName": "[ar-XB] {name} (Sample)"
   },
   "nav": {
     "label": "[ar-XB] Main",
@@ -13,6 +14,7 @@
     "watchlists": "[ar-XB] Watchlists",
     "refreshes": "[ar-XB] Refreshes",
     "runs": "[ar-XB] Saved runs",
+    "settings": "[ar-XB] Settings",
     "help": "[ar-XB] Help",
     "about": "[ar-XB] About",
     "refreshRunning": "[ar-XB] Refresh running · {finished} of {total}",
@@ -383,10 +385,56 @@
     "openComparison": "[ar-XB] Open comparison",
     "providersHeading": "[ar-XB] Data providers checked after a failure:",
     "gone": "[ar-XB] This refresh's progress is no longer available.",
-    "tableLabel": "[ar-XB] Entries of this refresh"
+    "tableLabel": "[ar-XB] Entries of this refresh",
+    "openSettings": "[ar-XB] Open Settings"
   },
   "close": {
     "title": "[ar-XB] A refresh is running. Entries that have not finished will not be saved. Close anyway?",
     "closeAnyway": "[ar-XB] Close anyway"
+  },
+  "workspace": {
+    "sampleName": "[ar-XB] Sample workspace",
+    "banner": "[ar-XB] {workspace}: anything you add here is not permanent and does not affect your real data",
+    "back": "[ar-XB] Back to my workspace",
+    "backing": "[ar-XB] Going back…",
+    "backTitle": "[ar-XB] Go back to your own workspace?",
+    "backBody": "[ar-XB] Everything you added in the sample workspace is discarded. Your own workspace is unchanged."
+  },
+  "identity": {
+    "heading": "[ar-XB] SEC identity",
+    "intro": "[ar-XB] Your {identity} tells the SEC who is asking for its company filings. Strategies that read filings need one. Use your name and an email address.",
+    "term": "[ar-XB] SEC identity",
+    "label": "[ar-XB] Your name and email address",
+    "example": "[ar-XB] For example: Your Name you{'@'}example.com",
+    "required": "[ar-XB] Enter your name and an email address.",
+    "save": "[ar-XB] Save",
+    "saving": "[ar-XB] Saving…",
+    "saved": "[ar-XB] Saved.",
+    "savedAs": "[ar-XB] Saved as: {identity}",
+    "check": "[ar-XB] Check that it reads the way you meant it.",
+    "edit": "[ar-XB] Edit",
+    "remove": "[ar-XB] Remove",
+    "removing": "[ar-XB] Removing…",
+    "removeTitle": "[ar-XB] Remove the SEC identity?",
+    "removeBody": "[ar-XB] Later requests use one that was set up outside this application, if there is one. Otherwise strategies that read filings fail until you enter one.",
+    "sourceLabel": "[ar-XB] Where the one in use comes from",
+    "sourceTerm": "[ar-XB] Source",
+    "source": {
+      "stored": "[ar-XB] Entered in this application.",
+      "environment": "[ar-XB] Set up outside this application, before it started. It is not shown here. Saving one here replaces it.",
+      "settings_file": "[ar-XB] Set up outside this application, in a settings file. It is not shown here. Saving one here replaces it.",
+      "none": "[ar-XB] None is set up."
+    },
+    "unsupported": "[ar-XB] This version of the application's analysis software is too old to keep an SEC identity. Repair or update it to use this screen."
+  },
+  "firstRun": {
+    "heading": "[ar-XB] Welcome",
+    "intro": "[ar-XB] Before you start, tell the SEC who you are. This is needed once.",
+    "later": "[ar-XB] Without it, strategies that read company filings cannot run. You can set it later in Settings.",
+    "continue": "[ar-XB] Continue",
+    "skip": "[ar-XB] Skip for now"
+  },
+  "settings": {
+    "heading": "[ar-XB] Settings"
   }
 }

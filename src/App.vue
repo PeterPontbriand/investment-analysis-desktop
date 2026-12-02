@@ -12,6 +12,8 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { useEngine } from './api/engine.ts';
 import AppBreadcrumb from './components/AppBreadcrumb.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
+import FirstRun from './components/FirstRun.vue';
+import WorkspaceBanner from './components/WorkspaceBanner.vue';
 import DetailsPanel from './components/DetailsPanel.vue';
 import EngineSetup from './components/EngineSetup.vue';
 import PreviewSwitch from './components/PreviewSwitch.vue';
@@ -24,6 +26,7 @@ import {
   trail,
 } from './composables/useTrail.ts';
 import { useMessages } from './i18n/index.ts';
+import { firstRunDismissed, setFirstRunDismissed } from './preferences.ts';
 
 const { t } = useMessages();
 const route = useRoute();
@@ -49,13 +52,64 @@ watch(
   },
 );
 
+// The first-run screen (D448): shown when the engine says no SEC identity is in
+// use and it was not left before. It stays up after a save, so the person sees
+// what the engine stored, until they continue (D451).
+const firstRunOpen = ref(false);
+let firstRunClosed = false;
+watch(
+  [
+    () => engine.secIdentity.document.value,
+    () => engine.setup.value.kind,
+    () => engine.info.supportsWorkspaces.value,
+  ],
+  ([document, setup, supported]) => {
+    if (firstRunClosed || firstRunOpen.value) return;
+    if (setup !== 'none' || supported !== true || document === null) return;
+    if (document.configured || firstRunDismissed.value) return;
+    firstRunOpen.value = true;
+  },
+  { immediate: true },
+);
+async function finishFirstRun(): Promise<void> {
+  firstRunClosed = true;
+  firstRunOpen.value = false;
+  setFirstRunDismissed();
+  await router.replace({ name: 'getting-started' });
+}
+
+// The window title says when the sample workspace is in use (D334).
+watch(
+  () => engine.workspace.active.value,
+  (active) => {
+    const title =
+      active === 'sample'
+        ? t('app.sampleName', { name: t('app.name') })
+        : t('app.name');
+    document.title = title;
+    engine.platform.setWindowTitle(title).catch(() => {});
+  },
+);
+
 // F1 opens a term's panel from a field (D328). A webview may answer F1 with
 // a help page of its own, so the application keeps the key for itself.
 function keepF1(event: KeyboardEvent): void {
   if (event.key === 'F1') event.preventDefault();
 }
-onMounted(() => document.addEventListener('keydown', keepF1));
-onBeforeUnmount(() => document.removeEventListener('keydown', keepF1));
+// A switch of workspace made with the command line shows when the window is
+// used again (D455).
+function readWorkspace(): void {
+  if (engine.info.supportsWorkspaces.value === true)
+    void engine.workspace.load().catch(() => {});
+}
+onMounted(() => {
+  document.addEventListener('keydown', keepF1);
+  window.addEventListener('focus', readWorkspace);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', keepF1);
+  window.removeEventListener('focus', readWorkspace);
+});
 
 // A screen that fails to render is replaced by one message, and the navigation
 // keeps working (D171). Going to another screen clears the message.
@@ -217,6 +271,13 @@ onBeforeUnmount(() => headingWatch?.disconnect());
               >{{ t('nav.about') }}</RouterLink
             >
           </li>
+          <li>
+            <RouterLink
+              :to="{ name: 'settings' }"
+              @click="fromSidebar({ name: 'settings' })"
+              >{{ t('nav.settings') }}</RouterLink
+            >
+          </li>
         </ul>
       </nav>
       <div class="preferences">
@@ -225,9 +286,11 @@ onBeforeUnmount(() => headingWatch?.disconnect());
     </header>
     <main ref="main" class="content">
       <div ref="bar" class="trail-bar" :class="{ sticky }">
+        <WorkspaceBanner />
         <AppBreadcrumb :crumbs="crumbs" />
       </div>
       <EngineSetup v-if="engine.setup.value.kind !== 'none'" />
+      <FirstRun v-else-if="firstRunOpen" @done="finishFirstRun()" />
       <div v-else-if="renderFailed" role="alert" class="failure">
         <p>{{ t('state.renderFailed') }}</p>
       </div>

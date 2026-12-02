@@ -18,6 +18,8 @@ export type CompanyAboutCache = {
   // Asks for the details, live when the stored ones are not fresh, and
   // replaces the cached copy. Only ever called when the user asks (D417).
   lookUp(ticker: string): Promise<CompanyAboutLookup>;
+  // Forgets every document: another workspace has its own (D457).
+  clear(): void;
 };
 
 // The engine trims and upper-cases a ticker, so one document has one key.
@@ -36,6 +38,7 @@ export function createCompanyAbout(
 ): CompanyAboutCache {
   const held = new Map<string, Promise<StoredCompanyAbout>>();
   return {
+    clear: () => held.clear(),
     read(ticker) {
       const key = keyOf(ticker);
       const cached = held.get(key);

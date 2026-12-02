@@ -86,6 +86,10 @@ export function respond(url: URL, method = 'GET'): Reply {
   switch (path) {
     case '/v1/info':
       return ok(data.info);
+    case '/v1/sec-identity':
+      return ok(data.secIdentityNone);
+    case '/v1/workspace':
+      return ok(data.workspaceDocument('user'));
     case '/v1/strategies':
       return ok(data.strategies);
     case '/v1/help':

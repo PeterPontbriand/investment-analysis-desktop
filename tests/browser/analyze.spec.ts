@@ -22,7 +22,7 @@ import {
   ticker,
 } from './analyze-helpers.ts';
 import { analyzeRefreshId } from '../fixtures/api/compare.ts';
-import { info } from '../fixtures/api/data.ts';
+import { info, secIdentityStored } from '../fixtures/api/data.ts';
 import * as actions from '../fixtures/api/actions.ts';
 import {
   finished,
@@ -467,7 +467,9 @@ test.describe('the SEC identity notice', () => {
       extra: (url) =>
         url.pathname === '/v1/info'
           ? ok({ ...info, sec_identity_configured: true })
-          : undefined,
+          : url.pathname === '/v1/sec-identity'
+            ? ok(secIdentityStored('Test Person test@example.com'))
+            : undefined,
     });
     await expect(page.getByText(en.refresh.secIdentity)).toHaveCount(0);
   });

@@ -4,7 +4,8 @@
   },
   "app": {
     "name": "Investment Analysis Desktop",
-    "preReleaseNotice": "Pre-release: this application is under development."
+    "preReleaseNotice": "Pre-release: this application is under development.",
+    "sampleName": "{name} (Sample)"
   },
   "nav": {
     "label": "Main",
@@ -13,6 +14,7 @@
     "watchlists": "Watchlists",
     "refreshes": "Refreshes",
     "runs": "Saved runs",
+    "settings": "Settings",
     "help": "Help",
     "about": "About",
     "refreshRunning": "Refresh running · {finished} of {total}",
@@ -383,10 +385,56 @@
     "openComparison": "Open comparison",
     "providersHeading": "Data providers checked after a failure:",
     "gone": "This refresh's progress is no longer available.",
-    "tableLabel": "Entries of this refresh"
+    "tableLabel": "Entries of this refresh",
+    "openSettings": "Open Settings"
   },
   "close": {
     "title": "A refresh is running. Entries that have not finished will not be saved. Close anyway?",
     "closeAnyway": "Close anyway"
+  },
+  "workspace": {
+    "sampleName": "Sample workspace",
+    "banner": "{workspace}: anything you add here is not permanent and does not affect your real data",
+    "back": "Back to my workspace",
+    "backing": "Going back…",
+    "backTitle": "Go back to your own workspace?",
+    "backBody": "Everything you added in the sample workspace is discarded. Your own workspace is unchanged."
+  },
+  "identity": {
+    "heading": "SEC identity",
+    "intro": "Your {identity} tells the SEC who is asking for its company filings. Strategies that read filings need one. Use your name and an email address.",
+    "term": "SEC identity",
+    "label": "Your name and email address",
+    "example": "For example: Your Name you{'@'}example.com",
+    "required": "Enter your name and an email address.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "savedAs": "Saved as: {identity}",
+    "check": "Check that it reads the way you meant it.",
+    "edit": "Edit",
+    "remove": "Remove",
+    "removing": "Removing…",
+    "removeTitle": "Remove the SEC identity?",
+    "removeBody": "Later requests use one that was set up outside this application, if there is one. Otherwise strategies that read filings fail until you enter one.",
+    "sourceLabel": "Where the one in use comes from",
+    "sourceTerm": "Source",
+    "source": {
+      "stored": "Entered in this application.",
+      "environment": "Set up outside this application, before it started. It is not shown here. Saving one here replaces it.",
+      "settings_file": "Set up outside this application, in a settings file. It is not shown here. Saving one here replaces it.",
+      "none": "None is set up."
+    },
+    "unsupported": "This version of the application's analysis software is too old to keep an SEC identity. Repair or update it to use this screen."
+  },
+  "firstRun": {
+    "heading": "Welcome",
+    "intro": "Before you start, tell the SEC who you are. This is needed once.",
+    "later": "Without it, strategies that read company filings cannot run. You can set it later in Settings.",
+    "continue": "Continue",
+    "skip": "Skip for now"
+  },
+  "settings": {
+    "heading": "Settings"
   }
 }

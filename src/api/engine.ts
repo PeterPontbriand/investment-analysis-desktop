@@ -10,6 +10,8 @@ import { ApiError, createApiClient, type ApiClient } from './client.ts';
 import { createCompanyAbout, type CompanyAboutCache } from './companyAbout.ts';
 import { connectionMessage } from './engineState.ts';
 import { createInfoCache, type InfoCache } from './info.ts';
+import { createSecIdentity, type SecIdentity } from './secIdentity.ts';
+import { createWorkspace, type Workspace } from './workspace.ts';
 import {
   createFollower,
   lookUpWatchlistName,
@@ -57,6 +59,10 @@ export type Engine = {
   identities: TickerIdentities;
   // The stored company details of a ticker (D417).
   companyAbout: CompanyAboutCache;
+  // The SEC identity, kept by the engine alone (D341, D451).
+  secIdentity: SecIdentity;
+  // The active workspace (D455).
+  workspace: Workspace;
 };
 
 export const engineKey: InjectionKey<Engine> = Symbol('engine');
@@ -91,6 +97,10 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     }
   }
   void poll();
+  // The workspace's header reader exists before the connection does.
+  const headerSink: { note: (value: string | null) => void } = {
+    note: () => {},
+  };
   const connected = platform.engineConnection().then((connection) => {
     connecting = false;
     setup.value = { kind: 'none' };
@@ -104,6 +114,7 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
       token: connection.token,
       locale,
       engineStatus: () => platform.engineStatus(),
+      onWorkspace: (value) => headerSink.note(value),
     });
   });
   // Callers handle a rejection; this keeps an unused connection quiet.
@@ -112,6 +123,14 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
   const info = createInfoCache(client);
   const identities = createTickerIdentities(client);
   const companyAbout = createCompanyAbout(client);
+  const secIdentity = createSecIdentity(client);
+  // A switch drops what the old workspace's screens cached (D457).
+  const workspace = createWorkspace(client, () => {
+    identities.clearProfiles();
+    companyAbout.clear();
+    void info.reload().catch(() => {});
+  });
+  headerSink.note = workspace.noteHeader;
   const follower = createFollower(
     client,
     (watchlistId) => lookUpWatchlistName(client, watchlistId),
@@ -121,7 +140,15 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
   // When the engine is ready: its information, and a refresh already running (D245).
   void connected.then(
     () => {
-      void info.load().catch(() => {});
+      void info
+        .load()
+        .then(() => {
+          // An engine without workspaces has no identity operations either.
+          if (info.supportsWorkspaces.value !== true) return;
+          void workspace.load().catch(() => {});
+          void secIdentity.load().catch(() => {});
+        })
+        .catch(() => {});
       void follower.discover();
       void checkVersion();
     },
@@ -161,6 +188,8 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     follower,
     identities,
     companyAbout,
+    secIdentity,
+    workspace,
   };
 }
 

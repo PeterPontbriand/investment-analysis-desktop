@@ -328,6 +328,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the state of the built sample and of the latest build this server started. */
+        get: operations["get_sample"];
+        put?: never;
+        /** Start building, or rebuilding, the sample from the sample definition. Answers 202 at once; follow it with GET /v1/sample. */
+        post: operations["build_sample"];
+        /** Remove the built sample. Refused while the sample workspace is active or a build runs. */
+        delete: operations["remove_sample"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sec-identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show whether an SEC identity is set, where it comes from, and the value stored through the engine. */
+        get: operations["get_sec_identity"];
+        /** Store the SEC identity. The next request to SEC uses it, with no restart; it comes before the environment variable and the settings file. */
+        put: operations["set_sec_identity"];
+        post?: never;
+        /** Remove the stored SEC identity, so the environment variable and the settings file apply again. Nothing stored is not an error. */
+        delete: operations["clear_sec_identity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/strategies": {
         parameters: {
             query?: never;
@@ -467,6 +505,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the workspace the engine works on, and the state of the sample workspace. */
+        get: operations["get_workspace"];
+        put?: never;
+        /** Switch to the sample workspace, made fresh from the built sample, or back to the user's own, which discards the sample's copy and every change made in it. Refused while a refresh or a sample build runs. */
+        post: operations["switch_workspace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -600,6 +656,8 @@ export interface components {
         };
         /** BaseModel */
         BaseModel: Record<string, never>;
+        /** @enum {string} */
+        BuildStateName: "running" | "completed" | "failed";
         /**
          * CalculationStatus
          * @description Machine-readable outcome of a calculation attempt.
@@ -1463,7 +1521,7 @@ export interface components {
          *     category.
          * @enum {string}
          */
-        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found" | "company_about_not_found";
+        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found" | "company_about_not_found" | "sample_not_built" | "sample_build_running" | "sample_active" | "sample_build_failed" | "workspace_switch_refused";
         /**
          * FailureRuleError
          * @description One rejected argument: the rule that rejected it, the parameters it names, the values and the message.
@@ -2017,15 +2075,19 @@ export interface components {
             providers: components["schemas"]["ProviderItem"][];
             /**
              * Schema Version
-             * @default 3
+             * @default 5
              * @constant
              */
-            schema_version: 3;
+            schema_version: 5;
             /**
              * Sec Identity Configured
              * @description Whether an SEC identity is configured; its value is never shown.
              */
             sec_identity_configured: boolean;
+            /** @description Where the SEC identity in use comes from: stored (set through the engine), environment, settings_file or none. GET /v1/sec-identity serves the stored one. */
+            sec_identity_source: components["schemas"]["SecIdentitySourceName"];
+            /** @description The workspace the engine works on: user, the user's own, or sample, whose changes are discarded when the user switches back. Every response also states it in the IAN-Workspace header. */
+            workspace: components["schemas"]["WorkspaceName"];
         };
         /**
          * InstrumentKind
@@ -3239,6 +3301,111 @@ export interface components {
             schema_version: 2;
         };
         /**
+         * SampleBuildDocument
+         * @description The latest sample build of this server.
+         */
+        SampleBuildDocument: {
+            /**
+             * Completed Steps
+             * @description The steps done so far.
+             */
+            completed_steps: number;
+            /** @description Why the build failed; null unless it did. */
+            failure: components["schemas"]["FailureEnvelope"] | null;
+            /** @description Where the build is. */
+            state: components["schemas"]["BuildStateName"];
+            /**
+             * Total Steps
+             * @description The steps in all.
+             */
+            total_steps: number;
+        };
+        /**
+         * SampleDocument
+         * @description The pristine sample, as ``GET /v1/sample`` and ``ian sample`` commands report it.
+         */
+        SampleDocument: {
+            /** @description The latest build this server started; null when it has started none. */
+            build: components["schemas"]["SampleBuildDocument"] | null;
+            /**
+             * Current Definition Version
+             * @description The version of the sample definition this build offers.
+             */
+            current_definition_version: number;
+            /**
+             * Definition Version
+             * @description The version of the sample definition the pristine sample was built from; null when there is none.
+             */
+            definition_version: number | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** @description Where the pristine sample is. */
+            state: components["schemas"]["SampleStateName"];
+        };
+        /** @enum {string} */
+        SampleStateName: "absent" | "building" | "ready" | "failed" | "outdated";
+        /**
+         * SampleStatusDocument
+         * @description The pristine sample's state.
+         */
+        SampleStatusDocument: {
+            /** @description The latest build this server started; null when it has started none. */
+            build: components["schemas"]["SampleBuildDocument"] | null;
+            /**
+             * Current Definition Version
+             * @description The version of the sample definition this build offers.
+             */
+            current_definition_version: number;
+            /**
+             * Definition Version
+             * @description The version of the sample definition the pristine sample was built from; null when there is none.
+             */
+            definition_version: number | null;
+            /** @description Where the pristine sample is. */
+            state: components["schemas"]["SampleStateName"];
+        };
+        /**
+         * SecIdentityDocument
+         * @description The SEC identity the engine uses.
+         */
+        SecIdentityDocument: {
+            /**
+             * Configured
+             * @description Whether the engine has an SEC identity to send with its requests.
+             */
+            configured: boolean;
+            /**
+             * Identity
+             * @description The identity stored through the engine; null when none is stored, also when the identity in use comes from the environment or the settings folder, whose value is never shown.
+             */
+            identity: string | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** @description Where the identity comes from, in the order the engine reads them: stored, set through the engine; environment, the SEC_USER_AGENT environment variable; settings_file, the SEC_USER_AGENT entry of the settings folder's .env file; none. */
+            source: components["schemas"]["SecIdentitySourceName"];
+        };
+        /**
+         * SecIdentityRequest
+         * @description The body that stores the SEC identity.
+         */
+        SecIdentityRequest: {
+            /**
+             * Identity
+             * @description The identity to send SEC with every request, such as a name and an email address. It is trimmed, must not be empty, may have up to 200 characters and no line breaks or other control characters.
+             */
+            identity: string;
+        };
+        /** @enum {string} */
+        SecIdentitySourceName: "stored" | "environment" | "settings_file" | "none";
+        /**
          * SecurityIdentityPart
          * @description The identity snapshot a run retains; every descriptive field is null when the provider returned none.
          */
@@ -3597,6 +3764,31 @@ export interface components {
              */
             watchlist_id: string;
         };
+        /**
+         * WorkspaceDocument
+         * @description The active workspace and the pristine sample's state.
+         */
+        WorkspaceDocument: {
+            /** @description The workspace every operation works on: user or sample. */
+            active: components["schemas"]["WorkspaceName"];
+            sample: components["schemas"]["SampleStatusDocument"];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+        };
+        /** @enum {string} */
+        WorkspaceName: "user" | "sample";
+        /**
+         * WorkspaceRequest
+         * @description The body that switches the workspace.
+         */
+        WorkspaceRequest: {
+            /** @description The workspace to switch to. sample makes a fresh copy of the built sample and switches to it, also when the sample is already active; user switches back and discards the copy and every change in it. */
+            kind: components["schemas"]["WorkspaceName"];
+        };
     };
     responses: never;
     parameters: never;
@@ -3626,6 +3818,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3641,6 +3835,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3656,6 +3852,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -3673,6 +3871,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3688,6 +3888,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3703,6 +3905,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3732,6 +3936,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3747,6 +3953,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3762,6 +3970,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -3779,6 +3989,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3794,6 +4006,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3809,6 +4023,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3824,6 +4040,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3853,6 +4071,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3868,6 +4088,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3883,6 +4105,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -3900,6 +4124,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3915,6 +4141,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3930,6 +4158,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3945,6 +4175,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3960,6 +4192,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -3975,6 +4209,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4001,6 +4237,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4016,6 +4254,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4031,6 +4271,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4048,6 +4290,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4063,6 +4307,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4092,6 +4338,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4107,6 +4355,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4122,6 +4372,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4139,6 +4391,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4154,6 +4408,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4169,6 +4425,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4195,6 +4453,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4210,6 +4470,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4225,6 +4487,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4242,6 +4506,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4257,6 +4523,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4286,6 +4554,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4301,6 +4571,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4316,6 +4588,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4333,6 +4607,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4348,6 +4624,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4363,6 +4641,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4389,6 +4669,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4404,6 +4686,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4419,6 +4703,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4436,6 +4722,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4451,6 +4739,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4480,6 +4770,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4495,6 +4787,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4510,6 +4804,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4527,6 +4823,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4542,6 +4840,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4557,6 +4857,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4572,6 +4874,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4601,6 +4905,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4616,6 +4922,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4631,6 +4939,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4648,6 +4958,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4663,6 +4975,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4678,6 +4992,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4693,6 +5009,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4708,6 +5026,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4723,6 +5043,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4756,6 +5078,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4771,6 +5095,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4786,6 +5112,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4803,6 +5131,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4818,6 +5148,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4833,6 +5165,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4863,6 +5197,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description The job's URL. */
                     Location?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
@@ -4880,6 +5216,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4895,6 +5233,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4912,6 +5252,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4927,6 +5269,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4942,6 +5286,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4957,6 +5303,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4972,6 +5320,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5001,6 +5351,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5016,6 +5368,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5031,6 +5385,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5048,6 +5404,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5063,6 +5421,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5078,6 +5438,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5107,6 +5469,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5122,6 +5486,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5137,6 +5503,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5154,6 +5522,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5169,6 +5539,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5184,6 +5556,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5199,6 +5573,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5231,6 +5607,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5246,6 +5624,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5261,6 +5641,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5278,6 +5660,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5293,6 +5677,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5308,6 +5694,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5340,6 +5728,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5355,6 +5745,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5370,6 +5762,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5387,6 +5781,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5402,6 +5798,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5417,6 +5815,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5456,6 +5856,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5471,6 +5873,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5486,6 +5890,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5503,6 +5909,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5518,6 +5926,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5533,6 +5943,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5562,6 +5974,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5577,6 +5991,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5592,6 +6008,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5609,6 +6027,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5624,6 +6044,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5639,6 +6061,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5654,6 +6078,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5683,6 +6109,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5698,6 +6126,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5713,6 +6143,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5730,6 +6162,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5745,6 +6179,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5760,6 +6196,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5775,6 +6213,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5807,6 +6247,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5822,6 +6264,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5837,6 +6281,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5854,6 +6300,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5869,6 +6317,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5884,6 +6334,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5899,6 +6351,685 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    build_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The refresh job was accepted; its document says where it is and the Location header names its URL. */
+            202: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            409: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    remove_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            409: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_sec_identity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecIdentityDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    set_sec_identity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecIdentityRequest"];
+            };
+        };
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecIdentityDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    clear_sec_identity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecIdentityDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5925,6 +7056,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5940,6 +7073,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5955,6 +7090,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5972,6 +7109,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5987,6 +7126,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6016,6 +7157,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6031,6 +7174,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6046,6 +7191,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6063,6 +7210,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6078,6 +7227,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6104,6 +7255,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6119,6 +7272,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6134,6 +7289,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6151,6 +7308,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6166,6 +7325,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6181,6 +7342,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6211,6 +7374,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6226,6 +7391,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6241,6 +7408,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6258,6 +7427,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6273,6 +7444,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6288,6 +7461,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6303,6 +7478,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6332,6 +7509,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6347,6 +7526,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6362,6 +7543,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6379,6 +7562,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6394,6 +7579,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6409,6 +7596,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6424,6 +7613,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6439,6 +7630,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6468,6 +7661,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6483,6 +7678,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6498,6 +7695,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6515,6 +7714,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6530,6 +7731,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6545,6 +7748,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6560,6 +7765,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6593,6 +7800,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6608,6 +7817,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6623,6 +7834,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6640,6 +7853,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6655,6 +7870,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6670,6 +7887,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6685,6 +7904,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6700,6 +7921,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6733,6 +7956,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6748,6 +7973,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6763,6 +7990,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6780,6 +8009,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6795,6 +8026,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6810,6 +8043,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6825,6 +8060,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6840,6 +8077,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6871,6 +8110,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6886,6 +8127,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6901,6 +8144,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6918,6 +8163,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6933,6 +8180,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6948,6 +8197,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6963,6 +8214,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6996,6 +8249,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7011,6 +8266,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7026,6 +8283,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -7043,6 +8302,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7058,6 +8319,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7073,6 +8336,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7088,6 +8353,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7121,6 +8388,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7136,6 +8405,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7151,6 +8422,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -7168,6 +8441,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7183,6 +8458,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7198,6 +8475,8 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7213,6 +8492,242 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_workspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    switch_workspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceRequest"];
+            };
+        };
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            409: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    "IAN-Workspace"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;

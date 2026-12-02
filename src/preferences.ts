@@ -9,6 +9,7 @@ type Store = {
 };
 
 const showPreviewsKey = 'iad.showPreviews';
+const firstRunDismissedKey = 'iad.firstRunDismissed';
 
 export function createPreferences(store: () => Store) {
   function read(): boolean {
@@ -33,9 +34,37 @@ export function createPreferences(store: () => Store) {
     }
   }
 
-  return { showPreviews, setShowPreviews };
+  // Whether the first-run screen was left, saved or skipped (D448). It is a
+  // presentation preference only: whether a user is new comes from the engine.
+  function readDismissed(): boolean {
+    try {
+      return store().getItem(firstRunDismissedKey) === 'yes';
+    } catch {
+      return false;
+    }
+  }
+  const firstRunDismissed = ref(readDismissed());
+
+  function setFirstRunDismissed(): void {
+    firstRunDismissed.value = true;
+    try {
+      store().setItem(firstRunDismissedKey, 'yes');
+    } catch {
+      // The screen is not shown again until the application closes.
+    }
+  }
+
+  return {
+    showPreviews,
+    setShowPreviews,
+    firstRunDismissed,
+    setFirstRunDismissed,
+  };
 }
 
-export const { showPreviews, setShowPreviews } = createPreferences(
-  () => globalThis.localStorage,
-);
+export const {
+  showPreviews,
+  setShowPreviews,
+  firstRunDismissed,
+  setFirstRunDismissed,
+} = createPreferences(() => globalThis.localStorage);

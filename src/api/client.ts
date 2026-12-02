@@ -2,7 +2,7 @@ import type { components, paths } from './schema.ts';
 import type { EngineStatus } from '../platform/index.ts';
 
 // The request methods the adapter sends, each as the API description names it.
-export type Method = 'get' | 'post' | 'patch' | 'delete';
+export type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 type Operation<M extends Method, P extends keyof paths> = paths[P] extends {
   [K in M]: infer O;
@@ -124,6 +124,10 @@ export type ApiClientOptions = {
   // The active locale tag, read for every request.
   locale: () => string;
   engineStatus: () => Promise<EngineStatus>;
+  // Told which workspace answered, from the IAN-Workspace header of every
+  // response, errors included; null when the header is missing or the browser
+  // does not let the page read it (D455).
+  onWorkspace?: (workspace: string | null) => void;
   fetch?: typeof fetch;
 };
 
@@ -189,7 +193,7 @@ function urlOf(
   return `${baseUrl}${path}${text === '' ? '' : `?${text}`}`;
 }
 
-const methods: Method[] = ['get', 'post', 'patch', 'delete'];
+const methods: Method[] = ['get', 'post', 'put', 'patch', 'delete'];
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const send = options.fetch ?? ((...args) => fetch(...args));
@@ -230,6 +234,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         );
       }
       const contentLanguage = response.headers.get('Content-Language');
+      options.onWorkspace?.(response.headers.get('IAN-Workspace'));
       if (!response.ok) {
         throw new ApiError('failure', {
           status: response.status,
