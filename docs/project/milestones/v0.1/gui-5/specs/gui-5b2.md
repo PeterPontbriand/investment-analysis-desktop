@@ -15,7 +15,7 @@ D447 (this is the second part), D448 to D450 (first run and the sample choice), 
 
 ## Out of scope
 
-- The `pnpm sandbox` change of D340: its setup stages and tests are built around its own refresh stage, so it is its own follow-up pull request. The project owner was asked on 2026-12-01.
+- The `pnpm sandbox` change of D340: its setup stages and tests are built around its own refresh stage, so it is its own follow-up pull request, [GUI.5b3](gui-5b3.md). The project owner was asked on 2026-12-01.
 - Pinning the engine to `0.2.0a2` (GUI.5b1's last commit, D445) and any change to the engine's repository, Cargo files, Tauri capabilities or dependencies.
 - A cancel for a running build (the engine has none, SW5), a progress screen shared with refreshes, and saved tick marks in the guide.
 
