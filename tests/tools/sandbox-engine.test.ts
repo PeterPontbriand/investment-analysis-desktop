@@ -513,17 +513,17 @@ describe('restoring the engine checkout', () => {
   );
 
   it.each(signals)(
-    'does not let the analysis start when %s kills the refresh',
+    'does not open the sample when %s kills the sample build',
     async (signal, status) => {
       const { run } = await interruptDuring(
-        (call) => call.args[0] === 'refresh',
+        (call) => call.args[0] === 'sample',
         signal,
         {},
-        // The killed refresh exits 1, which the setup would otherwise accept.
+        // The killed build exits 1; the setup must not go on to open it.
         () => ({ code: 1, stdout: '', stderr: '' }),
       );
       expect(run.exits).toEqual([status]);
-      expect(run.calls.some((call) => call.args.includes('--save-run'))).toBe(
+      expect(run.calls.some((call) => call.args[0] === 'workspace')).toBe(
         false,
       );
     },

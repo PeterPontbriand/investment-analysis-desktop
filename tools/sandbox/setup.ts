@@ -9,7 +9,13 @@ import {
   type EngineSwitch,
   type StartPoint,
 } from './checkout.ts';
-import { readCommands, setupCommands, throwawayFile } from './commands.ts';
+import {
+  emptyWatchlistName,
+  readCommands,
+  scratchWatchlistName,
+  setupCommands,
+  throwawayFile,
+} from './commands.ts';
 import { SandboxStop } from './stop.ts';
 import {
   EngineProblem,
@@ -93,23 +99,21 @@ export const stopMessages = {
     `After the switch, \`ian about\` reports commit ${found}, not the vendored commit ${wanted}, so the \`ian\` command does not run the checkout that was switched. The tool restores the checkout and stops.`,
   commandFailed: (step: string, command: string, detail: string) =>
     `${step} failed: \`ian ${command}\` ${detail}.`,
-  noCompletedRun: () =>
-    "The refresh completed no run, so the screens would have nothing to show. Check the providers with `ian health` and the engine's troubleshooting guide, then try again.",
+  sampleNeeds: () =>
+    'Building the sample needs an SEC identity and the internet. Set an identity for this terminal only, for example by running `$env:SEC_USER_AGENT = Read-Host "Name and email address for the SEC"` in PowerShell, check the providers with `ian health`, then run pnpm sandbox again.',
   wrongCounts: (found: string) =>
-    `The setup should leave 6 runs, 1 refresh of 5 runs and 3 watchlists with 11 entries in all, but found ${found}. Use a new throwaway database: run pnpm sandbox again.`,
+    `The setup should leave the sample's watchlist, Sandbox Empty with no entries and Sandbox Scratch with 6, and at least one saved run and one refresh, but found ${found}. Use a new throwaway database: run pnpm sandbox again.`,
 } as const;
 
 // One line when each stage of the sample data starts. Stages that call the data providers say so.
 const progressLines: Record<string, string> = {
   Database: "Database: creating the throwaway database's schema…",
+  Sample:
+    'Sample: building the engine’s sample workspace (this calls the data providers and can take a few minutes)…',
+  Workspace: 'Workspace: opening the sample workspace…',
   Watchlists:
-    'Watchlists: creating the Sandbox, Sandbox Empty and Sandbox Scratch watchlists…',
-  Entries:
-    'Entries: adding five entries to the Sandbox watchlist and six to Sandbox Scratch…',
-  Refresh:
-    'Refresh: refreshing the Sandbox watchlist (this calls the data providers and can take a few minutes)…',
-  Analysis:
-    'Analysis: saving one direct analysis of MSFT (this calls the data providers and can take a minute)…',
+    'Watchlists: creating the Sandbox Empty and Sandbox Scratch watchlists in the sample workspace…',
+  Entries: 'Entries: adding six entries to Sandbox Scratch…',
   Counts:
     'Counts: reading back the saved runs, refreshes and watchlists to check their counts…',
 };
@@ -260,7 +264,6 @@ export async function runSetup(
   }
 
   // The sample data's commands, in order.
-  const allowsFailureExit = new Set(['Refresh', 'Analysis']);
   let announced = '';
   for (const command of setupCommands) {
     if (command.step !== announced) {
@@ -270,17 +273,14 @@ export async function runSetup(
     const line = `ian ${command.args.map((arg) => (/\s/.test(arg) ? `"${arg}"` : arg)).join(' ')}`;
     const result = await run(ian, command.args, { env: childEnv });
     logRun(line, result);
-    const accepted =
-      result.code === 0 ||
-      (result.code === 1 && allowsFailureExit.has(command.step));
-    if (!accepted)
+    if (result.code !== 0)
       throw new SandboxStop(
         command.step,
-        stopMessages.commandFailed(
+        `${stopMessages.commandFailed(
           command.step,
           command.args.join(' '),
           describe(result),
-        ),
+        )}${command.step === 'Sample' ? ` ${stopMessages.sampleNeeds()}` : ''}`,
       );
     if (command.args[0] === 'db' && command.args[1] === 'status') {
       const text = `${result.stdout}${result.stderr}`;
@@ -293,19 +293,6 @@ export async function runSetup(
             'did not name the throwaway file and report State: ready',
           ),
         );
-    }
-    if (command.args[0] === 'refresh') {
-      const counts = await run(ian, [...readCommands.refreshes], {
-        env: childEnv,
-      });
-      logRun('ian runs refreshes --json', counts);
-      const items = (
-        parseJson(counts.stdout) as {
-          items?: { outcome_counts?: { completed?: number } }[];
-        } | null
-      )?.items;
-      if (!items?.some((item) => (item.outcome_counts?.completed ?? 0) > 0))
-        throw new SandboxStop('Refresh', stopMessages.noCompletedRun());
     }
   }
 
@@ -323,20 +310,30 @@ export async function runSetup(
   const watchlists = await readJson(readCommands.watchlists);
   const runCount = runs?.items?.length ?? -1;
   const refreshCount = refreshes?.items?.length ?? -1;
-  const refreshRuns = Number(refreshes?.items?.[0]?.run_count ?? -1);
-  const watchlistCount = watchlists?.items?.length ?? -1;
-  const entryCount = (watchlists?.items ?? []).reduce(
+  const lists = watchlists?.items ?? [];
+  const watchlistCount = lists.length;
+  const entryCount = lists.reduce(
     (sum, item) => sum + Number(item.entry_count ?? 0),
     0,
   );
-  const summary = `${runCount} runs, ${refreshCount} refresh(es) of ${refreshRuns} runs, ${watchlistCount} watchlists with ${entryCount} entries`;
+  const entriesOf = (name: string) =>
+    lists.find((item) => item.display_name === name)?.entry_count;
+  // The sample is the engine's, so its own contents are not counted here: the
+  // checks are that it is there next to the sandbox's two watchlists.
+  const sampleLists = lists.filter(
+    (item) =>
+      item.display_name !== emptyWatchlistName &&
+      item.display_name !== scratchWatchlistName &&
+      Number(item.entry_count ?? 0) > 0,
+  );
+  const summary = `${runCount} runs, ${refreshCount} refresh(es), ${watchlistCount} watchlists with ${entryCount} entries`;
   if (
-    runCount !== 6 ||
-    runs?.has_more === true ||
-    refreshCount !== 1 ||
-    refreshRuns !== 5 ||
+    runCount < 1 ||
+    refreshCount < 1 ||
     watchlistCount !== 3 ||
-    entryCount !== 11
+    sampleLists.length !== 1 ||
+    entriesOf(emptyWatchlistName) !== 0 ||
+    entriesOf(scratchWatchlistName) !== 6
   )
     throw new SandboxStop('Counts', stopMessages.wrongCounts(summary));
   session.data = {

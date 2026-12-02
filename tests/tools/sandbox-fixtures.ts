@@ -74,13 +74,14 @@ export function healthy(overrides: Script = () => undefined): Script {
       });
     if (line === readCommands.runs.join(' '))
       return json({
-        items: [1, 2, 3, 4, 5, 6].map((n) => ({ n })),
+        items: [{ n: 1 }],
         has_more: false,
       });
+    // The engine's sample watchlist, then the sandbox's two.
     if (line === readCommands.watchlists.join(' '))
       return json({
         items: [
-          { display_name: 'Sandbox', entry_count: 5 },
+          { display_name: 'Sample: well-known US companies', entry_count: 6 },
           { display_name: 'Sandbox Empty', entry_count: 0 },
           { display_name: 'Sandbox Scratch', entry_count: 6 },
         ],

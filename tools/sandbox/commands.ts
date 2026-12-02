@@ -1,116 +1,33 @@
-// The `ian` commands that make the sandbox's sample data, in order.
+// The `ian` commands that make the sandbox's data, in order.
 
 export type SandboxCommand = { step: string; args: string[] };
 
 export const throwawayFile = 'sandbox.sqlite3';
-export const watchlistName = 'Sandbox';
 export const emptyWatchlistName = 'Sandbox Empty';
 export const scratchWatchlistName = 'Sandbox Scratch';
 
+// The sample is the engine's: built from its own definition, then opened, so
+// the sandbox shows what a new user sees (D340). Only the two extra watchlists
+// are the sandbox's own; they are made inside the opened sample workspace.
 export const setupCommands: SandboxCommand[] = [
   { step: 'Database', args: ['db', 'upgrade'] },
   { step: 'Database', args: ['db', 'status'] },
-  { step: 'Watchlists', args: ['watchlist', 'create', watchlistName] },
+  { step: 'Sample', args: ['sample', 'build'] },
+  { step: 'Workspace', args: ['workspace', 'use', 'sample', '--yes'] },
   { step: 'Watchlists', args: ['watchlist', 'create', emptyWatchlistName] },
   { step: 'Watchlists', args: ['watchlist', 'create', scratchWatchlistName] },
-  {
-    step: 'Entries',
-    args: ['watchlist', 'add-selection', 'momentum', watchlistName, 'KO'],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'momentum',
-      watchlistName,
-      'MSFT',
-      '--as-of',
-      '2025-12-31',
-    ],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'momentum',
-      watchlistName,
-      'AAPL',
-      '--as-of',
-      '2025-12-31T16:00:00-05:00',
-    ],
-  },
-  {
-    step: 'Entries',
-    args: ['watchlist', 'add-selection', 'graham-number', watchlistName, 'KO'],
-  },
-  {
-    step: 'Entries',
-    args: ['watchlist', 'add-selection', 'piotroski', watchlistName, 'SPY'],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'momentum',
-      scratchWatchlistName,
-      'KO',
-    ],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'momentum',
-      scratchWatchlistName,
-      'MSFT',
-    ],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'momentum',
-      scratchWatchlistName,
-      'AAPL',
-    ],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'graham-number',
-      scratchWatchlistName,
-      'KO',
-    ],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'graham-number',
-      scratchWatchlistName,
-      'MSFT',
-    ],
-  },
-  {
-    step: 'Entries',
-    args: [
-      'watchlist',
-      'add-selection',
-      'graham-number',
-      scratchWatchlistName,
-      'AAPL',
-    ],
-  },
-  { step: 'Refresh', args: ['refresh', watchlistName] },
-  { step: 'Analysis', args: ['momentum', 'MSFT', '--save-run'] },
+  ...(['KO', 'MSFT', 'AAPL'] as const).flatMap((ticker) =>
+    (['momentum', 'graham-number'] as const).map((method) => ({
+      step: 'Entries',
+      args: [
+        'watchlist',
+        'add-selection',
+        method,
+        scratchWatchlistName,
+        ticker,
+      ],
+    })),
+  ),
   { step: 'Counts', args: ['runs', 'list'] },
   { step: 'Counts', args: ['runs', 'refreshes'] },
 ];

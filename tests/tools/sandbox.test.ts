@@ -8,7 +8,6 @@ import {
   applicationEnvironment,
   newSession,
   runSetup,
-  stopMessages,
 } from '../../tools/sandbox/setup.ts';
 import {
   readVendoredCommit,
@@ -110,12 +109,12 @@ describe('setup', () => {
       'Engine: finding the engine through `ian` and checking its commit…',
       'Folder: creating the throwaway database folder .tmp/sandbox/20261113-090507…',
       "Database: creating the throwaway database's schema…",
-      'Watchlists: creating the Sandbox, Sandbox Empty and Sandbox Scratch watchlists…',
-      'Entries: adding five entries to the Sandbox watchlist and six to Sandbox Scratch…',
-      'Refresh: refreshing the Sandbox watchlist (this calls the data providers and can take a few minutes)…',
-      'Analysis: saving one direct analysis of MSFT (this calls the data providers and can take a minute)…',
+      'Sample: building the engine’s sample workspace (this calls the data providers and can take a few minutes)…',
+      'Workspace: opening the sample workspace…',
+      'Watchlists: creating the Sandbox Empty and Sandbox Scratch watchlists in the sample workspace…',
+      'Entries: adding six entries to Sandbox Scratch…',
       'Counts: reading back the saved runs, refreshes and watchlists to check their counts…',
-      'Sample data: 6 runs, 1 refresh(es) of 5 runs, 3 watchlists with 11 entries.',
+      'Sample data: 1 runs, 1 refresh(es), 3 watchlists with 12 entries.',
     ]);
     for (const line of progress) {
       expect(line).not.toContain(repositoryRoot);
@@ -132,8 +131,8 @@ describe('setup', () => {
 
     expect(session.data).toEqual({
       watchlists: 3,
-      entries: 11,
-      runs: 6,
+      entries: 12,
+      runs: 1,
       refreshes: 1,
     });
     expect(session.engineCommit).toBe(vendoredCommit.slice(0, 7));
@@ -292,55 +291,91 @@ describe('setup', () => {
       'Watchlists',
       /Watchlists failed/,
     );
-    expect(session.log.at(-1)?.command).toBe('ian watchlist create Sandbox');
-  });
-
-  it('allows a refresh that exits 1 when it completed a run', async () => {
-    const { deps } = dependencies(
-      healthy((call) =>
-        call.args[0] === 'refresh'
-          ? { code: 1, stdout: '', stderr: '' }
-          : undefined,
-      ),
+    expect(session.log.at(-1)?.command).toBe(
+      'ian watchlist create "Sandbox Empty"',
     );
-    await runSetup(deps, newSession());
   });
 
-  it('stops when the refresh completed no run', async () => {
+  it('builds the sample, opens it, and only then adds the sandbox watchlists', async () => {
+    const { deps, calls } = dependencies(healthy());
+    await runSetup(deps, newSession());
+    const lines = calls
+      .filter((call) => call.file !== 'git')
+      .map((call) => call.args.join(' '));
+    const build = lines.indexOf('sample build');
+    const open = lines.indexOf('workspace use sample --yes');
+    const empty = lines.indexOf('watchlist create Sandbox Empty');
+    expect(build).toBeGreaterThan(-1);
+    expect(open).toBeGreaterThan(build);
+    expect(empty).toBeGreaterThan(open);
+    // The old refresh and analysis stages are gone: the sample has its own.
+    expect(lines.some((line) => line.startsWith('refresh '))).toBe(false);
+    expect(lines.some((line) => line.includes('--save-run'))).toBe(false);
+  });
+
+  it('stops at the sample, saying what it needs, when the build fails', async () => {
+    const session = await stopsAt(
+      (call) =>
+        call.args.join(' ') === 'sample build'
+          ? { code: 1, stdout: '', stderr: 'no SEC identity' }
+          : undefined,
+      'Sample',
+      /Sample failed: `ian sample build` exited with status 1\. Building the sample needs an SEC identity/,
+    );
+    expect(session.log.at(-1)?.command).toBe('ian sample build');
+  });
+
+  it('stops when the sample cannot be opened', async () => {
     await stopsAt(
       (call) =>
-        call.args.join(' ') === readCommands.refreshes.join(' ')
-          ? json({
-              items: [{ run_count: 4, outcome_counts: { completed: 0 } }],
-            })
+        call.args[0] === 'workspace'
+          ? { code: 1, stdout: '', stderr: 'refused' }
           : undefined,
-      'Refresh',
-      new RegExp(stopMessages.noCompletedRun().slice(0, 30)),
+      'Workspace',
+      /Workspace failed/,
     );
   });
 
   it.each([
-    ['runs', { items: [1, 2, 3, 4, 5].map((n) => ({ n })), has_more: false }],
+    ['runs', { items: [], has_more: false }],
+    ['refreshes', { items: [] }],
     [
-      'refreshes',
-      { items: [{ run_count: 3, outcome_counts: { completed: 3 } }] },
+      'watchlists',
+      {
+        items: [
+          { display_name: 'Sample: well-known US companies', entry_count: 6 },
+          { display_name: 'Sandbox Empty', entry_count: 0 },
+        ],
+      },
     ],
-    ['watchlists', { items: [{ entry_count: 4 }, { entry_count: 0 }] }],
+    [
+      'watchlists',
+      {
+        items: [
+          { display_name: 'Sample: well-known US companies', entry_count: 6 },
+          { display_name: 'Sandbox Empty', entry_count: 1 },
+          { display_name: 'Sandbox Scratch', entry_count: 6 },
+        ],
+      },
+    ],
+    [
+      'watchlists',
+      {
+        items: [
+          { display_name: 'Sample: well-known US companies', entry_count: 6 },
+          { display_name: 'Sandbox Empty', entry_count: 0 },
+          { display_name: 'Sandbox Scratch', entry_count: 5 },
+        ],
+      },
+    ],
   ] as const)(
     "stops when the %s counts are not the setup's",
     async (which, body) => {
       const command = readCommands[which].join(' ');
-      let seen = 0;
       await stopsAt(
-        (call) => {
-          if (call.args.join(' ') !== command) return undefined;
-          // The refresh check after refresh must still pass; only the final read differs.
-          seen += 1;
-          if (which === 'refreshes' && seen === 1) return undefined;
-          return json(body);
-        },
+        (call) => (call.args.join(' ') === command ? json(body) : undefined),
         'Counts',
-        /should leave 6 runs/,
+        /Sandbox Scratch with 6/,
       );
     },
   );
