@@ -16,6 +16,9 @@ export type Workspace = {
   // Takes the IAN-Workspace header of a response: a change of workspace is
   // read again from the engine (D455).
   noteHeader(value: string | null): void;
+  // Makes a fresh copy of the built sample and switches to it; opening while it
+  // is already active resets it (SW8).
+  open(): Promise<WorkspaceDocument>;
   // Switches back to the user's own workspace, discarding the sample's copy.
   leave(): Promise<WorkspaceDocument>;
 };
@@ -45,6 +48,15 @@ export function createWorkspace(
     return reading;
   }
 
+  async function switchTo(kind: WorkspaceName): Promise<WorkspaceDocument> {
+    const api = await client();
+    const result = await api.post('/v1/workspace', { body: { kind } });
+    document.value = result.data;
+    headerSeen = result.data.active;
+    switched();
+    return result.data;
+  }
+
   return {
     document,
     active: computed(() => document.value?.active ?? null),
@@ -55,15 +67,7 @@ export function createWorkspace(
       if (document.value !== null && value !== document.value.active)
         void load().catch(() => {});
     },
-    async leave() {
-      const api = await client();
-      const result = await api.post('/v1/workspace', {
-        body: { kind: 'user' },
-      });
-      document.value = result.data;
-      headerSeen = result.data.active;
-      switched();
-      return result.data;
-    },
+    open: () => switchTo('sample'),
+    leave: () => switchTo('user'),
   };
 }

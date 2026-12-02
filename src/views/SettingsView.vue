@@ -6,6 +6,7 @@ import { useAction } from '../composables/useAction.ts';
 import ActionFailure from '../components/ActionFailure.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import IdentityForm from '../components/IdentityForm.vue';
+import SampleSettings from '../components/SampleSettings.vue';
 import TermTrigger from '../components/TermTrigger.vue';
 import { registerScreen } from '../composables/useTrail.ts';
 import { useMessages } from '../i18n/index.ts';
@@ -98,4 +99,5 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
       <p>{{ t('identity.removeBody') }}</p>
     </ConfirmDialog>
   </section>
+  <SampleSettings v-if="supported === true" />
 </template>

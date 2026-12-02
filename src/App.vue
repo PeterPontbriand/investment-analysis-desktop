@@ -71,11 +71,11 @@ watch(
   },
   { immediate: true },
 );
-async function finishFirstRun(): Promise<void> {
+async function finishFirstRun(screen: string): Promise<void> {
   firstRunClosed = true;
   firstRunOpen.value = false;
   setFirstRunDismissed();
-  await router.replace({ name: 'getting-started' });
+  await router.replace({ name: screen });
 }
 
 // The window title says when the sample workspace is in use (D334).
@@ -228,6 +228,13 @@ onBeforeUnmount(() => headingWatch?.disconnect());
               >{{ t('nav.gettingStarted') }}</RouterLink
             >
           </li>
+          <li v-if="engine.workspace.active.value === 'sample'">
+            <RouterLink
+              :to="{ name: 'try-it' }"
+              @click="fromSidebar({ name: 'try-it' })"
+              >{{ t('nav.tryIt') }}</RouterLink
+            >
+          </li>
           <li>
             <RouterLink
               :to="{ name: 'analyze' }"
@@ -290,7 +297,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
         <AppBreadcrumb :crumbs="crumbs" />
       </div>
       <EngineSetup v-if="engine.setup.value.kind !== 'none'" />
-      <FirstRun v-else-if="firstRunOpen" @done="finishFirstRun()" />
+      <FirstRun v-else-if="firstRunOpen" @done="finishFirstRun($event)" />
       <div v-else-if="renderFailed" role="alert" class="failure">
         <p>{{ t('state.renderFailed') }}</p>
       </div>

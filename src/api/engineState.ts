@@ -50,6 +50,12 @@ const reasonShownCodes = new Set([
   'unsupported_run_version',
   'invalid_stored_run',
   'unsupported_projection',
+  // The sample workspace's failures, worded for a person by the API.
+  'sample_not_built',
+  'sample_build_running',
+  'sample_active',
+  'sample_build_failed',
+  'workspace_switch_refused',
   // A lookup that no provider could answer; the engine names the provider.
   'provider_no_data',
   'provider_unreachable',
