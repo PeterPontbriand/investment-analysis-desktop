@@ -4,6 +4,7 @@ import type { components } from './schema.ts';
 
 export type WorkspaceDocument = components['schemas']['WorkspaceDocument'];
 export type WorkspaceName = components['schemas']['WorkspaceName'];
+export type SampleStatus = components['schemas']['SampleStatusDocument'];
 
 export type Workspace = {
   // The engine's document, as last read; null until read.
@@ -11,13 +12,22 @@ export type Workspace = {
   // The active workspace; null while unknown, and for an engine that does not
   // say (never taken to mean the user's own workspace, D446).
   active: ComputedRef<WorkspaceName | null>;
+  // Whether the engine's document is the one that ships the sample inside the
+  // engine (schema_version 2, D468); null while unread. An engine that still
+  // builds the sample answers version 1 and is told to update.
+  current: ComputedRef<boolean | null>;
+  // Whether the shipped sample can be opened; null while unknown or for an
+  // engine that does not ship one (D464).
+  sampleAvailable: ComputedRef<boolean | null>;
+  // The date the sample was prepared, as the engine wrote it; null when unknown.
+  builtOn: ComputedRef<string | null>;
   // Reads GET /v1/workspace again.
   load(): Promise<WorkspaceDocument>;
   // Takes the IAN-Workspace header of a response: a change of workspace is
   // read again from the engine (D455).
   noteHeader(value: string | null): void;
-  // Makes a fresh copy of the built sample and switches to it; opening while it
-  // is already active resets it (SW8).
+  // Makes a fresh copy of the shipped sample and switches to it; opening while
+  // it is already active resets it (SW8).
   open(): Promise<WorkspaceDocument>;
   // Switches back to the user's own workspace, discarding the sample's copy.
   leave(): Promise<WorkspaceDocument>;
@@ -60,6 +70,19 @@ export function createWorkspace(
   return {
     document,
     active: computed(() => document.value?.active ?? null),
+    current: computed(() =>
+      document.value === null
+        ? null
+        : (document.value.schema_version as number) === 2,
+    ),
+    sampleAvailable: computed(() => {
+      const sample = document.value?.sample as SampleStatus | undefined;
+      return sample === undefined ? null : sample.available;
+    }),
+    builtOn: computed(() => {
+      const sample = document.value?.sample as SampleStatus | undefined;
+      return sample?.built_on ?? null;
+    }),
     load,
     noteHeader(value) {
       if (value === null || value === headerSeen) return;

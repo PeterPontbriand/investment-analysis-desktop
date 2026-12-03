@@ -63,10 +63,8 @@ test.describe('the first-run screen', () => {
     expect(puts[0]?.body).toEqual({
       identity: '  Ada Lovelace ada@example.com ',
     });
-    await page.getByLabel(en.firstRun.sampleChoice).uncheck();
     await page.getByRole('button', { name: en.firstRun.continue }).click();
     await expect(h1(page)).toHaveText(en.nav.gettingStarted);
-    expect(engine.actions('POST', '/v1/sample')).toHaveLength(0);
     await expect(page.getByText(en.refresh.secIdentity)).toHaveCount(0);
     expect(engine.rejected).toEqual([]);
   });

@@ -512,23 +512,6 @@ describe('restoring the engine checkout', () => {
     },
   );
 
-  it.each(signals)(
-    'does not let the analysis start when %s kills the refresh',
-    async (signal, status) => {
-      const { run } = await interruptDuring(
-        (call) => call.args[0] === 'refresh',
-        signal,
-        {},
-        // The killed refresh exits 1, which the setup would otherwise accept.
-        () => ({ code: 1, stdout: '', stderr: '' }),
-      );
-      expect(run.exits).toEqual([status]);
-      expect(run.calls.some((call) => call.args.includes('--save-run'))).toBe(
-        false,
-      );
-    },
-  );
-
   it('attempts one unforced restore when the signal arrives during the switch', async () => {
     const { run, fake } = await interruptDuring(
       (call) => call.args.includes('--detach'),

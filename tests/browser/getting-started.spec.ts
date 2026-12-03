@@ -74,7 +74,13 @@ const screens = [
 ] as const;
 
 for (const direction of directions) {
-  const { nav, gettingStarted: said, common, state } = direction.words;
+  const {
+    nav,
+    gettingStarted: said,
+    common,
+    state,
+    workspace,
+  } = direction.words;
 
   // Every trigger in reading order, with the term it explains.
   const triggers = [
@@ -130,7 +136,10 @@ for (const direction of directions) {
 
     test('explains each term in place', async ({ page }) => {
       await open(page, direction);
-      const buttons = main(page).getByRole('button');
+      // The sample offer's button is not a term.
+      const buttons = main(page)
+        .getByRole('button')
+        .filter({ hasNotText: workspace.open });
       await expect(buttons).toHaveText(triggers.map(([text]) => text));
       for (const [index, [, id]] of triggers.entries()) {
         await buttons.nth(index).click();
@@ -207,9 +216,9 @@ for (const direction of directions) {
       await expect(
         main(page).getByRole('link', { name: guideTitle }),
       ).toBeVisible();
-      await expect(main(page).getByRole('button')).toHaveText(
-        triggers.map(([text]) => text),
-      );
+      await expect(
+        main(page).getByRole('button').filter({ hasNotText: workspace.open }),
+      ).toHaveText(triggers.map(([text]) => text));
     });
   });
 }

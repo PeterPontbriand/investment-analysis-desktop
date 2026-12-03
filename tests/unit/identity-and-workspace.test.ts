@@ -80,11 +80,11 @@ describe('the workspace cache', () => {
   function setup(active: 'user' | 'sample') {
     let current: 'user' | 'sample' = active;
     const get = vi.fn(() =>
-      Promise.resolve({ data: workspaceDocument(current, 'ready') }),
+      Promise.resolve({ data: workspaceDocument(current) }),
     );
     const post = vi.fn(() => {
       current = 'user';
-      return Promise.resolve({ data: workspaceDocument('user', 'ready') });
+      return Promise.resolve({ data: workspaceDocument('user') });
     });
     const switched = vi.fn();
     const workspace = createWorkspace(
@@ -130,5 +130,26 @@ describe('the workspace cache', () => {
     });
     expect(switched).toHaveBeenCalledTimes(1);
     expect(workspace.active.value).toBe('user');
+  });
+
+  it('reads the sample’s status, and takes an older schema as needing an update', async () => {
+    const { workspace } = setup('user');
+    expect(workspace.current.value).toBeNull();
+    expect(workspace.sampleAvailable.value).toBeNull();
+    await workspace.load();
+    expect(workspace.current.value).toBe(true);
+    expect(workspace.sampleAvailable.value).toBe(true);
+    expect(workspace.builtOn.value).toBe('2026-11-30');
+    const old = createWorkspace(
+      () =>
+        Promise.resolve({
+          get: () =>
+            Promise.resolve({ data: { schema_version: 1, active: 'user' } }),
+        } as unknown as ApiClient),
+      vi.fn(),
+    );
+    await old.load();
+    expect(old.current.value).toBe(false);
+    expect(old.sampleAvailable.value).toBeNull();
   });
 });

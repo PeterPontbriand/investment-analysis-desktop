@@ -9,10 +9,11 @@ import { useAction } from '../composables/useAction.ts';
 import { useMessages } from '../i18n/index.ts';
 import ConfirmDialog from './ConfirmDialog.vue';
 
-// "Open sample workspace" (D333, D336, D457, SW8): always from a fresh copy, so
-// it asks first and says what that means. Opening while the sample is already
-// open starts it again and discards what was added. The engine refuses while a
-// refresh or a build runs, so the button says so beforehand when it knows.
+// "Open sample workspace" (D333, D336, D457, D465, SW8): always from a fresh copy
+// of the sample the engine ships, so it asks first and says what that means.
+// Opening while the sample is already open starts it again and discards what
+// was added. The engine refuses while a refresh runs, so the button says so
+// beforehand when it knows, and it is off when the engine's sample is missing.
 const { t } = useMessages();
 const engine = useEngine();
 const router = useRouter();
@@ -22,13 +23,13 @@ const opener = ref<HTMLElement | null>(null);
 const noteId = useId();
 
 const reset = computed(() => engine.workspace.active.value === 'sample');
-const busy = computed(
-  () =>
-    engine.follower.running.value || engine.sample.state.value === 'building',
+const busy = computed(() => engine.follower.running.value);
+const unavailable = computed(
+  () => engine.workspace.sampleAvailable.value === false,
 );
 
 function ask(event: Event): void {
-  if (busy.value) return;
+  if (busy.value || unavailable.value) return;
   opener.value = event.currentTarget as HTMLElement;
   action.clear();
   asking.value = true;
@@ -47,7 +48,7 @@ async function open(): Promise<void> {
 <template>
   <button
     type="button"
-    :aria-disabled="busy ? 'true' : 'false'"
+    :aria-disabled="busy || unavailable ? 'true' : 'false'"
     :aria-describedby="busy ? noteId : undefined"
     @click="ask($event)"
   >

@@ -10,7 +10,6 @@ import { ApiError, createApiClient, type ApiClient } from './client.ts';
 import { createCompanyAbout, type CompanyAboutCache } from './companyAbout.ts';
 import { connectionMessage } from './engineState.ts';
 import { createInfoCache, type InfoCache } from './info.ts';
-import { createSample, type Sample } from './sample.ts';
 import { createSecIdentity, type SecIdentity } from './secIdentity.ts';
 import { createWorkspace, type Workspace } from './workspace.ts';
 import {
@@ -64,8 +63,6 @@ export type Engine = {
   secIdentity: SecIdentity;
   // The active workspace (D455).
   workspace: Workspace;
-  // The pristine sample the engine builds (D458).
-  sample: Sample;
 };
 
 export const engineKey: InjectionKey<Engine> = Symbol('engine');
@@ -134,7 +131,6 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     void info.reload().catch(() => {});
   });
   headerSink.note = workspace.noteHeader;
-  const sample = createSample(client);
   const follower = createFollower(
     client,
     (watchlistId) => lookUpWatchlistName(client, watchlistId),
@@ -150,11 +146,6 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
           // An engine without workspaces has no identity operations either.
           if (info.supportsWorkspaces.value !== true) return;
           void workspace.load().catch(() => {});
-          // A build the engine already runs is followed (D458).
-          void sample
-            .load()
-            .then(() => sample.follow())
-            .catch(() => {});
           void secIdentity.load().catch(() => {});
         })
         .catch(() => {});
@@ -199,7 +190,6 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     companyAbout,
     secIdentity,
     workspace,
-    sample,
   };
 }
 

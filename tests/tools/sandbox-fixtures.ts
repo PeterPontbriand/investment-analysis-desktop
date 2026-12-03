@@ -68,21 +68,14 @@ export function healthy(overrides: Script = () => undefined): Script {
         'State: ready\nDatabase: .../sandbox.sqlite3\nRevision: 0006\n',
       );
     if (line === readCommands.refreshes.join(' '))
-      return json({
-        items: [{ run_count: 5, outcome_counts: { completed: 3, failed: 1 } }],
-        has_more: false,
-      });
+      return json({ items: [], has_more: false });
     if (line === readCommands.runs.join(' '))
-      return json({
-        items: [1, 2, 3, 4, 5, 6].map((n) => ({ n })),
-        has_more: false,
-      });
+      return json({ items: [], has_more: false });
     if (line === readCommands.watchlists.join(' '))
       return json({
         items: [
-          { display_name: 'Sandbox', entry_count: 5 },
           { display_name: 'Sandbox Empty', entry_count: 0 },
-          { display_name: 'Sandbox Scratch', entry_count: 6 },
+          { display_name: 'Sandbox Scratch', entry_count: 0 },
         ],
       });
     return ok(`ran: ian ${line}\n`);

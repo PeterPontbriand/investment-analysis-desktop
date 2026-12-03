@@ -328,25 +328,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/sample": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show the state of the built sample and of the latest build this server started. */
-        get: operations["get_sample"];
-        put?: never;
-        /** Start building, or rebuilding, the sample from the sample definition. Answers 202 at once; follow it with GET /v1/sample. */
-        post: operations["build_sample"];
-        /** Remove the built sample. Refused while the sample workspace is active or a build runs. */
-        delete: operations["remove_sample"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/sec-identity": {
         parameters: {
             query?: never;
@@ -512,10 +493,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show the workspace the engine works on, and the state of the sample workspace. */
+        /** Show the workspace the engine works on, and whether the sample this engine ships can be opened. */
         get: operations["get_workspace"];
         put?: never;
-        /** Switch to the sample workspace, made fresh from the built sample, or back to the user's own, which discards the sample's copy and every change made in it. Refused while a refresh or a sample build runs. */
+        /** Switch to the sample workspace, a fresh copy of the sample this engine ships, or back to the user's own, which discards the sample's copy and every change made in it. Refused while a refresh runs. */
         post: operations["switch_workspace"];
         delete?: never;
         options?: never;
@@ -656,8 +637,6 @@ export interface components {
         };
         /** BaseModel */
         BaseModel: Record<string, never>;
-        /** @enum {string} */
-        BuildStateName: "running" | "completed" | "failed";
         /**
          * CalculationStatus
          * @description Machine-readable outcome of a calculation attempt.
@@ -1521,7 +1500,7 @@ export interface components {
          *     category.
          * @enum {string}
          */
-        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found" | "company_about_not_found" | "sample_not_built" | "sample_build_running" | "sample_active" | "sample_build_failed" | "workspace_switch_refused";
+        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found" | "company_about_not_found" | "sample_unavailable" | "workspace_switch_refused";
         /**
          * FailureRuleError
          * @description One rejected argument: the rule that rejected it, the parameters it names, the values and the message.
@@ -3301,72 +3280,25 @@ export interface components {
             schema_version: 2;
         };
         /**
-         * SampleBuildDocument
-         * @description The latest sample build of this server.
-         */
-        SampleBuildDocument: {
-            /**
-             * Completed Steps
-             * @description The steps done so far.
-             */
-            completed_steps: number;
-            /** @description Why the build failed; null unless it did. */
-            failure: components["schemas"]["FailureEnvelope"] | null;
-            /** @description Where the build is. */
-            state: components["schemas"]["BuildStateName"];
-            /**
-             * Total Steps
-             * @description The steps in all.
-             */
-            total_steps: number;
-        };
-        /**
-         * SampleDocument
-         * @description The pristine sample, as ``GET /v1/sample`` and ``ian sample`` commands report it.
-         */
-        SampleDocument: {
-            /** @description The latest build this server started; null when it has started none. */
-            build: components["schemas"]["SampleBuildDocument"] | null;
-            /**
-             * Current Definition Version
-             * @description The version of the sample definition this build offers.
-             */
-            current_definition_version: number;
-            /**
-             * Definition Version
-             * @description The version of the sample definition the pristine sample was built from; null when there is none.
-             */
-            definition_version: number | null;
-            /**
-             * Schema Version
-             * @default 1
-             * @constant
-             */
-            schema_version: 1;
-            /** @description Where the pristine sample is. */
-            state: components["schemas"]["SampleStateName"];
-        };
-        /** @enum {string} */
-        SampleStateName: "absent" | "building" | "ready" | "failed" | "outdated";
-        /**
          * SampleStatusDocument
-         * @description The pristine sample's state.
+         * @description The sample this engine ships.
          */
         SampleStatusDocument: {
-            /** @description The latest build this server started; null when it has started none. */
-            build: components["schemas"]["SampleBuildDocument"] | null;
             /**
-             * Current Definition Version
-             * @description The version of the sample definition this build offers.
+             * Available
+             * @description Whether the sample can be opened; false only when this installation lacks it or it is damaged.
              */
-            current_definition_version: number;
+            available: boolean;
+            /**
+             * Built On
+             * @description The date the sample was prepared; null when not available.
+             */
+            built_on: string | null;
             /**
              * Definition Version
-             * @description The version of the sample definition the pristine sample was built from; null when there is none.
+             * @description The version of the sample definition the sample was prepared from; null when not available.
              */
             definition_version: number | null;
-            /** @description Where the pristine sample is. */
-            state: components["schemas"]["SampleStateName"];
         };
         /**
          * SecIdentityDocument
@@ -3766,7 +3698,7 @@ export interface components {
         };
         /**
          * WorkspaceDocument
-         * @description The active workspace and the pristine sample's state.
+         * @description The active workspace and the shipped sample's status.
          */
         WorkspaceDocument: {
             /** @description The workspace every operation works on: user or sample. */
@@ -3774,10 +3706,10 @@ export interface components {
             sample: components["schemas"]["SampleStatusDocument"];
             /**
              * Schema Version
-             * @default 1
+             * @default 2
              * @constant
              */
-            schema_version: 1;
+            schema_version: 2;
         };
         /** @enum {string} */
         WorkspaceName: "user" | "sample";
@@ -6346,334 +6278,6 @@ export interface operations {
             };
             /** @description The database is busy. */
             503: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-        };
-    };
-    get_sample: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The document. */
-            200: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SampleDocument"];
-                };
-            };
-            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
-            400: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description No valid bearer token. */
-            401: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    /** @description The challenge: Bearer. */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description The endpoint does not accept this method. */
-            405: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description An unexpected failure. */
-            500: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-        };
-    };
-    build_sample: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The refresh job was accepted; its document says where it is and the Location header names its URL. */
-            202: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SampleDocument"];
-                };
-            };
-            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
-            400: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description No valid bearer token. */
-            401: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    /** @description The challenge: Bearer. */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description The endpoint does not accept this method. */
-            405: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
-            409: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description An unexpected failure. */
-            500: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-        };
-    };
-    remove_sample: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The document. */
-            200: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SampleDocument"];
-                };
-            };
-            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
-            400: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description No valid bearer token. */
-            401: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    /** @description The challenge: Bearer. */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description The endpoint does not accept this method. */
-            405: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
-            409: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description An unexpected failure. */
-            500: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;

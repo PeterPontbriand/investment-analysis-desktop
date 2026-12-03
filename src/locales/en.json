@@ -277,11 +277,7 @@
     },
     "sample": {
       "heading": "Try it with a sample",
-      "needsIdentity": "To build the sample you first need an SEC identity. Set one up in {settings}.",
-      "build": "Build the sample workspace",
-      "building": "The sample workspace is being built.",
-      "failed": "The last build of the sample workspace did not finish.",
-      "ready": "A sample workspace is ready to explore.",
+      "offer": "Open a sample workspace of example watchlists and saved runs. It needs no setup, and nothing you do in it is kept.",
       "inside": "You are in the sample workspace. Follow the {guide} to see what the application does."
     }
   },
@@ -415,7 +411,7 @@
     "openBody": "It starts from a fresh copy every time. Anything you add there is not permanent and does not affect your real data; it is discarded when you go back to your own workspace.",
     "resetTitle": "Start the sample workspace again?",
     "resetBody": "Everything you added in the sample workspace so far is discarded, and it starts again from a fresh copy.",
-    "busy": "A refresh or a sample build is running. Try again when it ends."
+    "busy": "A refresh is running. Try again when it ends."
   },
   "identity": {
     "heading": "SEC identity",
@@ -449,36 +445,17 @@
     "intro": "Before you start, tell the SEC who you are. This is needed once.",
     "later": "Without it, strategies that read company filings cannot run. You can set it later in Settings.",
     "continue": "Continue",
-    "skip": "Skip for now",
-    "sampleChoice": "Start with a sample workspace (recommended; takes a few minutes and uses the internet)"
+    "skip": "Skip for now"
   },
   "settings": {
     "heading": "Settings"
   },
   "sample": {
     "heading": "Sample workspace",
-    "intro": "A set of example watchlists and saved runs for well-known companies, to explore. It is built once on your computer from real data, so it needs an SEC identity and the internet.",
-    "state": {
-      "absent": "Not built yet.",
-      "building": "Being built…",
-      "ready": "Ready.",
-      "failed": "The last build did not finish.",
-      "outdated": "Ready. A newer version of the sample is available."
-    },
-    "build": "Build sample workspace",
-    "rebuild": "Rebuild sample workspace",
-    "starting": "Starting…",
-    "remove": "Remove sample workspace",
-    "removing": "Removing…",
-    "removeTitle": "Remove the sample workspace?",
-    "removeBody": "The built sample is deleted. Your own workspace is not touched, and you can build the sample again.",
-    "needsIdentity": "Building the sample needs an SEC identity. Set one up first.",
-    "progress": "{done} of {total} steps",
-    "buildHeading": "Building the sample workspace",
-    "buildIntro": "This needs the internet and takes a few minutes. You can leave this screen; the build keeps going.",
-    "buildReady": "The sample workspace is ready.",
-    "buildFailed": "The build did not finish.",
-    "seeProgress": "See its progress"
+    "intro": "A set of example watchlists and saved runs for well-known companies, to explore. It comes with the application, so opening it needs no setup, no internet and no SEC identity.",
+    "preparedOn": "This sample is a snapshot prepared on {date}. Its figures are not today's.",
+    "unavailable": "This installation of the application's analysis software has no sample. Repair or reinstall it to get one.",
+    "needsUpdate": "This version of the application's analysis software is too old to open the sample. Repair or update it to use it."
   },
   "tryIt": {
     "heading": "Try it",
@@ -489,12 +466,13 @@
       "run": "Open a result on the {runs} screen and read what it says and why.",
       "compare": "Open the {refreshes} screen and compare the results of the sample's refresh.",
       "term": "Select an underlined term anywhere, such as {term}, to read what it means.",
-      "add": "Add a {ticker} to the sample watchlist: open it, then choose Add entries.",
+      "add": "Add a Momentum entry for a company you know to the sample watchlist: open it, choose Add entries, and enter its {ticker}.",
       "refresh": "Run a refresh of the sample watchlist and follow it from the {refreshes} screen."
     },
     "terms": {
       "run": "analysis run",
       "ticker": "ticker"
-    }
+    },
+    "snapshot": "The sample is a snapshot prepared on {date}; its figures are not today's. The first four steps need nothing set up. The last two read live information and need an SEC identity and the internet."
   }
 }

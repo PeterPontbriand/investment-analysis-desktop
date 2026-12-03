@@ -1,5 +1,5 @@
 // A mock engine that keeps what the real one keeps between requests: the SEC
-// identity, the active workspace and the sample's build (GUI.5b). A test
+// identity, the active workspace and the shipped sample (GUI.5b5). A test
 // changes the `World` it passes in, and the handler answers from it.
 import type { components } from '../../src/api/schema.ts';
 import {
@@ -17,52 +17,22 @@ export type World = {
   workspace: 'user' | 'sample';
   // The identity the environment supplies, which is never shown.
   fromEnvironment: boolean;
-  sample: Schemas['SampleStateName'];
-  // Steps a running build has done; each read of the sample adds one.
-  buildDone: number;
-  buildTotal: number;
-  // Why the last build failed, when it did.
-  buildFailure: string | null;
-  // Whether a build ends ready, or failed, once it has run its steps.
-  buildEndsIn: 'ready' | 'failed';
+  // Whether the engine ships a prebuilt sample (D464).
+  sampleAvailable: boolean;
+  // An older engine answers the workspace with schema version 1 (D468).
+  schemaVersion: number;
+  // A refresh is running, so the engine refuses a workspace switch.
+  refreshRunning: boolean;
 };
 
 export const newWorld = (world: Partial<World> = {}): World => ({
   identity: null,
   workspace: 'user',
   fromEnvironment: false,
-  sample: 'absent',
-  buildDone: 0,
-  buildTotal: 4,
-  buildFailure: null,
-  buildEndsIn: 'ready',
+  sampleAvailable: true,
+  schemaVersion: 2,
+  refreshRunning: false,
   ...world,
-});
-
-const sampleDocument = (world: World): Schemas['SampleDocument'] => ({
-  schema_version: 1,
-  state: world.sample,
-  definition_version: world.sample === 'absent' ? null : 1,
-  current_definition_version: world.sample === 'outdated' ? 2 : 1,
-  build:
-    world.sample === 'building'
-      ? {
-          state: 'running',
-          completed_steps: world.buildDone,
-          total_steps: world.buildTotal,
-          failure: null,
-        }
-      : world.sample === 'failed'
-        ? {
-            state: 'failed',
-            completed_steps: world.buildDone,
-            total_steps: world.buildTotal,
-            failure: {
-              ...(failure(409, 'sample_build_failed', world.buildFailure ?? '')
-                .body as Schemas['FailureEnvelope']),
-            },
-          }
-        : null,
 });
 
 export function engineWorld(world: World): Handler {
@@ -95,51 +65,31 @@ export function engineWorld(world: World): Handler {
         }
         if (method === 'DELETE') world.identity = null;
         return ok(identity());
-      case '/v1/sample':
-        if (method === 'POST') {
-          if (world.sample === 'building')
-            return failure(409, 'sample_build_running', 'A build is running.');
-          world.sample = 'building';
-          world.buildDone = 0;
-          return { ...ok(sampleDocument(world)), status: 202 };
-        }
-        if (method === 'DELETE') {
-          if (world.workspace === 'sample')
-            return failure(409, 'sample_active', 'The sample is open.');
-          world.sample = 'absent';
-          return ok(sampleDocument(world));
-        }
-        if (world.sample === 'building') {
-          // Each read of a running build finds it one step further.
-          world.buildDone += 1;
-          if (world.buildDone >= world.buildTotal) {
-            world.sample = world.buildEndsIn;
-            if (world.buildEndsIn === 'failed')
-              world.buildFailure ??= 'The build could not read its data.';
-          }
-        }
-        return ok(sampleDocument(world));
       case '/v1/workspace':
         if (method === 'POST') {
           const kind = (request.body as { kind: 'user' | 'sample' }).kind;
-          if (world.sample === 'building')
+          if (world.refreshRunning)
             return failure(
               409,
               'workspace_switch_refused',
-              'A build is running.',
+              'A refresh is running.',
             );
-          if (
-            kind === 'sample' &&
-            world.sample !== 'ready' &&
-            world.sample !== 'outdated'
-          )
-            return failure(409, 'sample_not_built', 'The sample is not built.');
+          if (kind === 'sample' && !world.sampleAvailable)
+            return failure(
+              409,
+              'sample_unavailable',
+              'This engine has no sample.',
+            );
           world.workspace = kind;
         }
         return ok({
-          schema_version: 1,
+          schema_version: world.schemaVersion,
           active: world.workspace,
-          sample: sampleDocument(world),
+          sample: {
+            available: world.sampleAvailable,
+            built_on: world.sampleAvailable ? '2026-11-30' : null,
+            definition_version: world.sampleAvailable ? 3 : null,
+          },
         });
       default:
         return undefined;

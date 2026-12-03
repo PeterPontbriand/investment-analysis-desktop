@@ -8,7 +8,6 @@ import {
   applicationEnvironment,
   newSession,
   runSetup,
-  stopMessages,
 } from '../../tools/sandbox/setup.ts';
 import {
   readVendoredCommit,
@@ -110,12 +109,9 @@ describe('setup', () => {
       'Engine: finding the engine through `ian` and checking its commit…',
       'Folder: creating the throwaway database folder .tmp/sandbox/20261113-090507…',
       "Database: creating the throwaway database's schema…",
-      'Watchlists: creating the Sandbox, Sandbox Empty and Sandbox Scratch watchlists…',
-      'Entries: adding five entries to the Sandbox watchlist and six to Sandbox Scratch…',
-      'Refresh: refreshing the Sandbox watchlist (this calls the data providers and can take a few minutes)…',
-      'Analysis: saving one direct analysis of MSFT (this calls the data providers and can take a minute)…',
+      'Watchlists: creating the Sandbox Empty and Sandbox Scratch watchlists…',
       'Counts: reading back the saved runs, refreshes and watchlists to check their counts…',
-      'Sample data: 6 runs, 1 refresh(es) of 5 runs, 3 watchlists with 11 entries.',
+      'Sample data: 0 runs, 0 refresh(es), 2 watchlists with 0 entries.',
     ]);
     for (const line of progress) {
       expect(line).not.toContain(repositoryRoot);
@@ -131,10 +127,10 @@ describe('setup', () => {
     await runSetup(deps, session);
 
     expect(session.data).toEqual({
-      watchlists: 3,
-      entries: 11,
-      runs: 6,
-      refreshes: 1,
+      watchlists: 2,
+      entries: 0,
+      runs: 0,
+      refreshes: 0,
     });
     expect(session.engineCommit).toBe(vendoredCommit.slice(0, 7));
     expect(session.ianPath).toBe(ianPath);
@@ -292,35 +288,13 @@ describe('setup', () => {
       'Watchlists',
       /Watchlists failed/,
     );
-    expect(session.log.at(-1)?.command).toBe('ian watchlist create Sandbox');
-  });
-
-  it('allows a refresh that exits 1 when it completed a run', async () => {
-    const { deps } = dependencies(
-      healthy((call) =>
-        call.args[0] === 'refresh'
-          ? { code: 1, stdout: '', stderr: '' }
-          : undefined,
-      ),
-    );
-    await runSetup(deps, newSession());
-  });
-
-  it('stops when the refresh completed no run', async () => {
-    await stopsAt(
-      (call) =>
-        call.args.join(' ') === readCommands.refreshes.join(' ')
-          ? json({
-              items: [{ run_count: 4, outcome_counts: { completed: 0 } }],
-            })
-          : undefined,
-      'Refresh',
-      new RegExp(stopMessages.noCompletedRun().slice(0, 30)),
+    expect(session.log.at(-1)?.command).toBe(
+      'ian watchlist create "Sandbox Empty"',
     );
   });
 
   it.each([
-    ['runs', { items: [1, 2, 3, 4, 5].map((n) => ({ n })), has_more: false }],
+    ['runs', { items: [{ n: 1 }], has_more: false }],
     [
       'refreshes',
       { items: [{ run_count: 3, outcome_counts: { completed: 3 } }] },
@@ -330,17 +304,10 @@ describe('setup', () => {
     "stops when the %s counts are not the setup's",
     async (which, body) => {
       const command = readCommands[which].join(' ');
-      let seen = 0;
       await stopsAt(
-        (call) => {
-          if (call.args.join(' ') !== command) return undefined;
-          // The refresh check after refresh must still pass; only the final read differs.
-          seen += 1;
-          if (which === 'refreshes' && seen === 1) return undefined;
-          return json(body);
-        },
+        (call) => (call.args.join(' ') === command ? json(body) : undefined),
         'Counts',
-        /should leave 6 runs/,
+        /should leave 2 empty watchlists/,
       );
     },
   );
