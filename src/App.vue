@@ -333,6 +333,14 @@ onBeforeUnmount(() => headingWatch?.disconnect());
       <div v-else-if="renderFailed" role="alert" class="failure">
         <p>{{ t('state.renderFailed') }}</p>
       </div>
+      <p
+        v-else-if="
+          engine.state.value.kind === 'ready' && !engine.database.checked.value
+        "
+        role="status"
+      >
+        {{ t('common.loading') }}
+      </p>
       <RouterView v-else v-slot="{ Component, route: shown }">
         <!-- A screen opened with another parameter is a new screen. -->
         <component :is="Component" :key="shown.path" />

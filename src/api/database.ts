@@ -13,6 +13,10 @@ export type Database = {
   // Whether the engine has the database operations (D474); null while unknown.
   // An older engine answers that there is no such endpoint.
   supported: ComputedRef<boolean | null>;
+  // True once the first read of the status has ended, with an answer or a
+  // failure. Screens wait for it: a request sent while the data needs its update
+  // can fail in ways the update screen would not (D475).
+  checked: ShallowRef<boolean>;
   // True while the data needs its one-time update (D475).
   upgradeNeeded: ComputedRef<boolean>;
   // The backups, newest first, as last read; null until read.
@@ -57,6 +61,7 @@ export function createDatabase(
   const backups = shallowRef<Backup[] | null>(null);
   const unsupported = shallowRef(false);
   const erased = shallowRef(0);
+  const checked = shallowRef(false);
   let reading: Promise<DatabaseStatus | null> | null = null;
 
   function load(): Promise<DatabaseStatus | null> {
@@ -74,6 +79,7 @@ export function createDatabase(
       })
       .finally(() => {
         reading = null;
+        checked.value = true;
       });
     return reading;
   }
@@ -89,6 +95,7 @@ export function createDatabase(
     status,
     backups,
     erased,
+    checked,
     supported: computed(() =>
       unsupported.value ? false : status.value === null ? null : true,
     ),

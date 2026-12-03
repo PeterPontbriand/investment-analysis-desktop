@@ -152,6 +152,7 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
         void secIdentity.load().catch(() => {});
       })
       .catch(() => {});
+    void follower.discover();
   });
   // A request that finds the data needs its update reads the status again, so
   // the update screen shows (D475).
@@ -164,21 +165,30 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     // A refresh can store or change profiles (D294).
     () => identities.clearProfiles(),
   );
-  // When the engine is ready: its information, and a refresh already running (D245).
+  // What the screens and the application read once the data is usable: the
+  // workspace, the SEC identity and a refresh already running (D245).
+  function startServices(): void {
+    if (info.supportsWorkspaces.value === true) {
+      void workspace.load().catch(() => {});
+      void secIdentity.load().catch(() => {});
+    }
+    void follower.discover();
+  }
+  // When the engine is ready: its information, then the status of the data
+  // alone, because a request sent while the data needs its update can fail in
+  // ways that hide the update screen (D475). Only then the rest.
   void connected.then(
-    () => {
-      void info
-        .load()
-        .then(() => {
-          // An engine without workspaces has no identity operations either.
-          if (info.supportsWorkspaces.value !== true) return;
-          void workspace.load().catch(() => {});
-          void secIdentity.load().catch(() => {});
-        })
-        .catch(() => {});
-      void database.load().catch(() => {});
-      void follower.discover();
+    async () => {
       void checkVersion();
+      try {
+        await info.load();
+        // An engine without the database operations answers 404 and has none.
+        await database.load();
+      } catch {
+        // The screens show their own failure.
+      }
+      database.checked.value = true;
+      if (!database.upgradeNeeded.value) startServices();
     },
     () => {},
   );
