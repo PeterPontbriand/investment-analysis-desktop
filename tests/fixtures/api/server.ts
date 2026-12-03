@@ -90,6 +90,10 @@ export function respond(url: URL, method = 'GET'): Reply {
       return ok(data.secIdentityNone);
     case '/v1/workspace':
       return ok(data.workspaceDocument('user'));
+    case '/v1/database':
+      return ok(data.databaseStatus());
+    case '/v1/database/backups':
+      return ok({ schema_version: 1, backups: [] });
     case '/v1/strategies':
       return ok(data.strategies);
     case '/v1/help':
