@@ -8,7 +8,7 @@ This project is pre-release and is not ready for general use.
 
 ## Try it
 
-The first time the application starts it asks for your SEC identity (a name and an email address, which the SEC asks every program that reads its filings to declare) and offers a sample workspace: example watchlists and saved runs for well-known companies, built once on your computer from real data. Open it from Getting started or from Settings. While it is open, a banner on every screen says that anything you add there is not permanent and does not affect your real data, and the Try it guide in the sidebar walks through six steps. "Back to my workspace" returns to your own data. The sample can be rebuilt or removed in Settings.
+The first time the application starts it asks for your SEC identity (a name and an email address, which the SEC asks every program that reads its filings to declare) and then goes to Getting started. A sample workspace of example watchlists and saved runs for well-known companies comes with the application, prepared in advance, so opening it needs no setup, no internet and no SEC identity. Open it from Getting started or from Settings. It is a snapshot, so its figures are not today's. While it is open, a banner on every screen says that anything you add there is not permanent and does not affect your real data, and the Try it guide in the sidebar walks through six steps. "Back to my workspace" returns to your own data. The Try it guide also shows how to add a Momentum entry of your own and refresh it, which does need an SEC identity and the internet.
 
 ## Development setup
 

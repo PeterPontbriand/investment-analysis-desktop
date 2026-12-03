@@ -35,11 +35,10 @@ async function retry(): Promise<void> {
 }
 
 // The trail's label for this screen (D382); it has no screen above it.
-// The sample's offer reads the engine's state when the screen opens (D459).
-const sampleState = engine.sample.state;
+// The sample's offer reads the workspace when the screen opens (D459, D465).
 onMounted(() => {
   if (engine.info.supportsWorkspaces.value === true)
-    void engine.sample.load().catch(() => {});
+    void engine.workspace.load().catch(() => {});
 });
 
 registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
@@ -170,35 +169,15 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
         <RouterLink :to="{ name: 'try-it' }">{{ t('nav.tryIt') }}</RouterLink>
       </template>
     </i18n-t>
-    <template v-else-if="sampleState === 'ready' || sampleState === 'outdated'">
-      <p>{{ t('gettingStarted.sample.ready') }}</p>
-      <OpenSampleButton />
-    </template>
-    <p v-else-if="sampleState === 'building'">
-      {{ t('gettingStarted.sample.building') }}
-      <RouterLink :to="{ name: 'sample-build' }">{{
-        t('sample.seeProgress')
-      }}</RouterLink>
+    <p v-else-if="engine.workspace.current.value === false">
+      {{ t('sample.needsUpdate') }}
     </p>
-    <i18n-t
-      v-else-if="engine.secIdentity.configured.value !== true"
-      keypath="gettingStarted.sample.needsIdentity"
-      scope="global"
-      tag="p"
-    >
-      <template #settings>
-        <RouterLink :to="{ name: 'settings' }">{{
-          t('nav.settings')
-        }}</RouterLink>
-      </template>
-    </i18n-t>
-    <template v-else-if="sampleState !== null">
-      <p v-if="sampleState === 'failed'">
-        {{ t('gettingStarted.sample.failed') }}
-      </p>
-      <RouterLink :to="{ name: 'sample-build' }">{{
-        t('gettingStarted.sample.build')
-      }}</RouterLink>
+    <p v-else-if="engine.workspace.sampleAvailable.value === false">
+      {{ t('sample.unavailable') }}
+    </p>
+    <template v-else>
+      <p>{{ t('gettingStarted.sample.offer') }}</p>
+      <OpenSampleButton />
     </template>
   </section>
 </template>

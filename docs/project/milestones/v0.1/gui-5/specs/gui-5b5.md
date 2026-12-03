@@ -67,3 +67,4 @@ Title: `feat(sample): open the engine's prebuilt sample and drop the sample buil
 ## Change log
 
 - 2026-12-03: first commit.
+- 2026-12-03: implemented; sandbox reduced to its two empty watchlists (D469); README and smoke-testing notes updated; closes IAD #77.

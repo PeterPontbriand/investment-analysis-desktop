@@ -38,28 +38,23 @@ export const secIdentityStored = (
   identity,
 });
 
-export const sampleDocument = (
-  state: Schemas['SampleStateName'] = 'absent',
-): Schemas['SampleDocument'] => ({
-  schema_version: 1,
-  state,
-  definition_version: state === 'absent' ? null : 1,
-  current_definition_version: 1,
-  build: null,
+// The sample status the engine ships (D464): available, with the date it was
+// prepared, or missing from the installation.
+export const sampleStatus = (
+  available = true,
+): Schemas['SampleStatusDocument'] => ({
+  available,
+  built_on: available ? '2026-11-30' : null,
+  definition_version: available ? 3 : null,
 });
 
 export const workspaceDocument = (
   active: Schemas['WorkspaceName'],
-  state: Schemas['SampleStateName'] = 'absent',
+  available = true,
 ): Schemas['WorkspaceDocument'] => ({
-  schema_version: 1,
+  schema_version: 2,
   active,
-  sample: {
-    state,
-    definition_version: state === 'absent' ? null : 1,
-    current_definition_version: 1,
-    build: null,
-  },
+  sample: sampleStatus(available),
 });
 
 // The last strategy is made up: no GUI code names it.
@@ -543,10 +538,7 @@ export const references: Schemas['HelpReferencesDocument'] = {
       endpoint_not_found: 'failure-not-found',
       refresh_job_not_found: 'failure-not-found',
       refresh_job_running: 'failure-refresh-running',
-      sample_not_built: 'failure-sample-workspace',
-      sample_build_running: 'failure-sample-workspace',
-      sample_active: 'failure-sample-workspace',
-      sample_build_failed: 'failure-sample-workspace',
+      sample_unavailable: 'failure-sample-workspace',
       workspace_switch_refused: 'failure-sample-workspace',
       port_unavailable: 'failure-port-unavailable',
       help_term_not_found: 'failure-not-found',
