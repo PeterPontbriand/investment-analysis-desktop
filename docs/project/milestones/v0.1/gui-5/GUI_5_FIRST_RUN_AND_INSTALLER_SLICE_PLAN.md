@@ -14,10 +14,11 @@
 | GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-29 |
 | GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | In progress | |
 | GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | In progress | |
-| GUI.5d | [Updates and data safety](#gui5d-updates-and-data-safety) | Planned | |
+| GUI.5d | [Database care](#gui5d-database-care) | In progress | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
+| GUI.5f | [App updates](#gui5f-app-updates) | Planned | |
 
-The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of them and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
+The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f (D473) needs signing keys and a release feed, and follows GUI.5e. GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
 
 ## Units of work
 
@@ -50,13 +51,13 @@ The units run in the table's order, and keep their letters so that existing link
 - **Branch:** `feat/gui-5c-platform-packaging`.
 - **Detail:** The decisions are D421 to D443 in [Appendix D](#appendix-d-2026-11-30-decisions-for-gui5c); the [spec](specs/gui-5c.md) is the handoff. [Packaging and signing](../../../RELEASE_SIGNING.md) says what the project owner provides, and the [Mac test guide](../../../MAC_TEST_GUIDE.pdf) is for a tester with a Mac.
 
-### GUI.5d: Updates and data safety
+### GUI.5d: Database care
 
-- **Problem:** Updating, repairing or removing the desktop product must not leave an unusable application or silently discard user work.
-- **Decision:** Treat desktop and IAN versions as a compatible product pair; prefer Tauri's signed updater with explicit user confirmation; preserve user data during updates, recovery, uninstall and reinstall. The user's data is kept safe only through [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api)'s database operations, never by the application handling the database itself (D389). Uninstalling keeps the user's data, and the first preview has no action that removes it all (D390). The update confirmation says when results saved before the update can no longer be opened in detail (D391).
-- **Scope:** Define compatible version metadata, protect updater signing keys and release credentials, handle interrupted or failed updates (backing up through the engine first and offering to restore that backup), recover from incomplete or incompatible installations, and distinguish application/runtime files from user-owned data. A complete data removal action is tracked in [issue 59](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/59) and is not in the first preview.
-- **Branch:** `feat/gui-5d-updates-data-safety`.
-- **Detail:** No lower-level slice plan exists yet.
+- **Problem:** A new engine can need a one-time update of the user's saved data, and the first preview let the application stop at that point with a message to restart. The data also has no backup in the application and no way to remove it all.
+- **Decision:** The application cares for the user's data only through [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api)'s database operations (D389): a one-time update screen that the engine backs up first, backups in Settings, restoring one, and removing all data (D350, D390). The signed updater moves to GUI.5f (D473).
+- **Scope:** Pin and vendor engine 0.2.0a5 and make it the compatibility floor (D474); the update screen (D475 to D478); Settings' Your data section with the backup list, Make a backup now, Delete and Restore (D479 to D481); Remove all my data, which closes [issue 59](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/59) (D482, D483); wording, privacy and tests (D484 to D488).
+- **Branch:** `feat/gui-5d-database-care`.
+- **Detail:** The decisions are D473 to D488 in [Appendix G](#appendix-g-2026-12-03-decisions-for-gui5d); the [spec](specs/gui-5d.md) is the handoff.
 
 ### GUI.5e: Release automation and acceptance
 
@@ -64,6 +65,14 @@ The units run in the table's order, and keep their letters so that existing link
 - **Decision:** Make release production repeatable through GitHub Actions where practical, and require clean-machine acceptance testing of actual installed artifacts. The pinned engine comes from a release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385).
 - **Scope:** Plan platform builds and installers, signing/notarization, checksums, signed updater artifacts and metadata, exact desktop/IAN version records, release assets and notes, and protected release secrets. Test fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network/provider failures, repair, updates and recovery, uninstall/reinstall, and user-data preservation on clean machines or equivalent VMs. Identify checks requiring actual platform hardware or operating systems.
 - **Branch:** `feat/gui-5e-release-acceptance`.
+- **Detail:** No lower-level slice plan exists yet.
+
+### GUI.5f: App updates
+
+- **Problem:** Updating the desktop product must not leave an unusable application, and the user must say yes to an update.
+- **Decision:** Treat desktop and IAN versions as a compatible product pair; prefer Tauri's signed updater with explicit user confirmation (D344 to D352). The confirmation says when results saved before the update can no longer be opened in detail (D391). Data safety through updates is GUI.5d's: the engine backs up before any change to the data (D478).
+- **Scope:** Define compatible version metadata, protect updater signing keys and release credentials, handle interrupted or failed updates, and recover from incomplete or incompatible installations. It needs the signing arrangements of GUI.5c and the release production of GUI.5e.
+- **Branch:** `feat/gui-5f-app-updates`.
 - **Detail:** No lower-level slice plan exists yet.
 
 ## Scope limits
@@ -396,3 +405,51 @@ Recorded 2026-12-01 when the GUI.5b1 spec was written. They make D446, D450, D45
 **D471 — Records.** D335, D337, D450, D458 and D459 are marked superseded above and in the v0.1 implementation plan's GUI.5 section; the charter's Settings line and `SMOKE_TESTING.md` follow.
 
 **D472 — One pull request, after the engine release.** `feat/prebuilt-sample-desktop`, with its spec under `specs/`, no new dependency, "Closes #77".
+
+## Appendix G: 2026-12-03 decisions for GUI.5d
+
+Numbers continue after D472. **Status:** approved by the project owner on 2026-12-03 (all recommendations). They build on D332, D342, D350, D389, D390, D394, D401, D404, D446, D448 and D449, and on the engine's decisions DC1 to DC20 (API.25, released as engine 0.2.0a5). **Why:** the application stopped at a database that needed its one-time update, and gave the user no backup, restore or removal of their data.
+
+### Scope and engine
+
+**D473 — What GUI.5d is.** The plan's GUI.5d is "Updates and data safety": database care plus Tauri's signed updater.** This unit is **database care only**, one PR, branch `feat/gui-5d-database-care`: the one-time upgrade screen, backups, restore, and remove all data (**Closes #59**). The signed updater and D391's update confirmation move to a later unit **GUI.5f**, because the updater needs signing keys and a release feed, and Windows signing (#73) is not arranged and the budget for paid services is $0. The plan's GUI.5d row and section are renamed "Database care", GUI.5f is added as Planned, and GUI.5e (release acceptance) is unchanged. Not bundled: #24, #25, #34, #37, #45, #47, #48, #72, #73, #76 (unrelated).
+
+**D474 — Engine pin and API description.** The same PR re-vendors the API description to `354d7e1` (`pnpm vendor-ian`, types regenerated) and bumps `src-tauri/engine-pin.json` to 0.2.0a5 with the published hashes (wheel 94688417...62e6, requirements unchanged 55b475b6...5038). The version floor of D446 rises from 0.2.0a2 to 0.2.0a5, because the app now depends on the database operations: an older engine gets the existing "needs updating" path (Repair for the managed engine, a warning for a developer engine).
+
+### The one-time upgrade
+
+**D475 — Where the upgrade is offered.** After setup and the compatibility check (D404, D446) and before first-run or any other screen, the app reads `GET /v1/database`. State `upgrade_required` shows one full-window screen; `ready`, `missing` and `fresh` carry on as today (the first use creates the database). Every window focus and every later request that fails with `database_upgrade_required` re-checks and returns to this screen, so an upgrade needed after the app was already open (for example the engine was changed under it) is handled the same way. Rejected: upgrading automatically, which DC2 rules out. The status is read alone before any screen asks the engine anything, because the engine can answer concurrent requests badly while the data needs its update; the screens wait for that first answer.
+
+**D476 — The upgrade screen.** Investor words, no engine, file, command or backup-folder wording: "Your saved data needs a one-time update. Nothing is lost, and a backup is made first." Button **Update my data**; while it runs, a busy state saying not to close the window; on success it says what happened ("Updated. A backup of your data from <time> was made first.") and Continue goes where the app would have gone (first-run if it applies, else Watchlists). A failed run shows investor-words messages by code: `database_backup_failed` ("Nothing was changed. Free some disk space or check the folder permissions, then try again."), `database_migration_failed` ("The update did not finish. Your data was put back as it was; the backup made first is kept." with **Restore that backup** when the engine says a backup exists), `database_busy`/`operation_in_progress` (try again). The screen has no skip: every other screen would fail, so the only other action is closing the application.
+
+**D477 — An engine newer than the data, or the reverse.** State `incompatible` (database made by a newer version) is not reachable through the API, because `ian serve` refuses to start (DC3). The existing launch-failure screen is kept but reworded for it: "Your saved data was made by a newer version of this application. Update the application to open it." No in-app recovery in this unit. The project owner is given a prefilled engine issue (let `ian serve` start for an incompatible database so the application can offer restoring an older backup), as post-V1.
+
+**D478 — Engine updates (D389).** No separate "back up before the engine update" step in the app. A new pinned engine arrives through the existing Repair path (D403), the next start finds `upgrade_required`, and D476 is the whole flow: the engine makes and verifies the `before_upgrade` backup itself (DC9) and refuses to change anything if that fails. A migration failure offers restoring that backup (D476).
+
+### Backups and restore
+
+**D479 — Where it lives.** Settings (D453) gets a third section, **Your data**, below the SEC identity and sample workspace sections. Only for the user's own workspace; while the sample is open the section says so and offers "Back to my workspace" (D456).
+
+**D480 — The backup list.** Reads `GET /v1/database/backups` when the screen opens and after each action. Each row: date and time in the user's locale, a kind in words ("Made by you", "Made before an update", "Made before a restore"), size (formatted from `size_bytes`), and Restore and Delete buttons. Shows no id and no path. A line explains: "Backups are kept on this computer next to your data. They protect against mistakes and failed updates, not against a lost or damaged disk." **Make a backup now** calls `POST /v1/database/backups` and shows the new row. Automatic backups are pruned by the engine (newest 5, DC7); the screen says so in one line. Delete asks first and works on any kind (DC4); the engine prunes the automatic ones anyway. Empty state: "No backups yet."
+
+**D481 — Restore.** The confirmation (DC10, D333 style) names the backup's time and says: "All your data changes back to how it was on <time>: watchlists, saved results, refreshed data and your filing-service identity. Anything added since is lost. A backup of your current data is made first." Buttons Restore / Cancel. After success the app drops all cached screen data and the open details panel (as after a workspace switch, D457), re-reads `GET /v1/database`, and goes to the upgrade screen if the restored data is older (`upgrade_required`), else Watchlists. `backup_incompatible` ("This backup was made by a newer version of the application and cannot be used with this one."), `backup_not_found` (the list is read again and says the backup no longer exists) and `operation_in_progress`/`database_busy` get catalog messages. Restore is disabled with the reason whenever the app knows a refresh is running.
+
+### Remove all data (#59)
+
+**D482 — The action.** In **Your data**, a clearly separated "Remove all my data" button opens a confirmation (DC13, D350). It lists what is deleted in investor words: all watchlists and saved results, refreshed data, the filing-service identity stored by this application, the sample workspace, and **every backup**; it states it cannot be undone and that an identity set outside the application is not touched. The confirm button stays disabled until a checkbox "I understand this cannot be undone" is ticked (accessible, no typing a word). Calls `POST /v1/database/erase` with no body. Rejected: offering to keep the backups (DC13 rejected it as a privacy trap).
+
+**D483 — After removal.** The app drops all cached data, clears its one stored preference "first-run screen was dismissed" (D448) so the person is treated as new, re-reads `GET /v1/database` (`missing`) and starts with the first-run screen, then Getting started (D449, D393). Not available while the sample workspace is open or while a refresh is known to run (disabled with the reason); the engine refuses a running refresh with `operation_in_progress` regardless.
+
+### Messages, privacy, future
+
+**D484 — Failure text.** The app words every new code from its own catalog, chosen by code, and never shows the engine's text for them (D300's "shown as given" list is not extended): `database_backup_failed`, `database_migration_failed`, `backup_not_found`, `backup_incompatible`, `operation_in_progress`, `database_busy`, `database_permission_denied`, `database_io_error`. The existing database launch and request messages that say "the analysis engine" and tell the user to restart are rewritten in investor words in the same change.
+
+**D485 — No paths, no ids, one database.** No screen, message, URL, preference, log or test snapshot contains a database path or a backup id: backups are named only by their time. The screens speak of "your data", never a file or database name, and call the same path-less endpoints, so a future second user database (the project owner's database-registry direction) needs a chooser, not a rewrite.
+
+**D486 — Glossary and help.** Backups and restore are about using this application, not analysis content, so the explanations live in the app's own catalog text (AGENTS.md rule), not in the engine's glossary. No term triggers and no new engine glossary entry.
+
+**D487 — Diagnostics (D394).** The diagnostic report of D351 does not exist yet. When GUI.5e builds it, it takes the database state, current/expected revision and backup count from `GET /v1/database`. Nothing is added now.
+
+### Verification and delivery
+
+**D488 — How it is checked, and the order of work.** Spec `gui-5d.md` beside the plan, then steps committed in order: re-vendor and pin, database client and state, update screen, Settings' Your data (list, make, delete), restore, remove all data, wording and docs. CI (Linux on the pull request) runs the unit tests and the mocked browser tests, including every state and failure above. The real-engine tests (not part of CI) make a backup, delete it, and restore one against a throwaway database; removing all data is not in them, because it would delete the data their other tests read, and was checked once by hand on a throwaway database instead. Checks CI cannot do are the project owner's, in a visible session on Hera: update a copy of a real older database through the screen, and remove all data only on a throwaway data folder. Docs: this plan's table and sections and appendix, and a README note on backups.

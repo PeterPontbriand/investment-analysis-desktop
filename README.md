@@ -10,6 +10,10 @@ This project is pre-release and is not ready for general use.
 
 The first time the application starts it asks for your SEC identity (a name and an email address, which the SEC asks every program that reads its filings to declare) and then goes to Getting started. A sample workspace of example watchlists and saved runs for well-known companies comes with the application, prepared in advance, so opening it needs no setup, no internet and no SEC identity. Open it from Getting started or from Settings. It is a snapshot, so its figures are not today's. While it is open, a banner on every screen says that anything you add there is not permanent and does not affect your real data, and the Try it guide in the sidebar walks through six steps. "Back to my workspace" returns to your own data. The Try it guide also shows how to add a Momentum entry of your own and refresh it, which does need an SEC identity and the internet.
 
+## Your data
+
+Settings has a Your data section. When a newer version of the application needs a one-time update of your saved data, a screen says so and makes the update after it has made a backup; nothing is lost. In Settings you can make a backup at any time, restore one (all your data changes back to how it was when the backup was made, after a backup of the current data), delete one, or remove all your data and every backup. Removing cannot be undone. Backups stay on the same computer as your data, so they protect against mistakes and failed updates, not against a lost or damaged disk.
+
 ## Development setup
 
 Install the pinned Node and pnpm toolchains, then run `pnpm install --frozen-lockfile` and `pnpm gate`. Rust is pinned by `rust-toolchain.toml`; Rustup installs that toolchain with the required `rustfmt` and `clippy` components when Cargo runs. The steps above apply on every platform; the notes below add what each platform needs for the Rust and Tauri build.
