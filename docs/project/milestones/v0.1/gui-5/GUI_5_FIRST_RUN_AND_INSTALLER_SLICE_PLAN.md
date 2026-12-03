@@ -40,7 +40,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Scope:** Implement first-run setup and onboarding with the engine through its API. IAN API.20 and API.21 must merge before the sample workspace and SEC identity work that uses them.
 - **Branch:** `feat/gui-5b-first-run-sample`.
 - **Parts:** 5b1 re-vendors to the engine and adds the SEC identity (first-run screen and Settings), the active-workspace state and the sample banner (branch `feat/gui-5b1-identity-and-workspace`). 5b2 adds building, opening, rebuilding and removing the sample, the Try it guide and the new-user landing (D447).
-- **Detail:** The decisions are D332 to D343 in the [v0.1 implementation plan, GUI.5 section](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer) and D444 to D463 in [Appendix E](#appendix-e-2026-12-01-decisions-for-gui5b); the [GUI.5b1 spec](specs/gui-5b1.md) and the [GUI.5b2 spec](specs/gui-5b2.md) are the handoffs.
+- **Detail:** The decisions are D332 to D343 in the [v0.1 implementation plan, GUI.5 section](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer) and D444 to D463 in [Appendix E](#appendix-e-2026-12-01-decisions-for-gui5b); the [GUI.5b1 spec](specs/gui-5b1.md) and the [GUI.5b2 spec](specs/gui-5b2.md) are the handoffs. On 2026-12-03 the project owner ruled that the sample ships prebuilt inside the engine (D464 to D472 in [Appendix F](#appendix-f-2026-12-03-decisions-for-the-prebuilt-sample)); the [GUI.5b5 spec](specs/gui-5b5.md) is that handoff.
 
 ### GUI.5c: Platform packaging and signing
 
@@ -374,3 +374,25 @@ Recorded 2026-12-01 when the GUI.5b1 spec was written. They make D446, D450, D45
 - **The workspace header (D455).** The webview is another origin than the engine, so it reads `IAN-Workspace` only when the engine lists it in `Access-Control-Expose-Headers`. The `0.2.0a2` release does; against any other engine the application falls back to `GET /v1/workspace` at launch, on window focus and after each switch.
 - **Words (D450).** The screens name the SEC only through the engine's own term "SEC identity", which links to its glossary entry, and name no data source.
 - **Settings position.** "Settings" is the last sidebar item, so "Help just above About" (D371) still holds.
+
+## Appendix F: 2026-12-03 decisions for the prebuilt sample
+
+**Status:** approved by the project owner on 2026-12-02. The engine's decisions PS1 to PS12 are in the engine's decision list; this appendix holds the desktop's, D464 to D472. **Why:** the live sample build failed in real use (a company's ticker moved to a holding company with no annual report, and one failed analysis failed the whole build), and users must never depend on live providers to get a sample. The engine ships the sample inside its release (0.2.0a4) and opens it offline. **Supersedes:** D335, D337 and D458 in full, and the sample parts of D450 and D459; D333, D334, D336 (the open and back controls), D338, D455 to D457, D460 and D461 stand.
+
+**D464 — What is removed.** The sample build screen, the build, rebuild and remove calls in `src/api/sample.ts` (the file goes), the progress components, the states building, failed, outdated and absent, and their strings and tests. Settings keeps one Sample workspace section with Open sample workspace and Back to my workspace, driven by `GET /v1/workspace`.
+
+**D465 — First run and Getting started.** First run is only the SEC identity (D448 to D452 unchanged). The sample choice and its line go. Getting started offers Open sample workspace at once, with nothing built and no identity needed.
+
+**D466 — The SEC identity and Try it.** Opening and reading the sample needs no identity. Try it keeps its guided live steps as core steps: add a Momentum entry for a company the person knows (the guide names none, D461) and refresh the watchlist. Try it shows the identity notice with a Settings link at the top when no identity is set. A failure of those steps is that action's own failure and never touches the sample, which resets on leaving.
+
+**D467 — Honesty about age.** Try it says the sample is a snapshot prepared on the date the engine gives, and that its figures are not today's, naming no company, number or source.
+
+**D468 — Compatibility.** The API description is re-vendored and the managed engine pinned to `0.2.0a4` in the same pull request. The floor of D446 becomes the workspace document's `schema_version` 2; an engine that still builds the sample takes the existing "needs updating" path. No `/v1/sample` call is made.
+
+**D469 — The sandbox (IAD #77).** `pnpm sandbox` no longer builds anything. It makes its own `Sandbox Empty` and `Sandbox Scratch` watchlists in its throwaway database with no live data, and the owner opens the sample through the application like any user. This unit closes IAD #77.
+
+**D470 — Tests.** Mock-engine tests for open, back, the switch confirmations, the stale-screen reset (D457), a `sample_unavailable` answer, and Try it with the snapshot date and with and without an identity. The real-engine test of opening the sample needs no network; adding and refreshing a Momentum entry stays in `pnpm test:engine`, outside the gate (D308).
+
+**D471 — Records.** D335, D337, D450, D458 and D459 are marked superseded above and in the v0.1 implementation plan's GUI.5 section; the charter's Settings line and `SMOKE_TESTING.md` follow.
+
+**D472 — One pull request, after the engine release.** `feat/prebuilt-sample-desktop`, with its spec under `specs/`, no new dependency, "Closes #77".
