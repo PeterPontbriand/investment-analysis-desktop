@@ -159,3 +159,18 @@ export function formatCellValue(
     );
   return String(cell.value);
 }
+
+// A size in bytes for a person: kilobytes or megabytes, as the locale writes them.
+export function formatSize(locale: string, bytes: number): string {
+  const megabytes = bytes / (1024 * 1024);
+  const [unit, value] =
+    megabytes >= 1
+      ? ['megabyte', megabytes]
+      : ['kilobyte', Math.max(bytes / 1024, 1)];
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit,
+    unitDisplay: 'short',
+    maximumFractionDigits: 1,
+  }).format(value);
+}

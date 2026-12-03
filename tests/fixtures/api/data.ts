@@ -758,3 +758,35 @@ export const runs: Schemas['RunSummaryDocument'][] = [
     ),
   ),
 ];
+
+// The engine's database status (API.25): ready, with the given number of backups.
+export function databaseStatus(
+  state: components['schemas']['DatabaseStateName'] = 'ready',
+  backupCount = 0,
+): components['schemas']['DatabaseStatusDocument'] {
+  return {
+    schema_version: 1,
+    state,
+    current_revision: state === 'upgrade_required' ? '0006' : '0010',
+    expected_revision: '0010',
+    upgrade_needed: state === 'upgrade_required',
+    backups: backupCount,
+  };
+}
+
+// One backup of the user's data, made at the given time.
+export function backupDocument(
+  kind: components['schemas']['BackupKindName'],
+  createdAt: string,
+  sizeBytes = 204800,
+): components['schemas']['BackupDocument'] {
+  return {
+    schema_version: 1,
+    id: `bk-${createdAt.replace(/[-:]/g, '')}`,
+    created_at: createdAt,
+    kind,
+    engine_version: '0.2.0a5',
+    revision: '0010',
+    size_bytes: sizeBytes,
+  };
+}

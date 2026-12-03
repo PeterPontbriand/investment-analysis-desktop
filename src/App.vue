@@ -12,6 +12,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { useEngine } from './api/engine.ts';
 import AppBreadcrumb from './components/AppBreadcrumb.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
+import DataUpgrade from './components/DataUpgrade.vue';
 import FirstRun from './components/FirstRun.vue';
 import WorkspaceBanner from './components/WorkspaceBanner.vue';
 import DetailsPanel from './components/DetailsPanel.vue';
@@ -71,6 +72,33 @@ watch(
   },
   { immediate: true },
 );
+// After all data was removed the person is new again: the first-run screen
+// shows once more (D483).
+watch(
+  () => engine.database.erased.value,
+  () => {
+    firstRunClosed = false;
+    firstRunOpen.value = false;
+  },
+);
+
+// The one-time update of the saved data (D475): shown in place of every
+// screen until the person continues, so its result stays readable.
+const upgradeOpen = ref(false);
+watch(
+  () => engine.database.upgradeNeeded.value,
+  (needed) => {
+    if (needed) upgradeOpen.value = true;
+  },
+  { immediate: true },
+);
+async function finishUpgrade(): Promise<void> {
+  upgradeOpen.value = false;
+  closePanel({ returnFocus: false });
+  trail.value = [];
+  await router.replace({ name: 'watchlists' });
+}
+
 async function finishFirstRun(screen: string): Promise<void> {
   firstRunClosed = true;
   firstRunOpen.value = false;
@@ -101,6 +129,9 @@ function keepF1(event: KeyboardEvent): void {
 function readWorkspace(): void {
   if (engine.info.supportsWorkspaces.value === true)
     void engine.workspace.load().catch(() => {});
+  // The data can have been changed with the command line too (D475).
+  if (engine.database.supported.value === true && !upgradeOpen.value)
+    void engine.database.load().catch(() => {});
 }
 onMounted(() => {
   document.addEventListener('keydown', keepF1);
@@ -297,6 +328,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
         <AppBreadcrumb :crumbs="crumbs" />
       </div>
       <EngineSetup v-if="engine.setup.value.kind !== 'none'" />
+      <DataUpgrade v-else-if="upgradeOpen" @done="finishUpgrade()" />
       <FirstRun v-else-if="firstRunOpen" @done="finishFirstRun($event)" />
       <div v-else-if="renderFailed" role="alert" class="failure">
         <p>{{ t('state.renderFailed') }}</p>

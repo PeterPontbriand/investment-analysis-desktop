@@ -9,6 +9,7 @@ import type {
 import { ApiError, createApiClient, type ApiClient } from './client.ts';
 import { createCompanyAbout, type CompanyAboutCache } from './companyAbout.ts';
 import { connectionMessage } from './engineState.ts';
+import { createDatabase, type Database } from './database.ts';
 import { createInfoCache, type InfoCache } from './info.ts';
 import { createSecIdentity, type SecIdentity } from './secIdentity.ts';
 import { createWorkspace, type Workspace } from './workspace.ts';
@@ -63,6 +64,8 @@ export type Engine = {
   secIdentity: SecIdentity;
   // The active workspace (D455).
   workspace: Workspace;
+  // The user's data: its status, backups, upgrade, restore and removal (D475).
+  database: Database;
 };
 
 export const engineKey: InjectionKey<Engine> = Symbol('engine');
@@ -98,8 +101,12 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
   }
   void poll();
   // The workspace's header reader exists before the connection does.
-  const headerSink: { note: (value: string | null) => void } = {
+  const headerSink: {
+    note: (value: string | null) => void;
+    upgradeRequired: () => void;
+  } = {
     note: () => {},
+    upgradeRequired: () => {},
   };
   const connected = platform.engineConnection().then((connection) => {
     connecting = false;
@@ -115,6 +122,7 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
       locale,
       engineStatus: () => platform.engineStatus(),
       onWorkspace: (value) => headerSink.note(value),
+      onUpgradeRequired: () => headerSink.upgradeRequired(),
     });
   });
   // Callers handle a rejection; this keeps an unused connection quiet.
@@ -131,6 +139,25 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     void info.reload().catch(() => {});
   });
   headerSink.note = workspace.noteHeader;
+  // A change of the data (an update, a restore, a removal) drops what the
+  // screens cached and reads again what depends on the data (D457, D481).
+  const database = createDatabase(client, () => {
+    identities.clearProfiles();
+    companyAbout.clear();
+    void info
+      .reload()
+      .then(() => {
+        if (info.supportsWorkspaces.value !== true) return;
+        void workspace.load().catch(() => {});
+        void secIdentity.load().catch(() => {});
+      })
+      .catch(() => {});
+  });
+  // A request that finds the data needs its update reads the status again, so
+  // the update screen shows (D475).
+  headerSink.upgradeRequired = () => {
+    if (!database.upgradeNeeded.value) void database.load().catch(() => {});
+  };
   const follower = createFollower(
     client,
     (watchlistId) => lookUpWatchlistName(client, watchlistId),
@@ -149,6 +176,7 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
           void secIdentity.load().catch(() => {});
         })
         .catch(() => {});
+      void database.load().catch(() => {});
       void follower.discover();
       void checkVersion();
     },
@@ -190,6 +218,7 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     companyAbout,
     secIdentity,
     workspace,
+    database,
   };
 }
 

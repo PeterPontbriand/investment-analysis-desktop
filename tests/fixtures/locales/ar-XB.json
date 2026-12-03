@@ -43,8 +43,8 @@
   },
   "state": {
     "defect": "[ar-XB] Something went wrong in the analysis engine.",
-    "databaseBusy": "[ar-XB] The analysis engine's database is busy with another program. Try again in a moment.",
-    "databaseOther": "[ar-XB] The analysis engine could not read or write its database.",
+    "databaseBusy": "[ar-XB] Your saved data is busy with another program. Try again in a moment.",
+    "databaseOther": "[ar-XB] Your saved data could not be read or written.",
     "renderFailed": "[ar-XB] Something went wrong in the application. Try another screen, or restart the application."
   },
   "watchlists": {
@@ -176,9 +176,10 @@
     },
     "state": {
       "notFound": "[ar-XB] The analysis engine is not installed, or could not be found.",
-      "databaseSetup": "[ar-XB] The analysis engine's database needs to be set up or upgraded before the engine can start.",
-      "databaseBusy": "[ar-XB] The analysis engine's database is in use by another program. Close that program, then restart this application.",
-      "databaseOther": "[ar-XB] The analysis engine could not open its database.",
+      "databaseSetup": "[ar-XB] Your saved data could not be prepared. Restart the application. If this happens again, update the application.",
+      "databaseNewer": "[ar-XB] Your saved data was made by a newer version of this application. Update the application to open it.",
+      "databaseBusy": "[ar-XB] Your saved data is in use by another program. Close that program, then restart this application.",
+      "databaseOther": "[ar-XB] The application could not open your saved data.",
       "launchFailed": "[ar-XB] The analysis engine could not start.",
       "timedOut": "[ar-XB] The analysis engine did not start within 30 seconds.",
       "exited": "[ar-XB] The analysis engine stopped unexpectedly. Restart the application to continue."
@@ -474,5 +475,78 @@
       "ticker": "[ar-XB] ticker"
     },
     "snapshot": "[ar-XB] The sample is a snapshot prepared on {date}; its figures are not today's. The first four steps need nothing set up. The last two read live information and need an SEC identity and the internet."
+  },
+  "dataCare": {
+    "upgrade": {
+      "title": "[ar-XB] Your saved data needs a one-time update",
+      "intro": "[ar-XB] Nothing is lost. A backup of your data is made first.",
+      "button": "[ar-XB] Update my data",
+      "running": "[ar-XB] Updating your data… Keep this window open.",
+      "done": "[ar-XB] Your data is up to date.",
+      "backupMade": "[ar-XB] A backup of your data from {time} was made first.",
+      "continue": "[ar-XB] Continue",
+      "restoreLatest": "[ar-XB] Restore that backup",
+      "restoring": "[ar-XB] Restoring…"
+    },
+    "heading": "[ar-XB] Your data",
+    "intro": "[ar-XB] Backups are copies of all your data: watchlists, saved results, refreshed data and the identity you stored for the filing service. You can go back to one if something goes wrong.",
+    "sampleOpen": "[ar-XB] You are in the sample workspace. Go back to your own workspace to look after your data.",
+    "unsupported": "[ar-XB] This version of the application's analysis software cannot make backups. Repair or update it to use them.",
+    "backups": {
+      "heading": "[ar-XB] Backups",
+      "storage": "[ar-XB] Backups are kept on this computer next to your data. They protect against mistakes and failed updates, not against a lost or damaged disk.",
+      "pruning": "[ar-XB] Backups made automatically before an update or a restore are kept only for the latest few. Backups you make yourself are kept until you delete them.",
+      "none": "[ar-XB] No backups yet.",
+      "made": "[ar-XB] {time}",
+      "size": "[ar-XB] {size}",
+      "kind": {
+        "manual": "[ar-XB] Made by you",
+        "before_upgrade": "[ar-XB] Made before an update",
+        "before_restore": "[ar-XB] Made before a restore"
+      },
+      "make": "[ar-XB] Make a backup now",
+      "making": "[ar-XB] Making a backup…",
+      "delete": "[ar-XB] Delete",
+      "deleting": "[ar-XB] Deleting…",
+      "deleteTitle": "[ar-XB] Delete this backup?",
+      "deleteBody": "[ar-XB] The backup from {time} is deleted. Your current data is not changed.",
+      "restore": "[ar-XB] Restore",
+      "restoring": "[ar-XB] Restoring…",
+      "restoreTitle": "[ar-XB] Restore the backup from {time}?",
+      "restoreBody": "[ar-XB] All your data changes back to how it was on {time}: watchlists, saved results, refreshed data and your filing-service identity. Anything added since is lost. A backup of your current data is made first.",
+      "busy": "[ar-XB] A refresh is running. Try again when it ends."
+    },
+    "erase": {
+      "heading": "[ar-XB] Remove all my data",
+      "intro": "[ar-XB] Removes everything this application keeps for you, and every backup.",
+      "button": "[ar-XB] Remove all my data",
+      "title": "[ar-XB] Remove all your data?",
+      "body": "[ar-XB] This removes, for good:",
+      "item": {
+        "watchlists": "[ar-XB] all your watchlists and saved results",
+        "refreshed": "[ar-XB] all refreshed data",
+        "identity": "[ar-XB] the filing-service identity stored by this application",
+        "sample": "[ar-XB] the sample workspace",
+        "backups": "[ar-XB] every backup"
+      },
+      "outside": "[ar-XB] An identity set outside the application is not touched.",
+      "undone": "[ar-XB] This cannot be undone.",
+      "check": "[ar-XB] I understand this cannot be undone",
+      "confirm": "[ar-XB] Remove all my data",
+      "erasing": "[ar-XB] Removing…",
+      "sampleOpen": "[ar-XB] Go back to your own workspace to remove your data.",
+      "busy": "[ar-XB] A refresh is running. Try again when it ends."
+    },
+    "failure": {
+      "upgradeRequired": "[ar-XB] Your saved data needs a one-time update first.",
+      "newerVersion": "[ar-XB] Your saved data was made by a newer version of this application. Update the application to open it.",
+      "notPrepared": "[ar-XB] Your saved data could not be prepared. Restart the application. If this happens again, update the application.",
+      "updateFailed": "[ar-XB] The update did not finish. Your data was left as it was, and the backup made first is kept.",
+      "backupFailed": "[ar-XB] The backup could not be made, so nothing was changed. Free some disk space or check that the application may write to its folder, then try again.",
+      "permission": "[ar-XB] The application is not allowed to use its saved data. Check that its folder can be written to.",
+      "inProgress": "[ar-XB] A refresh is running. Try again when it ends.",
+      "notFound": "[ar-XB] That backup no longer exists.",
+      "incompatible": "[ar-XB] This backup was made by a newer version of the application and cannot be used with this one."
+    }
   }
 }

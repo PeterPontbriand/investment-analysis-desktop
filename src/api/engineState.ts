@@ -2,17 +2,28 @@ import type { MessageKey } from '../i18n/index.ts';
 import type { EngineConnection } from '../platform/index.ts';
 import { ApiError } from './client.ts';
 
-const databaseSetupCodes = new Set([
-  'database_upgrade_required',
-  'database_incompatible_schema',
-  'database_initialization_failed',
-  'database_migration_failed',
-]);
+// The codes of a database that cannot be used as it is; each has its own
+// message (D484). The update screen handles database_upgrade_required.
+const databaseCodeMessages: Record<string, MessageKey> = {
+  database_upgrade_required: 'dataCare.failure.upgradeRequired',
+  database_incompatible_schema: 'dataCare.failure.newerVersion',
+  database_initialization_failed: 'dataCare.failure.notPrepared',
+  database_migration_failed: 'dataCare.failure.updateFailed',
+  database_backup_failed: 'dataCare.failure.backupFailed',
+  database_permission_denied: 'dataCare.failure.permission',
+};
 
-// The catalog message for a database_* code, or null for any other code.
+// The catalog message for a database_* code at launch, or null for any other code.
 function databaseMessage(code: string | null): MessageKey | null {
   if (code === null) return null;
-  if (databaseSetupCodes.has(code)) return 'engine.state.databaseSetup';
+  if (code === 'database_incompatible_schema')
+    return 'engine.state.databaseNewer';
+  if (
+    code === 'database_upgrade_required' ||
+    code === 'database_initialization_failed' ||
+    code === 'database_migration_failed'
+  )
+    return 'engine.state.databaseSetup';
   if (code === 'database_busy') return 'engine.state.databaseBusy';
   if (code.startsWith('database_')) return 'engine.state.databaseOther';
   return null;
@@ -82,12 +93,32 @@ export function failureView(error: unknown): FailureView {
     // The engine's text for this failure names a raw refresh identifier.
     if (code === 'refresh_job_running')
       return { kind: 'message', key: 'actions.refreshRunning', retry: false };
-    // A request that fails on the database has its own messages: the launch
-    // messages tell the reader to restart the application (H1).
-    if (code !== null && databaseSetupCodes.has(code))
+    // The care of the user's data has its own messages, worded by the
+    // application from the code alone (D484).
+    if (code === 'operation_in_progress')
       return {
         kind: 'message',
-        key: 'engine.state.databaseSetup',
+        key: 'dataCare.failure.inProgress',
+        retry: true,
+      };
+    if (code === 'backup_not_found')
+      return {
+        kind: 'message',
+        key: 'dataCare.failure.notFound',
+        retry: false,
+      };
+    if (code === 'backup_incompatible')
+      return {
+        kind: 'message',
+        key: 'dataCare.failure.incompatible',
+        retry: false,
+      };
+    // A request that fails on the database has its own messages: the launch
+    // messages tell the reader to restart the application (H1).
+    if (code !== null && code in databaseCodeMessages)
+      return {
+        kind: 'message',
+        key: databaseCodeMessages[code] as MessageKey,
         retry: false,
       };
     if (code === 'database_busy')

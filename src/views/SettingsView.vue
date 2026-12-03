@@ -5,6 +5,7 @@ import { useEngine } from '../api/engine.ts';
 import { useAction } from '../composables/useAction.ts';
 import ActionFailure from '../components/ActionFailure.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
+import DataSettings from '../components/DataSettings.vue';
 import IdentityForm from '../components/IdentityForm.vue';
 import SampleSettings from '../components/SampleSettings.vue';
 import TermTrigger from '../components/TermTrigger.vue';
@@ -100,4 +101,5 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
     </ConfirmDialog>
   </section>
   <SampleSettings v-if="supported === true" />
+  <DataSettings />
 </template>

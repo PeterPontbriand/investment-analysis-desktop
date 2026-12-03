@@ -7,6 +7,7 @@ function memoryStore(initial: Record<string, string> = {}) {
     values,
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => void values.set(key, value),
+    removeItem: (key: string) => void values.delete(key),
   };
 }
 
@@ -47,6 +48,7 @@ describe('preferences', () => {
         throw new Error('blocked');
       },
       setItem: () => undefined,
+      removeItem: () => undefined,
     };
     expect(createPreferences(() => unreadable).showPreviews.value).toBe(true);
     expect(
@@ -59,6 +61,7 @@ describe('preferences', () => {
   it('keeps the choice for the session when a write fails', () => {
     const unwritable = {
       getItem: () => null,
+      removeItem: () => undefined,
       setItem: () => {
         throw new Error('quota');
       },
