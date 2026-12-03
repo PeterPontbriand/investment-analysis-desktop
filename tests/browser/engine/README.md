@@ -49,3 +49,4 @@ Values the engine defines may be asserted: a warning's term name and a failure m
 ## Adding a test
 
 A slice that changes what a screen shows from engine data adds or updates its tests here. Use `test` and `expect` from `real-engine.ts`: its `engine` fixture is one engine and database for the worker, with `get`, `post`, `cli`, `providers` (whether the providers could be reached), `savedRunId` and helpers for provider and term names. Make a watchlist of your own with `cli` when the test changes data, so tests stay independent.
+- Backups and restore (`database.spec.ts`, GUI.5d): Settings' Your data section makes a backup, lists it in words with no id or path, deletes it after asking, and restores one, and each ends as the engine's own `GET /v1/database/backups`, `GET /v1/database` and `GET /v1/sec-identity` say. Removing all data is not run here, because it would delete the data the other tests of the worker read; the mocked tests cover that screen.

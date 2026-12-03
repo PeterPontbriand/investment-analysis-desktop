@@ -158,13 +158,15 @@ test.describe('Settings', () => {
     ).toBeVisible();
     expect(state.identity).toBe('Grace grace@example.com');
 
-    await page.getByRole('button', { name: en.identity.remove }).click();
+    await page
+      .getByRole('button', { name: en.identity.remove, exact: true })
+      .click();
     await expect(
       page.getByRole('dialog', { name: en.identity.removeTitle }),
     ).toBeVisible();
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: en.identity.remove })
+      .getByRole('button', { name: en.identity.remove, exact: true })
       .click();
     await engine.recordedActions('DELETE', '/v1/sec-identity');
     await expect(page.getByLabel(en.identity.label)).toHaveValue('');
@@ -182,7 +184,7 @@ test.describe('Settings', () => {
     await expect(page.getByText(en.identity.source.environment)).toBeVisible();
     await expect(page.getByLabel(en.identity.label)).toHaveValue('');
     await expect(
-      page.getByRole('button', { name: en.identity.remove }),
+      page.getByRole('button', { name: en.identity.remove, exact: true }),
     ).toHaveCount(0);
   });
 

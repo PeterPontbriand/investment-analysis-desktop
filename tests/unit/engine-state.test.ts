@@ -6,7 +6,7 @@ import { connectionMessage, failureView } from '../../src/api/engineState.ts';
 describe('engine state messages', () => {
   it.each([
     ['database_upgrade_required', 'engine.state.databaseSetup'],
-    ['database_incompatible_schema', 'engine.state.databaseSetup'],
+    ['database_incompatible_schema', 'engine.state.databaseNewer'],
     ['database_initialization_failed', 'engine.state.databaseSetup'],
     ['database_migration_failed', 'engine.state.databaseSetup'],
     ['database_busy', 'engine.state.databaseBusy'],
@@ -91,6 +91,18 @@ describe('failure views', () => {
     });
   });
 
+  it.each([
+    ['database_upgrade_required', 'dataCare.failure.upgradeRequired', false],
+    ['database_incompatible_schema', 'dataCare.failure.newerVersion', false],
+    ['database_backup_failed', 'dataCare.failure.backupFailed', false],
+    ['database_permission_denied', 'dataCare.failure.permission', false],
+    ['operation_in_progress', 'dataCare.failure.inProgress', true],
+    ['backup_not_found', 'dataCare.failure.notFound', false],
+    ['backup_incompatible', 'dataCare.failure.incompatible', false],
+  ])('words the data-care code %s from the catalog', (code, key, retry) => {
+    expect(failureView(failure(code))).toEqual({ kind: 'message', key, retry });
+  });
+
   it('uses the catalog for database codes, with retry for database_busy only', () => {
     expect(failureView(failure('database_busy'))).toEqual({
       kind: 'message',
@@ -98,7 +110,7 @@ describe('failure views', () => {
       retry: true,
     });
     expect(failureView(failure('database_migration_failed'))).toMatchObject({
-      key: 'engine.state.databaseSetup',
+      key: 'dataCare.failure.updateFailed',
       retry: false,
     });
     expect(failureView(failure('database_io_error'))).toMatchObject({

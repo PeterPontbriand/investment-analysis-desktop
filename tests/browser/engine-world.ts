@@ -3,6 +3,8 @@
 // changes the `World` it passes in, and the handler answers from it.
 import type { components } from '../../src/api/schema.ts';
 import {
+  backupDocument,
+  databaseStatus,
   info,
   secIdentityNone,
   secIdentityStored,
@@ -23,6 +25,13 @@ export type World = {
   schemaVersion: number;
   // A refresh is running, so the engine refuses a workspace switch.
   refreshRunning: boolean;
+  // The user's data: its state and its backups, newest first (API.25).
+  database: {
+    state: Schemas['DatabaseStateName'];
+    backups: Schemas['BackupDocument'][];
+    // The failure code the next upgrade ends in; null when it succeeds.
+    upgradeFails: Schemas['FailureReasonCode'] | null;
+  };
 };
 
 export const newWorld = (world: Partial<World> = {}): World => ({
@@ -32,6 +41,7 @@ export const newWorld = (world: Partial<World> = {}): World => ({
   sampleAvailable: true,
   schemaVersion: 2,
   refreshRunning: false,
+  database: { state: 'ready', backups: [], upgradeFails: null },
   ...world,
 });
 
@@ -44,6 +54,18 @@ export function engineWorld(world: World): Handler {
         : secIdentityNone;
   return (url, request): Reply | undefined => {
     const { method } = request;
+    // While the data needs its update, only the information and the database
+    // operations answer (DC3).
+    if (
+      world.database.state === 'upgrade_required' &&
+      url.pathname !== '/v1/info' &&
+      !url.pathname.startsWith('/v1/database')
+    )
+      return failure(
+        503,
+        'database_upgrade_required',
+        'The data needs its one-time update.',
+      );
     switch (url.pathname) {
       case '/v1/info':
         return ok({
@@ -92,7 +114,82 @@ export function engineWorld(world: World): Handler {
           },
         });
       default:
-        return undefined;
+        return databaseReply(world, url.pathname, method, request.body);
     }
   };
+}
+
+// The newest `before_*` backups the engine keeps (DC7).
+const keptAutomatic = 5;
+
+function databaseReply(
+  world: World,
+  path: string,
+  method: string,
+  body: unknown,
+): Reply | undefined {
+  const database = world.database;
+  const status = () => databaseStatus(database.state, database.backups.length);
+  const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const refused =
+    method !== 'GET' && world.refreshRunning && path !== '/v1/database/backups'
+      ? failure(409, 'operation_in_progress', 'A refresh is running.')
+      : null;
+  if (path === '/v1/database' && method === 'GET') return ok(status());
+  if (path === '/v1/database/backups' && method === 'GET')
+    return ok({ schema_version: 1, backups: database.backups });
+  if (path === '/v1/database/backups' && method === 'POST') {
+    const backup = backupDocument('manual', now());
+    database.backups = [backup, ...database.backups];
+    return { status: 201, body: backup, language: 'en' };
+  }
+  const one = /^\/v1\/database\/backups\/([^/]+)$/.exec(path);
+  if (one !== null && method === 'DELETE') {
+    const id = decodeURIComponent(one[1] ?? '');
+    if (!database.backups.some((backup) => backup.id === id))
+      return failure(404, 'backup_not_found', 'No such backup.');
+    database.backups = database.backups.filter((backup) => backup.id !== id);
+    return ok({ schema_version: 1, backups: database.backups });
+  }
+  if (path === '/v1/database/upgrade' && method === 'POST') {
+    if (refused !== null) return refused;
+    if (database.upgradeFails !== null)
+      return failure(500, database.upgradeFails, 'The update failed.');
+    const from = status().current_revision;
+    const backup = backupDocument('before_upgrade', now());
+    database.backups = [backup, ...database.backups].slice(0, keptAutomatic);
+    database.state = 'ready';
+    return ok({
+      schema_version: 1,
+      outcome: 'upgraded',
+      backup,
+      from_revision: from,
+      to_revision: status().expected_revision,
+    });
+  }
+  if (path === '/v1/database/restore' && method === 'POST') {
+    if (refused !== null) return refused;
+    const id = (body as { backup_id: string }).backup_id;
+    const chosen = database.backups.find((backup) => backup.id === id);
+    if (chosen === undefined)
+      return failure(404, 'backup_not_found', 'No such backup.');
+    if (chosen.engine_version === '9.9.9')
+      return failure(409, 'backup_incompatible', 'Made by a newer version.');
+    database.backups = [
+      backupDocument('before_restore', now()),
+      ...database.backups,
+    ];
+    database.state = chosen.revision === '0006' ? 'upgrade_required' : 'ready';
+    return ok(status());
+  }
+  if (path === '/v1/database/erase' && method === 'POST') {
+    if (refused !== null) return refused;
+    database.backups = [];
+    database.state = 'missing';
+    world.identity = null;
+    world.workspace = 'user';
+    return ok(status());
+  }
+  // Every other request fails while the data needs its update (DC3).
+  return undefined;
 }

@@ -19,6 +19,8 @@ const props = defineProps<{
   opener: HTMLElement | null;
   // The cancel button's text when it is not "Cancel".
   cancelLabel?: string;
+  // True while the confirm button must not act yet, for example until a box is ticked.
+  confirmDisabled?: boolean;
 }>();
 const emit = defineEmits<{ confirm: []; cancel: []; retry: [] }>();
 
@@ -34,7 +36,7 @@ function cancel(): void {
 }
 
 function confirm(): void {
-  if (!props.pending) emit('confirm');
+  if (!props.pending && props.confirmDisabled !== true) emit('confirm');
 }
 </script>
 
@@ -52,7 +54,7 @@ function confirm(): void {
       <button
         type="button"
         class="danger"
-        :aria-disabled="pending ? 'true' : 'false'"
+        :aria-disabled="pending || confirmDisabled === true ? 'true' : 'false'"
         @click="confirm()"
       >
         {{ pending ? pendingLabel : confirmLabel }}

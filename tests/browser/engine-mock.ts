@@ -78,6 +78,14 @@ export function bodyProblem(
       (body.kind === 'user' || body.kind === 'sample')
       ? null
       : 'bad workspace body';
+  if (path === '/v1/database/restore' && method === 'POST')
+    return hasOnly(body, 'backup_id', 'string') ? null : 'bad restore body';
+  if (
+    path.startsWith('/v1/database/') &&
+    method === 'POST' &&
+    path !== '/v1/database/restore'
+  )
+    return body === undefined ? null : 'this database operation takes no body';
   if (/\/remove-tickers$/.test(path))
     return hasOnly(body, 'tickers', 'array') ? null : 'bad remove-tickers body';
   if (/\/remove-method$/.test(path))

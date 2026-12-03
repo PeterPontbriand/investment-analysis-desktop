@@ -226,6 +226,16 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           definition: 'Made-up definition of failure-database.',
         },
         {
+          id: 'failure-backup',
+          name: 'Failure backup',
+          definition: 'Made-up definition of failure-backup.',
+        },
+        {
+          id: 'failure-operation-in-progress',
+          name: 'Failure operation in progress',
+          definition: 'Made-up definition of failure-operation-in-progress.',
+        },
+        {
           id: 'failure-stored-data-unreadable',
           name: 'Failure stored data unreadable',
           definition: 'Made-up definition of failure-stored-data-unreadable.',
@@ -545,6 +555,10 @@ export const references: Schemas['HelpReferencesDocument'] = {
       help_document_not_found: 'failure-not-found',
       instrument_profile_not_found: 'failure-instrument-profile-not-found',
       company_about_not_found: 'failure-company-about-not-found',
+      backup_not_found: 'failure-not-found',
+      backup_incompatible: 'failure-backup',
+      database_backup_failed: 'failure-backup',
+      operation_in_progress: 'failure-operation-in-progress',
     },
     // The engine's ENTRY_WARNING_CODE_TERMS and INSTRUMENT_KIND_TERMS at the
     // vendored engine commit (D262, D282).
@@ -744,3 +758,35 @@ export const runs: Schemas['RunSummaryDocument'][] = [
     ),
   ),
 ];
+
+// The engine's database status (API.25): ready, with the given number of backups.
+export function databaseStatus(
+  state: components['schemas']['DatabaseStateName'] = 'ready',
+  backupCount = 0,
+): components['schemas']['DatabaseStatusDocument'] {
+  return {
+    schema_version: 1,
+    state,
+    current_revision: state === 'upgrade_required' ? '0006' : '0010',
+    expected_revision: '0010',
+    upgrade_needed: state === 'upgrade_required',
+    backups: backupCount,
+  };
+}
+
+// One backup of the user's data, made at the given time.
+export function backupDocument(
+  kind: components['schemas']['BackupKindName'],
+  createdAt: string,
+  sizeBytes = 204800,
+): components['schemas']['BackupDocument'] {
+  return {
+    schema_version: 1,
+    id: `bk-${createdAt.replace(/[-:]/g, '')}`,
+    created_at: createdAt,
+    kind,
+    engine_version: '0.2.0a5',
+    revision: '0010',
+    size_bytes: sizeBytes,
+  };
+}

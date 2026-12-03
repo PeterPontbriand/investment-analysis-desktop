@@ -6,6 +6,7 @@ import { ref } from 'vue';
 type Store = {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 };
 
 const showPreviewsKey = 'iad.showPreviews';
@@ -54,7 +55,19 @@ export function createPreferences(store: () => Store) {
     }
   }
 
+  // Forgets that the first-run screen was left, after all data was removed
+  // (D483): the person is new again.
+  function clearFirstRunDismissed(): void {
+    firstRunDismissed.value = false;
+    try {
+      store().removeItem(firstRunDismissedKey);
+    } catch {
+      // The choice is not kept beyond this window.
+    }
+  }
+
   return {
+    clearFirstRunDismissed,
     showPreviews,
     setShowPreviews,
     firstRunDismissed,
@@ -63,6 +76,7 @@ export function createPreferences(store: () => Store) {
 }
 
 export const {
+  clearFirstRunDismissed,
   showPreviews,
   setShowPreviews,
   firstRunDismissed,

@@ -128,6 +128,9 @@ export type ApiClientOptions = {
   // response, errors included; null when the header is missing or the browser
   // does not let the page read it (D455).
   onWorkspace?: (workspace: string | null) => void;
+  // Told when a request failed because the data needs its one-time update, so
+  // the application can show the update screen (D475).
+  onUpgradeRequired?: () => void;
   fetch?: typeof fetch;
 };
 
@@ -236,10 +239,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const contentLanguage = response.headers.get('Content-Language');
       options.onWorkspace?.(response.headers.get('IAN-Workspace'));
       if (!response.ok) {
+        const failure = await failureOf(response);
+        if (failure.reasonCode === 'database_upgrade_required')
+          options.onUpgradeRequired?.();
         throw new ApiError('failure', {
           status: response.status,
           contentLanguage,
-          ...(await failureOf(response)),
+          ...failure,
         });
       }
       return {
