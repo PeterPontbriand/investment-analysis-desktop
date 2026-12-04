@@ -55,7 +55,7 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
 
 <template>
   <h1>{{ t('nav.settings') }}</h1>
-  <section aria-labelledby="identity-heading">
+  <section class="settings-section" aria-labelledby="identity-heading">
     <h2 id="identity-heading">{{ t('identity.heading') }}</h2>
     <ActionFailure
       v-if="loadFailure !== null"
@@ -100,6 +100,22 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
       <p>{{ t('identity.removeBody') }}</p>
     </ConfirmDialog>
   </section>
-  <SampleSettings v-if="supported === true" />
-  <DataSettings />
+  <SampleSettings v-if="supported === true" class="settings-section" />
+  <DataSettings class="settings-section" />
 </template>
+
+<style scoped>
+/* Each part of Settings is its own panel, so the screen reads as separate
+   groups of controls rather than one run of text. */
+.settings-section {
+  background: var(--color-surface-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin-block-end: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+}
+
+.settings-section :deep(h2) {
+  margin-block-start: 0;
+}
+</style>
