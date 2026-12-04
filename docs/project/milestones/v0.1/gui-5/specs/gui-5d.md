@@ -66,3 +66,4 @@ Title: `feat(data): update, back up, restore and remove the user's data (GUI.5d)
 ## Change log
 
 - 2026-12-03: first commit.
+- 2026-12-03: after the merge of #80, a follow-up branch adds Settings panels and D489 (Current details beside a saved run's identity). Files: `src/views/SettingsView.vue`, `src/components/DataSettings.vue`, `CurrentDetails.vue`, `TickerDetailsBody.vue`, `src/locales/en.json`, the ticker-details and company-about browser tests, `tests/fixtures/api/compare.ts`, this plan.

@@ -389,7 +389,14 @@ export function identityOf(
     instrument_name: name,
     listing_venue: venue,
     issuer_identifier: null,
-    instrument_identifier: null,
+    // The identifier the profile fixtures give the ticker, except ZED, whose
+    // ticker was reused after its runs were saved (D289).
+    instrument_identifier:
+      name === null
+        ? null
+        : ticker === 'ZED'
+          ? 'INSTRUMENT-ZED-BEFORE-REUSE'
+          : `INSTRUMENT-${ticker}`,
     provider_id: name === null ? null : 'yahoo',
     resolved_at: name === null ? null : '2026-10-30T18:00:00+00:00',
   };

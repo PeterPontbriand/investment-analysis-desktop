@@ -918,8 +918,18 @@ for (const direction of directions) {
       await trigger.click();
       await expect(panel(page)).toContainText('Zed Holdings');
       await expect(panel(page)).toContainText(await heldAs(page));
-      await expect(panel(page)).not.toContainText('Zedco');
-      // A run identity has no lookup.
+      // Today's profile sits apart under Current details, behind an alert: ZED
+      // names another company now than when the run was saved.
+      await expect(
+        panel(page).getByRole('heading', {
+          name: words.tickerDetails.current.heading,
+        }),
+      ).toBeVisible();
+      await expect(panel(page).getByRole('alert')).toContainText(
+        fill(words.tickerDetails.current.differentTitle, { ticker: 'ZED' }),
+      );
+      await expect(panel(page)).toContainText('Zedco Group');
+      // The stored profile needs no lookup.
       await expect(
         panel(page).getByRole('button', { name: /Look/ }),
       ).toHaveCount(0);
@@ -939,11 +949,46 @@ for (const direction of directions) {
       const zed = page.locator('tbody tr').filter({ hasText: 'ZED' });
       await zed.getByRole('button', { name: 'ZED' }).click();
       await expect(panel(page)).toContainText('Zed Holdings');
-      await expect(panel(page)).not.toContainText('Zedco');
+      await expect(panel(page).getByRole('alert')).toContainText(
+        fill(words.tickerDetails.current.differentTitle, { ticker: 'ZED' }),
+      );
       const acme = page.locator('tbody tr').filter({ hasText: 'ACME' });
       await acme.getByRole('button', { name: 'ACME' }).click();
       await expect(panel(page)).toContainText('Acme Corp');
       await expect(panel(page)).toContainText(await heldAs(page));
+      // The same instrument today: Current details, with no alert.
+      await expect(
+        panel(page).getByRole('heading', {
+          name: words.tickerDetails.current.heading,
+        }),
+      ).toBeVisible();
+      await expect(panel(page).getByRole('alert')).toHaveCount(0);
+    });
+
+    test('says it could not tell when the run kept no instrument identifier', async ({
+      page,
+    }) => {
+      const unnamed = (url: URL) => {
+        if (!/^\/v1\/runs\/[^/]+\/overview$/.test(url.pathname))
+          return undefined;
+        const reply = respond(url);
+        const document = structuredClone(reply.body) as {
+          security_identity: { instrument_identifier: string | null };
+        };
+        document.security_identity.instrument_identifier = null;
+        return { ...reply, body: document };
+      };
+      await start(page, direction, unnamed);
+      await page
+        .getByRole('navigation', { name: en.nav.label })
+        .getByRole('link', { name: words.nav.runs })
+        .click();
+      await zedRun(page).getByRole('button', { name: 'ZED' }).click();
+      await expect(panel(page)).toContainText(
+        fill(words.tickerDetails.current.unknown, { ticker: 'ZED' }),
+      );
+      await expect(panel(page).getByRole('alert')).toHaveCount(0);
+      await expect(panel(page)).toContainText('Zedco Group');
     });
 
     test('falls back to the current profile for a row with no saved run', async ({
@@ -989,7 +1034,7 @@ for (const direction of directions) {
       );
       await h1(page).getByRole('button', { name: 'ZED' }).click();
       await expect(panel(page)).toContainText('Zed Holdings');
-      await expect(panel(page)).not.toContainText('Zedco');
+      await expect(panel(page).getByRole('alert')).toBeVisible();
     });
   });
 
@@ -1155,7 +1200,9 @@ for (const direction of directions) {
       await page.keyboard.press('Enter');
       await expect(panel(page)).toContainText('Microsoft Corp');
       // The name and when and with which provider it was identified.
-      await expect(panel(page).locator('.lines > p')).toHaveCount(2);
+      await expect(
+        panel(page).locator('.lines').first().locator('> p'),
+      ).toHaveCount(2);
     });
 
     test('run detail: with previews off nothing changes for the heading ticker', async ({

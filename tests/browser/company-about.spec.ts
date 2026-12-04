@@ -606,7 +606,7 @@ for (const direction of directions) {
       await expect(panel(page).getByRole('heading')).toBeVisible();
     });
 
-    test('a panel opened for a saved run’s identity has no section and asks for no details', async ({
+    test('a panel opened for a saved run keeps the run’s identity apart and reads today’s company details under Current details', async ({
       page,
     }) => {
       const engine = await start(page, direction);
@@ -620,11 +620,17 @@ for (const direction of directions) {
         .getByRole('button', { name: 'ZED' })
         .click();
       await expect(panel(page)).toContainText('Zed Holdings');
-      await expect(section(page)).toHaveCount(0);
-      await expect(panel(page)).not.toContainText(words.heading);
+      await expect(
+        panel(page).getByRole('heading', {
+          name: direction.words.tickerDetails.current.heading,
+        }),
+      ).toBeVisible();
+      // The details are read from the engine's store; nothing is looked up.
+      await expect(panel(page)).toContainText(words.heading);
       expect(
-        engine.requests.filter((r) =>
-          r.url.pathname.includes('/company-about'),
+        engine.requests.filter(
+          (r) =>
+            r.method !== 'GET' && r.url.pathname.includes('/company-about'),
         ),
       ).toEqual([]);
     });

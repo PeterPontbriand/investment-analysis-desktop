@@ -231,7 +231,14 @@
     "lookUp": "[ar-XB] Look up",
     "lookingUp": "[ar-XB] Looking up…",
     "nameAndTicker": "[ar-XB] {name} ({ticker})",
-    "venueWithWording": "[ar-XB] {name} ({wording})"
+    "venueWithWording": "[ar-XB] {name} ({wording})",
+    "current": {
+      "heading": "[ar-XB] Current details",
+      "intro": "[ar-XB] From today's profile of {ticker}, not from this run.",
+      "differentTitle": "[ar-XB] {ticker} names a different company today than in this run",
+      "differentBody": "[ar-XB] The details below describe what {ticker} names today. They do not describe the company this run analysed.",
+      "unknown": "[ar-XB] From today's profile of {ticker}. Whether it is still the company this run analysed could not be checked."
+    }
   },
   "companyAbout": {
     "heading": "[ar-XB] About the company",
