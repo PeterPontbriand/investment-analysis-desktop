@@ -255,6 +255,10 @@ const pendingLabel = computed(() =>
         <p>
           <strong>{{ t('dataCare.erase.undone') }}</strong>
         </p>
+        <label class="check">
+          <input v-model="understood" type="checkbox" />
+          {{ t('dataCare.erase.check') }}
+        </label>
         <label v-if="hasBackups" class="check">
           <input
             v-model="alsoDelete"
@@ -266,10 +270,6 @@ const pendingLabel = computed(() =>
         <label v-if="alsoDelete" class="check">
           <input v-model="understoodBackups" type="checkbox" />
           {{ t('dataCare.erase.checkBackups') }}
-        </label>
-        <label class="check">
-          <input v-model="understood" type="checkbox" />
-          {{ t('dataCare.erase.check') }}
         </label>
       </template>
     </ConfirmDialog>
