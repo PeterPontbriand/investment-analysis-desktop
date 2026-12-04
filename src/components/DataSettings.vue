@@ -27,6 +27,8 @@ const mode = ref<'delete' | 'restore' | 'erase' | null>(null);
 const target = ref<Backup | null>(null);
 const opener = ref<HTMLElement | null>(null);
 const understood = ref(false);
+const alsoDelete = ref(false);
+const understoodBackups = ref(false);
 const busyNoteId = useId();
 
 const supported = engine.database.supported;
@@ -64,6 +66,8 @@ function ask(
   opener.value = event.currentTarget as HTMLElement;
   asked.clear();
   understood.value = false;
+  alsoDelete.value = false;
+  understoodBackups.value = false;
   target.value = backup;
   mode.value = next;
 }
@@ -106,13 +110,24 @@ async function confirm(): Promise<void> {
     return;
   }
   if (mode.value === 'erase') {
-    const result = await asked.run(() => engine.database.erase());
+    const result = await asked.run(() =>
+      engine.database.erase(alsoDelete.value),
+    );
     if (result?.ok !== true) return;
     clearFirstRunDismissed();
     close();
     await leaveScreens('getting-started');
   }
 }
+
+// The backups can only be deleted along with the data after a second, explicit
+// confirmation (D492).
+const hasBackups = computed(() => (backups.value?.length ?? 0) > 0);
+const confirmBlocked = computed(
+  () =>
+    mode.value === 'erase' &&
+    (!understood.value || (alsoDelete.value && !understoodBackups.value)),
+);
 
 const dialogTitle = computed(() => {
   const backup = target.value;
@@ -211,7 +226,7 @@ const pendingLabel = computed(() =>
       :confirm-label="confirmLabel"
       :pending-label="pendingLabel"
       :pending="asked.pending.value"
-      :confirm-disabled="mode === 'erase' && !understood"
+      :confirm-disabled="confirmBlocked"
       :error="asked.failure.value"
       :opener="opener"
       @confirm="confirm()"
@@ -231,15 +246,30 @@ const pendingLabel = computed(() =>
           <li>{{ t('dataCare.erase.item.refreshed') }}</li>
           <li>{{ t('dataCare.erase.item.identity') }}</li>
           <li>{{ t('dataCare.erase.item.sample') }}</li>
-          <li>{{ t('dataCare.erase.item.backups') }}</li>
+          <li v-if="alsoDelete">{{ t('dataCare.erase.item.backups') }}</li>
         </ul>
+        <p v-if="hasBackups && !alsoDelete">
+          {{ t('dataCare.erase.kept') }}
+        </p>
         <p>{{ t('dataCare.erase.outside') }}</p>
         <p>
           <strong>{{ t('dataCare.erase.undone') }}</strong>
         </p>
-        <label>
+        <label class="check">
           <input v-model="understood" type="checkbox" />
           {{ t('dataCare.erase.check') }}
+        </label>
+        <label v-if="hasBackups" class="check">
+          <input
+            v-model="alsoDelete"
+            type="checkbox"
+            @change="understoodBackups = false"
+          />
+          {{ t('dataCare.erase.alsoDelete') }}
+        </label>
+        <label v-if="alsoDelete" class="check">
+          <input v-model="understoodBackups" type="checkbox" />
+          {{ t('dataCare.erase.checkBackups') }}
         </label>
       </template>
     </ConfirmDialog>
@@ -265,6 +295,13 @@ const pendingLabel = computed(() =>
   border-block-start: var(--border-width) solid var(--color-border);
   margin-block-start: var(--space-6);
   padding-block-start: var(--space-4);
+}
+
+.check {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
 }
 
 .when {

@@ -80,6 +80,13 @@ export function bodyProblem(
       : 'bad workspace body';
   if (path === '/v1/database/restore' && method === 'POST')
     return hasOnly(body, 'backup_id', 'string') ? null : 'bad restore body';
+  // The choice is always sent (D490).
+  if (path === '/v1/database/erase' && method === 'POST')
+    return isObject(body) &&
+      Object.keys(body).length === 1 &&
+      typeof body.delete_backups === 'boolean'
+      ? null
+      : 'bad erase body';
   if (
     path.startsWith('/v1/database/') &&
     method === 'POST' &&

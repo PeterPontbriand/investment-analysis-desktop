@@ -116,7 +116,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Delete all the user's data, the sample workspace's files and every backup. It cannot be undone. Refused while a refresh runs. */
+        /** Delete all the user's data and the sample workspace's files. It cannot be undone. The backups are kept unless the body asks for them to be deleted too. Refused while a refresh runs. */
         post: operations["erase_database"];
         delete?: never;
         options?: never;
@@ -1201,6 +1201,17 @@ export interface components {
             template: string;
             /** Ticker */
             ticker: string;
+        };
+        /**
+         * EraseRequest
+         * @description The optional body of the request that erases the user's data.
+         */
+        EraseRequest: {
+            /**
+             * Delete Backups
+             * @description Also delete every backup of the data. Left out or false, the backups are kept, so the data can be restored from one afterwards. Backups hold everything the data held, including the stored SEC identity.
+             */
+            delete_backups?: boolean;
         };
         /**
          * ExplanationPart
@@ -4877,7 +4888,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EraseRequest"];
+            };
+        };
         responses: {
             /** @description The document. */
             200: {

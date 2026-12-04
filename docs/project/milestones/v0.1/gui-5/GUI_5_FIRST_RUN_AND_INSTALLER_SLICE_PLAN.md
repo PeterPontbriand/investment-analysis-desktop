@@ -15,6 +15,7 @@
 | GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | In progress | |
 | GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | In progress | |
 | GUI.5d | [Database care](#gui5d-database-care) | In progress | |
+| GUI.5g | [Keep backups when removing data](#gui5g-keep-backups-when-removing-data) | In progress | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
 | GUI.5f | [App updates](#gui5f-app-updates) | Planned | |
 
@@ -58,6 +59,14 @@ The units run in the table's order, and keep their letters so that existing link
 - **Scope:** Pin and vendor engine 0.2.0a5 and make it the compatibility floor (D474); the update screen (D475 to D478); Settings' Your data section with the backup list, Make a backup now, Delete and Restore (D479 to D481); Remove all my data, which closes [issue 59](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/59) (D482, D483); wording, privacy and tests (D484 to D488).
 - **Branch:** `feat/gui-5d-database-care`.
 - **Detail:** The decisions are D473 to D488 in [Appendix G](#appendix-g-2026-12-03-decisions-for-gui5d); the [spec](specs/gui-5d.md) is the handoff.
+
+### GUI.5g: Keep backups when removing data
+
+- **Problem:** Remove all my data deletes every backup with the data (D482). A person who wants to clear out their current data usually still wants their backups, and the backups are the way back to the data afterwards.
+- **Decision:** Removing all data keeps the backups unless the person separately and explicitly chooses to delete them as well, on the engine's new erase option ([IAN A.34](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#a34-erasing-keeps-the-backups-2026-12-04), released as engine 0.2.0a6). This supersedes D482's removal of every backup.
+- **Scope:** The removal dialog in Settings' Your data, the API client's erase call, the message catalog, the pin to 0.2.0a6 and the re-vendor, tests and the real-engine mock.
+- **Branch:** `feat/keep-backups-on-removal`.
+- **Detail:** The decisions are D490 to D498 in [Appendix H](#appendix-h-2026-12-04-decisions-for-gui5g); the [spec](specs/gui-5g.md) is the handoff.
 
 ### GUI.5e: Release automation and acceptance
 
@@ -458,3 +467,24 @@ Numbers continue after D472. **Status:** approved by the project owner on 2026-1
 
 **D489 — Current details beside a saved run's identity.** Amends D289, D290 and D416 for a panel opened from a saved run, on the project owner's request on 2026-12-03 (his variation of the proposal: always shown, with an alert). The panel keeps the identity the run recorded, then a separate Current details section shows today's profile (name, venue, kind, currency, when it was checked) and the stored company details, read from the engine's store with no lookup unless the person presses Look up. Above it, the application compares the two instrument identifiers the engine served: when both exist and differ, a high-visibility alert says the ticker names a different company today than in the run and that the details below do not describe the company the run analysed; when either is missing, a plain note says it could not tell. This equality check is the only thing the application derives. No data source name appears in the strings.
 
+## Appendix H: 2026-12-04 decisions for GUI.5g
+
+Numbers continue after D489. **Status:** approved by the project owner on 2026-12-04, with the amendment that backups are kept by default and that deleting them needs explicit confirmation. They amend D482 and D483 and build on the engine's decisions DC21 to DC28.
+
+**D490 — Keep by default.** Remove all my data clears the current data and keeps every backup. The application always sends the engine's `delete_backups` field explicitly, never relying on the engine's default.
+
+**D491 — The dialog.** The list of what is removed no longer names backups. When backups exist, a line says they are kept and that they still contain the data they were made from, including the filing-service identity stored by this application, and can be deleted one by one in Settings. D482's "I understand this cannot be undone" box is unchanged.
+
+**D492 — Deleting the backups too.** When backups exist, the dialog shows an unticked box "Also delete all my backups". Ticking it adds "every backup" to the list and shows a second required box, "I understand my backups will be permanently deleted, and that I cannot get my data back from them afterwards". The confirm button needs both boxes; unticking the first clears the second. With no backups the option is not shown and `delete_backups` is false.
+
+**D493 — After removal.** D483 is unchanged, and the backup list is read again so that the kept backups show in Settings. Restoring one works from the empty state, as D481 describes.
+
+**D494 — Engine pin.** The application re-vendors to engine commit `42f8d04` and pins 0.2.0a6 with the release's checksums. An older engine ignores the request body and deletes every backup, so the managed engine, which always matches the pin, is the supported path; the application re-reads the backup list after the removal and shows what is there.
+
+**D495 — Wording.** The strings follow the rules of D484 and D485: investor words, no file, path or id, no data source name. The explicit confirmation is the application's, because the engine cannot verify what the person was shown.
+
+**D496 — Verification.** Unit tests for the client's request and the dialog's rules, browser tests for keeping and for deleting with both boxes, and the engine mock follows the new option. Removing all data stays out of the real-engine tests (D488).
+
+**D497 — Leaving the first-run screen from the sidebar.** The first-run screen replaced every screen until "Skip for now" or Continue, so after a removal that keeps the backups Settings was unreachable and a kept backup could not be restored; the first-run text itself says the identity can be set later in Settings. Amends D448 and D451: choosing any sidebar item while the first-run screen is up leaves it, exactly as "Skip for now" does (the screen is not shown again), and opens the chosen screen. When backups exist the first-run screen says they were kept and that Settings, Your data restores one. Found by the project owner trying D493 in the sandbox on 2026-12-04.
+
+**D498 — No current sidebar item under a screen of its own.** While setup, the one-time update or the first-run screen replaces every other screen, no sidebar item is marked as the current one (it is neither highlighted nor announced as the current page), because the screen shown is none of them. Found by the project owner on 2026-12-04, who chose this over drawing the first-run screen as a pop-up.
