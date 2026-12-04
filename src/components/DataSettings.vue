@@ -194,7 +194,7 @@ const pendingLabel = computed(() =>
             : t('dataCare.backups.make')
         }}
       </button>
-      <h3>{{ t('dataCare.erase.heading') }}</h3>
+      <h3 class="erase">{{ t('dataCare.erase.heading') }}</h3>
       <p>{{ t('dataCare.erase.intro') }}</p>
       <button
         type="button"
@@ -259,6 +259,12 @@ const pendingLabel = computed(() =>
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
   margin-block-end: var(--space-2);
+}
+
+.erase {
+  border-block-start: var(--border-width) solid var(--color-border);
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-4);
 }
 
 .when {

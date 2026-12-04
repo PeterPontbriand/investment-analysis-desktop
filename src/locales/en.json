@@ -231,7 +231,14 @@
     "lookUp": "Look up",
     "lookingUp": "Looking up…",
     "nameAndTicker": "{name} ({ticker})",
-    "venueWithWording": "{name} ({wording})"
+    "venueWithWording": "{name} ({wording})",
+    "current": {
+      "heading": "Current details",
+      "intro": "From today's profile of {ticker}, not from this run.",
+      "differentTitle": "{ticker} names a different company today than in this run",
+      "differentBody": "The details below describe what {ticker} names today. They do not describe the company this run analysed.",
+      "unknown": "From today's profile of {ticker}. Whether it is still the company this run analysed could not be checked."
+    }
   },
   "companyAbout": {
     "heading": "About the company",

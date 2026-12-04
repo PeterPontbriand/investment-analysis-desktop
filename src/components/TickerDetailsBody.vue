@@ -8,6 +8,7 @@ import { useTickerDetails } from '../composables/useTickerDetails.ts';
 import { useMessages } from '../i18n/index.ts';
 import ActionFailure from './ActionFailure.vue';
 import CompanyAboutSection from './CompanyAboutSection.vue';
+import CurrentDetails from './CurrentDetails.vue';
 import ScreenState from './ScreenState.vue';
 import TickerDetailLines from './TickerDetailLines.vue';
 
@@ -16,6 +17,8 @@ import TickerDetailLines from './TickerDetailLines.vue';
 // checked date and offers nothing. A lookup only happens when the user chooses
 // it.
 const props = defineProps<{ source: IdentitySource }>();
+// A lookup stored or changed the current profile.
+const emit = defineEmits<{ profileChanged: [] }>();
 
 const { t } = useMessages();
 const engine = useEngine();
@@ -26,7 +29,10 @@ async function lookUp(): Promise<void> {
   const result = await lookup.run(() =>
     engine.identities.lookUp(props.source.ticker),
   );
-  if (result?.ok) showProfile(result.value);
+  if (result?.ok) {
+    showProfile(result.value);
+    emit('profileChanged');
+  }
 }
 
 const canLookUp = computed(
@@ -77,7 +83,13 @@ const canLookUp = computed(
   <div v-if="lookup.failure.value !== null" role="alert">
     <ActionFailure :error="lookup.failure.value" @retry="lookUp()" />
   </div>
-  <!-- A saved run never shows today's company details (D416). -->
+  <!-- A saved run's own part shows only what the run recorded; today's profile
+       and company details sit apart under Current details (D416, D420). -->
+  <CurrentDetails
+    v-if="source.kind === 'runIdentity'"
+    :ticker="source.ticker"
+    :run-id="source.runId"
+  />
   <CompanyAboutSection
     v-if="source.kind === 'currentProfile'"
     :source="source"
