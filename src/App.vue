@@ -172,6 +172,13 @@ const crumbs = computed(() =>
 // A sidebar item starts the trail afresh (D381), also when it names the screen
 // already shown, which makes no navigation.
 function fromSidebar(to: RouteLocationRaw): void {
+  // Choosing another screen while the first-run screen is up leaves it, as
+  // "Skip for now" does (D497).
+  if (firstRunOpen.value) {
+    firstRunClosed = true;
+    firstRunOpen.value = false;
+    setFirstRunDismissed();
+  }
   if (router.resolve(to).fullPath === route.fullPath) trail.value = [];
   else markSidebarNavigation();
 }

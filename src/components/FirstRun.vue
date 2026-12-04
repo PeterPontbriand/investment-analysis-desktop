@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import { useEngine } from '../api/engine.ts';
 import { useMessages } from '../i18n/index.ts';
 import IdentityForm from './IdentityForm.vue';
 
@@ -9,13 +10,19 @@ import IdentityForm from './IdentityForm.vue';
 // started (D449), which the parent opens and which offers the sample.
 const emit = defineEmits<{ done: [screen: string] }>();
 const { t } = useMessages();
+const engine = useEngine();
 const saved = ref(false);
+// Backups kept through a removal of all data (D493, D497).
+const hasBackups = computed(
+  () => (engine.database.backups.value?.length ?? 0) > 0,
+);
 </script>
 
 <template>
   <section aria-labelledby="first-run-heading">
     <h1 id="first-run-heading">{{ t('firstRun.heading') }}</h1>
     <p>{{ t('firstRun.intro') }}</p>
+    <p v-if="hasBackups">{{ t('firstRun.backupsKept') }}</p>
     <IdentityForm
       :initial="''"
       :save-label="t('identity.save')"

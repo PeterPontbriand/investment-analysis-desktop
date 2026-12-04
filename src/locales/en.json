@@ -451,6 +451,7 @@
   "firstRun": {
     "heading": "Welcome",
     "intro": "Before you start, tell the SEC who you are. This is needed once.",
+    "backupsKept": "Your backups were kept. To restore one, open Settings, then Your data.",
     "later": "Without it, strategies that read company filings cannot run. You can set it later in Settings.",
     "continue": "Continue",
     "skip": "Skip for now"

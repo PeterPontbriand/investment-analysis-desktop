@@ -323,6 +323,39 @@ test.describe('removing all data', () => {
     expect(engine.rejected).toEqual([]);
   });
 
+  test('lets the person open Settings from the first-run screen and restore a kept backup', async ({
+    page,
+  }) => {
+    const { engine, state } = await withBackup(page);
+    await navLink(page, en.nav.settings).click();
+    await page.getByRole('button', { name: en.dataCare.erase.button }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(en.dataCare.erase.check).check();
+    await dialog
+      .getByRole('button', { name: en.dataCare.erase.confirm })
+      .click();
+    await expect(h1(page)).toHaveText(en.firstRun.heading);
+    await expect(page.getByText(en.firstRun.backupsKept)).toBeVisible();
+    // The sidebar still works: Settings opens, with the kept backup listed.
+    await navLink(page, en.nav.settings).click();
+    await expect(h1(page)).toHaveText(en.settings.heading);
+    const time = await instantText(page, older.created_at);
+    await expect(page.getByText(time)).toBeVisible();
+    await page
+      .getByRole('button', { name: en.dataCare.backups.restore })
+      .first()
+      .click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: en.dataCare.backups.restore })
+      .click();
+    await expect(h1(page)).toHaveText(en.nav.watchlists);
+    const posts = await engine.recordedActions('POST', '/v1/database/restore');
+    expect(posts).toHaveLength(1);
+    expect(state.database.state).toBe('ready');
+    expect(engine.rejected).toEqual([]);
+  });
+
   test('deletes the backups too only after a second explicit confirmation', async ({
     page,
   }) => {
