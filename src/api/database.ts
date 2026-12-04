@@ -36,8 +36,9 @@ export type Database = {
   upgrade(): Promise<DatabaseUpgrade>;
   // Replaces the data with a backup of it.
   restore(id: string): Promise<DatabaseStatus>;
-  // Removes all of the user's data and every backup (D482).
-  erase(): Promise<DatabaseStatus>;
+  // Removes all of the user's data. The backups are kept unless
+  // `deleteBackups` is true, and the choice is always sent (D490).
+  erase(deleteBackups: boolean): Promise<DatabaseStatus>;
 };
 
 // An engine without the database operations answers 404 or 405 for the path.
@@ -133,13 +134,17 @@ export function createDatabase(
       changed();
       return result.data;
     },
-    async erase() {
+    async erase(deleteBackups) {
       const api = await client();
-      const result = await api.post('/v1/database/erase');
+      const result = await api.post('/v1/database/erase', {
+        body: { delete_backups: deleteBackups },
+      });
       status.value = result.data;
-      backups.value = [];
+      backups.value = deleteBackups ? [] : null;
       erased.value += 1;
       changed();
+      // The backups that were kept are read again, so Settings shows them (D493).
+      if (!deleteBackups) await loadBackups().catch(() => {});
       return result.data;
     },
   };

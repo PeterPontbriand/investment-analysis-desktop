@@ -525,7 +525,7 @@
     },
     "erase": {
       "heading": "Remove all my data",
-      "intro": "Removes everything this application keeps for you, and every backup.",
+      "intro": "Removes everything this application keeps for you. Your backups are kept unless you choose to delete them too.",
       "button": "Remove all my data",
       "title": "Remove all your data?",
       "body": "This removes, for good:",
@@ -536,6 +536,9 @@
         "sample": "the sample workspace",
         "backups": "every backup"
       },
+      "kept": "Your backups are kept. They still contain the data they were made from, including the filing-service identity stored by this application, and you can delete them one by one in Settings.",
+      "alsoDelete": "Also delete all my backups",
+      "checkBackups": "I understand my backups will be permanently deleted, and that I cannot get my data back from them afterwards",
       "outside": "An identity set outside the application is not touched.",
       "undone": "This cannot be undone.",
       "check": "I understand this cannot be undone",

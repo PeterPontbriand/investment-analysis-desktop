@@ -109,11 +109,32 @@ describe('the database cache', () => {
     });
     expect(changed).toHaveBeenCalledTimes(2);
     expect(database.erased.value).toBe(0);
-    await database.erase();
-    expect(post).toHaveBeenLastCalledWith('/v1/database/erase');
+    await database.erase(true);
+    expect(post).toHaveBeenLastCalledWith('/v1/database/erase', {
+      body: { delete_backups: true },
+    });
     expect(changed).toHaveBeenCalledTimes(3);
     expect(database.erased.value).toBe(1);
     expect(database.status.value?.state).toBe('missing');
     expect(database.backups.value).toEqual([]);
+  });
+
+  it('keeps the backups and reads them again when an erase does not delete them', async () => {
+    const kept = {
+      schema_version: 1,
+      backups: [backupDocument('manual', '2026-12-01T15:45:00Z')],
+    };
+    const post = vi.fn(() =>
+      Promise.resolve({ data: databaseStatus('missing') }),
+    );
+    const get = vi.fn(() => Promise.resolve({ data: kept }));
+    const { database } = make({ get, post });
+    await database.erase(false);
+    expect(post).toHaveBeenLastCalledWith('/v1/database/erase', {
+      body: { delete_backups: false },
+    });
+    expect(get).toHaveBeenCalledWith('/v1/database/backups');
+    expect(database.backups.value).toEqual(kept.backups);
+    expect(database.erased.value).toBe(1);
   });
 });

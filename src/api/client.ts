@@ -50,7 +50,12 @@ type BodyOf<M extends Method, P extends keyof paths> =
     requestBody: { content: { 'application/json': infer B } };
   }
     ? { body: B }
-    : { body?: undefined };
+    : // A body the operation accepts but does not require (erase, D490).
+      Operation<M, P> extends {
+          requestBody?: { content: { 'application/json': infer B } };
+        }
+      ? { body?: B }
+      : { body?: undefined };
 
 export type RequestOptions<M extends Method, P extends keyof paths> = ([
   PathParameters<M, P>,

@@ -26,6 +26,7 @@ The signed updater (GUI.5f), any change to restore or to the backup list beyond 
 - `docs/project/milestones/v0.1/gui-5/specs/gui-5g.md`
 - `vendor/ian/openapi.json`, `vendor/ian/SOURCE.md`, `src/api/schema.ts`: the re-vendor only.
 - `src-tauri/engine-pin.json`: the pin only.
+- `src/api/client.ts`: the request options accept an optional body (added by the spec author, because the vendored API now has an operation whose body is optional).
 - `src/api/database.ts`, `src/components/DataSettings.vue`, `src/locales/en.json`, `tests/fixtures/locales/ar-XB.json`, `tests/fixtures/api/data.ts`
 - `tests/unit/database.test.ts`, `tests/browser/data-care.spec.ts`, `tests/browser/engine-world.ts`
 

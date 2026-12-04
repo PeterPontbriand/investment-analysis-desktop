@@ -281,22 +281,30 @@ test.describe('the backups in Settings', () => {
 });
 
 test.describe('removing all data', () => {
-  test('lists what goes, needs the box ticked, then starts again from the first-run screen', async ({
-    page,
-  }) => {
-    const { engine, state } = await start(
+  const identity = 'Ada ada@example.com';
+  const withBackup = (page: Page) =>
+    start(
       page,
       {
-        identity: 'Ada ada@example.com',
+        identity,
         database: { state: 'ready', backups: [older], upgradeFails: null },
       },
       { firstRunSeen: true },
     );
+
+  test('keeps the backups by default, needs the box ticked, then starts again from the first-run screen', async ({
+    page,
+  }) => {
+    const { engine, state } = await withBackup(page);
     await navLink(page, en.nav.settings).click();
     await page.getByRole('button', { name: en.dataCare.erase.button }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText(en.dataCare.erase.item.backups);
+    await expect(dialog).toContainText(en.dataCare.erase.kept);
+    await expect(dialog).not.toContainText(en.dataCare.erase.item.backups);
     await expect(dialog).toContainText(en.dataCare.erase.undone);
+    await expect(dialog.getByLabel(en.dataCare.erase.checkBackups)).toHaveCount(
+      0,
+    );
     const confirm = dialog.getByRole('button', {
       name: en.dataCare.erase.confirm,
     });
@@ -307,9 +315,56 @@ test.describe('removing all data', () => {
     await dialog.getByLabel(en.dataCare.erase.check).check();
     await confirm.click();
     await expect(h1(page)).toHaveText(en.firstRun.heading);
-    expect(engine.actions('POST', '/v1/database/erase')).toHaveLength(1);
-    expect(state.database.backups).toEqual([]);
+    const sent = engine.actions('POST', '/v1/database/erase');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.body).toEqual({ delete_backups: false });
+    expect(state.database.backups).toEqual([older]);
     expect(state.identity).toBeNull();
     expect(engine.rejected).toEqual([]);
+  });
+
+  test('deletes the backups too only after a second explicit confirmation', async ({
+    page,
+  }) => {
+    const { engine, state } = await withBackup(page);
+    await navLink(page, en.nav.settings).click();
+    await page.getByRole('button', { name: en.dataCare.erase.button }).click();
+    const dialog = page.getByRole('dialog');
+    const confirm = dialog.getByRole('button', {
+      name: en.dataCare.erase.confirm,
+    });
+    await dialog.getByLabel(en.dataCare.erase.check).check();
+    await dialog.getByLabel(en.dataCare.erase.alsoDelete).check();
+    await expect(dialog).toContainText(en.dataCare.erase.item.backups);
+    await expect(dialog).not.toContainText(en.dataCare.erase.kept);
+    // The second box is still needed.
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await confirm.click({ force: true });
+    expect(engine.actions('POST', '/v1/database/erase')).toHaveLength(0);
+    await dialog.getByLabel(en.dataCare.erase.checkBackups).check();
+    await confirm.click();
+    await expect(h1(page)).toHaveText(en.firstRun.heading);
+    const sent = engine.actions('POST', '/v1/database/erase');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.body).toEqual({ delete_backups: true });
+    expect(state.database.backups).toEqual([]);
+    expect(engine.rejected).toEqual([]);
+  });
+
+  test('offers no choice about backups when there are none', async ({
+    page,
+  }) => {
+    await start(page, {
+      identity,
+      database: { state: 'ready', backups: [], upgradeFails: null },
+    });
+    await navLink(page, en.nav.settings).click();
+    await page.getByRole('button', { name: en.dataCare.erase.button }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(en.dataCare.erase.undone);
+    await expect(dialog.getByLabel(en.dataCare.erase.alsoDelete)).toHaveCount(
+      0,
+    );
+    await expect(dialog).not.toContainText(en.dataCare.erase.kept);
   });
 });

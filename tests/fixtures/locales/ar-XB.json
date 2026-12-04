@@ -525,7 +525,7 @@
     },
     "erase": {
       "heading": "[ar-XB] Remove all my data",
-      "intro": "[ar-XB] Removes everything this application keeps for you, and every backup.",
+      "intro": "[ar-XB] Removes everything this application keeps for you. Your backups are kept unless you choose to delete them too.",
       "button": "[ar-XB] Remove all my data",
       "title": "[ar-XB] Remove all your data?",
       "body": "[ar-XB] This removes, for good:",
@@ -536,6 +536,9 @@
         "sample": "[ar-XB] the sample workspace",
         "backups": "[ar-XB] every backup"
       },
+      "kept": "[ar-XB] Your backups are kept. They still contain the data they were made from, including the filing-service identity stored by this application, and you can delete them one by one in Settings.",
+      "alsoDelete": "[ar-XB] Also delete all my backups",
+      "checkBackups": "[ar-XB] I understand my backups will be permanently deleted, and that I cannot get my data back from them afterwards",
       "outside": "[ar-XB] An identity set outside the application is not touched.",
       "undone": "[ar-XB] This cannot be undone.",
       "check": "[ar-XB] I understand this cannot be undone",

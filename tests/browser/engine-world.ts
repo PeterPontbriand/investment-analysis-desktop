@@ -184,7 +184,9 @@ function databaseReply(
   }
   if (path === '/v1/database/erase' && method === 'POST') {
     if (refused !== null) return refused;
-    database.backups = [];
+    // The backups are kept unless the request asks for them to go too (DC22).
+    if ((body as { delete_backups: boolean }).delete_backups)
+      database.backups = [];
     database.state = 'missing';
     world.identity = null;
     world.workspace = 'user';
