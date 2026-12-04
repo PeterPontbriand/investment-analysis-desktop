@@ -336,9 +336,13 @@ test.describe('removing all data', () => {
       .click();
     await expect(h1(page)).toHaveText(en.firstRun.heading);
     await expect(page.getByText(en.firstRun.backupsKept)).toBeVisible();
+    // No sidebar item is the current one while the first-run screen is up (D498).
+    const current = page.locator('.sidebar a[aria-current="page"]');
+    await expect(current).toHaveCount(0);
     // The sidebar still works: Settings opens, with the kept backup listed.
     await navLink(page, en.nav.settings).click();
     await expect(h1(page)).toHaveText(en.settings.heading);
+    await expect(current).toHaveText(en.nav.settings);
     const time = await instantText(page, older.created_at);
     await expect(page.getByText(time)).toBeVisible();
     await page

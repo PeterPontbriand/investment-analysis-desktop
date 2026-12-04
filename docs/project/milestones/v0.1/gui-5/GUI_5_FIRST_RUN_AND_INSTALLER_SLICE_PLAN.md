@@ -66,7 +66,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Decision:** Removing all data keeps the backups unless the person separately and explicitly chooses to delete them as well, on the engine's new erase option ([IAN A.34](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#a34-erasing-keeps-the-backups-2026-12-04), released as engine 0.2.0a6). This supersedes D482's removal of every backup.
 - **Scope:** The removal dialog in Settings' Your data, the API client's erase call, the message catalog, the pin to 0.2.0a6 and the re-vendor, tests and the real-engine mock.
 - **Branch:** `feat/keep-backups-on-removal`.
-- **Detail:** The decisions are D490 to D497 in [Appendix H](#appendix-h-2026-12-04-decisions-for-gui5g); the [spec](specs/gui-5g.md) is the handoff.
+- **Detail:** The decisions are D490 to D498 in [Appendix H](#appendix-h-2026-12-04-decisions-for-gui5g); the [spec](specs/gui-5g.md) is the handoff.
 
 ### GUI.5e: Release automation and acceptance
 
@@ -486,3 +486,5 @@ Numbers continue after D489. **Status:** approved by the project owner on 2026-1
 **D496 — Verification.** Unit tests for the client's request and the dialog's rules, browser tests for keeping and for deleting with both boxes, and the engine mock follows the new option. Removing all data stays out of the real-engine tests (D488).
 
 **D497 — Leaving the first-run screen from the sidebar.** The first-run screen replaced every screen until "Skip for now" or Continue, so after a removal that keeps the backups Settings was unreachable and a kept backup could not be restored; the first-run text itself says the identity can be set later in Settings. Amends D448 and D451: choosing any sidebar item while the first-run screen is up leaves it, exactly as "Skip for now" does (the screen is not shown again), and opens the chosen screen. When backups exist the first-run screen says they were kept and that Settings, Your data restores one. Found by the project owner trying D493 in the sandbox on 2026-12-04.
+
+**D498 — No current sidebar item under a screen of its own.** While setup, the one-time update or the first-run screen replaces every other screen, no sidebar item is marked as the current one (it is neither highlighted nor announced as the current page), because the screen shown is none of them. Found by the project owner on 2026-12-04, who chose this over drawing the first-run screen as a pop-up.

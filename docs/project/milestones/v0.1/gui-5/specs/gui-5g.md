@@ -16,6 +16,7 @@ Once the pull request merges, Remove all my data in Settings keeps the person's 
 - D494, the re-vendor to `42f8d04` and the pin to 0.2.0a6: same appendix.
 - D495 and D496, wording and verification: same appendix.
 - D497, leaving the first-run screen from the sidebar and the kept-backups note on it: same appendix.
+- D498, no current sidebar item under a screen of its own: same appendix.
 
 ## Out of scope
 
@@ -27,7 +28,7 @@ The signed updater (GUI.5f), any change to restore or to the backup list beyond 
 - `docs/project/milestones/v0.1/gui-5/specs/gui-5g.md`
 - `vendor/ian/openapi.json`, `vendor/ian/SOURCE.md`, `src/api/schema.ts`: the re-vendor only.
 - `src-tauri/engine-pin.json`: the pin only.
-- `src/App.vue` and `src/components/FirstRun.vue`: D497 only (added by the spec author after the project owner's sandbox check).
+- `src/App.vue` and `src/components/FirstRun.vue`: D497 and D498 (added by the spec author after the project owner's sandbox check; `src/App.vue` also for D498).
 - `src/api/client.ts`: the request options accept an optional body (added by the spec author, because the vendored API now has an operation whose body is optional).
 - `src/api/database.ts`, `src/components/DataSettings.vue`, `src/locales/en.json`, `tests/fixtures/locales/ar-XB.json`, `tests/fixtures/api/data.ts`
 - `tests/unit/database.test.ts`, `tests/browser/data-care.spec.ts`, `tests/browser/engine-world.ts`

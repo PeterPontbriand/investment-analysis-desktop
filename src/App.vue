@@ -169,6 +169,14 @@ const crumbs = computed(() =>
   trail.value.length > 0 ? trail.value : (currentScreen.value?.parents() ?? []),
 );
 
+// While a screen of its own replaces every other (setup, the one-time update,
+// first run), no sidebar item is the current one (D498).
+const currentValue = computed(() =>
+  engine.setup.value.kind !== 'none' || upgradeOpen.value || firstRunOpen.value
+    ? 'false'
+    : 'page',
+);
+
 // A sidebar item starts the trail afresh (D381), also when it names the screen
 // already shown, which makes no navigation.
 function fromSidebar(to: RouteLocationRaw): void {
@@ -261,6 +269,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
         <ul>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'getting-started' }"
               @click="fromSidebar({ name: 'getting-started' })"
               >{{ t('nav.gettingStarted') }}</RouterLink
@@ -268,6 +277,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li v-if="engine.workspace.active.value === 'sample'">
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'try-it' }"
               @click="fromSidebar({ name: 'try-it' })"
               >{{ t('nav.tryIt') }}</RouterLink
@@ -275,6 +285,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'analyze' }"
               @click="fromSidebar({ name: 'analyze' })"
               >{{ t('nav.analyze') }}</RouterLink
@@ -282,6 +293,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'watchlists' }"
               @click="fromSidebar({ name: 'watchlists' })"
               >{{ t('nav.watchlists') }}</RouterLink
@@ -289,6 +301,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'refreshes' }"
               @click="fromSidebar({ name: 'refreshes' })"
               >{{ t('nav.refreshes') }}</RouterLink
@@ -297,6 +310,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'runs' }"
               @click="fromSidebar({ name: 'runs' })"
               >{{ t('nav.runs') }}</RouterLink
@@ -304,6 +318,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'help' }"
               @click="fromSidebar({ name: 'help' })"
               >{{ t('nav.help') }}</RouterLink
@@ -311,6 +326,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'about' }"
               @click="fromSidebar({ name: 'about' })"
               >{{ t('nav.about') }}</RouterLink
@@ -318,6 +334,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           </li>
           <li>
             <RouterLink
+              :aria-current-value="currentValue"
               :to="{ name: 'settings' }"
               @click="fromSidebar({ name: 'settings' })"
               >{{ t('nav.settings') }}</RouterLink
