@@ -363,6 +363,14 @@
   },
   "analyze": {
     "heading": "[ar-XB] Analyze a ticker",
+    "intro": "[ar-XB] Use this screen to run analysis strategies on a single {ticker}. Enter the company's ticker, choose one or more {strategies} and select Analyze. Each result is saved as an {run} that you can read as soon as it finishes.",
+    "several": "[ar-XB] To analyze several tickers together, build a list of them on the {screen} screen instead.",
+    "tickerHint": "[ar-XB] The company's stock symbol, for example AAPL.",
+    "terms": {
+      "ticker": "[ar-XB] ticker",
+      "strategies": "[ar-XB] analysis strategies",
+      "run": "[ar-XB] analysis run"
+    },
     "ticker": "[ar-XB] Ticker",
     "asOf": "[ar-XB] As of",
     "asOfHint": "[ar-XB] Leave empty for the latest data.",

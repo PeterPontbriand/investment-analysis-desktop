@@ -116,11 +116,47 @@ registerScreen({ label: () => t('nav.analyze'), parents: () => [] });
     novalidate
     @submit.prevent="submit()"
   >
+    <div class="intro">
+      <i18n-t keypath="analyze.intro" scope="global" tag="p">
+        <template #ticker>
+          <TermTrigger term-id="ticker" :name="t('analyze.terms.ticker')">{{
+            t('analyze.terms.ticker')
+          }}</TermTrigger>
+        </template>
+        <template #strategies>
+          <TermTrigger
+            term-id="analysis-strategy"
+            :name="t('analyze.terms.strategies')"
+            >{{ t('analyze.terms.strategies') }}</TermTrigger
+          >
+        </template>
+        <template #run>
+          <TermTrigger term-id="analysis-run" :name="t('analyze.terms.run')">{{
+            t('analyze.terms.run')
+          }}</TermTrigger>
+        </template>
+      </i18n-t>
+      <i18n-t keypath="analyze.several" scope="global" tag="p">
+        <template #screen>
+          <RouterLink :to="{ name: 'watchlists' }">{{
+            t('nav.watchlists')
+          }}</RouterLink>
+        </template>
+      </i18n-t>
+    </div>
     <div class="field">
-      <label :for="`${base}-ticker`"
-        >{{ t('analyze.ticker')
-        }}<span class="required-mark" aria-hidden="true"> *</span></label
-      >
+      <div class="label-line">
+        <label :for="`${base}-ticker`"
+          >{{ t('analyze.ticker')
+          }}<span class="required-mark" aria-hidden="true"> *</span></label
+        >
+        <TermTrigger
+          kind="help"
+          :term-id="labelTerms.ticker"
+          :name="t('analyze.ticker')"
+          :control="`${base}-ticker`"
+        />
+      </div>
       <input
         :id="`${base}-ticker`"
         v-model="tickerText"
@@ -129,8 +165,19 @@ registerScreen({ label: () => t('nav.analyze'), parents: () => [] });
         :data-target="tickersTarget"
         aria-required="true"
         :aria-invalid="describe(tickersTarget) ? 'true' : undefined"
-        :aria-describedby="describe(tickersTarget)"
+        :aria-describedby="
+          [
+            describe(tickersTarget),
+            `${base}-ticker-hint`,
+            termDefinitionId(`${base}-ticker`),
+          ]
+            .filter(Boolean)
+            .join(' ')
+        "
       />
+      <p :id="`${base}-ticker-hint`" class="hint">
+        {{ t('analyze.tickerHint') }}
+      </p>
       <p
         v-for="problem in messagesAt(tickersTarget)"
         :id="problem.id"
@@ -222,6 +269,10 @@ registerScreen({ label: () => t('nav.analyze'), parents: () => [] });
   display: grid;
   gap: var(--space-4);
   max-inline-size: 40rem;
+}
+
+.intro p {
+  margin-block: 0 var(--space-2);
 }
 
 .field {

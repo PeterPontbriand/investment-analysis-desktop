@@ -363,6 +363,14 @@
   },
   "analyze": {
     "heading": "Analyze a ticker",
+    "intro": "Use this screen to run analysis strategies on a single {ticker}. Enter the company's ticker, choose one or more {strategies} and select Analyze. Each result is saved as an {run} that you can read as soon as it finishes.",
+    "several": "To analyze several tickers together, build a list of them on the {screen} screen instead.",
+    "tickerHint": "The company's stock symbol, for example AAPL.",
+    "terms": {
+      "ticker": "ticker",
+      "strategies": "analysis strategies",
+      "run": "analysis run"
+    },
     "ticker": "Ticker",
     "asOf": "As of",
     "asOfHint": "Leave empty for the latest data.",
