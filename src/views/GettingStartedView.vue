@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '../components/AppIcon.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { useScreenData } from '../api/useScreenData.ts';
@@ -45,8 +46,11 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
 </script>
 
 <template>
-  <h1>{{ t('nav.gettingStarted') }}</h1>
-  <div :key="reads" class="text">
+  <div class="title">
+    <AppIcon />
+    <h1>{{ t('nav.gettingStarted') }}</h1>
+  </div>
+  <div :key="reads" class="text panel">
     <i18n-t keypath="gettingStarted.intro" scope="global" tag="p">
       <template #strategies>
         <TermTrigger
@@ -143,7 +147,7 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
     keypath="gettingStarted.guide"
     scope="global"
     tag="p"
-    class="text"
+    class="text panel"
   >
     <template #guide>
       <RouterLink
@@ -155,7 +159,7 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
   </i18n-t>
   <section
     v-if="engine.info.supportsWorkspaces.value === true"
-    class="text sample"
+    class="text sample panel"
     aria-labelledby="sample-offer"
   >
     <h2 id="sample-offer">{{ t('gettingStarted.sample.heading') }}</h2>
@@ -185,5 +189,11 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
 <style scoped>
 .text {
   max-inline-size: 48rem;
+}
+
+.title {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
 }
 </style>
