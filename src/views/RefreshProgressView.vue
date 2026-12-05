@@ -119,6 +119,13 @@ const countsLine = computed(() => {
   });
 });
 
+// The outcome pills already add up to the entries, so when every entry has
+// finished the counts line says nothing more and the summary is the pills alone.
+const allFinished = computed(() => {
+  const held = record.value;
+  return held !== null && held.totals.finished === held.totals.total;
+});
+
 const pills = computed(() => {
   const counts = record.value?.summary?.counts;
   return counts === undefined
@@ -287,8 +294,8 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
         </dl>
       </section>
     </NoticeGroup>
-    <div v-if="!live" class="summary">
-      <p>{{ countsLine }}</p>
+    <div v-if="!live && (!allFinished || pills !== null)" class="summary">
+      <p v-if="!allFinished">{{ countsLine }}</p>
       <ul v-if="pills !== null" class="pills">
         <li v-for="item in pills.outcomes" :key="item.code">
           <OutcomePill :code="item.code" :count="item.count" />

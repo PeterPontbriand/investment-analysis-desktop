@@ -23,7 +23,7 @@ Ask one question: would this still be true tomorrow, and does it describe the th
 - If yes, it is a summary or a detail. The facts a person needs at a glance (counts, outcomes) are the summary strip. The rest (when the thing was created, how many entries it has) are details.
 - If it reports something that just happened or needs a response, it is a notification: the result of an action ("Added 2 entries."), a warning for an entry, a failure, or a state that is running now (a refresh's progress, the progress of adding entries).
 
-A state that is a notification while it lasts becomes a summary when it ends. The refresh progress screen shows its counts and outcome pills in the notification block while the refresh runs, and as the summary strip once it has ended. A failure, the entries that were not started, and the provider check stay notifications.
+A state that is a notification while it lasts becomes a summary when it ends. The refresh progress screen shows its counts and outcome pills in the notification block while the refresh runs, and as the summary strip once it has ended. A summary never says a fact twice: when every entry finished, the outcome pills already add up to the entries, so the summary is the pills alone and the counts line appears only when some entries did not finish. A failure, the entries that were not started, and the provider check stay notifications.
 
 ## Parts of the standard in the code
 
