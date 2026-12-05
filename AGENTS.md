@@ -12,6 +12,7 @@ These rules apply to contributors and agents writing, reviewing, testing, or doc
 - The application stack is Vue 3 with TypeScript and Vite, managed by pnpm on Node 26 LTS.
 - A new machine is set up with docs/project/DEVELOPER_SETUP.md, which derives its versions from `.node-version`, `package.json`, `rust-toolchain.toml` and the CI workflows; change it, and `tools/setup/setup.ps1` that it describes, in the same slice as any change to those pins or to the tools' prerequisites.
 - The repository layout is one root package with `src/`, `src-tauri/`, `tools/`, `tests/unit/`, `tests/tools/`, `tests/browser/`, and `tests/shell/`.
+- Screens follow the layout standard in docs/project/SCREEN_LAYOUT.md: title row, notifications, summary strip, details, then content in panels. Use its shared components and tokens and do not restyle a screen ad hoc.
 - `pnpm-workspace.yaml` holds pnpm settings only; it lists no packages. Running a script never installs dependencies or changes the lockfile.
 - ESLint forbids `@tauri-apps/*` imports everywhere except the reserved `src/platform/` module.
 - Tools are written in TypeScript and run directly with Node's type stripping; use erasable TypeScript syntax only.
