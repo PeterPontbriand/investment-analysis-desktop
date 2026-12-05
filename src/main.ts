@@ -1,12 +1,15 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import { createEngine, engineKey } from './api/engine.ts';
+import { focusControlsOnClick } from './focusControlsOnClick.ts';
 import { createAppI18n } from './i18n/index.ts';
 import { applyLocale, chooseStartingLocale } from './i18n/locale.ts';
 import { getPlatform } from './platform/index.ts';
 import { createAppRouter } from './router.ts';
 import './styles/tokens.css';
 import './styles/base.css';
+
+focusControlsOnClick();
 
 const i18n = createAppI18n();
 applyLocale(i18n, chooseStartingLocale(navigator.languages));
