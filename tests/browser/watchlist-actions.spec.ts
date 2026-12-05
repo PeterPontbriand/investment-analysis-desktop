@@ -609,7 +609,10 @@ test.describe('both text directions', () => {
     await open(page);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await press(page, ar.watchlists.newWatchlist);
-    const create = page.getByRole('button', { name: ar.watchlists.create });
+    const create = page.getByRole('button', {
+      name: ar.watchlists.create,
+      exact: true,
+    });
     const cancel = page.getByRole('button', { name: ar.actions.cancel });
     const createBox = await create.boundingBox();
     const cancelBox = await cancel.boundingBox();
