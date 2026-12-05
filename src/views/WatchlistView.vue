@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* global HTMLElement, HTMLButtonElement -- DOM types; src/ configures no browser globals */
+/* global HTMLElement -- DOM types; src/ configures no browser globals */
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError, type UnreadableEntry } from '../api/client.ts';
@@ -9,6 +9,7 @@ import { watchlistCrumbs } from './navigation.ts';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EntryWarningLines from '../components/EntryWarningLines.vue';
 import NameForm from '../components/NameForm.vue';
+import IconButton from '../components/IconButton.vue';
 import NoticeGroup from '../components/NoticeGroup.vue';
 import WatchlistDetails from '../components/WatchlistDetails.vue';
 import {
@@ -172,7 +173,7 @@ async function confirmRemoveUnreadable(): Promise<void> {
 
 // Rename (D221).
 const renaming = ref(false);
-const renameButton = ref<HTMLButtonElement | null>(null);
+const renameButton = ref<{ focus: () => void } | null>(null);
 const rename = useAction();
 
 function openRename(): void {
@@ -392,24 +393,26 @@ registerScreen({
       />
       <h1 v-else ref="heading" tabindex="-1">{{ state.data.display_name }}</h1>
       <div class="actions">
-        <button
+        <IconButton
           type="button"
+          icon="add"
+          :label="t('watchlist.addEntries')"
           @click="
             router.push({
               name: 'watchlist-add',
               params: { watchlistId: state.data.watchlist_id },
             })
           "
-        >
-          {{ t('watchlist.addEntries') }}
-        </button>
+        />
         <RefreshNowButton
           v-if="state.data.entries.length > 0"
           :refresh="refreshStart"
           :watchlist-id="state.data.watchlist_id"
         />
-        <button
+        <IconButton
           type="button"
+          icon="details"
+          :label="t('watchlist.details')"
           :aria-controls="panelId"
           :aria-expanded="isPanelOpenFor(detailsOwner)"
           @click="
@@ -424,19 +427,21 @@ registerScreen({
               },
             })
           "
-        >
-          {{ t('watchlist.details') }}
-        </button>
-        <button ref="renameButton" type="button" @click="openRename()">
-          {{ t('watchlist.rename') }}
-        </button>
-        <button
+        />
+        <IconButton
+          ref="renameButton"
+          type="button"
+          icon="rename"
+          :label="t('watchlist.rename')"
+          @click="openRename()"
+        />
+        <IconButton
           type="button"
           class="danger"
+          icon="delete"
+          :label="t('watchlist.delete')"
           @click="openDelete($event.currentTarget as HTMLElement)"
-        >
-          {{ t('watchlist.delete') }}
-        </button>
+        />
       </div>
     </div>
     <NoticeGroup v-if="status !== null || warnings.length > 0">

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-/* global HTMLElement, HTMLButtonElement -- DOM types; src/ configures no browser globals */
+/* global HTMLElement -- DOM types; src/ configures no browser globals */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useScreenData } from '../api/useScreenData.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
 import NameForm from '../components/NameForm.vue';
+import IconButton from '../components/IconButton.vue';
 import NoticeGroup from '../components/NoticeGroup.vue';
 import ScreenState from '../components/ScreenState.vue';
 import SortButton from '../components/SortButton.vue';
@@ -66,7 +67,7 @@ const columns = [
 ] as const;
 
 const creating = ref(false);
-const newButton = ref<HTMLButtonElement | null>(null);
+const newButton = ref<{ focus: () => void } | null>(null);
 const create = useAction();
 
 function openForm(): void {
@@ -107,9 +108,13 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
     </p>
   </NoticeGroup>
   <p v-if="!creating">
-    <button ref="newButton" type="button" @click="openForm()">
-      {{ t('watchlists.newWatchlist') }}
-    </button>
+    <IconButton
+      ref="newButton"
+      type="button"
+      icon="add"
+      :label="t('watchlists.newWatchlist')"
+      @click="openForm()"
+    />
   </p>
   <NameForm
     v-else
