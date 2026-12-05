@@ -23,6 +23,13 @@ h1 {
   line-height: var(--control-size);
 }
 
+/* A field's label with its glossary mark right after it, on one line. */
+.label-line {
+  align-items: center;
+  display: flex;
+  gap: var(--space-1);
+}
+
 /* A screen's title and the actions on what it names, on one line. */
 .heading-row {
   align-items: center;

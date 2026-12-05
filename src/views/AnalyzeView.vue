@@ -141,13 +141,15 @@ registerScreen({ label: () => t('nav.analyze'), parents: () => [] });
       </p>
     </div>
     <div class="field">
-      <label :for="`${base}-as-of`">{{ t('analyze.asOf') }}</label>
-      <TermTrigger
-        kind="help"
-        :term-id="labelTerms.asOf"
-        :name="t('analyze.asOf')"
-        :control="`${base}-as-of`"
-      />
+      <div class="label-line">
+        <label :for="`${base}-as-of`">{{ t('analyze.asOf') }}</label>
+        <TermTrigger
+          kind="help"
+          :term-id="labelTerms.asOf"
+          :name="t('analyze.asOf')"
+          :control="`${base}-as-of`"
+        />
+      </div>
       <input
         :id="`${base}-as-of`"
         v-model="asOf"

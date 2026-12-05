@@ -253,13 +253,15 @@ registerScreen({
         </p>
       </div>
       <div class="field">
-        <label :for="`${base}-as-of`">{{ t('addEntries.asOf') }}</label>
-        <TermTrigger
-          kind="help"
-          :term-id="labelTerms.asOf"
-          :name="t('addEntries.asOf')"
-          :control="`${base}-as-of`"
-        />
+        <div class="label-line">
+          <label :for="`${base}-as-of`">{{ t('addEntries.asOf') }}</label>
+          <TermTrigger
+            kind="help"
+            :term-id="labelTerms.asOf"
+            :name="t('addEntries.asOf')"
+            :control="`${base}-as-of`"
+          />
+        </div>
         <input
           :id="`${base}-as-of`"
           v-model="asOf"
