@@ -32,20 +32,27 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <div
-    ref="box"
-    class="table-scroll"
-    :style="
-      width === null ? undefined : { scrollPaddingInlineStart: `${width}px` }
-    "
-  >
-    <slot />
+  <div class="table-panel panel">
+    <div
+      ref="box"
+      class="table-scroll"
+      :style="
+        width === null ? undefined : { scrollPaddingInlineStart: `${width}px` }
+      "
+    >
+      <slot />
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* The panel frames the table; the scrolling box inside has no inline padding,
+   so the sticky first column sits at its inline start. */
+.table-panel {
+  padding: var(--space-2) 0;
+}
+
 .table-scroll {
-  margin-block-end: var(--space-4);
   overflow-x: auto;
 }
 </style>

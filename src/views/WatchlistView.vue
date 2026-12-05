@@ -504,7 +504,7 @@ registerScreen({
         </tbody>
       </table>
     </TableScroll>
-    <section aria-labelledby="watchlist-refreshes-heading">
+    <section class="panel" aria-labelledby="watchlist-refreshes-heading">
       <h2 id="watchlist-refreshes-heading">
         {{ t('watchlist.refreshesHeading') }}
       </h2>

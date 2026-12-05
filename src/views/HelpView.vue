@@ -53,6 +53,7 @@ registerScreen({ label: () => t('nav.help'), parents: () => [] });
     <section
       v-for="group in state.data.data.groups"
       :key="group.id"
+      class="panel"
       :lang="state.data.contentLanguage ?? undefined"
     >
       <h2 :id="groupElementId(group.id)" tabindex="-1">{{ group.title }}</h2>

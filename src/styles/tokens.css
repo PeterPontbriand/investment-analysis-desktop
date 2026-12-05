@@ -6,6 +6,7 @@
 
   --color-surface: #fafaf8;
   --color-surface-raised: #f1efe8;
+  --color-panel: #ffffff;
   --color-text: #1f1f1d;
   --color-text-secondary: #5f5e5a;
   --color-text-muted: #6e6d68;
@@ -49,6 +50,7 @@
   :root {
     --color-surface: #1c1c1a;
     --color-surface-raised: #2c2c2a;
+    --color-panel: #242422;
     --color-text: #f1efe8;
     --color-text-secondary: #b4b2a9;
     --color-text-muted: #94938c;

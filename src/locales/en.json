@@ -39,7 +39,8 @@
     "noValue": "—",
     "multiple": "{value}×",
     "separator": "·",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "sortBy": "Sort by {column}"
   },
   "state": {
     "defect": "Something went wrong in the analysis engine.",

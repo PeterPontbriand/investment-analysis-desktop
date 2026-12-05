@@ -112,7 +112,7 @@ registerScreen({ label: () => t('nav.analyze'), parents: () => [] });
   <form
     v-else
     ref="formElement"
-    class="analyze-form"
+    class="analyze-form panel"
     novalidate
     @submit.prevent="submit()"
   >

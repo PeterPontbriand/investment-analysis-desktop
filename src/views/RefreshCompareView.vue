@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import {
   comparisonRowSource,
@@ -16,6 +16,7 @@ import TermTrigger from '../components/TermTrigger.vue';
 import TickerButton from '../components/TickerButton.vue';
 import TableScroll from '../components/TableScroll.vue';
 import OutcomePill from '../components/OutcomePill.vue';
+import SortButton from '../components/SortButton.vue';
 import { useRefreshStart } from '../composables/useRefreshStart.ts';
 import { useRouteParam } from '../composables/useRouteParam.ts';
 import { formatCompletion, formatCount } from '../i18n/format.ts';
@@ -24,9 +25,14 @@ import { registerScreen } from '../composables/useTrail.ts';
 import {
   groupsOf,
   outcomeCountsOf,
+  sameSortKey,
+  sortedRows,
   type CompareDocument,
   type CompareRow,
+  type SortKey,
+  type SortState,
 } from './compareModel.ts';
+import { directionOf as directionIn, nextSort } from './tableSort.ts';
 import { compareCrumbs, progressLocation } from './navigation.ts';
 import { sharedTicker } from './refreshModel.ts';
 
@@ -123,6 +129,29 @@ const counts = computed(() =>
     : outcomeCountsOf(loaded.value.document, loaded.value.outcomes),
 );
 
+// The rows are ordered by one header at a time; none is the engine's order.
+const sort = ref<SortState | null>(null);
+const collator = computed(() => new Intl.Collator(locale.value));
+
+const rows = computed(() =>
+  loaded.value === null
+    ? []
+    : sortedRows(
+        loaded.value.document.rows,
+        sort.value,
+        loaded.value.outcomes,
+        collator.value.compare,
+      ),
+);
+
+function directionOf(key: SortKey) {
+  return directionIn(sort.value, key, sameSortKey);
+}
+
+function sortBy(key: SortKey) {
+  sort.value = nextSort(sort.value, key, sameSortKey);
+}
+
 // The trail's label is the screen's fixed name (D382).
 registerScreen({
   label: () => t('compare.refreshComparison'),
@@ -189,8 +218,18 @@ registerScreen({
       <table class="compare">
         <thead>
           <tr>
-            <th class="ticker" rowspan="2" scope="col">
-              {{ t('compare.columns.ticker') }}
+            <th
+              class="ticker"
+              rowspan="2"
+              scope="col"
+              :aria-sort="directionOf({ kind: 'ticker' }) ?? undefined"
+            >
+              <SortButton
+                :direction="directionOf({ kind: 'ticker' })"
+                :column="t('compare.columns.ticker')"
+                :label="t('compare.columns.ticker')"
+                @sort="sortBy({ kind: 'ticker' })"
+              />
             </th>
             <th
               v-for="group in groups"
@@ -208,8 +247,18 @@ registerScreen({
               <th
                 v-for="(column, position) in group.columns"
                 :key="column.key"
-                :class="{ 'group-start': position === 0 }"
+                :class="{
+                  'group-start': position === 0,
+                  num: column.numeric,
+                }"
                 scope="col"
+                :aria-sort="
+                  directionOf({
+                    kind: 'column',
+                    group: group.index,
+                    key: column.key,
+                  }) ?? undefined
+                "
               >
                 <TermTrigger :term-id="column.term" :name="column.label"
                   ><span
@@ -217,16 +266,46 @@ registerScreen({
                     :lang="state.data.lang ?? undefined"
                     >{{ column.label }}</span
                   ></TermTrigger
-                >
+                ><SortButton
+                  :direction="
+                    directionOf({
+                      kind: 'column',
+                      group: group.index,
+                      key: column.key,
+                    })
+                  "
+                  :column="column.label"
+                  @sort="
+                    sortBy({
+                      kind: 'column',
+                      group: group.index,
+                      key: column.key,
+                    })
+                  "
+                />
               </th>
-              <th v-if="group.outcomeColumn" scope="col">
-                {{ t('compare.columns.outcome') }}
+              <th
+                v-if="group.outcomeColumn"
+                scope="col"
+                :aria-sort="
+                  directionOf({ kind: 'outcome', group: group.index }) ??
+                  undefined
+                "
+              >
+                <SortButton
+                  :direction="
+                    directionOf({ kind: 'outcome', group: group.index })
+                  "
+                  :column="t('compare.columns.outcome')"
+                  :label="t('compare.columns.outcome')"
+                  @sort="sortBy({ kind: 'outcome', group: group.index })"
+                />
               </th>
             </template>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in state.data.document.rows" :key="row.ticker">
+          <tr v-for="row in rows" :key="row.ticker">
             <th class="ticker" scope="row">
               <TickerButton :source="comparisonRowSource(row)" />
             </th>
@@ -264,7 +343,7 @@ registerScreen({
 }
 
 .compare .ticker {
-  background: var(--color-surface);
+  background: var(--color-panel);
   border-inline-end: var(--border-width) solid var(--color-border);
   inset-inline-start: 0;
   position: sticky;

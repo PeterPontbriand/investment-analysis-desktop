@@ -14,7 +14,7 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
 
 <template>
   <h1>{{ t('nav.about') }}</h1>
-  <section aria-labelledby="engine-heading">
+  <section class="panel" aria-labelledby="engine-heading">
     <h2 id="engine-heading">{{ t('engine.heading') }}</h2>
     <ScreenState
       v-if="state.kind !== 'ready'"

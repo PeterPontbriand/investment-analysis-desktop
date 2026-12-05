@@ -93,6 +93,25 @@ tbody th {
   text-align: end;
 }
 
+/* A block of the page: a panel a little lighter than the page, so the screen
+   reads as separate groups. Tables, forms and sections each take one. */
+.panel {
+  background: var(--color-panel);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin-block-end: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+}
+
+.panel > :first-child,
+.panel > h2:first-child {
+  margin-block-start: 0;
+}
+
+.panel > :last-child {
+  margin-block-end: 0;
+}
+
 button,
 input,
 select {

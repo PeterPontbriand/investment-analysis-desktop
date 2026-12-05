@@ -1,17 +1,24 @@
 <script setup lang="ts">
 /* global HTMLElement, HTMLButtonElement -- DOM types; src/ configures no browser globals */
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useScreenData } from '../api/useScreenData.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
 import NameForm from '../components/NameForm.vue';
 import ScreenState from '../components/ScreenState.vue';
+import SortButton from '../components/SortButton.vue';
 import TableScroll from '../components/TableScroll.vue';
 import { useAction } from '../composables/useAction.ts';
 import { takeNotice } from '../composables/useNotice.ts';
 import { formatCount, formatInstant } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
+import {
+  directionOf,
+  nextSort,
+  sortItems,
+  type TableSort,
+} from './tableSort.ts';
 
 const { t, plural, locale } = useMessages();
 const router = useRouter();
@@ -26,6 +33,36 @@ const heading = ref<HTMLElement | null>(null);
 onMounted(() => {
   if (notice !== null) heading.value?.focus();
 });
+
+type SortKey = 'name' | 'entries' | 'created' | 'updated';
+const sort = ref<TableSort<SortKey> | null>(null);
+const collator = computed(() => new Intl.Collator(locale.value));
+const items = computed(() =>
+  state.value.kind === 'ready'
+    ? sortItems(
+        state.value.data.items,
+        sort.value,
+        (item, key) =>
+          key === 'name'
+            ? item.display_name
+            : key === 'entries'
+              ? item.entry_count
+              : key === 'created'
+                ? Date.parse(item.created_at)
+                : item.updated_at === null
+                  ? null
+                  : Date.parse(item.updated_at),
+        collator.value.compare,
+      )
+    : [],
+);
+
+const columns = [
+  { key: 'name', label: 'watchlists.columns.name' },
+  { key: 'entries', label: 'watchlists.columns.entries' },
+  { key: 'created', label: 'watchlists.columns.created' },
+  { key: 'updated', label: 'watchlists.columns.updated' },
+] as const;
 
 const creating = ref(false);
 const newButton = ref<HTMLButtonElement | null>(null);
@@ -89,14 +126,24 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
     <table>
       <thead>
         <tr>
-          <th scope="col">{{ t('watchlists.columns.name') }}</th>
-          <th class="num" scope="col">{{ t('watchlists.columns.entries') }}</th>
-          <th scope="col">{{ t('watchlists.columns.created') }}</th>
-          <th scope="col">{{ t('watchlists.columns.updated') }}</th>
+          <th
+            v-for="column in columns"
+            :key="column.key"
+            :class="{ num: column.key === 'entries' }"
+            scope="col"
+            :aria-sort="directionOf(sort, column.key) ?? undefined"
+          >
+            <SortButton
+              :direction="directionOf(sort, column.key)"
+              :column="t(column.label)"
+              :label="t(column.label)"
+              @sort="sort = nextSort(sort, column.key)"
+            />
+          </th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="item in state.data.items" :key="item.watchlist_id">
+        <tr v-for="item in items" :key="item.watchlist_id">
           <th scope="row">
             <RouterLink
               :to="{

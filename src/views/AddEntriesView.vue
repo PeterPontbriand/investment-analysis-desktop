@@ -211,7 +211,7 @@ registerScreen({
     </div>
     <form
       ref="formElement"
-      class="add-form"
+      class="add-form panel"
       novalidate
       @submit.prevent="submit()"
     >

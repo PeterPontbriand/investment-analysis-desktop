@@ -39,7 +39,8 @@
     "noValue": "[ar-XB] —",
     "multiple": "[ar-XB] {value}×",
     "separator": "[ar-XB] ·",
-    "loading": "[ar-XB] Loading…"
+    "loading": "[ar-XB] Loading…",
+    "sortBy": "[ar-XB] Sort by {column}"
   },
   "state": {
     "defect": "[ar-XB] Something went wrong in the analysis engine.",

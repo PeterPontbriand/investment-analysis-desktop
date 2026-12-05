@@ -57,7 +57,11 @@ registerScreen({
   <p v-else-if="guide === null">{{ t('help.documentNotFound') }}</p>
   <div v-else class="guide">
     <HelpMarkdown :markdown="guide.data.introduction" :lang="lang" />
-    <section v-for="section in guide.data.sections" :key="section.id">
+    <section
+      v-for="section in guide.data.sections"
+      :key="section.id"
+      class="panel"
+    >
       <component
         :is="section.level === 2 ? 'h2' : 'h3'"
         :id="sectionElementId(section.id)"

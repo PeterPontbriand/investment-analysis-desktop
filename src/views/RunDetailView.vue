@@ -221,6 +221,7 @@ registerScreen({
       />
       <section
         v-if="state.data.document.result.data.warnings.length > 0"
+        class="panel"
         aria-labelledby="run-warnings"
       >
         <h2 id="run-warnings">
@@ -241,6 +242,7 @@ registerScreen({
       </section>
       <section
         v-if="state.data.document.result.data.limitations.length > 0"
+        class="panel"
         aria-labelledby="run-limitations"
       >
         <h2 id="run-limitations">

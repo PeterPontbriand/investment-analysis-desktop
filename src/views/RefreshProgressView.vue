@@ -258,7 +258,11 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
     <div v-if="failure !== null" role="alert">
       <ActionFailure :error="failure" />
     </div>
-    <section v-if="providers.length > 0" aria-labelledby="providers-heading">
+    <section
+      v-if="providers.length > 0"
+      class="panel"
+      aria-labelledby="providers-heading"
+    >
       <h2 id="providers-heading">{{ t('refresh.providersHeading') }}</h2>
       <dl class="providers">
         <template v-for="item in providers" :key="item.provider_id">
