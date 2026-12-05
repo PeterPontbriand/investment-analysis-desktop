@@ -228,7 +228,6 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
         >{{ t('refresh.openComparison') }}</RouterLink
       >
     </div>
-    <p v-if="live" class="stop-hint">{{ t('refresh.stopHint') }}</p>
     <div v-if="follower.stopError.value !== null" role="alert">
       <ActionFailure :error="follower.stopError.value" />
     </div>
@@ -241,20 +240,31 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
     <p class="visually-hidden" aria-live="polite" aria-atomic="true">
       {{ announced }}
     </p>
-    <NoticeGroup :announce="false">
-      <p>{{ countsLine }}</p>
-      <ul v-if="pills !== null" class="pills">
-        <li v-for="item in pills.outcomes" :key="item.code">
-          <OutcomePill :code="item.code" :count="item.count" />
-        </li>
-        <li v-if="pills.unexpected > 0">
-          <OutcomePill
-            code="failed"
-            :count="pills.unexpected"
-            :label="t('refresh.unexpected')"
-          />
-        </li>
-      </ul>
+    <NoticeGroup
+      v-if="
+        live ||
+        (end === 'stopped' && remaining > 0) ||
+        failure !== null ||
+        providers.length > 0
+      "
+      :announce="false"
+    >
+      <template v-if="live">
+        <p>{{ countsLine }}</p>
+        <ul v-if="pills !== null" class="pills">
+          <li v-for="item in pills.outcomes" :key="item.code">
+            <OutcomePill :code="item.code" :count="item.count" />
+          </li>
+          <li v-if="pills.unexpected > 0">
+            <OutcomePill
+              code="failed"
+              :count="pills.unexpected"
+              :label="t('refresh.unexpected')"
+            />
+          </li>
+        </ul>
+        <p class="stop-hint">{{ t('refresh.stopHint') }}</p>
+      </template>
       <p v-if="end === 'stopped' && remaining > 0">
         {{ plural('refresh.notStarted', remaining) }}
       </p>
@@ -277,6 +287,21 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
         </dl>
       </section>
     </NoticeGroup>
+    <div v-if="!live" class="summary">
+      <p>{{ countsLine }}</p>
+      <ul v-if="pills !== null" class="pills">
+        <li v-for="item in pills.outcomes" :key="item.code">
+          <OutcomePill :code="item.code" :count="item.count" />
+        </li>
+        <li v-if="pills.unexpected > 0">
+          <OutcomePill
+            code="failed"
+            :count="pills.unexpected"
+            :label="t('refresh.unexpected')"
+          />
+        </li>
+      </ul>
+    </div>
     <TableScroll v-if="record.rows.length > 0">
       <table :aria-label="t('refresh.tableLabel')">
         <thead>
@@ -327,7 +352,6 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
 <style scoped>
 .stop-hint {
   color: var(--color-text-secondary);
-  margin-block: 0 var(--space-3);
 }
 
 .pills {
@@ -341,6 +365,15 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
 
 .problem {
   color: var(--color-negative);
+}
+
+.summary {
+  color: var(--color-text-secondary);
+  margin-block-end: var(--space-3);
+}
+
+.summary p {
+  margin-block: 0 var(--space-2);
 }
 
 .notice-group h2 {
