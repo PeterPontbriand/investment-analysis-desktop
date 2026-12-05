@@ -269,7 +269,10 @@
     "f1": "Press F1 for details."
   },
   "gettingStarted": {
-    "intro": "This application runs the analysis engine's {strategies} on the {tickers} you choose, and explains every result and term it shows. It explains; it does not recommend buying or selling anything.",
+    "intro": "This application helps you study companies by running {strategies} on the {tickers} you choose, and it explains every result and term it shows.",
+    "engine": "The analysis engine is the separate program that does the analysis. It gathers publicly reported financial data about each company and applies each strategy, a fixed and documented method, to it. This application is the window onto the engine: it asks for the results and presents them with explanations.",
+    "advice": "It explains; it does not recommend buying or selling anything.",
+    "listHeading": "What you can do here",
     "analyze": "{screen}: run one or more strategies on a single {ticker} and read the results.",
     "watchlists": "{screen}: build {watchlists} of {entries} and run them again whenever you like.",
     "refreshes": "{screen}: see each {refresh}, follow one while it runs, and compare its results.",

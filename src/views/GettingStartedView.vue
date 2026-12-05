@@ -46,11 +46,9 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
 </script>
 
 <template>
-  <div class="title">
-    <AppIcon />
-    <h1>{{ t('nav.gettingStarted') }}</h1>
-  </div>
+  <h1>{{ t('nav.gettingStarted') }}</h1>
   <div :key="reads" class="text panel">
+    <AppIcon />
     <i18n-t keypath="gettingStarted.intro" scope="global" tag="p">
       <template #strategies>
         <TermTrigger
@@ -67,6 +65,28 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
         >
       </template>
     </i18n-t>
+    <p>{{ t('gettingStarted.engine') }}</p>
+    <p>{{ t('gettingStarted.advice') }}</p>
+    <ScreenState
+      v-if="state.kind !== 'ready'"
+      :state="state"
+      @retry="retry()"
+    />
+    <i18n-t
+      v-else-if="guide !== null"
+      keypath="gettingStarted.guide"
+      scope="global"
+      tag="p"
+    >
+      <template #guide>
+        <RouterLink
+          :to="{ name: 'help-document', params: { documentId: guideId } }"
+          :lang="guide.lang ?? undefined"
+          >{{ guide.title }}</RouterLink
+        >
+      </template>
+    </i18n-t>
+    <h2>{{ t('gettingStarted.listHeading') }}</h2>
     <ul>
       <i18n-t keypath="gettingStarted.analyze" scope="global" tag="li">
         <template #screen>
@@ -141,22 +161,6 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
       </i18n-t>
     </ul>
   </div>
-  <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="retry()" />
-  <i18n-t
-    v-else-if="guide !== null"
-    keypath="gettingStarted.guide"
-    scope="global"
-    tag="p"
-    class="text panel"
-  >
-    <template #guide>
-      <RouterLink
-        :to="{ name: 'help-document', params: { documentId: guideId } }"
-        :lang="guide.lang ?? undefined"
-        >{{ guide.title }}</RouterLink
-      >
-    </template>
-  </i18n-t>
   <section
     v-if="engine.info.supportsWorkspaces.value === true"
     class="text sample panel"
@@ -191,9 +195,10 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
   max-inline-size: 48rem;
 }
 
-.title {
-  align-items: center;
-  display: flex;
-  gap: var(--space-3);
+.panel > .app-icon {
+  block-size: 3rem;
+  display: block;
+  inline-size: 3rem;
+  margin-block-end: var(--space-3);
 }
 </style>
