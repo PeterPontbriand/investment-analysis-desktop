@@ -37,7 +37,38 @@ Node 26 is the current LTS line, so `OpenJS.NodeJS.LTS` installs a 26.x release.
 node --version
 ```
 
-It must print `v26.` followed by a minor version. A different major version fails `pnpm install` because of `engines`. To install exactly the version in `.node-version`, use `winget install --id OpenJS.NodeJS.LTS -e --version 26.13.0`, or a version manager such as [fnm](https://github.com/Schniz/fnm) (`winget install --id Schniz.fnm -e`) that reads `.node-version`.
+It must print `v26.` followed by a minor version. A different major version fails `pnpm install` because of `engines`. To get exactly the version in `.node-version` (26.13.0), use fnm as described next.
+
+#### Optional: install exactly the pinned Node version with fnm
+
+[fnm](https://github.com/Schniz/fnm) installs Node versions side by side and reads `.node-version`, so it always selects the version this repository pins. If you use it, skip the `OpenJS.NodeJS.LTS` line above (or run `winget uninstall --id OpenJS.NodeJS.LTS` if Node is already installed that way, so the two do not compete). Run these in PowerShell:
+
+```powershell
+winget install --id Schniz.fnm -e
+```
+
+Open a new PowerShell. Then make fnm start with every PowerShell window. This creates your PowerShell profile file if it does not exist yet, and adds one line to it:
+
+```powershell
+if (-not (Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }
+Add-Content -Path $PROFILE -Value 'fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression'
+```
+
+If PowerShell later reports that running scripts is disabled when it loads the profile, allow locally created scripts for your account once, then open a new PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Open a new PowerShell, change to the root of your IAD clone, and install and select the pinned version:
+
+```powershell
+fnm install
+fnm use
+node --version
+```
+
+`fnm install` and `fnm use` read `.node-version` in the current folder, and `node --version` must print `v26.13.0`. Because of `--use-on-cd`, fnm switches to the pinned version by itself whenever you change into the IAD folder in a new PowerShell. To make it the default everywhere, run `fnm default 26.13.0`. Continue with [step 2](#2-install-pnpm); pnpm installed with npm belongs to the active Node version, so run `fnm use` in the IAD folder before using it. If you change Node versions, repeat the `npm install --global pnpm@12.16.1` command.
 
 WebView2 is already part of Windows 11 and of current Windows 10. If the application window fails to open on an older Windows 10, install it with `winget install --id Microsoft.EdgeWebView2Runtime -e`.
 
