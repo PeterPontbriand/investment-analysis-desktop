@@ -600,14 +600,6 @@ registerScreen({
 </template>
 
 <style scoped>
-.heading-row {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: space-between;
-}
-
 .options-row td {
   white-space: normal;
 }

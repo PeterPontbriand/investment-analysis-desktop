@@ -16,8 +16,20 @@ h3 {
   margin-block: var(--space-4) var(--space-2);
 }
 
+/* The title is as tall as the icon buttons beside it, so the row has no
+   uneven space around the text. */
 h1 {
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-page-title);
+  line-height: var(--control-size);
+}
+
+/* A screen's title and the actions on what it names, on one line. */
+.heading-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
 }
 
 h2 {

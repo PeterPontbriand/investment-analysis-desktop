@@ -82,8 +82,8 @@ const paths: Record<IconName, string[]> = {
   align-items: center;
   display: inline-flex;
   justify-content: center;
-  min-block-size: 2rem;
-  min-inline-size: 2rem;
+  min-block-size: var(--control-size);
+  min-inline-size: var(--control-size);
   padding: var(--space-1);
   position: relative;
 }

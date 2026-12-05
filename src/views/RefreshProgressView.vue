@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NoticeGroup from '../components/NoticeGroup.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { ApiError } from '../api/client.ts';
 import { useEngine } from '../api/engine.ts';
@@ -227,6 +228,7 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
         >{{ t('refresh.openComparison') }}</RouterLink
       >
     </div>
+    <p v-if="live" class="stop-hint">{{ t('refresh.stopHint') }}</p>
     <div v-if="follower.stopError.value !== null" role="alert">
       <ActionFailure :error="follower.stopError.value" />
     </div>
@@ -236,45 +238,45 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
         @retry="follower.open(refreshId)"
       />
     </div>
-    <p class="counts-line">{{ countsLine }}</p>
     <p class="visually-hidden" aria-live="polite" aria-atomic="true">
       {{ announced }}
     </p>
-    <ul v-if="pills !== null" class="pills">
-      <li v-for="item in pills.outcomes" :key="item.code">
-        <OutcomePill :code="item.code" :count="item.count" />
-      </li>
-      <li v-if="pills.unexpected > 0">
-        <OutcomePill
-          code="failed"
-          :count="pills.unexpected"
-          :label="t('refresh.unexpected')"
-        />
-      </li>
-    </ul>
-    <p v-if="end === 'stopped' && remaining > 0">
-      {{ plural('refresh.notStarted', remaining) }}
-    </p>
-    <div v-if="failure !== null" role="alert">
-      <ActionFailure :error="failure" />
-    </div>
-    <section
-      v-if="providers.length > 0"
-      class="panel"
-      aria-labelledby="providers-heading"
-    >
-      <h2 id="providers-heading">{{ t('refresh.providersHeading') }}</h2>
-      <dl class="providers">
-        <template v-for="item in providers" :key="item.provider_id">
-          <dt>
-            {{ engine.info.providerName(item.provider_id) ?? item.provider_id }}
-          </dt>
-          <dd>
-            <TermName code-set="ProviderCheckVerdict" :code="item.verdict" />
-          </dd>
-        </template>
-      </dl>
-    </section>
+    <NoticeGroup :announce="false">
+      <p>{{ countsLine }}</p>
+      <ul v-if="pills !== null" class="pills">
+        <li v-for="item in pills.outcomes" :key="item.code">
+          <OutcomePill :code="item.code" :count="item.count" />
+        </li>
+        <li v-if="pills.unexpected > 0">
+          <OutcomePill
+            code="failed"
+            :count="pills.unexpected"
+            :label="t('refresh.unexpected')"
+          />
+        </li>
+      </ul>
+      <p v-if="end === 'stopped' && remaining > 0">
+        {{ plural('refresh.notStarted', remaining) }}
+      </p>
+      <div v-if="failure !== null" role="alert">
+        <ActionFailure :error="failure" />
+      </div>
+      <section v-if="providers.length > 0" aria-labelledby="providers-heading">
+        <h2 id="providers-heading">{{ t('refresh.providersHeading') }}</h2>
+        <dl class="providers">
+          <template v-for="item in providers" :key="item.provider_id">
+            <dt>
+              {{
+                engine.info.providerName(item.provider_id) ?? item.provider_id
+              }}
+            </dt>
+            <dd>
+              <TermName code-set="ProviderCheckVerdict" :code="item.verdict" />
+            </dd>
+          </template>
+        </dl>
+      </section>
+    </NoticeGroup>
     <TableScroll v-if="record.rows.length > 0">
       <table :aria-label="t('refresh.tableLabel')">
         <thead>
@@ -323,16 +325,9 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
 </template>
 
 <style scoped>
-.heading-row {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: space-between;
-}
-
-.counts-line {
+.stop-hint {
   color: var(--color-text-secondary);
+  margin-block: 0 var(--space-3);
 }
 
 .pills {
@@ -346,6 +341,11 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
 
 .problem {
   color: var(--color-negative);
+}
+
+.notice-group h2 {
+  font-size: var(--font-size-body);
+  margin-block: var(--space-3) var(--space-1);
 }
 
 .providers {

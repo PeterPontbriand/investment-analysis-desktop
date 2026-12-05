@@ -316,7 +316,7 @@
     "nameLabel": "Name",
     "nameRequired": "Enter a name.",
     "starting": "Starting…",
-    "stop": "Stop after running entries",
+    "stop": "Stop refresh",
     "keepOpen": "Keep open"
   },
   "selection": {
@@ -393,6 +393,7 @@
     },
     "counts": "{finished} of {total} entry finished | {finished} of {total} entries finished",
     "notStartedYet": "{count} entry not started yet | {count} entries not started yet",
+    "stopHint": "Stopping lets the entries being analyzed now finish and be saved. The others are not started.",
     "notStarted": "{count} entry was not started. | {count} entries were not started.",
     "unexpected": "Unexpected problem",
     "columns": {

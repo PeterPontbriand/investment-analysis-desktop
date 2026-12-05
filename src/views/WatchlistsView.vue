@@ -97,7 +97,17 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
 </script>
 
 <template>
-  <h1 ref="heading" tabindex="-1">{{ t('nav.watchlists') }}</h1>
+  <div class="heading-row">
+    <h1 ref="heading" tabindex="-1">{{ t('nav.watchlists') }}</h1>
+    <IconButton
+      v-if="!creating"
+      ref="newButton"
+      type="button"
+      icon="add"
+      :label="t('watchlists.newWatchlist')"
+      @click="openForm()"
+    />
+  </div>
   <NoticeGroup v-if="notice !== null">
     <p>
       {{
@@ -107,17 +117,8 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
       }}
     </p>
   </NoticeGroup>
-  <p v-if="!creating">
-    <IconButton
-      ref="newButton"
-      type="button"
-      icon="add"
-      :label="t('watchlists.newWatchlist')"
-      @click="openForm()"
-    />
-  </p>
   <NameForm
-    v-else
+    v-if="creating"
     initial=""
     :submit-label="t('watchlists.create')"
     :pending-label="t('actions.saving')"

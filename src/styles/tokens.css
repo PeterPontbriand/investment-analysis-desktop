@@ -29,6 +29,7 @@
   --space-6: 1.5rem;
 
   --radius-control: 0.5rem;
+  --control-size: 2rem;
 
   --font-sans: system-ui, sans-serif;
   --font-mono: ui-monospace, consolas, monospace;
@@ -36,6 +37,7 @@
   --font-size-body: 0.875rem;
   --font-size-large: 1.125rem;
   --font-size-title: 1.25rem;
+  --font-size-page-title: 1.75rem;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --line-height-body: 1.5;

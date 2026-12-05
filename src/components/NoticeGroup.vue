@@ -1,5 +1,10 @@
+<script setup lang="ts">
+// `announce` is off where another live region already says the same thing.
+withDefaults(defineProps<{ announce?: boolean }>(), { announce: true });
+</script>
+
 <template>
-  <div class="notice-group" role="status">
+  <div class="notice-group" :role="announce ? 'status' : undefined">
     <slot />
   </div>
 </template>

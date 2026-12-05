@@ -316,7 +316,7 @@
     "nameLabel": "[ar-XB] Name",
     "nameRequired": "[ar-XB] Enter a name.",
     "starting": "[ar-XB] Starting…",
-    "stop": "[ar-XB] Stop after running entries",
+    "stop": "[ar-XB] Stop refresh",
     "keepOpen": "[ar-XB] Keep open"
   },
   "selection": {
@@ -393,6 +393,7 @@
     },
     "counts": "[ar-XB] {finished} of {total} entry finished | {finished} of {total} entries finished",
     "notStartedYet": "[ar-XB] {count} entry not started yet | {count} entries not started yet",
+    "stopHint": "[ar-XB] Stopping lets the entries being analyzed now finish and be saved. The others are not started.",
     "notStarted": "[ar-XB] {count} entry was not started. | {count} entries were not started.",
     "unexpected": "[ar-XB] Unexpected problem",
     "columns": {
