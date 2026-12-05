@@ -10,6 +10,7 @@ These rules apply to contributors and agents writing, reviewing, testing, or doc
 - User-facing failure text is a message. Do not call it a sentence, except when counting actual sentences.
 - A section reference always names its document.
 - The application stack is Vue 3 with TypeScript and Vite, managed by pnpm on Node 26 LTS.
+- A new machine is set up with docs/project/DEVELOPER_SETUP.md, which derives its versions from `.node-version`, `package.json`, `rust-toolchain.toml` and the CI workflows; change it in the same slice as any change to those pins or to the tools' prerequisites.
 - The repository layout is one root package with `src/`, `src-tauri/`, `tools/`, `tests/unit/`, `tests/tools/`, `tests/browser/`, and `tests/shell/`.
 - `pnpm-workspace.yaml` holds pnpm settings only; it lists no packages. Running a script never installs dependencies or changes the lockfile.
 - ESLint forbids `@tauri-apps/*` imports everywhere except the reserved `src/platform/` module.
