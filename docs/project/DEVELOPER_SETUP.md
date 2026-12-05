@@ -68,6 +68,16 @@ fnm use
 node --version
 ```
 
+If `fnm use` stops with `error: We can't find the necessary environment variables to replace the Node version`, fnm's startup line is not active in this PowerShell window: the profile step above was skipped, or this window was opened before it. Activate fnm in the current window, then check that the profile has the line, and repeat `fnm use`:
+
+```powershell
+fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+Get-Content $PROFILE
+fnm use
+```
+
+`Get-Content $PROFILE` must show the `fnm env` line. If it says the file does not exist or does not show the line, run the two profile commands above, then open a new PowerShell. (`fnm install` itself works without the profile; only `fnm use` and the `node` command depend on it.)
+
 `fnm install` and `fnm use` read `.node-version` in the current folder, and `node --version` must print `v26.13.0`. Because of `--use-on-cd`, fnm switches to the pinned version by itself whenever you change into the IAD folder in a new PowerShell. To make it the default everywhere, run `fnm default 26.13.0`. Continue with [step 2](#2-install-pnpm); pnpm installed with npm belongs to the active Node version, so run `fnm use` in the IAD folder before using it. If you change Node versions, repeat the `npm install --global pnpm@12.16.1` command.
 
 WebView2 is already part of Windows 11 and of current Windows 10. If the application window fails to open on an older Windows 10, install it with `winget install --id Microsoft.EdgeWebView2Runtime -e`.
