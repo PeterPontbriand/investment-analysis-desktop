@@ -20,6 +20,7 @@ import {
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
 import RefreshesTable from '../components/RefreshesTable.vue';
+import SortButton from '../components/SortButton.vue';
 import RemoveEntryButton from '../components/RemoveEntryButton.vue';
 import RemoveEntryDialog from '../components/RemoveEntryDialog.vue';
 import EmptyMessage from '../components/EmptyMessage.vue';
@@ -46,6 +47,12 @@ import EntryOptions from '../selection/EntryOptions.vue';
 import EntryOptionsButton from '../selection/EntryOptionsButton.vue';
 import { useSelectionForms } from '../selection/useSelectionForms.ts';
 import type { RemovableEntry, RemoveChoice } from './removeOptions.ts';
+import {
+  directionOf,
+  nextSort,
+  sortItems,
+  type TableSort,
+} from './tableSort.ts';
 
 const detailsOwner = {};
 const { t, plural, locale } = useMessages();
@@ -53,6 +60,11 @@ const route = useRoute();
 const router = useRouter();
 const engine = useEngine();
 const watchlistId = computed(() => String(route.params.watchlistId));
+
+// The entries are ordered by one header at a time; none is the stored order.
+type SortKey = 'position' | 'ticker' | 'strategy' | 'asOf';
+const sort = ref<TableSort<SortKey> | null>(null);
+const collator = computed(() => new Intl.Collator(locale.value));
 
 const { state, reload, replace } = useScreenData(
   async (client) =>
@@ -322,6 +334,30 @@ async function confirmDelete(): Promise<void> {
   await router.push({ name: 'watchlists' });
 }
 
+const sortColumns = [
+  { key: 'position', label: 'watchlist.columns.position' },
+  { key: 'ticker', label: 'watchlist.columns.ticker' },
+  { key: 'strategy', label: 'watchlist.columns.strategy' },
+] as const;
+
+const sortedEntries = computed(() =>
+  state.value.kind === 'ready'
+    ? sortItems(
+        state.value.data.entries,
+        sort.value,
+        (entry, key) =>
+          key === 'position'
+            ? entry.index
+            : key === 'ticker'
+              ? entry.ticker
+              : key === 'strategy'
+                ? entry.selection.method_id
+                : (entry.selection.as_of ?? null),
+        collator.value.compare,
+      )
+    : [],
+);
+
 const deleteTitle = computed(() =>
   deleting.value?.name
     ? t('watchlist.deleteTitle', { name: deleting.value.name })
@@ -466,15 +502,29 @@ registerScreen({
       <table>
         <thead>
           <tr>
-            <th scope="col">{{ t('watchlist.columns.position') }}</th>
-            <th scope="col">{{ t('watchlist.columns.ticker') }}</th>
-            <th scope="col">{{ t('watchlist.columns.strategy') }}</th>
-            <th scope="col">
+            <th
+              v-for="column in sortColumns"
+              :key="column.key"
+              scope="col"
+              :aria-sort="directionOf(sort, column.key) ?? undefined"
+            >
+              <SortButton
+                :direction="directionOf(sort, column.key)"
+                :column="t(column.label)"
+                :label="t(column.label)"
+                @sort="sort = nextSort(sort, column.key)"
+              />
+            </th>
+            <th scope="col" :aria-sort="directionOf(sort, 'asOf') ?? undefined">
               <TermTrigger
                 :term-id="labelTerms.asOf"
                 :name="t('watchlist.columns.asOf')"
                 >{{ t('watchlist.columns.asOf') }}</TermTrigger
-              >
+              ><SortButton
+                :direction="directionOf(sort, 'asOf')"
+                :column="t('watchlist.columns.asOf')"
+                @sort="sort = nextSort(sort, 'asOf')"
+              />
             </th>
             <th scope="col">{{ t('watchlist.columns.options') }}</th>
             <th scope="col">
@@ -485,7 +535,7 @@ registerScreen({
           </tr>
         </thead>
         <tbody>
-          <template v-for="entry in state.data.entries" :key="entry.index">
+          <template v-for="entry in sortedEntries" :key="entry.index">
             <tr>
               <th scope="row">{{ entry.index }}</th>
               <td>

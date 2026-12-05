@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NoticeGroup from '../components/NoticeGroup.vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
@@ -200,14 +201,19 @@ registerScreen({
       {{ t('addEntries.heading', { name: state.data.watchlist.display_name }) }}
     </h1>
     <div role="status" class="status">
-      <p v-if="partial !== null">
-        {{
-          plural('addEntries.partial', partial.count, {
-            strategies: formatConjunction(locale, partial.names),
-          })
-        }}
-      </p>
-      <EntryWarningLines :warnings="warnings" />
+      <NoticeGroup
+        v-if="partial !== null || warnings.length > 0"
+        :announce="false"
+      >
+        <p v-if="partial !== null">
+          {{
+            plural('addEntries.partial', partial.count, {
+              strategies: formatConjunction(locale, partial.names),
+            })
+          }}
+        </p>
+        <EntryWarningLines :warnings="warnings" />
+      </NoticeGroup>
     </div>
     <form
       ref="formElement"
