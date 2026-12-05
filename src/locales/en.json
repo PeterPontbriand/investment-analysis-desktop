@@ -348,6 +348,9 @@
     "requiredNote": "* Required",
     "add": "Add",
     "adding": "Adding…",
+    "progress": "Adding {count} ticker to {strategy} (strategy {step} of {total})… | Adding {count} tickers to {strategy} (strategy {step} of {total})…",
+    "progressNote": "Each ticker is checked with its data source, so this can take a while.",
+    "elapsed": "{seconds} s elapsed",
     "partial": "Added {count} entry for {strategies}. Other selected strategies were not added. | Added {count} entries for {strategies}. Other selected strategies were not added.",
     "errors": {
       "tickersRequired": "Enter at least one ticker.",

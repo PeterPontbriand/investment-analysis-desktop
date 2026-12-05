@@ -295,6 +295,29 @@ test.describe('pending, cancel and unsupported options', () => {
     expect(posts(engine)).toHaveLength(1);
   });
 
+  test('shows which strategy is running while a request is held, then goes away', async ({
+    page,
+  }) => {
+    let release: () => void = () => undefined;
+    const hold = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await openAdd(page, { hold });
+    await tickers(page).fill('KO, PEP');
+    await choose(page, 'Piotroski F-Score');
+    await add(page).click();
+    const progress = en.addEntries.progress
+      .split(' | ')[1]!
+      .replace('{count}', '2')
+      .replace('{strategy}', 'Piotroski F-Score')
+      .replace('{step}', '1')
+      .replace('{total}', '1');
+    await expect(page.getByText(progress)).toBeVisible();
+    await expect(page.getByText(en.addEntries.progressNote)).toBeVisible();
+    release();
+    await expect(heading(page)).toHaveText('Core');
+  });
+
   test('cancels without asking, even with input typed, and sends nothing', async ({
     page,
   }) => {

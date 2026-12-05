@@ -1,6 +1,7 @@
 <script setup lang="ts">
+/* global setInterval, clearInterval -- timers; src/ configures no browser globals */
 import NoticeGroup from '../components/NoticeGroup.vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
 import { useScreenData } from '../api/useScreenData.ts';
@@ -105,6 +106,28 @@ watch(
 
 const action = useAction();
 const adding = ref(false);
+// Which strategy's request is running, and for how long the adding has gone on.
+const step = ref<{
+  number: number;
+  total: number;
+  name: string;
+  tickerCount: number;
+} | null>(null);
+const elapsed = ref(0);
+let timer: ReturnType<typeof setInterval> | null = null;
+
+function startClock(): void {
+  elapsed.value = 0;
+  timer = setInterval(() => (elapsed.value += 1), 1000);
+}
+
+function stopClock(): void {
+  if (timer !== null) clearInterval(timer);
+  timer = null;
+  step.value = null;
+}
+
+onBeforeUnmount(stopClock);
 
 async function submit(): Promise<void> {
   if (adding.value || state.value.kind !== 'ready') return;
@@ -120,10 +143,17 @@ async function submit(): Promise<void> {
   if (await form.stopIfInvalid(chosenList, own)) return;
   const tickers = splitTickers(tickersText.value);
   adding.value = true;
+  startClock();
   try {
     let added = 0;
     const addedNames: string[] = [];
-    for (const strategy of chosenList) {
+    for (const [index, strategy] of chosenList.entries()) {
+      step.value = {
+        number: index + 1,
+        total: chosenList.length,
+        name: strategy.name,
+        tickerCount: tickers.length,
+      };
       const result = await action.run((client) =>
         client.post('/v1/watchlists/{watchlist_id}/entries', {
           path: { watchlist_id: watchlistId.value },
@@ -158,6 +188,7 @@ async function submit(): Promise<void> {
       params: { watchlistId: watchlistId.value },
     });
   } finally {
+    stopClock();
     adding.value = false;
   }
 }
@@ -201,6 +232,25 @@ registerScreen({
       {{ t('addEntries.heading', { name: state.data.watchlist.display_name }) }}
     </h1>
     <div role="status" class="status">
+      <NoticeGroup v-if="step !== null" :announce="false">
+        <p>
+          {{
+            plural('addEntries.progress', step.tickerCount, {
+              count: step.tickerCount,
+              strategy: step.name,
+              step: step.number,
+              total: step.total,
+            })
+          }}
+        </p>
+        <div class="bar" aria-hidden="true"></div>
+        <p class="hint">
+          {{ t('addEntries.progressNote') }}
+          <span aria-hidden="true">{{
+            t('addEntries.elapsed', { seconds: elapsed })
+          }}</span>
+        </p>
+      </NoticeGroup>
       <NoticeGroup
         v-if="partial !== null || warnings.length > 0"
         :announce="false"
@@ -218,6 +268,7 @@ registerScreen({
     <form
       ref="formElement"
       class="add-form panel"
+      :aria-busy="adding ? 'true' : undefined"
       novalidate
       @submit.prevent="submit()"
     >
@@ -324,7 +375,8 @@ registerScreen({
           class="primary"
           :aria-disabled="adding ? 'true' : 'false'"
         >
-          {{ adding ? t('addEntries.adding') : t('addEntries.add') }}
+          <span v-if="adding" class="spinner" aria-hidden="true"></span
+          >{{ adding ? t('addEntries.adding') : t('addEntries.add') }}
         </button>
       </div>
     </form>
@@ -359,6 +411,66 @@ registerScreen({
   display: flex;
   gap: var(--space-2);
   justify-content: flex-end;
+}
+
+.bar {
+  background: var(--color-border);
+  block-size: var(--space-1);
+  border-radius: var(--space-1);
+  margin-block: var(--space-2);
+  overflow: hidden;
+  position: relative;
+}
+
+.bar::after {
+  animation: slide 1.4s ease-in-out infinite;
+  background: var(--color-accent);
+  border-radius: var(--space-1);
+  content: '';
+  inline-size: 30%;
+  inset-block: 0;
+  position: absolute;
+}
+
+@keyframes slide {
+  from {
+    inset-inline-start: -30%;
+  }
+
+  to {
+    inset-inline-start: 100%;
+  }
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+  block-size: 0.9em;
+  border: 2px solid currentcolor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  inline-size: 0.9em;
+  margin-inline-end: var(--space-2);
+  vertical-align: -0.1em;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::after {
+    animation: none;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    opacity: 0.4;
+  }
+
+  .spinner {
+    animation: none;
+  }
 }
 
 .status p {
