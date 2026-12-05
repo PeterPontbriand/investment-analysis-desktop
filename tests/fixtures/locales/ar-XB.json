@@ -62,7 +62,9 @@
     "deletedUnnamed": "[ar-XB] Deleted the watchlist."
   },
   "watchlist": {
-    "summary": "[ar-XB] {count} entry · created {date} | {count} entries · created {date}",
+    "details": "[ar-XB] Details",
+    "entryCount": "[ar-XB] {count} entry | {count} entries",
+    "created": "[ar-XB] Created {date}",
     "columns": {
       "position": "[ar-XB] #",
       "ticker": "[ar-XB] Ticker",

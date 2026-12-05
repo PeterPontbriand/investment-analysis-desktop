@@ -153,11 +153,23 @@ test.describe('watchlists', () => {
     ).toBeVisible();
     await expect(crumb.locator('[aria-current]')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Core');
-    const summary = en.watchlist.summary
-      .split(' | ')[1]
-      ?.replace('{count}', '3')
-      .replace('{date}', await instantText(page, '2026-10-30T17:00:00+00:00'));
-    await expect(page.getByText(summary ?? '')).toBeVisible();
+    // The count and the creation date are in the details panel.
+    await page.getByRole('button', { name: en.watchlist.details }).click();
+    const details = page.locator('#details-panel');
+    await expect(
+      details.getByText(
+        en.watchlist.entryCount.split(' | ')[1]!.replace('{count}', '3'),
+      ),
+    ).toBeVisible();
+    await expect(
+      details.getByText(
+        en.watchlist.created.replace(
+          '{date}',
+          await instantText(page, '2026-10-30T17:00:00+00:00'),
+        ),
+      ),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
 
     // A date as-of shows as entered, not shifted by the pinned time zone.
     const dec31 = await dateText(page, '2025-12-31');

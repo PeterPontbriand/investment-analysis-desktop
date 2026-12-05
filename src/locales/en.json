@@ -62,7 +62,9 @@
     "deletedUnnamed": "Deleted the watchlist."
   },
   "watchlist": {
-    "summary": "{count} entry · created {date} | {count} entries · created {date}",
+    "details": "Details",
+    "entryCount": "{count} entry | {count} entries",
+    "created": "Created {date}",
     "columns": {
       "position": "#",
       "ticker": "Ticker",

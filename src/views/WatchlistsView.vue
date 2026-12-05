@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useScreenData } from '../api/useScreenData.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
 import NameForm from '../components/NameForm.vue';
+import NoticeGroup from '../components/NoticeGroup.vue';
 import ScreenState from '../components/ScreenState.vue';
 import SortButton from '../components/SortButton.vue';
 import TableScroll from '../components/TableScroll.vue';
@@ -96,13 +97,15 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
 
 <template>
   <h1 ref="heading" tabindex="-1">{{ t('nav.watchlists') }}</h1>
-  <p v-if="notice !== null" role="status">
-    {{
-      notice.count === undefined
-        ? t(notice.key, notice.parameters)
-        : plural(notice.key, notice.count, notice.parameters)
-    }}
-  </p>
+  <NoticeGroup v-if="notice !== null">
+    <p>
+      {{
+        notice.count === undefined
+          ? t(notice.key, notice.parameters)
+          : plural(notice.key, notice.count, notice.parameters)
+      }}
+    </p>
+  </NoticeGroup>
   <p v-if="!creating">
     <button ref="newButton" type="button" @click="openForm()">
       {{ t('watchlists.newWatchlist') }}

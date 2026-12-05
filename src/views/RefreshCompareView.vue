@@ -7,6 +7,7 @@ import {
 } from '../api/identitySource.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import CompareRunCells from '../components/CompareRunCells.vue';
+import NoticeGroup from '../components/NoticeGroup.vue';
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
 import SecIdentityNotice from '../components/SecIdentityNotice.vue';
@@ -196,12 +197,14 @@ registerScreen({
       :refresh="refreshStart"
     />
     <SecIdentityNotice v-if="state.data.document.watchlist_id !== null" />
-    <p v-if="stillRunning" role="status">
-      {{ t('refresh.stillRunning') }}
-      <RouterLink :to="progressLocation(refreshId)">{{
-        t('refresh.showProgress')
-      }}</RouterLink>
-    </p>
+    <NoticeGroup v-if="stillRunning">
+      <p>
+        {{ t('refresh.stillRunning') }}
+        <RouterLink :to="progressLocation(refreshId)">{{
+          t('refresh.showProgress')
+        }}</RouterLink>
+      </p>
+    </NoticeGroup>
     <ul class="counts">
       <li>
         {{

@@ -9,6 +9,13 @@ import { watchlistCrumbs } from './navigation.ts';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EntryWarningLines from '../components/EntryWarningLines.vue';
 import NameForm from '../components/NameForm.vue';
+import NoticeGroup from '../components/NoticeGroup.vue';
+import WatchlistDetails from '../components/WatchlistDetails.vue';
+import {
+  isPanelOpenFor,
+  panelId,
+  togglePanel,
+} from '../composables/useDetailsPanel.ts';
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
 import RefreshesTable from '../components/RefreshesTable.vue';
@@ -31,7 +38,7 @@ import {
   type Notice,
 } from '../composables/useNotice.ts';
 import { currentProfileSource } from '../api/identitySource.ts';
-import { formatDateOrInstant, formatInstant } from '../i18n/format.ts';
+import { formatDateOrInstant } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
 import EntryOptions from '../selection/EntryOptions.vue';
@@ -39,6 +46,7 @@ import EntryOptionsButton from '../selection/EntryOptionsButton.vue';
 import { useSelectionForms } from '../selection/useSelectionForms.ts';
 import type { RemovableEntry, RemoveChoice } from './removeOptions.ts';
 
+const detailsOwner = {};
 const { t, plural, locale } = useMessages();
 const route = useRoute();
 const router = useRouter();
@@ -330,17 +338,17 @@ registerScreen({
 </script>
 
 <template>
-  <div v-if="status !== null || warnings.length > 0" role="status">
-    <p v-if="status !== null">
-      {{
-        status.count === undefined
-          ? t(status.key, status.parameters)
-          : plural(status.key, status.count, status.parameters)
-      }}
-    </p>
-    <EntryWarningLines :warnings="warnings" />
-  </div>
   <template v-if="state.kind !== 'ready'">
+    <NoticeGroup v-if="status !== null || warnings.length > 0">
+      <p v-if="status !== null">
+        {{
+          status.count === undefined
+            ? t(status.key, status.parameters)
+            : plural(status.key, status.count, status.parameters)
+        }}
+      </p>
+      <EntryWarningLines :warnings="warnings" />
+    </NoticeGroup>
     <ScreenState :state="state" @retry="reload()" />
     <p v-if="unreadable" class="actions">
       <button
@@ -400,6 +408,25 @@ registerScreen({
           :refresh="refreshStart"
           :watchlist-id="state.data.watchlist_id"
         />
+        <button
+          type="button"
+          :aria-controls="panelId"
+          :aria-expanded="isPanelOpenFor(detailsOwner)"
+          @click="
+            togglePanel({
+              owner: detailsOwner,
+              trigger: $event.currentTarget as HTMLElement,
+              title: t('watchlist.details'),
+              body: WatchlistDetails,
+              props: {
+                entryCount: state.data.entries.length,
+                createdAt: state.data.created_at,
+              },
+            })
+          "
+        >
+          {{ t('watchlist.details') }}
+        </button>
         <button ref="renameButton" type="button" @click="openRename()">
           {{ t('watchlist.rename') }}
         </button>
@@ -412,18 +439,21 @@ registerScreen({
         </button>
       </div>
     </div>
+    <NoticeGroup v-if="status !== null || warnings.length > 0">
+      <p v-if="status !== null">
+        {{
+          status.count === undefined
+            ? t(status.key, status.parameters)
+            : plural(status.key, status.count, status.parameters)
+        }}
+      </p>
+      <EntryWarningLines :warnings="warnings" />
+    </NoticeGroup>
     <RefreshNowNote
       v-if="state.data.entries.length > 0"
       :refresh="refreshStart"
     />
     <SecIdentityNotice />
-    <p>
-      {{
-        plural('watchlist.summary', state.data.entries.length, {
-          date: formatInstant(locale, state.data.created_at),
-        })
-      }}
-    </p>
     <EmptyMessage v-if="state.data.entries.length === 0">{{
       t('watchlist.noEntries')
     }}</EmptyMessage>
@@ -579,6 +609,7 @@ registerScreen({
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 </style>
