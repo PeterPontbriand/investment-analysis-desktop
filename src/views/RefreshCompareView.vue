@@ -130,6 +130,15 @@ const counts = computed(() =>
     : outcomeCountsOf(loaded.value.document, loaded.value.outcomes),
 );
 
+// The pills already add up to the runs, so the run count is shown only when
+// they do not (SCREEN_LAYOUT: a summary never says a fact twice).
+const pillsCoverRuns = computed(
+  () =>
+    loaded.value !== null &&
+    counts.value.reduce((sum, item) => sum + item.count, 0) ===
+      loaded.value.document.run_count,
+);
+
 // The rows are ordered by one header at a time; none is the engine's order.
 const sort = ref<SortState | null>(null);
 const collator = computed(() => new Intl.Collator(locale.value));
@@ -205,8 +214,8 @@ registerScreen({
         }}</RouterLink>
       </p>
     </NoticeGroup>
-    <ul class="counts">
-      <li>
+    <ul v-if="!pillsCoverRuns || counts.length > 0" class="counts">
+      <li v-if="!pillsCoverRuns">
         {{
           plural('compare.runCount', state.data.document.run_count, {
             runs: formatCount(locale, state.data.document.run_count),

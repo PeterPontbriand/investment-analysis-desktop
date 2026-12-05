@@ -200,12 +200,9 @@ test.describe('comparison', () => {
     await expect(
       page.getByRole('heading', { level: 1 }).getByRole('link'),
     ).toHaveCount(0);
-    const runs = en.compare.runCount
-      .split(' | ')[1]!
-      .replace('{runs}', String(coreComparison.run_count));
-    // One pill per outcome, with its count inside (D176).
+    // One pill per outcome, with its count inside (D176); the pills add up to
+    // the runs, so there is no separate run count.
     await expect(page.locator('.counts li')).toHaveText([
-      runs,
       'Completed 3',
       'Unavailable 1',
       'Not Applicable 1',
