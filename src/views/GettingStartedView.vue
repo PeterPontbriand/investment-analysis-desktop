@@ -48,24 +48,27 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
 <template>
   <h1>{{ t('nav.gettingStarted') }}</h1>
   <div :key="reads" class="text panel">
-    <AppIcon />
-    <i18n-t keypath="gettingStarted.intro" scope="global" tag="p">
-      <template #strategies>
-        <TermTrigger
-          term-id="analysis-strategy"
-          :name="t('gettingStarted.terms.strategies')"
-          >{{ t('gettingStarted.terms.strategies') }}</TermTrigger
-        >
-      </template>
-      <template #tickers>
-        <TermTrigger
-          term-id="ticker"
-          :name="t('gettingStarted.terms.tickers')"
-          >{{ t('gettingStarted.terms.tickers') }}</TermTrigger
-        >
-      </template>
-    </i18n-t>
+    <div class="lead">
+      <AppIcon />
+      <i18n-t keypath="gettingStarted.intro" scope="global" tag="p">
+        <template #strategies>
+          <TermTrigger
+            term-id="analysis-strategy"
+            :name="t('gettingStarted.terms.strategies')"
+            >{{ t('gettingStarted.terms.strategies') }}</TermTrigger
+          >
+        </template>
+        <template #tickers>
+          <TermTrigger
+            term-id="ticker"
+            :name="t('gettingStarted.terms.tickers')"
+            >{{ t('gettingStarted.terms.tickers') }}</TermTrigger
+          >
+        </template>
+      </i18n-t>
+    </div>
     <p>{{ t('gettingStarted.engine') }}</p>
+    <p>{{ t('gettingStarted.included') }}</p>
     <p>{{ t('gettingStarted.advice') }}</p>
     <ScreenState
       v-if="state.kind !== 'ready'"
@@ -195,10 +198,18 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
   max-inline-size: 48rem;
 }
 
-.panel > .app-icon {
+.lead {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.lead p {
+  margin-block-start: 0;
+}
+
+.lead .app-icon {
   block-size: 3rem;
-  display: block;
   inline-size: 3rem;
-  margin-block-end: var(--space-3);
 }
 </style>
