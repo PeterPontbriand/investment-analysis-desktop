@@ -270,7 +270,7 @@
   },
   "gettingStarted": {
     "intro": "[ar-XB] Investment Analysis Desktop (IAD) helps you study companies by running {strategies} on the {tickers} you choose, and it explains every result and term it shows.",
-    "engine": "[ar-XB] The analysis itself is done by the Investment Analysis Engine (IAN), a separate program in the same suite of applications as IAD. IAN gathers publicly reported financial data about each company and applies each strategy, a fixed and documented method, to it. IAD is the window onto IAN: it asks for the results and presents them with explanations.",
+    "engine": "[ar-XB] The analysis itself is done by the Investment Analysis Engine (IAN), a separate program in the same suite of applications as IAD. IAN gathers publicly reported financial data about each company and applies the specific, well-documented analysis strategies you have chosen to this data. IAD is the window onto IAN: it asks for the results and presents them with explanations.",
     "included": "[ar-XB] You do not need to install IAN yourself: IAD sets up and starts its own copy of it for you.",
     "advice": "[ar-XB] It explains; it does not recommend buying or selling anything.",
     "listHeading": "[ar-XB] What you can do here",
