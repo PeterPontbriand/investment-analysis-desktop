@@ -56,8 +56,20 @@ pub fn run() {
         .expect("error while building the application");
 
     application.run(|handle, event| {
-        if let RunEvent::Exit = event {
-            handle.state::<engine::Engine>().close_standard_input();
+        match event {
+            // Quit from the Dock (and the system's own quit requests) ask the application to exit without going through
+            // the Quit menu item. While the main window is open, hold the exit and close the window instead, which
+            // raises the close request the page answers (the "a refresh is running" question). When the last window
+            // is gone the exit request carries no code and no window is left, so it goes ahead.
+            RunEvent::ExitRequested {
+                code: None, api, ..
+            } => {
+                if menu::ask_main_window_to_close(handle) {
+                    api.prevent_exit();
+                }
+            }
+            RunEvent::Exit => handle.state::<engine::Engine>().close_standard_input(),
+            _ => {}
         }
     });
 }

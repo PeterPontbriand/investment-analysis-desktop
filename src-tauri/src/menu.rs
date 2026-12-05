@@ -68,19 +68,28 @@ pub fn build(handle: &AppHandle<Wry>, product_name: &str) -> tauri::Result<Menu<
     Menu::with_items(handle, &[&application, &edit, &window])
 }
 
+/// Asks the main window to close, which raises the close request the page answers. Returns false when there is no
+/// main window, or when it could not be asked, so the caller lets the application exit.
+pub fn ask_main_window_to_close(handle: &AppHandle<Wry>) -> bool {
+    let Some(window) = handle.get_webview_window("main") else {
+        return false;
+    };
+    match window.close() {
+        Ok(()) => true,
+        Err(error) => {
+            eprintln!("quit: the main window could not be asked to close: {error}");
+            false
+        }
+    }
+}
+
 /// Quit asks the main window to close; without a main window the application exits at once.
 pub fn handle_event(handle: &AppHandle<Wry>, event: MenuEvent) {
     if event.id().as_ref() != QUIT_ID {
         return;
     }
-    match handle.get_webview_window("main") {
-        Some(window) => {
-            if let Err(error) = window.close() {
-                eprintln!("quit: the main window could not be asked to close: {error}");
-                handle.exit(0);
-            }
-        }
-        None => handle.exit(0),
+    if !ask_main_window_to_close(handle) {
+        handle.exit(0);
     }
 }
 
