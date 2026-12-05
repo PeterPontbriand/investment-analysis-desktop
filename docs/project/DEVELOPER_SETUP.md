@@ -15,7 +15,21 @@ This guide takes a fresh computer to a running development build of Investment A
 
 You do not install `uv` for IAD itself: `pnpm uv:fetch` downloads the pinned `uv` that Tauri bundles. You do need `uv` to install the engine from a checkout of the engine repository.
 
-## Windows
+## Windows quick start: one script
+
+On Windows, [`tools/setup/setup.ps1`](../../tools/setup/setup.ps1) does everything in the manual steps below. Install Git first if you have not (`winget install --id Git.Git -e`), clone this repository, open a new PowerShell in its folder, and run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup\setup.ps1
+```
+
+It checks each tool and installs only what is missing: Git, the C++ build tools (this asks for administrator approval and takes several minutes), Rust, `uv`, fnm with the Node version in `.node-version`, and the pnpm version in `package.json`. It then runs `pnpm install --frozen-lockfile` and `pnpm uv:fetch`, and clones the engine into a folder named `investment-analysis-engine` beside this repository when there is none, installs it and runs `ian about`. It stops with a message at the first step that fails. It is safe to run again after a fix.
+
+Options: `-EnginePath` names an engine checkout you already have (for example `-EnginePath C:\Source\investment-analysis-engine`), and `-SkipEngine` leaves the engine out. When it finishes, open a new PowerShell and run `pnpm sandbox` as described in [Verify the setup](#verify-the-setup).
+
+If the script cannot continue, the manual steps below say what each part does and how to do it by hand.
+
+## Windows, step by step
 
 Run these in PowerShell. Close and reopen PowerShell after installing a tool, so the new `PATH` takes effect. `winget` ships with current Windows 10 and 11.
 
