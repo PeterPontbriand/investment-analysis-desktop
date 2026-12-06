@@ -1,5 +1,7 @@
 # Spec Template
 
+Follows the [shared spec template](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/shared-rules/SPEC_TEMPLATE.md) from shared rules version 1; the commands and sections particular to this repository are written here.
+
 The fixed shape of a unit spec in the [spec workflow](SPEC_WORKFLOW.md). A spec is a handoff to the implementer, not a planning document: it follows this template instead of the planning document structure in [`AGENTS.md`](../../AGENTS.md#planning-documents).
 
 ## How to use it

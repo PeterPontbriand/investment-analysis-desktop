@@ -33,6 +33,8 @@ These rules apply to contributors and agents writing, reviewing, testing, or doc
 
 ## Approval gates
 
+The approval gates, escalation table and pull request rules below follow [shared rules version 1](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/shared-rules/SHARED_RULES.md), in this repository's own wording.
+
 Get explicit project-owner approval before opening or merging a pull request (except that in a spec-driven unit the implementer opens the unit's pull request once the spec author's review is clean, because the owner's approval of the decision list covers it; see the [spec workflow](docs/project/SPEC_WORKFLOW.md)), destructive file deletion, force-push, adding or upgrading dependencies, or making a structural repository change. Approval gates do not prevent read-only review or preparation of a concrete proposal.
 
 The approved file scope of a task is its edit boundary. Ask for approval before changing files outside that scope, and name the file, proposed change, and why it is needed. If a task cannot be completed as written and requires a substitute workaround, get approval for the substitute as well.
