@@ -1,6 +1,8 @@
 # Spec Workflow
 
-How a unit of work goes from an approved decision list to a merged pull request through a spec committed on the unit's branch, instead of a prompt pasted into the implementer's session. This is the desktop repository's copy of the engine's [spec workflow](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/SPEC_WORKFLOW.md); the two keep their section numbers so they can be compared. The workflow is adopted on every unit in both repositories ([§7](#7-outcome)). The decisions behind it, D348 to D355, are recorded in [Appendix B of the charter](CHARTER.md#appendix-b-2026-11-23-development-workflow-decisions), and its usage rules, D408 to D414, in [Appendix C](CHARTER.md#appendix-c-2026-11-28-spec-workflow-adopted).
+> Follows [shared rules version 1](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/shared-rules/SHARED_RULES.md). Rules particular to this repository (commands, gate, CI jobs) are written here; the common text is the [shared spec workflow](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/shared-rules/SPEC_WORKFLOW.md).
+
+How a unit of work goes from an approved decision list to a merged pull request through a spec committed on the unit's branch, instead of a prompt pasted into the implementer's session. This is the desktop repository's copy of the [shared spec workflow](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/shared-rules/SPEC_WORKFLOW.md); the two keep their section numbers so they can be compared. The workflow is adopted on every unit in both repositories ([§7](#7-outcome)). The decisions behind it, D348 to D355, are recorded in [Appendix B of the charter](CHARTER.md#appendix-b-2026-11-23-development-workflow-decisions), and its usage rules, D408 to D414, in [Appendix C](CHARTER.md#appendix-c-2026-11-28-spec-workflow-adopted).
 
 ## 1. At a glance
 
@@ -12,7 +14,7 @@ How a unit of work goes from an approved decision list to a merged pull request 
   - The implementer escalates by the table in [`AGENTS.md`](../../AGENTS.md#escalation-in-a-spec-driven-unit).
   - A spec links to the decision list and the records instead of restating them, and aims for under 15 KB; a longer spec says why in one line (D410). The target is not checked by a script.
   - The project owner approves every decision list, which also approves opening the unit's pull request once the spec author's review is clean, and merges every pull request ([`AGENTS.md`](../../AGENTS.md#approval-gates)).
-- **Where it applies:** every unit in both repositories. The engine repository has the same documents.
+- **Where it applies:** every unit in this repository. Other repositories in the suite keep their own copies of the shared text.
 
 ## 2. Roles
 
@@ -35,7 +37,7 @@ How a unit of work goes from an approved decision list to a merged pull request 
 
 **Fast lane.** A change with no decision in it (fixing a red `main`, fixing or quarantining a flaky test, a small defect found after merge, a documentation correction) skips the decision list. The spec author writes a short spec and the flow continues from step 2. A fast-lane change that turns out to need a decision goes to the project owner.
 
-**Batching.** While a pull request waits for merge, the spec author may draft the next unit's decision list. One implementer runs per repository at a time; one engine unit and one desktop unit may run at once. Small wording and documentation fixes are batched into one spec and pull request (D413).
+**Batching.** While a pull request waits for merge, the spec author may draft the next unit's decision list. One implementer runs per repository at a time; units in different repositories may run at once. Small wording and documentation fixes are batched into one spec and pull request (D413).
 
 ## 4. When reality differs from the spec
 
@@ -51,7 +53,7 @@ Three tiers, each owning one question:
 
 - **Inner loop: the slice check.** `pnpm gate:slice` ([`AGENTS.md`](../../AGENTS.md#verification)), after each spec step that changes code, tests or a file the gate's tooling reads. A documentation-only step runs `pnpm docs:check` and `pnpm format:check`. For the implementer, `tools/agent-stop-hook.ts`, run by the Stop hook in `.claude/settings.json`, does this whenever a turn ends with files changed since the last passing run: it runs the documentation checks for a documentation-only change and the slice check otherwise, sends any failure back to the implementer, and never loops (it does not run on the turn end that follows its own failure report, so the next turn end checks the fix).
 - **Pull-request CI: the full check.** A Linux `web` job (`pnpm gate --part web`: lint, types, Vitest, build, Playwright on Chromium and WebKit), plus a Linux `shell` job (`pnpm gate --part shell`) when a shell path changed. No full gate runs locally before the push; `pnpm gate` is for reproducing a CI failure, or when the project owner or a spec asks for it.
-- **After merge: every platform.** The full `pnpm gate` on Windows, macOS and Linux, with one Playwright retry. A failure or a flaky test opens or updates the `main-red` issue and is fixed first, in the fast lane. A test that fails and then passes with no code change gets an issue the same day and the `@quarantine` tag.
+- **After merge: every platform.** The full `pnpm gate` on Windows, macOS and Linux, with one Playwright retry. A failure or a flaky test opens or updates the `main-red` issue and is fixed first, in the fast lane. A test that fails and then passes on one re-run needs no issue; say so in the pull request text. A test that fails repeatedly, or persistently, gets an issue the same day and the `@quarantine` tag.
 
 ## 7. Outcome
 
