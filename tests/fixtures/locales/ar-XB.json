@@ -161,8 +161,24 @@
     },
     "repair": "[ar-XB] Repair the analysis engine"
   },
+  "about": {
+    "app": {
+      "heading": "[ar-XB] Investment Analysis Desktop (IAD)",
+      "intro": "[ar-XB] IAD is the desktop application you are using. It presents the analysis of the Investment Analysis Engine (IAN) and explains each result, and it installs and starts its own copy of IAN.",
+      "labels": {
+        "version": "[ar-XB] Application version",
+        "license": "[ar-XB] License",
+        "mode": "[ar-XB] Mode"
+      },
+      "mode": {
+        "normal": "[ar-XB] Normal",
+        "sandbox": "[ar-XB] Sandbox: started for trying the application out. It uses a temporary database with two empty watchlists, separate from your own saved data."
+      },
+      "license": "[ar-XB] Apache License 2.0"
+    }
+  },
   "engine": {
-    "heading": "[ar-XB] Analysis engine",
+    "heading": "[ar-XB] Investment Analysis Engine (IAN)",
     "loading": "[ar-XB] Connecting to the analysis engine…",
     "noEngine": "[ar-XB] No analysis engine is connected.",
     "unreachable": "[ar-XB] The analysis engine did not respond as expected.",

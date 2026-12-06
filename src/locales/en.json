@@ -161,8 +161,24 @@
     },
     "repair": "Repair the analysis engine"
   },
+  "about": {
+    "app": {
+      "heading": "Investment Analysis Desktop (IAD)",
+      "intro": "IAD is the desktop application you are using. It presents the analysis of the Investment Analysis Engine (IAN) and explains each result, and it installs and starts its own copy of IAN.",
+      "labels": {
+        "version": "Application version",
+        "license": "License",
+        "mode": "Mode"
+      },
+      "mode": {
+        "normal": "Normal",
+        "sandbox": "Sandbox: started for trying the application out. It uses a temporary database with two empty watchlists, separate from your own saved data."
+      },
+      "license": "Apache License 2.0"
+    }
+  },
   "engine": {
-    "heading": "Analysis engine",
+    "heading": "Investment Analysis Engine (IAN)",
     "loading": "Connecting to the analysis engine…",
     "noEngine": "No analysis engine is connected.",
     "unreachable": "The analysis engine did not respond as expected.",

@@ -79,7 +79,14 @@ test.describe('shell and navigation', () => {
     await expect(
       page.getByRole('heading', { name: en.engine.heading }),
     ).toBeVisible();
-    const list = page.locator('dl');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+      en.about.app.heading,
+      en.engine.heading,
+    ]);
+    await expect(page.locator('dl').first()).toContainText(
+      en.about.app.license,
+    );
+    const list = page.locator('dl').nth(1);
     await expect(list).toContainText('4.5.6');
     await expect(list).toContainText('v1');
     await expect(list).toContainText(en.engine.secIdentity.notConfigured);

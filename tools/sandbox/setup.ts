@@ -322,7 +322,7 @@ export async function runSetup(
 }
 
 // The environment of the application started: the throwaway
-// database, and IAD_IAN_PATH only when `ian` came from uv's command folder, so
+// database, the sandbox flag for the About screen, and IAD_IAN_PATH only when `ian` came from uv's command folder, so
 // the application finds the same file. The tool's own environment is unchanged.
 export function applicationEnvironment(
   env: Environment,
@@ -331,6 +331,8 @@ export function applicationEnvironment(
   return {
     ...env,
     IAN_DATABASE_URL: session.databaseUrl ?? undefined,
+    // The development server passes this on, so the About screen says so.
+    VITE_IAD_SANDBOX: '1',
     ...(session.ianSource === 'uv' && session.ianPath !== null
       ? { IAD_IAN_PATH: session.ianPath }
       : {}),

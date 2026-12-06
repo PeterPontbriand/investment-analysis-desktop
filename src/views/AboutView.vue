@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PanelSection from '../components/PanelSection.vue';
+import { appVersion, sandboxMode } from '../appVersion.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import ScreenState from '../components/ScreenState.vue';
 import { formatList } from '../i18n/format.ts';
@@ -15,6 +16,22 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
 
 <template>
   <h1>{{ t('nav.about') }}</h1>
+  <PanelSection heading-id="app-heading">
+    <template #title>{{ t('about.app.heading') }}</template>
+    <p>{{ t('about.app.intro') }}</p>
+    <dl>
+      <dt>{{ t('about.app.labels.version') }}</dt>
+      <dd>{{ appVersion }}</dd>
+      <dt>{{ t('about.app.labels.mode') }}</dt>
+      <dd>
+        {{
+          sandboxMode ? t('about.app.mode.sandbox') : t('about.app.mode.normal')
+        }}
+      </dd>
+      <dt>{{ t('about.app.labels.license') }}</dt>
+      <dd>{{ t('about.app.license') }}</dd>
+    </dl>
+  </PanelSection>
   <PanelSection heading-id="engine-heading">
     <template #title>{{ t('engine.heading') }}</template>
     <ScreenState

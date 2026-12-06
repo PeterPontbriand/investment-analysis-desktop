@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import tauriConf from '../../src-tauri/tauri.conf.json' with { type: 'json' };
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App.vue';
 import { createEngine, engineKey } from '../../src/api/engine.ts';
@@ -176,8 +177,16 @@ describe('About screen', () => {
       '/about',
     );
 
-    expect(wrapper.get('h2').text()).toBe(en.engine.heading);
-    const text = wrapper.get('dl').text();
+    expect(wrapper.findAll('h2').map((item) => item.text())).toEqual([
+      en.about.app.heading,
+      en.engine.heading,
+    ]);
+    // The application's own panel comes first, then the engine's.
+    const own = wrapper.findAll('dl')[0]!.text();
+    expect(own).toContain(en.about.app.labels.version);
+    expect(own).toContain(tauriConf.version);
+    expect(own).toContain(en.about.app.mode.normal);
+    const text = wrapper.findAll('dl')[1]!.text();
     for (const expected of [
       en.engine.labels.version,
       '4.5.6',
