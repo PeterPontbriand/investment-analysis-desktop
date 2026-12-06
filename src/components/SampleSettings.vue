@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelSection from './PanelSection.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { formatDate } from '../i18n/format.ts';
@@ -33,8 +34,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section aria-labelledby="sample-heading">
-    <h2 id="sample-heading">{{ t('sample.heading') }}</h2>
+  <PanelSection heading-id="sample-heading">
+    <template #title>{{ t('sample.heading') }}</template>
     <p>{{ t('sample.intro') }}</p>
     <ActionFailure
       v-if="loadFailure !== null"
@@ -53,7 +54,7 @@ onMounted(async () => {
         <LeaveSampleButton v-if="active === 'sample'" />
       </div>
     </template>
-  </section>
+  </PanelSection>
 </template>
 
 <style scoped>

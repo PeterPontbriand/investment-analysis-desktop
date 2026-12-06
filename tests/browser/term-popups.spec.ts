@@ -132,9 +132,10 @@ for (const direction of directions) {
       await page.getByRole('link', { name: 'Core' }).click();
       await previewAndPanel(
         page,
-        page
-          .getByRole('columnheader')
-          .getByRole('button', { name: words.watchlist.columns.asOf }),
+        page.getByRole('columnheader').getByRole('button', {
+          name: words.watchlist.columns.asOf,
+          exact: true,
+        }),
         'as-of-date',
       );
     });

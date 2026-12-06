@@ -381,7 +381,11 @@ for (const direction of directions) {
       // The details panel covers the bar where they meet.
       await page.setViewportSize({ width: 1200, height: 800 });
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.locator('thead').getByRole('button').first().click();
+      await page
+        .locator('thead th[colspan]')
+        .getByRole('button')
+        .first()
+        .click();
       await expect(panel(page)).toBeVisible();
       const panelBox = (await panel(page).boundingBox())!;
       const barNow = (await bar(page).boundingBox())!;
@@ -397,7 +401,11 @@ for (const direction of directions) {
       await page.keyboard.press('Escape');
       await expect(panel(page)).toHaveCount(0);
       await page.mouse.move(0, 0);
-      await page.locator('thead').getByRole('button').first().hover();
+      await page
+        .locator('thead th[colspan]')
+        .getByRole('button')
+        .first()
+        .hover();
       await expect(page.getByRole('tooltip')).toBeVisible();
       expect(
         await page

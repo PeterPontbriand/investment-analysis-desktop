@@ -51,7 +51,9 @@ async function expectInert(
     );
     await expect(dialog).toBeVisible();
     expect(page.url()).toBe(url);
-    await expect(page.getByLabel(en.actions.nameLabel)).toHaveCount(0);
+    await expect(
+      page.getByLabel(en.actions.nameLabel, { exact: true }),
+    ).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Core');
   }
   expect(engine.requests.length).toBe(requests);
@@ -95,7 +97,7 @@ test.describe('create', () => {
           : undefined,
     );
     await press(page, en.watchlists.newWatchlist);
-    const field = page.getByLabel(en.actions.nameLabel);
+    const field = page.getByLabel(en.actions.nameLabel, { exact: true });
     await expect(field).toBeFocused();
     await field.fill('  Growth ');
     await page.keyboard.press('Enter');
@@ -109,9 +111,9 @@ test.describe('create', () => {
   test('blocks a blank name before sending anything', async ({ page }) => {
     const engine = await open(page);
     await press(page, en.watchlists.newWatchlist);
-    await page.getByLabel(en.actions.nameLabel).fill('   ');
+    await page.getByLabel(en.actions.nameLabel, { exact: true }).fill('   ');
     await page.keyboard.press('Enter');
-    const field = page.getByLabel(en.actions.nameLabel);
+    const field = page.getByLabel(en.actions.nameLabel, { exact: true });
     await expect(page.getByText(en.actions.nameRequired)).toBeVisible();
     await expect(field).toHaveAttribute('aria-describedby', /.+/);
     expect(engine.actions('POST', '/v1/watchlists')).toHaveLength(0);
@@ -126,11 +128,11 @@ test.describe('create', () => {
         : undefined,
     );
     await press(page, en.watchlists.newWatchlist);
-    await page.getByLabel(en.actions.nameLabel).fill('core');
+    await page.getByLabel(en.actions.nameLabel, { exact: true }).fill('core');
     await page.keyboard.press('Enter');
     const message = page.getByText('A watchlist named Core already exists.');
     await expect(message).toBeVisible();
-    const field = page.getByLabel(en.actions.nameLabel);
+    const field = page.getByLabel(en.actions.nameLabel, { exact: true });
     await expect(field).toBeFocused();
     const id = await message.locator('xpath=..').getAttribute('id');
     await expect(field).toHaveAttribute('aria-describedby', id ?? '');
@@ -140,7 +142,9 @@ test.describe('create', () => {
     await open(page);
     await press(page, en.watchlists.newWatchlist);
     await page.keyboard.press('Escape');
-    await expect(page.getByLabel(en.actions.nameLabel)).toHaveCount(0);
+    await expect(
+      page.getByLabel(en.actions.nameLabel, { exact: true }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: en.watchlists.newWatchlist }),
     ).toBeFocused();
@@ -170,7 +174,7 @@ test.describe('rename', () => {
     );
     const loads = loadsOf(engine);
     await press(page, en.watchlist.rename);
-    const field = page.getByLabel(en.actions.nameLabel);
+    const field = page.getByLabel(en.actions.nameLabel, { exact: true });
     await expect(field).toHaveValue('Core');
     await field.fill('Core renamed');
     await page.keyboard.press('Enter');
@@ -203,7 +207,7 @@ test.describe('rename', () => {
     });
     const loads = loadsOf(engine);
     await press(page, en.watchlist.rename);
-    await page.getByLabel(en.actions.nameLabel).fill('X');
+    await page.getByLabel(en.actions.nameLabel, { exact: true }).fill('X');
     await page.keyboard.press('Enter');
     await expect(page.getByText(actions.unreadableEntry.reason)).toBeVisible();
     expect(loadsOf(engine)).toBe(loads + 1);
@@ -212,7 +216,9 @@ test.describe('rename', () => {
   test('Escape cancels and returns focus to Rename', async ({ page }) => {
     await openCore(page);
     await press(page, en.watchlist.rename);
-    await expect(page.getByLabel(en.actions.nameLabel)).toBeFocused();
+    await expect(
+      page.getByLabel(en.actions.nameLabel, { exact: true }),
+    ).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Core');
     await expect(
@@ -609,7 +615,10 @@ test.describe('both text directions', () => {
     await open(page);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await press(page, ar.watchlists.newWatchlist);
-    const create = page.getByRole('button', { name: ar.watchlists.create });
+    const create = page.getByRole('button', {
+      name: ar.watchlists.create,
+      exact: true,
+    });
     const cancel = page.getByRole('button', { name: ar.actions.cancel });
     const createBox = await create.boundingBox();
     const cancelBox = await cancel.boundingBox();

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PanelSection from '../components/PanelSection.vue';
+import AppIcon from '../components/AppIcon.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { useScreenData } from '../api/useScreenData.ts';
@@ -46,23 +48,51 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
 
 <template>
   <h1>{{ t('nav.gettingStarted') }}</h1>
-  <div :key="reads" class="text">
-    <i18n-t keypath="gettingStarted.intro" scope="global" tag="p">
-      <template #strategies>
-        <TermTrigger
-          term-id="analysis-strategy"
-          :name="t('gettingStarted.terms.strategies')"
-          >{{ t('gettingStarted.terms.strategies') }}</TermTrigger
-        >
-      </template>
-      <template #tickers>
-        <TermTrigger
-          term-id="ticker"
-          :name="t('gettingStarted.terms.tickers')"
-          >{{ t('gettingStarted.terms.tickers') }}</TermTrigger
+  <div :key="reads" class="text panel">
+    <div class="lead">
+      <AppIcon />
+      <i18n-t keypath="gettingStarted.intro" scope="global" tag="p">
+        <template #strategies>
+          <TermTrigger
+            term-id="analysis-strategy"
+            :name="t('gettingStarted.terms.strategies')"
+            >{{ t('gettingStarted.terms.strategies') }}</TermTrigger
+          >
+        </template>
+        <template #tickers>
+          <TermTrigger
+            term-id="ticker"
+            :name="t('gettingStarted.terms.tickers')"
+            >{{ t('gettingStarted.terms.tickers') }}</TermTrigger
+          >
+        </template>
+      </i18n-t>
+    </div>
+    <p>{{ t('gettingStarted.engine') }}</p>
+    <p>{{ t('gettingStarted.included') }}</p>
+    <p>{{ t('gettingStarted.advice') }}</p>
+    <ScreenState
+      v-if="state.kind !== 'ready'"
+      :state="state"
+      @retry="retry()"
+    />
+    <i18n-t
+      v-else-if="guide !== null"
+      keypath="gettingStarted.guide"
+      scope="global"
+      tag="p"
+    >
+      <template #guide>
+        <RouterLink
+          :to="{ name: 'help-document', params: { documentId: guideId } }"
+          :lang="guide.lang ?? undefined"
+          >{{ guide.title }}</RouterLink
         >
       </template>
     </i18n-t>
+  </div>
+  <PanelSection :key="reads" heading-id="what-you-can-do" class="text">
+    <template #title>{{ t('gettingStarted.listHeading') }}</template>
     <ul>
       <i18n-t keypath="gettingStarted.analyze" scope="global" tag="li">
         <template #screen>
@@ -136,29 +166,13 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
         </template>
       </i18n-t>
     </ul>
-  </div>
-  <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="retry()" />
-  <i18n-t
-    v-else-if="guide !== null"
-    keypath="gettingStarted.guide"
-    scope="global"
-    tag="p"
-    class="text"
-  >
-    <template #guide>
-      <RouterLink
-        :to="{ name: 'help-document', params: { documentId: guideId } }"
-        :lang="guide.lang ?? undefined"
-        >{{ guide.title }}</RouterLink
-      >
-    </template>
-  </i18n-t>
-  <section
+  </PanelSection>
+  <PanelSection
     v-if="engine.info.supportsWorkspaces.value === true"
+    heading-id="sample-offer"
     class="text sample"
-    aria-labelledby="sample-offer"
   >
-    <h2 id="sample-offer">{{ t('gettingStarted.sample.heading') }}</h2>
+    <template #title>{{ t('gettingStarted.sample.heading') }}</template>
     <i18n-t
       v-if="engine.workspace.active.value === 'sample'"
       keypath="gettingStarted.sample.inside"
@@ -179,11 +193,26 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
       <p>{{ t('gettingStarted.sample.offer') }}</p>
       <OpenSampleButton />
     </template>
-  </section>
+  </PanelSection>
 </template>
 
 <style scoped>
 .text {
   max-inline-size: 48rem;
+}
+
+.lead {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.lead p {
+  margin-block-start: 0;
+}
+
+.lead .app-icon {
+  block-size: 3rem;
+  inline-size: 3rem;
 }
 </style>

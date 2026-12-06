@@ -267,10 +267,12 @@ describe('setup', () => {
       const application = applicationEnvironment({ KEEP: 'yes' }, session);
       expect(application.IAD_IAN_PATH).toBe(uvIanPath);
       expect(application.IAN_DATABASE_URL).toBe(session.databaseUrl);
+      expect(application.VITE_IAD_SANDBOX).toBe('1');
       // No command the tool ran, and not the tool's own environment, has it.
       for (const call of calls)
         expect(call.options?.env?.IAD_IAN_PATH).toBeUndefined();
       expect(deps.env.IAD_IAN_PATH).toBeUndefined();
+      expect(deps.env.VITE_IAD_SANDBOX).toBeUndefined();
       expect(process.env.IAD_IAN_PATH).toBe(before);
 
       const onPath = newSession();

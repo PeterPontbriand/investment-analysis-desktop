@@ -10,10 +10,17 @@ import OutcomePill from '../components/OutcomePill.vue';
 import ScreenState from '../components/ScreenState.vue';
 import StrategyName from '../components/StrategyName.vue';
 import TickerButton from '../components/TickerButton.vue';
+import SortButton from '../components/SortButton.vue';
 import TableScroll from '../components/TableScroll.vue';
 import { formatInstant } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
+import {
+  directionOf,
+  nextSort,
+  sortItems,
+  type TableSort,
+} from './tableSort.ts';
 import {
   compareLocation,
   filtersFromQuery,
@@ -111,13 +118,70 @@ const list = usePagedList(
   [ticker, method, outcome],
 );
 
+// The list is read a page at a time and the engine has no order to ask for, so
+// while a header orders the list the remaining pages are read too: the order
+// is then the whole list's, never the first pages'.
+type SortKey = 'completed' | 'ticker' | 'strategy' | 'outcome' | 'savedBy';
+const columns = [
+  { key: 'completed', label: 'runs.columns.completed' },
+  { key: 'ticker', label: 'runs.columns.ticker' },
+  { key: 'strategy', label: 'runs.columns.strategy' },
+  { key: 'outcome', label: 'runs.columns.outcome' },
+  { key: 'savedBy', label: 'runs.columns.savedBy' },
+] as const;
+const sort = ref<TableSort<SortKey> | null>(null);
+const collator = computed(() => new Intl.Collator(locale.value));
+
+const rows = computed(() =>
+  list.state.value.kind === 'ready'
+    ? sortItems(
+        list.state.value.data.items,
+        sort.value,
+        (run, key) => {
+          if (key === 'completed') return Date.parse(run.completed_at);
+          if (key === 'ticker') return run.ticker;
+          if (key === 'strategy') {
+            const position = strategies.value.findIndex(
+              (item) => item.method === run.method_id,
+            );
+            return position === -1 ? null : position;
+          }
+          if (key === 'outcome') {
+            const position = outcomes.value.findIndex(
+              (item) => item.code === run.outcome,
+            );
+            return position === -1 ? null : position;
+          }
+          return run.refresh_id === null ? 1 : 0;
+        },
+        collator.value.compare,
+      )
+    : [],
+);
+
+watch(
+  [list.state, sort, list.loadingMore],
+  () => {
+    const current = list.state.value;
+    if (
+      sort.value !== null &&
+      current.kind === 'ready' &&
+      current.data.hasMore &&
+      !list.loadingMore.value &&
+      !list.moreError.value
+    )
+      void list.showMore();
+  },
+  { immediate: true },
+);
+
 // The trail's label for this screen (D382); it has no screen above it.
 registerScreen({ label: () => t('nav.runs'), parents: () => [] });
 </script>
 
 <template>
   <h1>{{ t('nav.runs') }}</h1>
-  <form class="filters" @submit.prevent="applyTicker">
+  <form class="filters panel" @submit.prevent="applyTicker">
     <label>
       {{ t('runs.filters.ticker') }}
       <input
@@ -174,18 +238,23 @@ registerScreen({ label: () => t('nav.runs'), parents: () => [] });
       <table>
         <thead>
           <tr>
-            <th scope="col">{{ t('runs.columns.completed') }}</th>
-            <th scope="col">{{ t('runs.columns.ticker') }}</th>
-            <th scope="col">{{ t('runs.columns.strategy') }}</th>
-            <th scope="col">{{ t('runs.columns.outcome') }}</th>
-            <th scope="col">{{ t('runs.columns.savedBy') }}</th>
+            <th
+              v-for="column in columns"
+              :key="column.key"
+              scope="col"
+              :aria-sort="directionOf(sort, column.key) ?? undefined"
+            >
+              <SortButton
+                :direction="directionOf(sort, column.key)"
+                :column="t(column.label)"
+                :label="t(column.label)"
+                @sort="sort = nextSort(sort, column.key)"
+              />
+            </th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="run in list.state.value.data.items"
-            :key="run.analysis_run_id"
-          >
+          <tr v-for="run in rows" :key="run.analysis_run_id">
             <th scope="row">
               <RouterLink
                 :to="runFromRunsLocation(run.analysis_run_id, appliedFilters)"

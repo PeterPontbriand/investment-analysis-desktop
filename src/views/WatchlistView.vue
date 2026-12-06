@@ -1,5 +1,6 @@
 <script setup lang="ts">
-/* global HTMLElement, HTMLButtonElement -- DOM types; src/ configures no browser globals */
+/* global HTMLElement -- DOM types; src/ configures no browser globals */
+import PanelSection from '../components/PanelSection.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError, type UnreadableEntry } from '../api/client.ts';
@@ -9,9 +10,18 @@ import { watchlistCrumbs } from './navigation.ts';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EntryWarningLines from '../components/EntryWarningLines.vue';
 import NameForm from '../components/NameForm.vue';
+import IconButton from '../components/IconButton.vue';
+import NoticeGroup from '../components/NoticeGroup.vue';
+import WatchlistDetails from '../components/WatchlistDetails.vue';
+import {
+  isPanelOpenFor,
+  panelId,
+  togglePanel,
+} from '../composables/useDetailsPanel.ts';
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
 import RefreshesTable from '../components/RefreshesTable.vue';
+import SortButton from '../components/SortButton.vue';
 import RemoveEntryButton from '../components/RemoveEntryButton.vue';
 import RemoveEntryDialog from '../components/RemoveEntryDialog.vue';
 import EmptyMessage from '../components/EmptyMessage.vue';
@@ -31,19 +41,31 @@ import {
   type Notice,
 } from '../composables/useNotice.ts';
 import { currentProfileSource } from '../api/identitySource.ts';
-import { formatDateOrInstant, formatInstant } from '../i18n/format.ts';
+import { formatDateOrInstant } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
 import EntryOptions from '../selection/EntryOptions.vue';
 import EntryOptionsButton from '../selection/EntryOptionsButton.vue';
 import { useSelectionForms } from '../selection/useSelectionForms.ts';
 import type { RemovableEntry, RemoveChoice } from './removeOptions.ts';
+import {
+  directionOf,
+  nextSort,
+  sortItems,
+  type TableSort,
+} from './tableSort.ts';
 
+const detailsOwner = {};
 const { t, plural, locale } = useMessages();
 const route = useRoute();
 const router = useRouter();
 const engine = useEngine();
 const watchlistId = computed(() => String(route.params.watchlistId));
+
+// The entries are ordered by one header at a time; none is the stored order.
+type SortKey = 'position' | 'ticker' | 'strategy' | 'asOf';
+const sort = ref<TableSort<SortKey> | null>(null);
+const collator = computed(() => new Intl.Collator(locale.value));
 
 const { state, reload, replace } = useScreenData(
   async (client) =>
@@ -164,7 +186,7 @@ async function confirmRemoveUnreadable(): Promise<void> {
 
 // Rename (D221).
 const renaming = ref(false);
-const renameButton = ref<HTMLButtonElement | null>(null);
+const renameButton = ref<{ focus: () => void } | null>(null);
 const rename = useAction();
 
 function openRename(): void {
@@ -313,6 +335,30 @@ async function confirmDelete(): Promise<void> {
   await router.push({ name: 'watchlists' });
 }
 
+const sortColumns = [
+  { key: 'position', label: 'watchlist.columns.position' },
+  { key: 'ticker', label: 'watchlist.columns.ticker' },
+  { key: 'strategy', label: 'watchlist.columns.strategy' },
+] as const;
+
+const sortedEntries = computed(() =>
+  state.value.kind === 'ready'
+    ? sortItems(
+        state.value.data.entries,
+        sort.value,
+        (entry, key) =>
+          key === 'position'
+            ? entry.index
+            : key === 'ticker'
+              ? entry.ticker
+              : key === 'strategy'
+                ? entry.selection.method_id
+                : (entry.selection.as_of ?? null),
+        collator.value.compare,
+      )
+    : [],
+);
+
 const deleteTitle = computed(() =>
   deleting.value?.name
     ? t('watchlist.deleteTitle', { name: deleting.value.name })
@@ -330,17 +376,17 @@ registerScreen({
 </script>
 
 <template>
-  <div v-if="status !== null || warnings.length > 0" role="status">
-    <p v-if="status !== null">
-      {{
-        status.count === undefined
-          ? t(status.key, status.parameters)
-          : plural(status.key, status.count, status.parameters)
-      }}
-    </p>
-    <EntryWarningLines :warnings="warnings" />
-  </div>
   <template v-if="state.kind !== 'ready'">
+    <NoticeGroup v-if="status !== null || warnings.length > 0">
+      <p v-if="status !== null">
+        {{
+          status.count === undefined
+            ? t(status.key, status.parameters)
+            : plural(status.key, status.count, status.parameters)
+        }}
+      </p>
+      <EntryWarningLines :warnings="warnings" />
+    </NoticeGroup>
     <ScreenState :state="state" @retry="reload()" />
     <p v-if="unreadable" class="actions">
       <button
@@ -384,46 +430,72 @@ registerScreen({
       />
       <h1 v-else ref="heading" tabindex="-1">{{ state.data.display_name }}</h1>
       <div class="actions">
-        <button
+        <IconButton
           type="button"
+          icon="add"
+          :label="t('watchlist.addEntries')"
           @click="
             router.push({
               name: 'watchlist-add',
               params: { watchlistId: state.data.watchlist_id },
             })
           "
-        >
-          {{ t('watchlist.addEntries') }}
-        </button>
+        />
         <RefreshNowButton
           v-if="state.data.entries.length > 0"
           :refresh="refreshStart"
           :watchlist-id="state.data.watchlist_id"
         />
-        <button ref="renameButton" type="button" @click="openRename()">
-          {{ t('watchlist.rename') }}
-        </button>
-        <button
+        <IconButton
+          type="button"
+          icon="details"
+          :label="t('watchlist.details')"
+          :aria-controls="panelId"
+          :aria-expanded="isPanelOpenFor(detailsOwner)"
+          @click="
+            togglePanel({
+              owner: detailsOwner,
+              trigger: $event.currentTarget as HTMLElement,
+              title: t('watchlist.details'),
+              body: WatchlistDetails,
+              props: {
+                entryCount: state.data.entries.length,
+                createdAt: state.data.created_at,
+              },
+            })
+          "
+        />
+        <IconButton
+          ref="renameButton"
+          type="button"
+          icon="rename"
+          :label="t('watchlist.rename')"
+          @click="openRename()"
+        />
+        <IconButton
           type="button"
           class="danger"
+          icon="delete"
+          :label="t('watchlist.delete')"
           @click="openDelete($event.currentTarget as HTMLElement)"
-        >
-          {{ t('watchlist.delete') }}
-        </button>
+        />
       </div>
     </div>
+    <NoticeGroup v-if="status !== null || warnings.length > 0">
+      <p v-if="status !== null">
+        {{
+          status.count === undefined
+            ? t(status.key, status.parameters)
+            : plural(status.key, status.count, status.parameters)
+        }}
+      </p>
+      <EntryWarningLines :warnings="warnings" />
+    </NoticeGroup>
     <RefreshNowNote
       v-if="state.data.entries.length > 0"
       :refresh="refreshStart"
     />
     <SecIdentityNotice />
-    <p>
-      {{
-        plural('watchlist.summary', state.data.entries.length, {
-          date: formatInstant(locale, state.data.created_at),
-        })
-      }}
-    </p>
     <EmptyMessage v-if="state.data.entries.length === 0">{{
       t('watchlist.noEntries')
     }}</EmptyMessage>
@@ -431,15 +503,29 @@ registerScreen({
       <table>
         <thead>
           <tr>
-            <th scope="col">{{ t('watchlist.columns.position') }}</th>
-            <th scope="col">{{ t('watchlist.columns.ticker') }}</th>
-            <th scope="col">{{ t('watchlist.columns.strategy') }}</th>
-            <th scope="col">
+            <th
+              v-for="column in sortColumns"
+              :key="column.key"
+              scope="col"
+              :aria-sort="directionOf(sort, column.key) ?? undefined"
+            >
+              <SortButton
+                :direction="directionOf(sort, column.key)"
+                :column="t(column.label)"
+                :label="t(column.label)"
+                @sort="sort = nextSort(sort, column.key)"
+              />
+            </th>
+            <th scope="col" :aria-sort="directionOf(sort, 'asOf') ?? undefined">
               <TermTrigger
                 :term-id="labelTerms.asOf"
                 :name="t('watchlist.columns.asOf')"
                 >{{ t('watchlist.columns.asOf') }}</TermTrigger
-              >
+              ><SortButton
+                :direction="directionOf(sort, 'asOf')"
+                :column="t('watchlist.columns.asOf')"
+                @sort="sort = nextSort(sort, 'asOf')"
+              />
             </th>
             <th scope="col">{{ t('watchlist.columns.options') }}</th>
             <th scope="col">
@@ -450,7 +536,7 @@ registerScreen({
           </tr>
         </thead>
         <tbody>
-          <template v-for="entry in state.data.entries" :key="entry.index">
+          <template v-for="entry in sortedEntries" :key="entry.index">
             <tr>
               <th scope="row">{{ entry.index }}</th>
               <td>
@@ -504,15 +590,13 @@ registerScreen({
         </tbody>
       </table>
     </TableScroll>
-    <section aria-labelledby="watchlist-refreshes-heading">
-      <h2 id="watchlist-refreshes-heading">
-        {{ t('watchlist.refreshesHeading') }}
-      </h2>
+    <PanelSection heading-id="watchlist-refreshes-heading">
+      <template #title>{{ t('watchlist.refreshesHeading') }}</template>
       <RefreshesTable
         :watchlist-id="state.data.watchlist_id"
         empty-key="watchlist.noRefreshes"
       />
-    </section>
+    </PanelSection>
     <RemoveEntryDialog
       v-if="removing !== null"
       :watchlist-name="state.data.display_name"
@@ -565,20 +649,13 @@ registerScreen({
 </template>
 
 <style scoped>
-.heading-row {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: space-between;
-}
-
 .options-row td {
   white-space: normal;
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 </style>

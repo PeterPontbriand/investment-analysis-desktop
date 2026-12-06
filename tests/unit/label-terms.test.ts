@@ -4,6 +4,7 @@ import { labelTerms } from '../../src/api/labelTerms.ts';
 describe('the application labels that name an engine concept', () => {
   it('maps each label to its engine term id (D314)', () => {
     expect(labelTerms).toEqual({
+      ticker: 'ticker',
       asOf: 'as-of-date',
       adHocEntries: 'refresh',
       warnings: 'analysis-warning',

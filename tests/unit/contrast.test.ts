@@ -40,7 +40,7 @@ function ratio(a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-const surfaces = ['--color-surface', '--color-surface-raised'];
+const surfaces = ['--color-surface', '--color-surface-raised', '--color-panel'];
 const texts = [
   '--color-text',
   '--color-text-secondary',

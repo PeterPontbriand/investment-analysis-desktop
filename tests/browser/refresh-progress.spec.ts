@@ -225,9 +225,8 @@ test.describe('progress', () => {
     await expect(heading(page)).toHaveText(
       fill(en.refresh.heading.finished, { subject: 'Core' }),
     );
-    await expect(
-      page.getByText(counts(4, 4), { exact: true }).first(),
-    ).toBeVisible();
+    // Every entry finished, so the pills alone are the summary: no counts line.
+    await expect(page.getByText(counts(4, 4), { exact: true })).toHaveCount(0);
     for (const pill of ['Completed 2', 'Unavailable 1', 'Failed 1'])
       await expect(page.getByText(pill, { exact: true })).toBeVisible();
     await expect(page.getByText(en.refresh.unexpected)).toHaveCount(0);

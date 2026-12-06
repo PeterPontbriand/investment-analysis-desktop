@@ -157,20 +157,12 @@ describe('comparison counts line', () => {
     ]);
   });
 
-  it('shows the run count and each outcome as a pill with its count', async () => {
+  it('shows each outcome as a pill with its count and no run count the pills already give', async () => {
     const wrapper = await mountAt(`/refreshes/${coreRefreshId}`);
-    const runs = en.compare.runCount
-      .split(' | ')[1]!
-      .replace('{runs}', String(coreComparison.run_count));
     const items = wrapper
       .findAll('.counts li')
       .map((item) => squash(item.text()));
-    expect(items).toEqual([
-      runs,
-      'Completed 3',
-      'Unavailable 1',
-      'Not Applicable 1',
-    ]);
+    expect(items).toEqual(['Completed 3', 'Unavailable 1', 'Not Applicable 1']);
     // Each outcome is a pill with its count inside (D176).
     expect(wrapper.findAll('.counts li .pill')).toHaveLength(3);
   });

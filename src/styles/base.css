@@ -16,8 +16,27 @@ h3 {
   margin-block: var(--space-4) var(--space-2);
 }
 
+/* The title is as tall as the icon buttons beside it, so the row has no
+   uneven space around the text. */
 h1 {
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-page-title);
+  line-height: var(--control-size);
+}
+
+/* A field's label with its glossary mark right after it, on one line. */
+.label-line {
+  align-items: center;
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* A screen's title and the actions on what it names, on one line. */
+.heading-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
 }
 
 h2 {
@@ -91,6 +110,25 @@ tbody th {
 .num {
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+
+/* A block of the page: a panel a little lighter than the page, so the screen
+   reads as separate groups. Tables, forms and sections each take one. */
+.panel {
+  background: var(--color-panel);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin-block-end: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+}
+
+.panel > :first-child,
+.panel > h2:first-child {
+  margin-block-start: 0;
+}
+
+.panel > :last-child {
+  margin-block-end: 0;
 }
 
 button,

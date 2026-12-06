@@ -260,7 +260,11 @@ test.describe('the screen', () => {
     const engine = await openAdd(page);
     await choose(page, 'Quality Screen');
     const box = strategy(page, 'Quality Screen');
-    await expect(box.locator('.field > label, .group > legend')).toHaveText([
+    await expect(
+      box.locator(
+        '.field > label, .field > .label-line > label, .group > legend',
+      ),
+    ).toHaveText([
       'Lowest score',
       'Screen weight *',
       'Style tilt',

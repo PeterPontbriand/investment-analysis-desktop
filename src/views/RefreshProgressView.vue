@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NoticeGroup from '../components/NoticeGroup.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { ApiError } from '../api/client.ts';
 import { useEngine } from '../api/engine.ts';
@@ -116,6 +117,13 @@ const countsLine = computed(() => {
     finished: formatCount(locale.value, held.totals.finished),
     total: formatCount(locale.value, held.totals.total),
   });
+});
+
+// The outcome pills already add up to the entries, so when every entry has
+// finished the counts line says nothing more and the summary is the pills alone.
+const allFinished = computed(() => {
+  const held = record.value;
+  return held !== null && held.totals.finished === held.totals.total;
 });
 
 const pills = computed(() => {
@@ -236,41 +244,71 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
         @retry="follower.open(refreshId)"
       />
     </div>
-    <p class="counts-line">{{ countsLine }}</p>
     <p class="visually-hidden" aria-live="polite" aria-atomic="true">
       {{ announced }}
     </p>
-    <ul v-if="pills !== null" class="pills">
-      <li v-for="item in pills.outcomes" :key="item.code">
-        <OutcomePill :code="item.code" :count="item.count" />
-      </li>
-      <li v-if="pills.unexpected > 0">
-        <OutcomePill
-          code="failed"
-          :count="pills.unexpected"
-          :label="t('refresh.unexpected')"
-        />
-      </li>
-    </ul>
-    <p v-if="end === 'stopped' && remaining > 0">
-      {{ plural('refresh.notStarted', remaining) }}
-    </p>
-    <div v-if="failure !== null" role="alert">
-      <ActionFailure :error="failure" />
+    <NoticeGroup
+      v-if="
+        live ||
+        (end === 'stopped' && remaining > 0) ||
+        failure !== null ||
+        providers.length > 0
+      "
+      :announce="false"
+    >
+      <template v-if="live">
+        <p>{{ countsLine }}</p>
+        <ul v-if="pills !== null" class="pills">
+          <li v-for="item in pills.outcomes" :key="item.code">
+            <OutcomePill :code="item.code" :count="item.count" />
+          </li>
+          <li v-if="pills.unexpected > 0">
+            <OutcomePill
+              code="failed"
+              :count="pills.unexpected"
+              :label="t('refresh.unexpected')"
+            />
+          </li>
+        </ul>
+        <p class="stop-hint">{{ t('refresh.stopHint') }}</p>
+      </template>
+      <p v-if="end === 'stopped' && remaining > 0">
+        {{ plural('refresh.notStarted', remaining) }}
+      </p>
+      <div v-if="failure !== null" role="alert">
+        <ActionFailure :error="failure" />
+      </div>
+      <section v-if="providers.length > 0" aria-labelledby="providers-heading">
+        <h2 id="providers-heading">{{ t('refresh.providersHeading') }}</h2>
+        <dl class="providers">
+          <template v-for="item in providers" :key="item.provider_id">
+            <dt>
+              {{
+                engine.info.providerName(item.provider_id) ?? item.provider_id
+              }}
+            </dt>
+            <dd>
+              <TermName code-set="ProviderCheckVerdict" :code="item.verdict" />
+            </dd>
+          </template>
+        </dl>
+      </section>
+    </NoticeGroup>
+    <div v-if="!live && (!allFinished || pills !== null)" class="summary">
+      <p v-if="!allFinished">{{ countsLine }}</p>
+      <ul v-if="pills !== null" class="pills">
+        <li v-for="item in pills.outcomes" :key="item.code">
+          <OutcomePill :code="item.code" :count="item.count" />
+        </li>
+        <li v-if="pills.unexpected > 0">
+          <OutcomePill
+            code="failed"
+            :count="pills.unexpected"
+            :label="t('refresh.unexpected')"
+          />
+        </li>
+      </ul>
     </div>
-    <section v-if="providers.length > 0" aria-labelledby="providers-heading">
-      <h2 id="providers-heading">{{ t('refresh.providersHeading') }}</h2>
-      <dl class="providers">
-        <template v-for="item in providers" :key="item.provider_id">
-          <dt>
-            {{ engine.info.providerName(item.provider_id) ?? item.provider_id }}
-          </dt>
-          <dd>
-            <TermName code-set="ProviderCheckVerdict" :code="item.verdict" />
-          </dd>
-        </template>
-      </dl>
-    </section>
     <TableScroll v-if="record.rows.length > 0">
       <table :aria-label="t('refresh.tableLabel')">
         <thead>
@@ -319,15 +357,7 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
 </template>
 
 <style scoped>
-.heading-row {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: space-between;
-}
-
-.counts-line {
+.stop-hint {
   color: var(--color-text-secondary);
 }
 
@@ -342,6 +372,20 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
 
 .problem {
   color: var(--color-negative);
+}
+
+.summary {
+  color: var(--color-text-secondary);
+  margin-block-end: var(--space-3);
+}
+
+.summary p {
+  margin-block: 0 var(--space-2);
+}
+
+.notice-group h2 {
+  font-size: var(--font-size-body);
+  margin-block: var(--space-3) var(--space-1);
 }
 
 .providers {

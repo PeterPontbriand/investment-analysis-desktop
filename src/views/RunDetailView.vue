@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelSection from '../components/PanelSection.vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import type { ApiResult, GetResponse } from '../api/client.ts';
@@ -219,17 +220,17 @@ registerScreen({
         :explanation="state.data.document.result.data.explanation"
         :lang="state.data.document.result.contentLanguage"
       />
-      <section
+      <PanelSection
         v-if="state.data.document.result.data.warnings.length > 0"
-        aria-labelledby="run-warnings"
+        heading-id="run-warnings"
       >
-        <h2 id="run-warnings">
+        <template #title>
           <TermTrigger
             :term-id="labelTerms.warnings"
             :name="t('runDetail.warnings')"
             >{{ t('runDetail.warnings') }}</TermTrigger
           >
-        </h2>
+        </template>
         <ul :lang="state.data.document.result.contentLanguage ?? undefined">
           <li
             v-for="(warning, index) in state.data.document.result.data.warnings"
@@ -238,18 +239,18 @@ registerScreen({
             {{ warning }}
           </li>
         </ul>
-      </section>
-      <section
+      </PanelSection>
+      <PanelSection
         v-if="state.data.document.result.data.limitations.length > 0"
-        aria-labelledby="run-limitations"
+        heading-id="run-limitations"
       >
-        <h2 id="run-limitations">
+        <template #title>
           <TermTrigger
             :term-id="labelTerms.limitations"
             :name="t('runDetail.limitations')"
             >{{ t('runDetail.limitations') }}</TermTrigger
           >
-        </h2>
+        </template>
         <ul :lang="state.data.document.result.contentLanguage ?? undefined">
           <li
             v-for="(limitation, index) in state.data.document.result.data
@@ -259,7 +260,7 @@ registerScreen({
             {{ limitation }}
           </li>
         </ul>
-      </section>
+      </PanelSection>
     </template>
     <ScreenState
       v-else

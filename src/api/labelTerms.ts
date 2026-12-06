@@ -2,6 +2,7 @@
 // one explains itself with (D314). A label not in this map gets no help.
 // "Refresh comparison" is not here: it appears only as a breadcrumb link.
 export const labelTerms = {
+  ticker: 'ticker',
   asOf: 'as-of-date',
   adHocEntries: 'refresh',
   warnings: 'analysis-warning',

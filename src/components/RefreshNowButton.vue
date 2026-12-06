@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from './IconButton.vue';
 import { useMessages } from '../i18n/index.ts';
 import type { RefreshStart } from '../composables/useRefreshStart.ts';
 
@@ -14,13 +15,13 @@ function activate(): void {
 </script>
 
 <template>
-  <button
+  <IconButton
     type="button"
+    icon="refresh"
+    :label="refresh.pending.value ? t('actions.starting') : t('refresh.now')"
     :aria-disabled="
       refresh.pending.value || refresh.running.value ? 'true' : 'false'
     "
     @click="activate()"
-  >
-    {{ refresh.pending.value ? t('actions.starting') : t('refresh.now') }}
-  </button>
+  />
 </template>

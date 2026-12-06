@@ -190,7 +190,7 @@ for (const direction of directions) {
           : undefined,
       );
       await expect(main(page).getByRole('button').first()).toBeVisible();
-      await expect(paragraphs(page)).toHaveCount(1);
+      await expect(paragraphs(page)).toHaveCount(4);
     });
   });
 

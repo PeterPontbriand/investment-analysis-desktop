@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /* global Event, HTMLElement -- DOM types; src/ configures no browser globals */
+import PanelSection from '../components/PanelSection.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { useAction } from '../composables/useAction.ts';
@@ -55,8 +56,8 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
 
 <template>
   <h1>{{ t('nav.settings') }}</h1>
-  <section class="settings-section" aria-labelledby="identity-heading">
-    <h2 id="identity-heading">{{ t('identity.heading') }}</h2>
+  <PanelSection heading-id="identity-heading">
+    <template #title>{{ t('identity.heading') }}</template>
     <ActionFailure
       v-if="loadFailure !== null"
       :error="loadFailure"
@@ -99,23 +100,7 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
     >
       <p>{{ t('identity.removeBody') }}</p>
     </ConfirmDialog>
-  </section>
-  <SampleSettings v-if="supported === true" class="settings-section" />
-  <DataSettings class="settings-section" />
+  </PanelSection>
+  <SampleSettings v-if="supported === true" />
+  <DataSettings />
 </template>
-
-<style scoped>
-/* Each part of Settings is its own panel, so the screen reads as separate
-   groups of controls rather than one run of text. */
-.settings-section {
-  background: var(--color-surface-raised);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-control);
-  margin-block-end: var(--space-6);
-  padding: var(--space-4) var(--space-6);
-}
-
-.settings-section :deep(h2) {
-  margin-block-start: 0;
-}
-</style>

@@ -6,6 +6,7 @@
 
   --color-surface: #fafaf8;
   --color-surface-raised: #f1efe8;
+  --color-panel: #ffffff;
   --color-text: #1f1f1d;
   --color-text-secondary: #5f5e5a;
   --color-text-muted: #6e6d68;
@@ -28,6 +29,7 @@
   --space-6: 1.5rem;
 
   --radius-control: 0.5rem;
+  --control-size: 2rem;
 
   --font-sans: system-ui, sans-serif;
   --font-mono: ui-monospace, consolas, monospace;
@@ -35,6 +37,7 @@
   --font-size-body: 0.875rem;
   --font-size-large: 1.125rem;
   --font-size-title: 1.25rem;
+  --font-size-page-title: 1.75rem;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --line-height-body: 1.5;
@@ -49,6 +52,7 @@
   :root {
     --color-surface: #1c1c1a;
     --color-surface-raised: #2c2c2a;
+    --color-panel: #242422;
     --color-text: #f1efe8;
     --color-text-secondary: #b4b2a9;
     --color-text-muted: #94938c;

@@ -200,12 +200,9 @@ test.describe('comparison', () => {
     await expect(
       page.getByRole('heading', { level: 1 }).getByRole('link'),
     ).toHaveCount(0);
-    const runs = en.compare.runCount
-      .split(' | ')[1]!
-      .replace('{runs}', String(coreComparison.run_count));
-    // One pill per outcome, with its count inside (D176).
+    // One pill per outcome, with its count inside (D176); the pills add up to
+    // the runs, so there is no separate run count.
     await expect(page.locator('.counts li')).toHaveText([
-      runs,
       'Completed 3',
       'Unavailable 1',
       'Not Applicable 1',
@@ -463,17 +460,17 @@ test.describe('run detail', () => {
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.warnings })
-        .locator('xpath=following-sibling::ul[1]/li'),
+        .locator('xpath=following-sibling::div[1]/ul/li'),
     ).toHaveText(['The quote is older than a day.']);
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.limitations })
-        .locator('xpath=following-sibling::ul[1]'),
+        .locator('xpath=following-sibling::div[1]/ul'),
     ).toHaveAttribute('lang', 'en');
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.limitations })
-        .locator('xpath=following-sibling::ul[1]/li'),
+        .locator('xpath=following-sibling::div[1]/ul/li'),
     ).toHaveCount(2);
   });
 

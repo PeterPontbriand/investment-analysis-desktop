@@ -143,24 +143,26 @@ function onNumber(key: string, event: Event): void {
           />
         </template>
         <template v-else>
-          <label
-            :for="idOf(method, field.key)"
-            :data-term-id="field.termId ?? undefined"
-            >{{ field.label
-            }}<span
-              v-if="field.required"
-              class="required-mark"
-              aria-hidden="true"
+          <div class="label-line">
+            <label
+              :for="idOf(method, field.key)"
+              :data-term-id="field.termId ?? undefined"
+              >{{ field.label
+              }}<span
+                v-if="field.required"
+                class="required-mark"
+                aria-hidden="true"
+              >
+                *</span
+              ></label
             >
-              *</span
-            ></label
-          >
-          <TermTrigger
-            kind="help"
-            :term-id="field.termId"
-            :name="field.label"
-            :control="idOf(method, field.key)"
-          />
+            <TermTrigger
+              kind="help"
+              :term-id="field.termId"
+              :name="field.label"
+              :control="idOf(method, field.key)"
+            />
+          </div>
           <ChoiceSelect
             v-if="field.kind === 'choice'"
             :id="idOf(method, field.key)"

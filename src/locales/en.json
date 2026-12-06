@@ -39,7 +39,8 @@
     "noValue": "—",
     "multiple": "{value}×",
     "separator": "·",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "sortBy": "Sort by {column}"
   },
   "state": {
     "defect": "Something went wrong in the analysis engine.",
@@ -61,7 +62,9 @@
     "deletedUnnamed": "Deleted the watchlist."
   },
   "watchlist": {
-    "summary": "{count} entry · created {date} | {count} entries · created {date}",
+    "details": "Details",
+    "entryCount": "{count} entry | {count} entries",
+    "created": "Created {date}",
     "columns": {
       "position": "#",
       "ticker": "Ticker",
@@ -158,8 +161,24 @@
     },
     "repair": "Repair the analysis engine"
   },
+  "about": {
+    "app": {
+      "heading": "Investment Analysis Desktop (IAD)",
+      "intro": "IAD is the desktop application you are using. It presents the analysis of the Investment Analysis Engine (IAN) and explains each result, and it installs and starts its own copy of IAN.",
+      "labels": {
+        "version": "Application version",
+        "license": "License",
+        "mode": "Mode"
+      },
+      "mode": {
+        "normal": "Normal",
+        "sandbox": "Sandbox: started for trying the application out. It uses a temporary database with two empty watchlists, separate from your own saved data."
+      },
+      "license": "Apache License 2.0"
+    }
+  },
   "engine": {
-    "heading": "Analysis engine",
+    "heading": "Investment Analysis Engine (IAN)",
     "loading": "Connecting to the analysis engine…",
     "noEngine": "No analysis engine is connected.",
     "unreachable": "The analysis engine did not respond as expected.",
@@ -266,7 +285,11 @@
     "f1": "Press F1 for details."
   },
   "gettingStarted": {
-    "intro": "This application runs the analysis engine's {strategies} on the {tickers} you choose, and explains every result and term it shows. It explains; it does not recommend buying or selling anything.",
+    "intro": "Investment Analysis Desktop (IAD) helps you study companies by running {strategies} on the {tickers} you choose, and it explains every result and term it shows.",
+    "engine": "The analysis itself is done by the Investment Analysis Engine (IAN), a separate program in the same suite of applications as IAD. IAN gathers publicly reported financial data about each company and applies the specific, well-documented analysis strategies you have chosen to this data. IAD is the window onto IAN: it asks for the results and presents them with explanations.",
+    "included": "You do not need to install IAN yourself: IAD sets up and starts its own copy of it for you.",
+    "advice": "It explains; it does not recommend buying or selling anything.",
+    "listHeading": "What you can do here",
     "analyze": "{screen}: run one or more strategies on a single {ticker} and read the results.",
     "watchlists": "{screen}: build {watchlists} of {entries} and run them again whenever you like.",
     "refreshes": "{screen}: see each {refresh}, follow one while it runs, and compare its results.",
@@ -313,7 +336,7 @@
     "nameLabel": "Name",
     "nameRequired": "Enter a name.",
     "starting": "Starting…",
-    "stop": "Stop after running entries",
+    "stop": "Stop refresh",
     "keepOpen": "Keep open"
   },
   "selection": {
@@ -345,6 +368,9 @@
     "requiredNote": "* Required",
     "add": "Add",
     "adding": "Adding…",
+    "progress": "Adding {count} ticker to {strategy} (strategy {step} of {total})… | Adding {count} tickers to {strategy} (strategy {step} of {total})…",
+    "progressNote": "Each ticker is checked with its data source, so this can take a while.",
+    "elapsed": "{seconds} s elapsed",
     "partial": "Added {count} entry for {strategies}. Other selected strategies were not added. | Added {count} entries for {strategies}. Other selected strategies were not added.",
     "errors": {
       "tickersRequired": "Enter at least one ticker.",
@@ -353,6 +379,14 @@
   },
   "analyze": {
     "heading": "Analyze a ticker",
+    "intro": "Use this screen to run analysis strategies on a single {ticker}. Enter the company's ticker, choose one or more {strategies} and select Analyze. Each result is saved as an {run} that you can read as soon as it finishes.",
+    "several": "To analyze several tickers together, build a list of them on the {screen} screen instead.",
+    "tickerHint": "The company's stock symbol, for example AAPL.",
+    "terms": {
+      "ticker": "ticker",
+      "strategies": "analysis strategies",
+      "run": "analysis run"
+    },
     "ticker": "Ticker",
     "asOf": "As of",
     "asOfHint": "Leave empty for the latest data.",
@@ -390,6 +424,7 @@
     },
     "counts": "{finished} of {total} entry finished | {finished} of {total} entries finished",
     "notStartedYet": "{count} entry not started yet | {count} entries not started yet",
+    "stopHint": "Stopping lets the entries being analyzed now finish and be saved. The others are not started.",
     "notStarted": "{count} entry was not started. | {count} entries were not started.",
     "unexpected": "Unexpected problem",
     "columns": {
