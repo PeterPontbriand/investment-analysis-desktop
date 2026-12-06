@@ -232,29 +232,29 @@ registerScreen({
       {{ t('addEntries.heading', { name: state.data.watchlist.display_name }) }}
     </h1>
     <div role="status" class="status">
-      <NoticeGroup v-if="step !== null" :announce="false">
-        <p>
-          {{
-            plural('addEntries.progress', step.tickerCount, {
-              count: step.tickerCount,
-              strategy: step.name,
-              step: step.number,
-              total: step.total,
-            })
-          }}
-        </p>
-        <div class="bar" aria-hidden="true"></div>
-        <p class="hint">
-          {{ t('addEntries.progressNote') }}
-          <span aria-hidden="true">{{
-            t('addEntries.elapsed', { seconds: elapsed })
-          }}</span>
-        </p>
-      </NoticeGroup>
       <NoticeGroup
-        v-if="partial !== null || warnings.length > 0"
+        v-if="step !== null || partial !== null || warnings.length > 0"
         :announce="false"
       >
+        <template v-if="step !== null">
+          <p>
+            {{
+              plural('addEntries.progress', step.tickerCount, {
+                count: step.tickerCount,
+                strategy: step.name,
+                step: step.number,
+                total: step.total,
+              })
+            }}
+          </p>
+          <div class="bar" aria-hidden="true"></div>
+          <p class="hint">
+            {{ t('addEntries.progressNote') }}
+            <span aria-hidden="true">{{
+              t('addEntries.elapsed', { seconds: elapsed })
+            }}</span>
+          </p>
+        </template>
         <p v-if="partial !== null">
           {{
             plural('addEntries.partial', partial.count, {
@@ -400,6 +400,11 @@ registerScreen({
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   margin: 0;
+}
+
+/* The progress note and the lines after it in the one notification block. */
+.status .hint:not(:last-child) {
+  margin-block-end: var(--space-3);
 }
 
 .field-message {
