@@ -31,11 +31,12 @@ describe('desktop shell', () => {
     // One script reads the page, because each driver command is slow here (D76).
     const read = () =>
       browser.execute(() => {
-        const list = document.querySelector('dl');
+        // The application's own panel comes first, then the engine's.
+        const list = document.querySelectorAll('dl')[1];
         if (!list) return null;
-        const definitions = [...document.querySelectorAll('dd')];
+        const definitions = [...list.querySelectorAll('dd')];
         return {
-          heading: document.querySelector('h2')?.textContent ?? '',
+          heading: document.querySelectorAll('h2')[1]?.textContent ?? '',
           text: list.textContent ?? '',
           listLang: list.getAttribute('lang'),
           lastLang: definitions.at(-1)?.getAttribute('lang') ?? null,
