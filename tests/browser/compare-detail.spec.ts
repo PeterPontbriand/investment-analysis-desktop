@@ -460,17 +460,17 @@ test.describe('run detail', () => {
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.warnings })
-        .locator('xpath=following-sibling::ul[1]/li'),
+        .locator('xpath=following-sibling::div[1]/ul/li'),
     ).toHaveText(['The quote is older than a day.']);
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.limitations })
-        .locator('xpath=following-sibling::ul[1]'),
+        .locator('xpath=following-sibling::div[1]/ul'),
     ).toHaveAttribute('lang', 'en');
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.limitations })
-        .locator('xpath=following-sibling::ul[1]/li'),
+        .locator('xpath=following-sibling::div[1]/ul/li'),
     ).toHaveCount(2);
   });
 

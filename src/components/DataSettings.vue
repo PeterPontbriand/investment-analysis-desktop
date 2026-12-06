@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /* global Event, HTMLElement -- DOM types; src/ configures no browser globals */
+import PanelSection from './PanelSection.vue';
 import { computed, onMounted, ref, useId } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
@@ -153,8 +154,8 @@ const pendingLabel = computed(() =>
 </script>
 
 <template>
-  <section aria-labelledby="data-heading">
-    <h2 id="data-heading">{{ t('dataCare.heading') }}</h2>
+  <PanelSection heading-id="data-heading">
+    <template #title>{{ t('dataCare.heading') }}</template>
     <p>{{ t('dataCare.intro') }}</p>
     <ActionFailure
       v-if="loadFailure !== null"
@@ -273,7 +274,7 @@ const pendingLabel = computed(() =>
         </label>
       </template>
     </ConfirmDialog>
-  </section>
+  </PanelSection>
 </template>
 
 <style scoped>

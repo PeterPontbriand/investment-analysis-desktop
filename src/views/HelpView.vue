@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelSection from '../components/PanelSection.vue';
 import { watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
@@ -41,22 +42,25 @@ registerScreen({ label: () => t('nav.help'), parents: () => [] });
   <h1>{{ t('nav.help') }}</h1>
   <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="reload()" />
   <template v-else>
-    <h2>{{ t('help.guides') }}</h2>
-    <ul :lang="state.data.contentLanguage ?? undefined">
-      <li v-for="guide in state.data.data.documents" :key="guide.id">
-        <RouterLink
-          :to="{ name: 'help-document', params: { documentId: guide.id } }"
-          >{{ guide.title }}</RouterLink
-        >
-      </li>
-    </ul>
-    <section
+    <PanelSection heading-id="help-guides">
+      <template #title>{{ t('help.guides') }}</template>
+      <ul :lang="state.data.contentLanguage ?? undefined">
+        <li v-for="guide in state.data.data.documents" :key="guide.id">
+          <RouterLink
+            :to="{ name: 'help-document', params: { documentId: guide.id } }"
+            >{{ guide.title }}</RouterLink
+          >
+        </li>
+      </ul>
+    </PanelSection>
+    <PanelSection
       v-for="group in state.data.data.groups"
       :key="group.id"
-      class="panel"
+      :heading-id="groupElementId(group.id)"
+      focusable
       :lang="state.data.contentLanguage ?? undefined"
     >
-      <h2 :id="groupElementId(group.id)" tabindex="-1">{{ group.title }}</h2>
+      <template #title>{{ group.title }}</template>
       <ul class="terms">
         <li v-for="term in group.terms" :key="term.id">
           <TermTrigger :term-id="term.id" :name="term.name">{{
@@ -64,7 +68,7 @@ registerScreen({ label: () => t('nav.help'), parents: () => [] });
           }}</TermTrigger>
         </li>
       </ul>
-    </section>
+    </PanelSection>
   </template>
 </template>
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /* global Event, HTMLElement -- DOM types; src/ configures no browser globals */
+import PanelSection from '../components/PanelSection.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { useAction } from '../composables/useAction.ts';
@@ -55,8 +56,8 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
 
 <template>
   <h1>{{ t('nav.settings') }}</h1>
-  <section class="panel" aria-labelledby="identity-heading">
-    <h2 id="identity-heading">{{ t('identity.heading') }}</h2>
+  <PanelSection heading-id="identity-heading">
+    <template #title>{{ t('identity.heading') }}</template>
     <ActionFailure
       v-if="loadFailure !== null"
       :error="loadFailure"
@@ -99,7 +100,7 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
     >
       <p>{{ t('identity.removeBody') }}</p>
     </ConfirmDialog>
-  </section>
-  <SampleSettings v-if="supported === true" class="panel" />
-  <DataSettings class="panel" />
+  </PanelSection>
+  <SampleSettings v-if="supported === true" />
+  <DataSettings />
 </template>

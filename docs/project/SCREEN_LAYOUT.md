@@ -39,6 +39,7 @@ A state that is a notification while it lasts becomes a summary when it ends. Th
 
 - Do not show a notification as plain text, and do not show a summary in the notification block. The two look different so they are never confused.
 - A screen shows no notification block when it has no notification.
+- A panel's title sits just above the panel, not inside it. `PanelSection` draws the title, the panel and the section's name together. A heading inside a panel is only a subheading of that panel's content, and a panel with a second heading is better split into two panels.
 - A screen shows at most one notification block. Progress, results and warnings that are on screen together go in the same block, one after another.
 - Progress that the engine cannot report (a request in flight) uses a moving bar, never a percentage. A count of steps the application itself knows, such as the strategy being added, may be shown exactly.
 - Keep every piece of text in the message catalog, and keep animations off for people who ask for reduced motion.

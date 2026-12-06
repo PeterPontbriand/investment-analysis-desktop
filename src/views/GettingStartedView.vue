@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelSection from '../components/PanelSection.vue';
 import AppIcon from '../components/AppIcon.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
@@ -89,7 +90,9 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
         >
       </template>
     </i18n-t>
-    <h2>{{ t('gettingStarted.listHeading') }}</h2>
+  </div>
+  <PanelSection :key="reads" heading-id="what-you-can-do" class="text">
+    <template #title>{{ t('gettingStarted.listHeading') }}</template>
     <ul>
       <i18n-t keypath="gettingStarted.analyze" scope="global" tag="li">
         <template #screen>
@@ -163,13 +166,13 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
         </template>
       </i18n-t>
     </ul>
-  </div>
-  <section
+  </PanelSection>
+  <PanelSection
     v-if="engine.info.supportsWorkspaces.value === true"
-    class="text sample panel"
-    aria-labelledby="sample-offer"
+    heading-id="sample-offer"
+    class="text sample"
   >
-    <h2 id="sample-offer">{{ t('gettingStarted.sample.heading') }}</h2>
+    <template #title>{{ t('gettingStarted.sample.heading') }}</template>
     <i18n-t
       v-if="engine.workspace.active.value === 'sample'"
       keypath="gettingStarted.sample.inside"
@@ -190,7 +193,7 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
       <p>{{ t('gettingStarted.sample.offer') }}</p>
       <OpenSampleButton />
     </template>
-  </section>
+  </PanelSection>
 </template>
 
 <style scoped>

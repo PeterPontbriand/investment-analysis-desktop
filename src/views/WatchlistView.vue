@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /* global HTMLElement -- DOM types; src/ configures no browser globals */
+import PanelSection from '../components/PanelSection.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError, type UnreadableEntry } from '../api/client.ts';
@@ -589,15 +590,13 @@ registerScreen({
         </tbody>
       </table>
     </TableScroll>
-    <section class="panel" aria-labelledby="watchlist-refreshes-heading">
-      <h2 id="watchlist-refreshes-heading">
-        {{ t('watchlist.refreshesHeading') }}
-      </h2>
+    <PanelSection heading-id="watchlist-refreshes-heading">
+      <template #title>{{ t('watchlist.refreshesHeading') }}</template>
       <RefreshesTable
         :watchlist-id="state.data.watchlist_id"
         empty-key="watchlist.noRefreshes"
       />
-    </section>
+    </PanelSection>
     <RemoveEntryDialog
       v-if="removing !== null"
       :watchlist-name="state.data.display_name"

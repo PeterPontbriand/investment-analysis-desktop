@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelSection from '../components/PanelSection.vue';
 import { useScreenData } from '../api/useScreenData.ts';
 import ScreenState from '../components/ScreenState.vue';
 import { formatList } from '../i18n/format.ts';
@@ -14,8 +15,8 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
 
 <template>
   <h1>{{ t('nav.about') }}</h1>
-  <section class="panel" aria-labelledby="engine-heading">
-    <h2 id="engine-heading">{{ t('engine.heading') }}</h2>
+  <PanelSection heading-id="engine-heading">
+    <template #title>{{ t('engine.heading') }}</template>
     <ScreenState
       v-if="state.kind !== 'ready'"
       :state="state"
@@ -46,7 +47,7 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
         }}
       </dd>
     </dl>
-  </section>
+  </PanelSection>
 </template>
 
 <style scoped>
