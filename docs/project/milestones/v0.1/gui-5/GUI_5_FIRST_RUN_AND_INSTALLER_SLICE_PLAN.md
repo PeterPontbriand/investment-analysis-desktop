@@ -500,7 +500,7 @@ Numbers continue after D489. **Status:** approved by the project owner on 2026-1
 
 ## Appendix I: 2026-12-07 decisions for GUI.5h
 
-Numbers continue after D498. **Status:** proposed on the recommendations of the unit's decision list while the project owner was away; none changes a stored format, an API contract or a dependency other than the engine release the unit was scoped to include.
+Numbers continue after D498. **Status:** decided on the recommendations of the unit's decision list while the project owner was away; none changes a stored format, an API contract or a dependency other than the engine release the unit was scoped to include.
 
 **D499 — The engine's words.** A converted comparison is shown through the engine's Summary, Details and Diagnostics text, the way the application shows every analysis. The application adds no panel that reads the quote's notes, because that would create labels and parse free text, which AGENTS.md forbids. A structured field would be an engine API change and its own unit.
 
@@ -510,7 +510,7 @@ Numbers continue after D498. **Status:** proposed on the recommendations of the 
 
 **D502 — Engine release.** No release before 0.2.0a8 contains the conversion (0.2.0a7 was tagged before it merged). Engine 0.2.0a8 is prepared in the engine repository and tagged by the project owner.
 
-**D503 — Pin and re-vendor.** After the tag exists, `src-tauri/engine-pin.json` names the release's wheel and requirements with the checksums of its `SHA256SUMS`, and `pnpm vendor-ian` runs at the tag's commit; only the version text of the API description is expected to differ from 0.2.0a6.
+**D503 — Pin and re-vendor.** `src-tauri/engine-pin.json` pins 0.2.0a8 with the wheel and requirements checksums of the release's `SHA256SUMS`, and the API description is re-vendored at engine commit `9c62de9` (tag `v0.2.0a8`); only its version text differs from the one vendored at `42f8d04`, so the generated types do not change.
 
 **D504 — Tests.** The mock engine's summary text holds the engine's conversion lines, taken from a constant, and a browser test checks that they show on the run screen. The existing wrapping test covers their long lines.
 
