@@ -508,7 +508,7 @@ Numbers continue after D498. **Status:** proposed on the recommendations of the 
 
 **D501 — Glossary.** The application introduces no new term, so it adds no glossary entry; the engine's entries "Currency Conversion" and "Bank of Canada Daily Average Rate" are served by its help.
 
-**D502 — Engine release.** No release before 0.2.0a8 contains the conversion (0.2.0a7 was never published). Engine 0.2.0a8 is prepared in the engine repository and tagged by the project owner.
+**D502 — Engine release.** No release before 0.2.0a8 contains the conversion (0.2.0a7 was tagged before it merged). Engine 0.2.0a8 is prepared in the engine repository and tagged by the project owner.
 
 **D503 — Pin and re-vendor.** After the tag exists, `src-tauri/engine-pin.json` names the release's wheel and requirements with the checksums of its `SHA256SUMS`, and `pnpm vendor-ian` runs at the tag's commit; only the version text of the API description is expected to differ from 0.2.0a6.
 
