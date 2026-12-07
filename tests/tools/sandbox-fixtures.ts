@@ -76,6 +76,7 @@ export function healthy(overrides: Script = () => undefined): Script {
         items: [
           { display_name: 'Sandbox Empty', entry_count: 0 },
           { display_name: 'Sandbox Scratch', entry_count: 0 },
+          { display_name: 'Sandbox Canada', entry_count: 1 },
         ],
       });
     return ok(`ran: ian ${line}\n`);

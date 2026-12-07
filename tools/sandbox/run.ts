@@ -2,7 +2,11 @@
 // checkout back however the run ends. `sandbox.ts` wires it to the real
 // machine; tests wire it to fakes.
 import { restoreCommand, restoreEngine } from './checkout.ts';
-import { throwawayFile } from './commands.ts';
+import {
+  canadaTicker,
+  canadaWatchlistName,
+  throwawayFile,
+} from './commands.ts';
 import {
   applicationEnvironment,
   newSession,
@@ -131,7 +135,7 @@ export async function runSandbox(
     const folder = session.throwawayFolder ?? '';
     const engine = session.engineSwitch;
     print(
-      `The sandbox's database is in ${folder}. Clean-up can delete ${throwawayFile}, ${throwawayFile}-wal and ${throwawayFile}-shm there.\n${
+      `The sandbox's database is in ${folder}. Clean-up can delete ${throwawayFile}, ${throwawayFile}-wal and ${throwawayFile}-shm there.\nTo see the Canadian work, open the ${canadaWatchlistName} watchlist (${canadaTicker}, Graham Growth) and refresh it; that needs an SEC identity and the internet.\n${
         engine === null
           ? ''
           : `The engine checkout is switched; it is restored when the application exits. If this terminal closes first, restore it with: ${restoreCommand(engine.folder, engine.start)}\n`
