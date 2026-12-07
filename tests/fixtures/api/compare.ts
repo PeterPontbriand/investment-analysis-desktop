@@ -626,7 +626,7 @@ export const textModes = ['concise', 'details', 'diagnostics'] as const;
 // The lines the engine adds to a summary when it converted the quote of a price comparison (a Canadian-dollar
 // quote against statements in US dollars), as the engine words them; the rate and dates are made up.
 export const quoteConversionLines = [
-  "Quote converted from 256.94 CAD at the Bank of Canada's indicative daily average rate of 1.4213 Canadian dollars per US dollar, dated 2026-12-04.",
+  "Quote converted from 256.94 CAD to 180.78 USD at the Bank of Canada's indicative daily average rate of 1.4213 Canadian dollars per US dollar, dated 2026-12-04.",
   'Source: Bank of Canada. The rate is indicative and the converted quote is changed from the original.',
 ] as const;
 
