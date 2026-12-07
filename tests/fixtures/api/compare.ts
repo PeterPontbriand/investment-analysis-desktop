@@ -623,6 +623,13 @@ export const runDetails: Record<string, RunDetail> = {
 
 export const textModes = ['concise', 'details', 'diagnostics'] as const;
 
+// The lines the engine adds to a summary when it converted the quote of a price comparison (a Canadian-dollar
+// quote against statements in US dollars), as the engine words them; the rate and dates are made up.
+export const quoteConversionLines = [
+  "Quote converted from 256.94 CAD to 180.78 USD at the Bank of Canada's indicative daily average rate of 1.4213 Canadian dollars per US dollar, dated 2026-12-04.",
+  'Source: Bank of Canada. The rate is indicative and the converted quote is changed from the original.',
+] as const;
+
 export function textFor(
   id: string,
   mode: Schemas['TextPresentationMode'],
@@ -634,6 +641,7 @@ export function textFor(
     // mode, so each tab has lines that must wrap (D329).
     text: [
       `Run ${id.slice(-4)} in ${mode} mode`,
+      ...(mode === 'concise' ? quoteConversionLines : []),
       `notes: ${'A line that is wider than the panel needs. '.repeat(6)}`,
       `  bvps: cache -> miss — ${'Cache returned no usable entry; '.repeat(4)}`,
       `          deep: ${'Several columns in, and still wrapping; '.repeat(4)}`,

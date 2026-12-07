@@ -7,6 +7,7 @@ import {
   adHocRefreshId,
   coreComparison,
   coreRefreshId,
+  quoteConversionLines,
   retiredComparison,
   retiredRefreshId,
   runDetails,
@@ -600,6 +601,9 @@ test.describe('run detail views', () => {
       page.getByRole('tab', { name: en.runDetail.tabs.summary }),
     ).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toContainText('in concise mode');
+    // A converted quote's lines, with the rate, its date and the credit, are the engine's own and show in the summary.
+    for (const line of quoteConversionLines)
+      await expect(page.getByRole('tabpanel')).toContainText(line);
     expect(modes()).toEqual(['concise']);
     const pre = page.getByRole('tabpanel').locator('pre');
     await expect(pre).toHaveAttribute('lang', 'en');

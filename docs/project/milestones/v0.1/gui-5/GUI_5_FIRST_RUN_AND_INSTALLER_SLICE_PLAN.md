@@ -16,6 +16,7 @@
 | GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | In progress | |
 | GUI.5d | [Database care](#gui5d-database-care) | In progress | |
 | GUI.5g | [Keep backups when removing data](#gui5g-keep-backups-when-removing-data) | In progress | |
+| GUI.5h | [Show the exchange rate of a converted quote](#gui5h-show-the-exchange-rate-of-a-converted-quote) | In progress | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
 | GUI.5f | [App updates](#gui5f-app-updates) | Planned | |
 
@@ -67,6 +68,14 @@ The units run in the table's order, and keep their letters so that existing link
 - **Scope:** The removal dialog in Settings' Your data, the API client's erase call, the message catalog, the pin to 0.2.0a6 and the re-vendor, tests and the real-engine mock.
 - **Branch:** `feat/keep-backups-on-removal`.
 - **Detail:** The decisions are D490 to D498 in [Appendix H](#appendix-h-2026-12-04-decisions-for-gui5g); the [spec](specs/gui-5g.md) is the handoff.
+
+### GUI.5h: Show the exchange rate of a converted quote
+
+- **Problem:** The engine converts a quote in Canadian or US dollars into the currency of the statements before it compares the price ([IAN CAN.2](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/canadian-listings/CAN_CONTRACT_AND_SLICE_PLAN.md), issue #90 here). The application must show how the quote was converted, with the rate, its date and the credit to the source.
+- **Decision:** The application shows the engine's own Summary text, which already carries the original quote, the rate, its date, the credit and the statement that the quote was changed, so it adds no panel, label or rate parsing (D499 to D506 in [Appendix I](#appendix-i-2026-12-07-decisions-for-gui5h)). It follows the engine's release 0.2.0a8, the first that holds the conversion; a Follow-on of IAN CAN.2.
+- **Scope:** The pin to 0.2.0a8 and the re-vendor, a test with the engine's conversion lines in the summary, and this plan. No application source changes.
+- **Branch:** `feat/show-exchange-rate-90`.
+- **Detail:** The decisions are D499 to D506 in [Appendix I](#appendix-i-2026-12-07-decisions-for-gui5h).
 
 ### GUI.5e: Release automation and acceptance
 
@@ -488,3 +497,23 @@ Numbers continue after D489. **Status:** approved by the project owner on 2026-1
 **D497 — Leaving the first-run screen from the sidebar.** The first-run screen replaced every screen until "Skip for now" or Continue, so after a removal that keeps the backups Settings was unreachable and a kept backup could not be restored; the first-run text itself says the identity can be set later in Settings. Amends D448 and D451: choosing any sidebar item while the first-run screen is up leaves it, exactly as "Skip for now" does (the screen is not shown again), and opens the chosen screen. When backups exist the first-run screen says they were kept and that Settings, Your data restores one. Found by the project owner trying D493 in the sandbox on 2026-12-04.
 
 **D498 — No current sidebar item under a screen of its own.** While setup, the one-time update or the first-run screen replaces every other screen, no sidebar item is marked as the current one (it is neither highlighted nor announced as the current page), because the screen shown is none of them. Found by the project owner on 2026-12-04, who chose this over drawing the first-run screen as a pop-up.
+
+## Appendix I: 2026-12-07 decisions for GUI.5h
+
+Numbers continue after D498. **Status:** decided on the recommendations of the unit's decision list while the project owner was away; none changes a stored format, an API contract or a dependency other than the engine release the unit was scoped to include.
+
+**D499 — The engine's words.** A converted comparison is shown through the engine's Summary, Details and Diagnostics text, the way the application shows every analysis. The application adds no panel that reads the quote's notes, because that would create labels and parse free text, which AGENTS.md forbids. A structured field would be an engine API change and its own unit.
+
+**D500 — Data source name.** No data source name is written into an application string; the credit comes inside the engine's text.
+
+**D501 — Glossary.** The application introduces no new term, so it adds no glossary entry; the engine's entries "Currency Conversion" and "Bank of Canada Daily Average Rate" are served by its help.
+
+**D502 — Engine release.** No release before 0.2.0a8 contains the conversion (0.2.0a7 was tagged before it merged). Engine 0.2.0a8 is prepared in the engine repository and tagged by the project owner.
+
+**D503 — Pin and re-vendor.** `src-tauri/engine-pin.json` pins 0.2.0a8 with the wheel and requirements checksums of the release's `SHA256SUMS`, and the API description is re-vendored at engine commit `9c62de9` (tag `v0.2.0a8`); only its version text differs from the one vendored at `42f8d04`, so the generated types do not change.
+
+**D504 — Tests.** The mock engine's summary text holds the engine's conversion lines, taken from a constant, and a browser test checks that they show on the run screen. The existing wrapping test covers their long lines.
+
+**D505 — Failures.** A comparison that could not be converted (`exchange_rate_unavailable`, `exchange_rate_stale`) is explained by the engine's reason text, which the application already shows.
+
+**D506 — Order.** The engine release PR merges first, the project owner pushes the tag, then this unit's pin is made and its pull request opened.
