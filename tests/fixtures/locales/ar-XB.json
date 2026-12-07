@@ -172,7 +172,7 @@
       },
       "mode": {
         "normal": "[ar-XB] Normal",
-        "sandbox": "[ar-XB] Sandbox: started for trying the application out. It uses a temporary database with two empty watchlists, separate from your own saved data."
+        "sandbox": "[ar-XB] Sandbox: started for trying the application out. It uses a temporary database with two empty watchlists and a Canadian one, separate from your own saved data."
       },
       "license": "[ar-XB] Apache License 2.0"
     }

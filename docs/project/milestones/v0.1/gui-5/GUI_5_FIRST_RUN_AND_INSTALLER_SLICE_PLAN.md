@@ -517,3 +517,7 @@ Numbers continue after D498. **Status:** decided on the recommendations of the u
 **D505 — Failures.** A comparison that could not be converted (`exchange_rate_unavailable`, `exchange_rate_stale`) is explained by the engine's reason text, which the application already shows.
 
 **D506 — Order.** The engine release PR merges first, the project owner pushes the tag, then this unit's pin is made and its pull request opened.
+
+## Appendix J: 2026-12-07 sandbox shows the Canadian work
+
+**D507 — The sandbox's Canadian watchlist (amends D469).** `pnpm sandbox` still makes no refresh and calls no data provider, but it now also creates a watchlist `Sandbox Canada` with one Graham Growth entry for WCN.TO (expected growth 5, AAA yield 4.5), added offline (the engine's ticker check only warns). The owner refreshes it in the application to see the linking of the Canadian listing and the exchange rate of the converted quote; that refresh needs an SEC identity and the internet. The sandbox prints a line saying so when it starts. The setup's own count check expects 3 watchlists with 1 entry and no runs or refreshes. No engine change.

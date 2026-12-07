@@ -109,14 +109,36 @@ describe('setup', () => {
       'Engine: finding the engine through `ian` and checking its commit…',
       'Folder: creating the throwaway database folder .tmp/sandbox/20261113-090507…',
       "Database: creating the throwaway database's schema…",
-      'Watchlists: creating the Sandbox Empty and Sandbox Scratch watchlists…',
+      'Watchlists: creating the Sandbox Empty, Sandbox Scratch and Sandbox Canada watchlists…',
       'Counts: reading back the saved runs, refreshes and watchlists to check their counts…',
-      'Sample data: 0 runs, 0 refresh(es), 2 watchlists with 0 entries.',
+      'Sample data: 0 runs, 0 refresh(es), 3 watchlists with 1 entries.',
     ]);
     for (const line of progress) {
       expect(line).not.toContain(repositoryRoot);
       expect(line).not.toMatch(/token|sqlite:/i);
     }
+  });
+
+  it('adds the Canadian entry to its own watchlist, offline', async () => {
+    const { deps, calls } = dependencies(healthy());
+    await runSetup(deps, newSession());
+    const add = calls.find((call) => call.args[1] === 'add-selection');
+    expect(add?.args).toEqual([
+      'watchlist',
+      'add-selection',
+      'graham-growth',
+      'Sandbox Canada',
+      'WCN.TO',
+      '--expected-growth',
+      '5',
+      '--aaa-yield',
+      '4.5',
+    ]);
+    expect(
+      calls.some(
+        (call) => call.args[0] === 'runs' && call.args[1] === 'refresh',
+      ),
+    ).toBe(false);
   });
 
   it('runs every stage on a healthy engine and uses the throwaway database for each command', async () => {
@@ -127,8 +149,8 @@ describe('setup', () => {
     await runSetup(deps, session);
 
     expect(session.data).toEqual({
-      watchlists: 2,
-      entries: 0,
+      watchlists: 3,
+      entries: 1,
       runs: 0,
       refreshes: 0,
     });
@@ -301,7 +323,10 @@ describe('setup', () => {
       'refreshes',
       { items: [{ run_count: 3, outcome_counts: { completed: 3 } }] },
     ],
-    ['watchlists', { items: [{ entry_count: 4 }, { entry_count: 0 }] }],
+    [
+      'watchlists',
+      { items: [{ entry_count: 4 }, { entry_count: 0 }, { entry_count: 1 }] },
+    ],
   ] as const)(
     "stops when the %s counts are not the setup's",
     async (which, body) => {
@@ -309,7 +334,7 @@ describe('setup', () => {
       await stopsAt(
         (call) => (call.args.join(' ') === command ? json(body) : undefined),
         'Counts',
-        /should leave 2 empty watchlists/,
+        /should leave 3 watchlists with one entry/,
       );
     },
   );

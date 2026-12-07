@@ -1,4 +1,4 @@
-// `pnpm sandbox`: makes a throwaway database with two empty watchlists and starts the
+// `pnpm sandbox`: makes a throwaway database with two empty watchlists and one Canadian watchlist, and starts the
 // application against it, so the application can be tried without touching a
 // real database.
 import { resolve } from 'node:path';

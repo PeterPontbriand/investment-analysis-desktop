@@ -1,5 +1,5 @@
-// The sandbox's setup: finds the engine, makes a throwaway database with two empty
-// watchlists and no live data, and stops with a plain message instead of guessing.
+// The sandbox's setup: finds the engine, makes a throwaway database with three
+// watchlists, one Canadian entry and no live data, and stops with a plain message instead of guessing.
 import { join, relative } from 'node:path';
 import {
   hasCommit,
@@ -94,14 +94,14 @@ export const stopMessages = {
   commandFailed: (step: string, command: string, detail: string) =>
     `${step} failed: \`ian ${command}\` ${detail}.`,
   wrongCounts: (found: string) =>
-    `The setup should leave 2 empty watchlists and no runs or refreshes, but found ${found}. Use a new throwaway database: run pnpm sandbox again.`,
+    `The setup should leave 3 watchlists with one entry (the Canadian one) and no runs or refreshes, but found ${found}. Use a new throwaway database: run pnpm sandbox again.`,
 } as const;
 
 // One line when each stage of the setup starts.
 const progressLines: Record<string, string> = {
   Database: "Database: creating the throwaway database's schema…",
   Watchlists:
-    'Watchlists: creating the Sandbox Empty and Sandbox Scratch watchlists…',
+    'Watchlists: creating the Sandbox Empty, Sandbox Scratch and Sandbox Canada watchlists…',
   Counts:
     'Counts: reading back the saved runs, refreshes and watchlists to check their counts…',
 };
@@ -308,8 +308,8 @@ export async function runSetup(
     runCount !== 0 ||
     runs?.has_more === true ||
     refreshCount !== 0 ||
-    watchlistCount !== 2 ||
-    entryCount !== 0
+    watchlistCount !== 3 ||
+    entryCount !== 1
   )
     throw new SandboxStop('Counts', stopMessages.wrongCounts(summary));
   session.data = {
