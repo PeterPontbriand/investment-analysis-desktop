@@ -4,15 +4,33 @@ A desktop application for investors who want to use the [Investment Analysis Eng
 
 This project is pre-release and is not ready for general use.
 
-**Platforms:** Windows, macOS, and Linux. Efforts have been made to keep the application usable on all three: continuous integration runs the full quality gate on each after every merge, and pull requests are checked on Linux. This is not a claim that every operating system version has been verified, and no installers or release binaries exist yet.
+**Platforms:** Windows, macOS and Linux. The project tries to keep the application usable on all three. Continuous integration runs the full quality gate on each platform after every merge. It checks pull requests on Linux only. The project does not claim that it has verified every operating system version. No installers or release binaries exist yet.
 
 ## Try it
 
-The first time the application starts it asks for your SEC identity (a name and an email address, which the SEC asks every program that reads its filings to declare) and then goes to Getting started. A sample workspace of example watchlists and saved runs for well-known companies comes with the application, prepared in advance, so opening it needs no setup, no internet and no SEC identity. Open it from Getting started or from Settings. It is a snapshot, so its figures are not today's. While it is open, a banner on every screen says that anything you add there is not permanent and does not affect your real data, and the Try it guide in the sidebar walks through six steps. "Back to my workspace" returns to your own data. The Try it guide also shows how to add a Momentum entry of your own and refresh it, which does need an SEC identity and the internet.
+The first time that the application starts, it asks for your SEC identity. This is a name and an email address. The SEC asks every program that reads its filings to declare one. After that, the application opens Getting started.
+
+A sample workspace comes with the application. It holds example watchlists and saved runs for well-known companies. The project prepared it in advance, so opening it needs no setup, no internet and no SEC identity.
+
+- Open the sample from Getting started or from Settings.
+- The sample is a snapshot, so its figures are not today's.
+- While the sample is open, a banner on every screen says that anything you add there is not permanent and does not change your real data.
+- The Try it guide in the sidebar walks through six steps.
+- "Back to my workspace" returns to your own data.
+
+The last two steps of the Try it guide add a Momentum entry of your own and refresh it. These steps need an SEC identity and the internet.
 
 ## Your data
 
-Settings has a Your data section. When a newer version of the application needs a one-time update of your saved data, a screen says so and makes the update after it has made a backup; nothing is lost. In Settings you can make a backup at any time, restore one (all your data changes back to how it was when the backup was made, after a backup of the current data), delete one, or remove all your data and every backup. Removing cannot be undone. Backups stay on the same computer as your data, so they protect against mistakes and failed updates, not against a lost or damaged disk.
+Settings has a Your data section.
+
+- A newer version of the application can need a one-time update of your saved data. A screen then says so. The application makes a backup first, then makes the update. Nothing is lost.
+- You can make a backup at any time.
+- You can restore a backup. All your data changes back to how it was when you made the backup. The application makes a backup of your current data first.
+- You can delete a backup.
+- You can remove all your data and every backup. You cannot undo this.
+
+Backups stay on the same computer as your data. They protect against mistakes and failed updates. They do not protect against a lost or damaged disk.
 
 ## Development setup
 
