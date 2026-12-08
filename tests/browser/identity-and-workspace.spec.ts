@@ -1,12 +1,12 @@
 // The first-run screen, the SEC identity in Settings and the sample workspace's
 // banner (GUI.5b1), against the engine mock. The engine keeps the identity and
 // the active workspace; the mock stands in for both.
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { engineUrl, mockEngine } from './engine-mock.ts';
 import { engineWorld, newWorld, type World } from './engine-world.ts';
 import { info } from '../fixtures/api/data.ts';
-import { selectionHandler } from '../fixtures/api/selection.ts';
+import { allStrategies, selectionHandler } from '../fixtures/api/selection.ts';
 import { ok } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
@@ -98,12 +98,32 @@ test.describe('the first-run screen', () => {
   test('can be skipped; the notice stays, and the screen does not come back', async ({
     page,
   }) => {
+    // Analyze fetches every strategy's selection form when it opens. WebKit
+    // logs a request cut off by a reload as an access-control console error
+    // (#83), so the reload waits until each of them has finished.
+    const selectionRequests = { started: 0, finished: 0 };
+    const isSelection = (request: Request) =>
+      request.method() === 'GET' && request.url().endsWith('/selection');
+    page.on('request', (request) => {
+      if (isSelection(request)) selectionRequests.started += 1;
+    });
+    const settled = (request: Request) => {
+      if (isSelection(request)) selectionRequests.finished += 1;
+    };
+    page.on('requestfinished', settled);
+    page.on('requestfailed', settled);
     const { engine } = await start(page);
     await page.getByRole('button', { name: en.firstRun.skip }).click();
     await expect(h1(page)).toHaveText(en.nav.gettingStarted);
     expect(engine.actions('PUT', '/v1/sec-identity')).toHaveLength(0);
     await navLink(page, en.nav.analyze).click();
     await expect(page.getByText(en.refresh.secIdentity)).toBeVisible();
+    await expect
+      .poll(() => selectionRequests)
+      .toEqual({
+        started: allStrategies.items.length,
+        finished: allStrategies.items.length,
+      });
     await page.reload();
     await expect(h1(page)).toHaveText(en.nav.watchlists);
   });
