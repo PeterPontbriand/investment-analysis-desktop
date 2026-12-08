@@ -785,7 +785,7 @@ export function backupDocument(
     id: `bk-${createdAt.replace(/[-:]/g, '')}`,
     created_at: createdAt,
     kind,
-    engine_version: '0.2.0a8',
+    engine_version: '0.2.0a9',
     revision: '0010',
     size_bytes: sizeBytes,
   };
