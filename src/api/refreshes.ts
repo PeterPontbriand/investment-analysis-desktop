@@ -43,6 +43,9 @@ export type RefreshRow = {
   finished: boolean;
   outcome: string | null;
   reasonCode: string | null;
+  // The engine's message for an entry that stopped because of an unexpected
+  // problem; null otherwise (D509).
+  error: string | null;
   runId: string | null;
 };
 
@@ -123,6 +126,7 @@ function rowsAfter(
       finished: false,
       outcome: null,
       reasonCode: null,
+      error: null,
       runId: null,
     };
     if (event.kind === 'finished') {
@@ -131,6 +135,7 @@ function rowsAfter(
         finished: true,
         outcome: event.result?.outcome ?? null,
         reasonCode: event.result?.reason_code ?? null,
+        error: event.result?.error ?? null,
         runId: event.result?.analysis_run_id ?? null,
       });
     } else if (!row.finished) {

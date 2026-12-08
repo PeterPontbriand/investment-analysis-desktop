@@ -553,6 +553,35 @@ test.describe('ended states', () => {
     await expect(page.getByText('Completed 1', { exact: true })).toBeVisible();
   });
 
+  test('an entry that stopped on a database problem shows the engine’s message beside the term', async ({
+    page,
+  }) => {
+    const busy =
+      'The database is in use by another operation and did not become free within the configured wait. Close other database operations and retry.';
+    const script = scriptedJob([
+      frames[0]!,
+      {
+        state: 'completed',
+        totals: totals(4, 4, 4),
+        events: [
+          finished(3, 0, 'ACME', momentum, {
+            outcome: null,
+            reason_code: 'database_busy',
+            error: busy,
+          }),
+          finished(4, 1, 'ACME', grahamNumber, { outcome: 'completed' }),
+        ],
+        summary: summary({ completed: 1, error: 1 }),
+      },
+    ]);
+    await openApp(page, script);
+    await startFromCore(page);
+    await advance(page, script, 2);
+    await expect(rows(page).nth(0)).toContainText('Failure database');
+    await expect(rows(page).nth(0).getByText(busy)).toBeVisible();
+    await expect(page.getByText(busy)).toHaveCount(1);
+  });
+
   test('shows the provider check with the provider name and the verdict as its term', async ({
     page,
   }) => {

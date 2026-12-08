@@ -1,5 +1,9 @@
 import type { MessageKey } from '../i18n/index.ts';
-import { isEnded, type RefreshRecord } from '../api/refreshes.ts';
+import {
+  isEnded,
+  type RefreshRecord,
+  type RefreshRow,
+} from '../api/refreshes.ts';
 
 // Who a refresh is of, for headings and announcements (D200, D250, D274): the
 // watchlist's name, "a watchlist" when it cannot be found, the one ticker that
@@ -90,4 +94,12 @@ export function pillsOf(
       .map((code) => ({ code, count: counts[code] ?? 0 })),
     unexpected: counts.error ?? 0,
   };
+}
+
+// The engine's message shown beside the term of an entry that stopped because
+// of an unexpected database problem, which names the problem (D508, D509).
+// Other reason codes show their term alone (D249): their message may be
+// written for the command line.
+export function shownError(row: RefreshRow): string | null {
+  return row.reasonCode?.startsWith('database_') === true ? row.error : null;
 }

@@ -17,6 +17,7 @@
 | GUI.5d | [Database care](#gui5d-database-care) | In progress | |
 | GUI.5g | [Keep backups when removing data](#gui5g-keep-backups-when-removing-data) | In progress | |
 | GUI.5h | [Show the exchange rate of a converted quote](#gui5h-show-the-exchange-rate-of-a-converted-quote) | In progress | |
+| GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | In progress | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
 | GUI.5f | [App updates](#gui5f-app-updates) | Planned | |
 
@@ -76,6 +77,14 @@ The units run in the table's order, and keep their letters so that existing link
 - **Scope:** The pin to 0.2.0a8 and the re-vendor, a test with the engine's conversion lines in the summary, and this plan. No application source changes.
 - **Branch:** `feat/show-exchange-rate-90`.
 - **Detail:** The decisions are D499 to D506 in [Appendix I](#appendix-i-2026-12-07-decisions-for-gui5h).
+
+### GUI.5i: Name the problem of a refresh entry that stopped
+
+- **Problem:** A refresh entry that stopped because of an unexpected database problem shows only the term "Database Failure", whose explanation covers several problems, so neither the person nor a bug report can tell which one it was ([issue 94](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/94)).
+- **Decision:** For a `database_*` reason code the row shows the engine's message for the entry beside the term; every other reason code keeps the term alone (D508 to D513 in [Appendix K](#appendix-k-2026-12-08-decisions-for-gui5i)). The unit also pins engine 0.2.0a9, the first release that keeps the database usable under concurrent use.
+- **Scope:** The refresh progress screen's rows, the refresh record's rows, tests, the pin to 0.2.0a9 and the re-vendor, and this plan. No engine change.
+- **Branch:** `feat/name-database-problem-94`.
+- **Detail:** The decisions are D508 to D513 in [Appendix K](#appendix-k-2026-12-08-decisions-for-gui5i).
 
 ### GUI.5e: Release automation and acceptance
 
@@ -521,3 +530,19 @@ Numbers continue after D498. **Status:** decided on the recommendations of the u
 ## Appendix J: 2026-12-07 sandbox shows the Canadian work
 
 **D507 — The sandbox's Canadian watchlist (amends D469).** `pnpm sandbox` still makes no refresh and calls no data provider, but it now also creates a watchlist `Sandbox Canada` with one Graham Growth entry for WCN.TO (expected growth 5, AAA yield 4.5), added offline (the engine's ticker check only warns). The owner refreshes it in the application to see the linking of the Canadian listing and the exchange rate of the converted quote; that refresh needs an SEC identity and the internet. The sandbox prints a line saying so when it starts. The setup's own count check expects 3 watchlists with 1 entry and no runs or refreshes. No engine change.
+
+## Appendix K: 2026-12-08 decisions for GUI.5i
+
+Numbers continue after D507. **Status:** the project owner approved the unit as issue 94 describes it, with the engine pin folded in; the decisions below settle its details on the thread's recommendations and change no stored format, API contract or dependency other than the engine release the unit was scoped to include.
+
+**D508 — Which entries show a message (amends D249).** A row whose entry stopped because of an unexpected problem with a `database_*` reason code shows the result's `error` text beside the term. The engine writes those messages to name only the state of the database, with no command, option or path, so they suit a person. Every other reason code still shows its term alone, as D249 decided, because its message can be written for the command line (`execution_error` says to run a command with `--debug`).
+
+**D509 — Where the message comes from.** The message is the `error` of the entry's result in the refresh job's `finished` event, kept on the row as served. The application adds no catalog message per database code, so the engine's wording stays the one source and a new database code needs no application change.
+
+**D510 — How it shows.** The message sits on its own line under the term, in the secondary text color, inside the same table cell. The term keeps its help popup.
+
+**D511 — Language.** The refresh follower does not keep the job documents' `Content-Language`, as for the job's own failure on the same screen, so the message carries no `lang` attribute. The application ships one locale; keeping the language is part of adding a second.
+
+**D512 — Tests.** A unit test covers the rows' message and the rule of D508, and a browser test checks that a `database_busy` entry shows the engine's message beside the term. The existing test still checks that an `execution_error` entry hides its message. The real-engine suite has no way to make the engine fail a refresh entry on the database, so it gains no test.
+
+**D513 — Pin and order.** Engine 0.2.0a9 is prepared in the engine repository and tagged by the project owner; then `src-tauri/engine-pin.json` pins it with the checksums of the release's `SHA256SUMS`, and the API description is re-vendored at the tagged commit. The unit's pull request is opened after the pin.
