@@ -18,7 +18,13 @@ import { formatCount } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
 import { compareLocation, compareCrumbs, runLocation } from './navigation.ts';
-import { endOf, pillsOf, subjectOf, subjectText } from './refreshModel.ts';
+import {
+  endOf,
+  pillsOf,
+  shownError,
+  subjectOf,
+  subjectText,
+} from './refreshModel.ts';
 
 const { t, plural, locale } = useMessages();
 const engine = useEngine();
@@ -343,6 +349,9 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
                   :code="row.reasonCode"
                   term-only
                 />
+                <span v-if="shownError(row) !== null" class="entry-error">{{
+                  shownError(row)
+                }}</span>
               </span>
               <span v-else class="problem">{{ t('refresh.unexpected') }}</span>
             </td>
@@ -372,6 +381,11 @@ registerScreen({ label: () => t('trail.progress'), parents: () => crumbs });
 
 .problem {
   color: var(--color-negative);
+}
+
+.entry-error {
+  color: var(--color-text-secondary);
+  display: block;
 }
 
 .summary {

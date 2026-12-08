@@ -1,7 +1,7 @@
 # Vendored IAN API description
 
 - **Repository:** https://github.com/PeterPontbriand/investment-analysis-engine
-- **Commit:** `9c62de99c3f291aad4cd435ea25246bb28473f0d`
+- **Commit:** `9304fe68b6cf6449d5806d112bb73f013cb84167`
 - **Commit date:** 2026-12-07
 - **Source path:** `schemas/openapi.json`
 

@@ -4,11 +4,18 @@ import {
   endOf,
   pillsOf,
   sharedTicker,
+  shownError,
   subjectOf,
   subjectText,
 } from '../../src/views/refreshModel.ts';
 import { recordAfter } from '../../src/api/refreshes.ts';
-import { job, started, summary, totals } from '../fixtures/api/refresh.ts';
+import {
+  finished,
+  job,
+  started,
+  summary,
+  totals,
+} from '../fixtures/api/refresh.ts';
 import { outcomeTones } from '../../src/components/outcomeTone.ts';
 import { references } from '../fixtures/api/data.ts';
 import openapi from '../../vendor/ian/openapi.json' with { type: 'json' };
@@ -266,5 +273,42 @@ describe('the ticker of an ad hoc refresh (D274)', () => {
     expect(sharedTicker(['ACME', 'ACME'])).toBe('ACME');
     expect(sharedTicker(['ACME', 'BOLT'])).toBeNull();
     expect(sharedTicker([])).toBeNull();
+  });
+});
+
+describe('the message of an entry that stopped (D508, D509)', () => {
+  const busy =
+    'The database is in use by another operation and did not become free within the configured wait. Close other database operations and retry.';
+  const rowOf = (fields: Parameters<typeof finished>[4]) =>
+    recordAfter(
+      null,
+      job({ events: [finished(1, 0, 'ACME', 'sma_crossover', fields)] }),
+    ).rows[0]!;
+
+  it('keeps the message of each finished entry', () => {
+    expect(
+      rowOf({ outcome: null, reason_code: 'database_busy', error: busy }).error,
+    ).toBe(busy);
+    expect(rowOf({ outcome: 'completed' }).error).toBeNull();
+  });
+
+  it('shows the message for a database code only', () => {
+    expect(
+      shownError(
+        rowOf({ outcome: null, reason_code: 'database_busy', error: busy }),
+      ),
+    ).toBe(busy);
+    expect(
+      shownError(
+        rowOf({
+          outcome: null,
+          reason_code: 'execution_error',
+          error: 'Run ian refresh --debug to see the problem.',
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      shownError(rowOf({ outcome: 'failed', reason_code: 'database_busy' })),
+    ).toBeNull();
   });
 });
