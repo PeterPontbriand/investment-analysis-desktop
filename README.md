@@ -41,3 +41,13 @@ The [developer setup guide](docs/project/DEVELOPER_SETUP.md) takes a fresh compu
 **macOS.** Install the Xcode Command Line Tools (`xcode-select --install`), which provide the compiler and linker that Cargo needs.
 
 **Linux.** Install a C toolchain and the WebKitGTK 4.1 development packages that Tauri requires. On Debian and Ubuntu, the continuous integration workflow installs `build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf xvfb`, and after `pnpm install --frozen-lockfile` runs `pnpm exec playwright install-deps chromium webkit` for the system libraries that Playwright's Chromium and WebKit need; other distributions need the equivalent packages. On a machine without a display, run `pnpm gate` under `xvfb-run`.
+
+## License
+
+Distributed under the [Apache License 2.0](LICENSE). The copyright notice is in [NOTICE](NOTICE).
+
+The engine and the desktop application are open source under Apache-2.0. The planned assistant, evaluator and portfolio applications, and any hosted service, may be sold. The [suite direction record](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/DIRECTION.md#licensing-and-the-openpaid-line-2026-12-09-project-owner) states this rule.
+
+The license covers this project's code. It does not cover data from third-party providers.
+
+The desktop application accepts no code pull requests yet. The project owner will accept them after a contributor license agreement is published. Until then, open an issue to report a problem or propose a change.
