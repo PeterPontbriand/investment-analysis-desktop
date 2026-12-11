@@ -91,7 +91,7 @@ The units run in the table's order, and keep their letters so that existing link
 
 - **Problem:** Engine 0.2.0a11 removes `/v1/workspace` and `/v1/sec-identity` with no alias. A request now names its workspace with the `IAN-Workspace` header, the SEC identity is the name and email of the engine's user, and a refresh started while another runs waits in a queue. The application cannot pin 0.2.0a11 until it does the same ([issue 102](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/102)).
 - **Decision:** The application keeps one sample workspace named `sample` and sends its name with every request while it is open. It reads and sets the SEC identity as two fields through `GET` and `PUT /v1/users/me`, and it offers no way to clear them. It shows a waiting refresh as such. The decisions are D514 to D522 in [Appendix L](#appendix-l-2026-12-11-decisions-for-gui5k).
-- **Scope:** The workspace, SEC identity and refresh follower code, the first-run screen, Settings and the erase text, the test fixtures and tests, the re-vendor at engine commit `3db1f11`, the pin to 0.2.0a11 and this plan. No engine change.
+- **Scope:** The workspace, SEC identity and refresh follower code, the first-run screen, Settings and the erase text, the test fixtures and tests, the re-vendor at engine commit `fba93a3`, the pin to 0.2.0a12 and this plan. No engine change.
 - **Branch:** `claude/project-thread-msijk9`.
 - **Detail:** The decisions are D514 to D522 in [Appendix L](#appendix-l-2026-12-11-decisions-for-gui5k).
 
@@ -572,7 +572,7 @@ Numbers continue after D513. **Status:** the project owner asked for this unit a
 
 **D519 — After removing all data.** An erase leaves the user's name and email alone, because they are in the settings folder. The first-run screen shows only when no identity is set, so after an erase the application opens Getting started. The erase dialog no longer lists the identity among what is removed and says that the name and email stay. The texts about backups no longer say that a backup holds the identity.
 
-**D520 — Help terms.** The application reads the help documents from the engine at run time, so no help bundle is vendored. The test fixtures gain a term for each new failure code, and the vendored API description and its types move to engine commit `3db1f11`, the commit of tag `v0.2.0a11`.
+**D520 — Help terms.** The application reads the help documents from the engine at run time, so no help bundle is vendored. The test fixtures gain a term for each new failure code, and the vendored API description and its types move to engine commit `fba93a3`, the commit of tag `v0.2.0a12`. Tag `v0.2.0a11` has no release files, so the application pins 0.2.0a12. The two engine versions have the same API except for the version number.
 
 **D521 — What the application does not send.** The application sends no `IAN-Client` header, and it never offers a scope. It uses the engine it starts with `ian serve`, whose token keeps every scope. Registered clients and their list belong to a later unit.
 
