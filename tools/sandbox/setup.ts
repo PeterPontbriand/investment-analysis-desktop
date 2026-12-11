@@ -55,6 +55,8 @@ export type Session = {
   engineSwitch: EngineSwitch | null;
   throwawayFolder: string | null;
   databaseUrl: string | null;
+  // IAN_CONFIG_DIR, IAN_DATA_DIR and IAN_LOG_DIR inside the throwaway folder.
+  engineFolders: Record<string, string> | null;
   data: {
     watchlists: number;
     entries: number;
@@ -73,6 +75,7 @@ export function newSession(): Session {
     engineSwitch: null,
     throwawayFolder: null,
     databaseUrl: null,
+    engineFolders: null,
     data: null,
   };
 }
@@ -129,6 +132,18 @@ export function folderStamp(now: Date): string {
   return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
 }
 
+// The engine's folders inside a throwaway folder. The engine keeps its users, workspaces, client tokens and service
+// settings in the settings folder and its provider limiter state in the data folder, so the sandbox sets all three
+// folders as well as the database. The folders must be absolute paths.
+export function engineFoldersFor(folder: string): Record<string, string> {
+  const base = folder.split('\\').join('/');
+  return {
+    IAN_CONFIG_DIR: `${base}/config`,
+    IAN_DATA_DIR: `${base}/data`,
+    IAN_LOG_DIR: `${base}/logs`,
+  };
+}
+
 // The database URL of a throwaway folder.
 export function databaseUrlFor(folder: string): string {
   return `sqlite:///${folder.split('\\').join('/')}/${throwawayFile}`;
@@ -144,6 +159,26 @@ export async function runSetup(
       command,
       output: `${result.stdout}${result.stderr}`,
     });
+
+  // The throwaway database and engine folders, for every engine command from the first, so that no command reads
+  // or creates anything in the real folders.
+  const folder = join(repositoryRoot, '.tmp', 'sandbox', folderStamp(deps.now));
+  session.throwawayFolder = relative(repositoryRoot, folder)
+    .split('\\')
+    .join('/');
+  progress(
+    `Folder: creating the throwaway database folder ${session.throwawayFolder}…`,
+  );
+  fs.makeFolder(folder);
+  session.databaseUrl = databaseUrlFor(folder);
+  session.engineFolders = engineFoldersFor(folder);
+  for (const path of Object.values(session.engineFolders)) fs.makeFolder(path);
+  const childEnv: Environment = {
+    ...deps.env,
+    IAN_DATABASE_URL: session.databaseUrl,
+    ...session.engineFolders,
+  };
+  deps = { ...deps, env: childEnv };
 
   // Find the engine through `ian about`, and decide whether its checkout must
   // be switched to the vendored commit.
@@ -196,21 +231,6 @@ export async function runSetup(
     );
   }
   if (plannedStart === null) session.engineCommit = short;
-  // The throwaway database, for every later command.
-  const folder = join(repositoryRoot, '.tmp', 'sandbox', folderStamp(deps.now));
-  session.throwawayFolder = relative(repositoryRoot, folder)
-    .split('\\')
-    .join('/');
-  progress(
-    `Folder: creating the throwaway database folder ${session.throwawayFolder}…`,
-  );
-  fs.makeFolder(folder);
-  session.databaseUrl = databaseUrlFor(folder);
-  const childEnv: Environment = {
-    ...deps.env,
-    IAN_DATABASE_URL: session.databaseUrl,
-  };
-
   // The switch, now that the real database has been read and the throwaway
   // database is set for every later command.
   if (plannedStart !== null) {
@@ -322,7 +342,7 @@ export async function runSetup(
 }
 
 // The environment of the application started: the throwaway
-// database, the sandbox flag for the About screen, and IAD_IAN_PATH only when `ian` came from uv's command folder, so
+// database and engine folders, the sandbox flag for the About screen, and IAD_IAN_PATH only when `ian` came from uv's command folder, so
 // the application finds the same file. The tool's own environment is unchanged.
 export function applicationEnvironment(
   env: Environment,
@@ -331,6 +351,7 @@ export function applicationEnvironment(
   return {
     ...env,
     IAN_DATABASE_URL: session.databaseUrl ?? undefined,
+    ...(session.engineFolders ?? {}),
     // The development server passes this on, so the About screen says so.
     VITE_IAD_SANDBOX: '1',
     ...(session.ianSource === 'uv' && session.ianPath !== null

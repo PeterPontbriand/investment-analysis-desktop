@@ -106,8 +106,8 @@ describe('setup', () => {
 
     await runSetup(deps, newSession());
     expect(progress).toEqual([
-      'Engine: finding the engine through `ian` and checking its commit…',
       'Folder: creating the throwaway database folder .tmp/sandbox/20261113-090507…',
+      'Engine: finding the engine through `ian` and checking its commit…',
       "Database: creating the throwaway database's schema…",
       'Watchlists: creating the Sandbox Empty, Sandbox Scratch and Sandbox Canada watchlists…',
       'Counts: reading back the saved runs, refreshes and watchlists to check their counts…',
@@ -157,12 +157,33 @@ describe('setup', () => {
     expect(session.engineCommit).toBe(vendoredCommit.slice(0, 7));
     expect(session.ianPath).toBe(ianPath);
     expect(session.throwawayFolder).toBe('.tmp/sandbox/20261113-090507');
-    expect(folders).toHaveLength(1);
-    // Every command that changes data gets the throwaway database.
+    // The throwaway folder and the engine's three folders inside it.
+    expect(folders).toHaveLength(4);
+    const throwaway = folders[0] ?? '';
+    expect(session.engineFolders).toEqual({
+      IAN_CONFIG_DIR: `${throwaway}/config`,
+      IAN_DATA_DIR: `${throwaway}/data`,
+      IAN_LOG_DIR: `${throwaway}/logs`,
+    });
+    expect(folders.slice(1).sort()).toEqual(
+      Object.values(session.engineFolders ?? {}).sort(),
+    );
+    // Every command that changes data gets the throwaway database and the
+    // throwaway settings, data and log folders, never the real ones.
     const later = calls.filter((call) => call.args[0] === 'watchlist');
     expect(later.length).toBeGreaterThan(0);
-    for (const call of later)
+    for (const call of later) {
       expect(call.options?.env?.IAN_DATABASE_URL).toBe(session.databaseUrl);
+      expect(call.options?.env?.IAN_CONFIG_DIR).toBe(
+        session.engineFolders?.IAN_CONFIG_DIR,
+      );
+      expect(call.options?.env?.IAN_DATA_DIR).toBe(
+        session.engineFolders?.IAN_DATA_DIR,
+      );
+      expect(call.options?.env?.IAN_LOG_DIR).toBe(
+        session.engineFolders?.IAN_LOG_DIR,
+      );
+    }
     expect(session.databaseUrl).toMatch(
       /^sqlite:\/\/\/.*\/\.tmp\/sandbox\/20261113-090507\/sandbox\.sqlite3$/,
     );
@@ -289,6 +310,13 @@ describe('setup', () => {
       const application = applicationEnvironment({ KEEP: 'yes' }, session);
       expect(application.IAD_IAN_PATH).toBe(uvIanPath);
       expect(application.IAN_DATABASE_URL).toBe(session.databaseUrl);
+      expect(application.IAN_CONFIG_DIR).toBe(
+        session.engineFolders?.IAN_CONFIG_DIR,
+      );
+      expect(application.IAN_DATA_DIR).toBe(
+        session.engineFolders?.IAN_DATA_DIR,
+      );
+      expect(application.IAN_LOG_DIR).toBe(session.engineFolders?.IAN_LOG_DIR);
       expect(application.VITE_IAD_SANDBOX).toBe('1');
       // No command the tool ran, and not the tool's own environment, has it.
       for (const call of calls)

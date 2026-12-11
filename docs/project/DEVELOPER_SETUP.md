@@ -172,7 +172,7 @@ $env:IAD_IAN_PATH = Join-Path $bin 'ian.exe'
 pnpm tauri dev
 ```
 
-To point the engine at a different database than your own, the engine reads `IAN_DATABASE_URL`, `IAN_CONFIG_DIR`, `IAN_DATA_DIR` and `IAN_LOG_DIR` (the folders must be absolute paths). `pnpm sandbox` sets a throwaway database for you.
+To point the engine at a different database than your own, the engine reads `IAN_DATABASE_URL`, `IAN_CONFIG_DIR`, `IAN_DATA_DIR` and `IAN_LOG_DIR` (the folders must be absolute paths). `pnpm sandbox` sets a throwaway database and three throwaway folders for you, so it never reads or changes your own users, workspaces, client tokens or settings.
 
 The SEC asks every program that reads its filings to declare a name and email address. The application asks for it on first run and stores it in the engine's database; nothing in a development setup needs it set in the environment.
 
@@ -189,7 +189,7 @@ pnpm sandbox
 ```
 
 - `pnpm test` runs the Vitest unit tests.
-- `pnpm sandbox` creates a throwaway database, switches the engine checkout to the vendored commit, starts `pnpm tauri dev` against it, and restores the checkout when you close the application. A window that opens and lists the watchlists Sandbox Empty, Sandbox Scratch and Sandbox Canada confirms Node, pnpm, Rust, the Tauri build, `uv` and the engine all work together.
+- `pnpm sandbox` creates a throwaway database with its own settings, data and log folders, switches the engine checkout to the vendored commit, starts `pnpm tauri dev` against it, and restores the checkout when you close the application. A window that opens and lists the watchlists Sandbox Empty, Sandbox Scratch and Sandbox Canada confirms Node, pnpm, Rust, the Tauri build, `uv` and the engine all work together.
 - `pnpm gate:slice` is the routine check before a push, and `pnpm gate` is the full quality gate that CI runs; both are described in [AGENTS.md](../../AGENTS.md#verification). The full gate also installs Playwright's browsers and runs the Rust checks, so it needs everything above.
 
 ## macOS

@@ -218,14 +218,14 @@ describe('switching the engine checkout', () => {
       state: 'switched',
     });
     expect(session.engineCommit).toBe(vendoredCommit.slice(0, 7));
-    // Every command after the switch uses the throwaway database.
-    const switchAt = calls.findIndex((call) => call.args.includes('switch'));
-    for (const call of calls
-      .slice(switchAt + 1)
-      .filter((c) => c.file !== 'git'))
+    // Every engine command, from the first `ian about`, uses the throwaway
+    // database and folders, never the real ones.
+    for (const call of calls.filter((c) => c.file !== 'git')) {
       expect(call.options?.env?.IAN_DATABASE_URL).toBe(session.databaseUrl);
-    for (const call of calls.slice(0, switchAt))
-      expect(call.options?.env?.IAN_DATABASE_URL).toBeUndefined();
+      expect(call.options?.env?.IAN_CONFIG_DIR).toBe(
+        session.engineFolders?.IAN_CONFIG_DIR,
+      );
+    }
     // The start-up line carries the restore command, and the sync line follows.
     const restoreLine = progress.findIndex((line) =>
       line.includes(`git -C "${enginePath}" switch main`),
@@ -299,8 +299,8 @@ describe('switching the engine checkout', () => {
     expect(gitCalls(calls)).toContain('fetch origin');
     expect(calls.some((call) => call.args.includes('switch'))).toBe(false);
     expect(session.engineSwitch).toBeNull();
-    // Nothing after the engine stage ran.
-    expect(session.throwawayFolder).toBeNull();
+    // Nothing after the engine stage ran: no command used the database.
+    expect(calls.some((call) => call.args[0] === 'db')).toBe(false);
   });
 
   it.each([
