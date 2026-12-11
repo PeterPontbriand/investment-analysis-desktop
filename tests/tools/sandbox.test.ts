@@ -106,8 +106,8 @@ describe('setup', () => {
 
     await runSetup(deps, newSession());
     expect(progress).toEqual([
-      'Engine: finding the engine through `ian` and checking its commit…',
       'Folder: creating the throwaway database folder .tmp/sandbox/20261113-090507…',
+      'Engine: finding the engine through `ian` and checking its commit…',
       "Database: creating the throwaway database's schema…",
       'Watchlists: creating the Sandbox Empty, Sandbox Scratch and Sandbox Canada watchlists…',
       'Counts: reading back the saved runs, refreshes and watchlists to check their counts…',

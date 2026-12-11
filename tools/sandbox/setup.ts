@@ -160,6 +160,26 @@ export async function runSetup(
       output: `${result.stdout}${result.stderr}`,
     });
 
+  // The throwaway database and engine folders, for every engine command from the first, so that no command reads
+  // or creates anything in the real folders.
+  const folder = join(repositoryRoot, '.tmp', 'sandbox', folderStamp(deps.now));
+  session.throwawayFolder = relative(repositoryRoot, folder)
+    .split('\\')
+    .join('/');
+  progress(
+    `Folder: creating the throwaway database folder ${session.throwawayFolder}…`,
+  );
+  fs.makeFolder(folder);
+  session.databaseUrl = databaseUrlFor(folder);
+  session.engineFolders = engineFoldersFor(folder);
+  for (const path of Object.values(session.engineFolders)) fs.makeFolder(path);
+  const childEnv: Environment = {
+    ...deps.env,
+    IAN_DATABASE_URL: session.databaseUrl,
+    ...session.engineFolders,
+  };
+  deps = { ...deps, env: childEnv };
+
   // Find the engine through `ian about`, and decide whether its checkout must
   // be switched to the vendored commit.
   progress('Engine: finding the engine through `ian` and checking its commit…');
@@ -211,24 +231,6 @@ export async function runSetup(
     );
   }
   if (plannedStart === null) session.engineCommit = short;
-  // The throwaway database, for every later command.
-  const folder = join(repositoryRoot, '.tmp', 'sandbox', folderStamp(deps.now));
-  session.throwawayFolder = relative(repositoryRoot, folder)
-    .split('\\')
-    .join('/');
-  progress(
-    `Folder: creating the throwaway database folder ${session.throwawayFolder}…`,
-  );
-  fs.makeFolder(folder);
-  session.databaseUrl = databaseUrlFor(folder);
-  session.engineFolders = engineFoldersFor(folder);
-  for (const path of Object.values(session.engineFolders)) fs.makeFolder(path);
-  const childEnv: Environment = {
-    ...deps.env,
-    IAN_DATABASE_URL: session.databaseUrl,
-    ...session.engineFolders,
-  };
-
   // The switch, now that the real database has been read and the throwaway
   // database is set for every later command.
   if (plannedStart !== null) {
