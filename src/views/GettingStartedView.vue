@@ -183,9 +183,6 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
         <RouterLink :to="{ name: 'try-it' }">{{ t('nav.tryIt') }}</RouterLink>
       </template>
     </i18n-t>
-    <p v-else-if="engine.workspace.current.value === false">
-      {{ t('sample.needsUpdate') }}
-    </p>
     <p v-else-if="engine.workspace.sampleAvailable.value === false">
       {{ t('sample.unavailable') }}
     </p>

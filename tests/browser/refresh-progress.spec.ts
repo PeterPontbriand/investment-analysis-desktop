@@ -14,7 +14,7 @@ import {
   openCore,
 } from './refresh-helpers.ts';
 import { coreComparison } from '../fixtures/api/compare.ts';
-import { coreId, info, secIdentityStored } from '../fixtures/api/data.ts';
+import { coreId, info, userStored } from '../fixtures/api/data.ts';
 import * as actions from '../fixtures/api/actions.ts';
 import {
   finished,
@@ -54,9 +54,9 @@ const refreshNow = (page: Page) =>
 const stopButton = (page: Page) =>
   page.getByRole('button', { name: en.actions.stop });
 const marker = (page: Page) =>
-  page
-    .getByRole('navigation', { name: en.nav.label })
-    .getByRole('link', { name: /^Refresh (running|finished|stopped|failed)/ });
+  page.getByRole('navigation', { name: en.nav.label }).getByRole('link', {
+    name: /^Refresh (running|waiting|finished|stopped|failed)/,
+  });
 const navLink = (page: Page, name: string) =>
   page
     .getByRole('navigation', { name: en.nav.label })
@@ -154,7 +154,7 @@ test.describe('starting', () => {
     await expect(heading(page)).toHaveText('Core');
   });
 
-  test('a start refused because a refresh runs shows the catalog message and a link to its progress', async ({
+  test('a start refused because the queue is full shows the catalog message and a link to its progress', async ({
     page,
   }) => {
     const script = scriptedJob(frames);
@@ -174,7 +174,7 @@ test.describe('starting', () => {
     const message = page.getByText(en.actions.refreshRunning);
     await expect(message).toBeVisible();
     // The engine's own text names a raw identifier and is never shown.
-    await expect(page.getByText('is already running.')).toHaveCount(1);
+    await expect(page.getByText('is already running.')).toHaveCount(0);
     await page
       .getByRole('alert')
       .getByRole('link', { name: en.refresh.showProgress })
@@ -263,6 +263,35 @@ test.describe('progress', () => {
       page.getByText(counts(3, 4), { exact: true }).first(),
     ).toBeVisible();
     expect(script.afters).toEqual([0, 2, 4]);
+  });
+
+  test('a refresh that waits for another one says so, and goes on when it runs (D517)', async ({
+    page,
+  }) => {
+    const script = scriptedJob([
+      { state: 'queued', totals: totals(4, 0, 0) },
+      { totals: totals(4, 1, 0) },
+    ]);
+    // The engine answers the start with the refresh queued behind another one.
+    await openApp(page, script, (url, request) =>
+      url.pathname === '/v1/refreshes' && request.method === 'POST'
+        ? {
+            status: 202,
+            body: job({ state: 'queued', totals: totals(4, 0, 0) }),
+            language: 'en',
+          }
+        : undefined,
+    );
+    await openCore(page);
+    await refreshNow(page).click();
+    await expect(heading(page)).toHaveText(
+      fill(en.refresh.heading.queued, { subject: 'Core' }),
+    );
+    await expect(stopButton(page)).toBeVisible();
+    await navLink(page, en.nav.watchlists).click();
+    await expect(marker(page)).toHaveText(en.nav.refreshQueued);
+    await advance(page, script, 2);
+    await expect(marker(page)).toHaveText(running(0, 4));
   });
 
   test('the marker says how the refresh ended until the progress screen has shown it, and the end is announced on any screen', async ({
@@ -758,8 +787,8 @@ test.describe('the SEC identity notice', () => {
     await openApp(page, scriptedJob(frames), (url) =>
       url.pathname === '/v1/info'
         ? ok({ ...info, sec_identity_configured: true })
-        : url.pathname === '/v1/sec-identity'
-          ? ok(secIdentityStored('Test Person test@example.com'))
+        : url.pathname === '/v1/users/me'
+          ? ok(userStored('Test Person', 'test@example.com'))
           : undefined,
     );
     await openCore(page);

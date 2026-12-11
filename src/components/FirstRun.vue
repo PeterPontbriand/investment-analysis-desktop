@@ -24,7 +24,8 @@ const hasBackups = computed(
     <p>{{ t('firstRun.intro') }}</p>
     <p v-if="hasBackups">{{ t('firstRun.backupsKept') }}</p>
     <IdentityForm
-      :initial="''"
+      initial-name=""
+      initial-email=""
       :save-label="t('identity.save')"
       @saved="saved = true"
     />

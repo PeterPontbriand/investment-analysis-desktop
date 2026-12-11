@@ -16,7 +16,6 @@ const engine = useEngine();
 const loadFailure = ref<unknown>(null);
 
 const active = engine.workspace.active;
-const current = engine.workspace.current;
 const available = engine.workspace.sampleAvailable;
 const preparedOn = computed(() =>
   engine.workspace.builtOn.value === null
@@ -42,8 +41,7 @@ onMounted(async () => {
       :error="loadFailure"
       @retry="engine.workspace.load()"
     />
-    <p v-else-if="current === null">{{ t('common.loading') }}</p>
-    <p v-else-if="current === false">{{ t('sample.needsUpdate') }}</p>
+    <p v-else-if="available === null">{{ t('common.loading') }}</p>
     <template v-else>
       <p v-if="available === false">{{ t('sample.unavailable') }}</p>
       <p v-else-if="preparedOn !== null">

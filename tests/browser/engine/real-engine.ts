@@ -30,8 +30,9 @@ export type Reply<T> = { status: number; body: T };
 export type RealEngine = {
   origin: string;
   token: string;
-  // The engine's answer to a request, as the application would see it.
-  get<T = unknown>(path: string): Promise<Reply<T>>;
+  // The engine's answer to a request, as the application would see it. The
+  // optional name is the workspace the request works in; none is the user's own.
+  get<T = unknown>(path: string, workspace?: string): Promise<Reply<T>>;
   post<T = unknown>(path: string, body?: unknown): Promise<Reply<T>>;
   put<T = unknown>(path: string, body?: unknown): Promise<Reply<T>>;
   delete<T = unknown>(path: string): Promise<Reply<T>>;
@@ -49,16 +50,33 @@ export type RealEngine = {
   termById(termId: string): Promise<string>;
 };
 
-// Runs without an SEC identity when asked to: the engine reads its identity
-// from the settings folder's .env file or from SEC_USER_AGENT, so the run gets
-// an empty settings folder and no variable (see the README of this folder).
-const withoutIdentity = (env: NodeJS.ProcessEnv, folder: string) => {
-  if (process.env.IAD_ENGINE_TEST_WITHOUT_SEC !== '1') return env;
+// The engine keeps the user's name and email, and the sample workspaces, in its
+// settings and data folders, so each worker gets folders of its own and never
+// touches the contributor's. The command line still reads an SEC identity from
+// SEC_USER_AGENT, which a run without an identity removes (see the README of
+// this folder).
+const isolated = (env: NodeJS.ProcessEnv, folder: string) => {
   const settings = join(folder, 'settings');
+  const data = join(folder, 'data');
   mkdirSync(settings, { recursive: true });
-  const next: NodeJS.ProcessEnv = { ...env, IAN_CONFIG_DIR: settings };
-  delete next.SEC_USER_AGENT;
+  mkdirSync(data, { recursive: true });
+  const next: NodeJS.ProcessEnv = {
+    ...env,
+    IAN_CONFIG_DIR: settings,
+    IAN_DATA_DIR: data,
+  };
+  if (process.env.IAD_ENGINE_TEST_WITHOUT_SEC === '1')
+    delete next.SEC_USER_AGENT;
   return next;
+};
+
+// The name and the email of an identity written as the command line reads it:
+// the name, then the email as the last word. Null when it has no such email.
+const userOf = (text: string): { name: string; email: string } | null => {
+  const words = text.trim().split(/\s+/);
+  const email = words.pop() ?? '';
+  const name = words.join(' ');
+  return name !== '' && email.includes('@') ? { name, email } : null;
 };
 
 function stopEngine(child: ChildProcess): Promise<void> {
@@ -133,7 +151,7 @@ export const test = base.extend<
   engine: [
     async ({ workerFolder }, use) => {
       const ian = process.env.IAD_ENGINE_TEST_IAN ?? '';
-      const env = withoutIdentity(
+      const env = isolated(
         {
           ...process.env,
           IAN_DATABASE_URL: `sqlite:///${workerFolder.split('\\').join('/')}/engine-tests.sqlite3`,
@@ -155,12 +173,14 @@ export const test = base.extend<
         method: 'GET' | 'POST' | 'PUT' | 'DELETE',
         path: string,
         body?: unknown,
+        workspace?: string,
       ): Promise<Reply<T>> => {
         const response = await fetch(`${started.origin}${path}`, {
           method,
           headers: {
             Authorization: `Bearer ${started.token}`,
             'Accept-Language': 'en',
+            ...(workspace === undefined ? {} : { 'IAN-Workspace': workspace }),
             ...(body === undefined
               ? {}
               : { 'Content-Type': 'application/json' }),
@@ -169,7 +189,13 @@ export const test = base.extend<
         });
         return { status: response.status, body: (await response.json()) as T };
       };
-      const get = <T>(path: string) => call<T>('GET', path);
+      const get = <T>(path: string, workspace?: string) =>
+        call<T>('GET', path, undefined, workspace);
+      // A contributor who has an SEC identity for the command line gets the same
+      // one as the worker's user, so a lookup stores profiles (the server never
+      // reads the variable).
+      const identity = userOf(env.SEC_USER_AGENT ?? '');
+      if (identity !== null) await call('PUT', '/v1/users/me', identity);
       const info = (await get<Schemas['InfoDocument']>('/v1/info')).body;
       const names = new Map(
         info.providers.map((provider) => [provider.id, provider.name]),

@@ -21,6 +21,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the applications registered for the user the token acts for, oldest first. */
+        get: operations["list_clients"];
+        put?: never;
+        /** Register an application to use the engine service, and answer its token once. The engine keeps only a hash of the token. A client of the user the caller acts for gets only scopes the caller holds. */
+        post: operations["register_client"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clients/{client_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove one client of the user, so its token stops working at once, and answer the client removed. */
+        delete: operations["remove_client"];
+        options?: never;
+        head?: never;
+        /** Replace the scopes of one client of the user. The caller can grant only scopes it holds. */
+        patch: operations["change_client_scopes"];
+        trace?: never;
+    };
     "/v1/company-about/{ticker}": {
         parameters: {
             query?: never;
@@ -277,6 +313,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/openapi.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the description of this API in OpenAPI 3.1, as this engine version serves it. */
+        get: operations["get_openapi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/refreshes": {
         parameters: {
             query?: never;
@@ -287,7 +340,7 @@ export interface paths {
         /** List past refreshes, most recently completed first. */
         get: operations["list_refreshes"];
         put?: never;
-        /** Start a refresh job over a watchlist or a list of entries; one runs at a time. Answers 202 at once. */
+        /** Start a refresh job over a watchlist or a list of entries. One runs at a time; a refresh started while one runs waits in the queue. Answers 202 at once. */
         post: operations["start_refresh"];
         delete?: never;
         options?: never;
@@ -304,6 +357,23 @@ export interface paths {
         };
         /** Show this server's latest refresh job, with its events after the sequence given. */
         get: operations["get_latest_refresh_job"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/refreshes/{refresh_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show one refresh by its ID, as the refreshes list shows it: from its stored record and its stored runs. */
+        get: operations["get_refresh"];
         put?: never;
         post?: never;
         delete?: never;
@@ -355,7 +425,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Stop a refresh job from starting more jobs, and show it as a poll does; the ones running finish. Idempotent. */
+        /** Stop a refresh job from starting more jobs, and show it as a poll does; the ones running finish. A refresh that waits in the queue is removed from it. Idempotent. */
         post: operations["stop_refresh_job"];
         delete?: never;
         options?: never;
@@ -414,6 +484,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/runs/{analysis_run_id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show one saved run's stored record, as written: its envelope, its versions and its database's ID. It answers for every run, including one the engine cannot read. */
+        get: operations["get_run_record"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs/{analysis_run_id}/text": {
         parameters: {
             query?: never;
@@ -431,20 +518,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/sec-identity": {
+    "/v1/schedules": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Show whether an SEC identity is set, where it comes from, and the value stored through the engine. */
-        get: operations["get_sec_identity"];
-        /** Store the SEC identity. The next request to SEC uses it, with no restart; it comes before the environment variable and the settings file. */
-        put: operations["set_sec_identity"];
+        /** List the schedules of every watchlist that has one. */
+        get: operations["list_schedules"];
+        put?: never;
         post?: never;
-        /** Remove the stored SEC identity, so the environment variable and the settings file apply again. Nothing stored is not an error. */
-        delete: operations["clear_sec_identity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report the engine's own state: its version, when it started, the refresh that runs and the refreshes that wait, the next scheduled run and the latest request that failed because of a problem on the engine's side. */
+        get: operations["get_service_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service/diagnostics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Make the diagnostic report: the versions, the user's workspaces, the state of the user's own database, the engine's status and the last 1,000 lines of its log, with every token, user name and email address removed. The engine sends the report nowhere; the person attaches it to a problem report. */
+        get: operations["get_diagnostics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop the engine process that answers. Requests in flight and a running refresh get five seconds to finish. A refresh that has not ended then, and every queued refresh, is recorded as interrupted at the next start. */
+        post: operations["stop_service"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -477,6 +613,24 @@ export interface paths {
         /** Describe the selection fields of one strategy, with their configured values. */
         get: operations["get_selection_form"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the user the token acts for: the name and email that are the SEC identity of the user's databases. */
+        get: operations["get_user"];
+        /** Set the name and email of the user the token acts for. The next request to SEC uses them, with no restart. */
+        put: operations["set_user"];
         post?: never;
         delete?: never;
         options?: never;
@@ -589,19 +743,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/workspace": {
+    "/v1/watchlists/{watchlist_id}/schedule": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Show the workspace the engine works on, and whether the sample this engine ships can be opened. */
-        get: operations["get_workspace"];
+        /** Show the schedule of a watchlist. */
+        get: operations["get_schedule"];
+        /** Set the schedule of a watchlist, or replace it. The engine service then refreshes the watchlist on the chosen days at the chosen local time while it runs. */
+        put: operations["set_schedule"];
+        post?: never;
+        /** Remove the schedule of a watchlist. Refreshes already started are not affected. */
+        delete: operations["remove_schedule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the user's workspaces, the default first, and say whether the sample this engine ships can be copied into a sample workspace. A request names the workspace it works in with the IAN-Workspace header. */
+        get: operations["list_workspaces"];
         put?: never;
-        /** Switch to the sample workspace, a fresh copy of the sample this engine ships, or back to the user's own, which discards the sample's copy and every change made in it. Refused while a refresh runs. */
-        post: operations["switch_workspace"];
+        /** Create a sample workspace: a fresh copy of the sample this engine ships, under a name the user chooses. A user may have several. Only a sample workspace can be created in this version. */
+        post: operations["create_workspace"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a sample workspace, which discards its copy and every change made in it. The default workspace cannot be deleted. Refused while a refresh runs. */
+        delete: operations["delete_workspace"];
         options?: never;
         head?: never;
         patch?: never;
@@ -869,6 +1059,119 @@ export interface components {
          */
         Classification: "pass" | "fail" | "indeterminate";
         /**
+         * ClientDocument
+         * @description One application registered to use the engine service.
+         */
+        ClientDocument: {
+            /**
+             * Client Id
+             * Format: uuid
+             * @description The client's ID, which names it to change or remove it.
+             */
+            client_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description When the client registered, in UTC.
+             */
+            created_at: string;
+            /**
+             * Name
+             * @description The name the application registered with; names need not be unique.
+             */
+            name: string;
+            /**
+             * Origin
+             * @description The origin of the client's pages, which the service allows; null for a client that is not a page.
+             */
+            origin: string | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Scopes
+             * @description What the client may do, in the order read, analyze, edit, admin, engine_admin. read: every GET. analyze: analyses, lookups and refreshes. edit: watchlists, the workspace and the user's name and email. admin: database care and client registrations. engine_admin: care of the engine, such as stopping it.
+             */
+            scopes: components["schemas"]["Scope"][];
+            /**
+             * User Id
+             * Format: uuid
+             * @description The user the client acts for.
+             */
+            user_id: string;
+        };
+        /**
+         * ClientListDocument
+         * @description The applications registered for one user, oldest first.
+         */
+        ClientListDocument: {
+            /**
+             * Clients
+             * @description Each registered client, oldest first.
+             */
+            clients: components["schemas"]["ClientDocument"][];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+        };
+        /**
+         * ClientRegisteredDocument
+         * @description The answer to a registration: the client and its token, which the engine shows this once.
+         */
+        ClientRegisteredDocument: {
+            /** @description The client just registered. */
+            client: components["schemas"]["ClientDocument"];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Token
+             * @description The client's bearer token. The engine keeps only a hash of it and never shows it again; keep it in the operating system's secret store.
+             */
+            token: string;
+        };
+        /**
+         * ClientRegistrationRequest
+         * @description The body that registers a client of the engine service.
+         */
+        ClientRegistrationRequest: {
+            /**
+             * Name
+             * @description The application's name, as the person sees it in the list of clients; up to 100 characters, no control characters. Names need not be unique.
+             */
+            name: string;
+            /**
+             * Origin
+             * @description The origin of the client's pages, exactly scheme://host or scheme://host:port, for a client that is a web page. It joins the origins the service allows, and leaves them with the last client that has it.
+             */
+            origin?: string | null;
+            /**
+             * Scopes
+             * @description The scopes the client asks for; at least one, each held by the caller. Repeats count once.
+             */
+            scopes: components["schemas"]["Scope"][];
+        };
+        /**
+         * ClientScopesRequest
+         * @description The body that replaces the scopes of a client.
+         */
+        ClientScopesRequest: {
+            /**
+             * Scopes
+             * @description The client's new scopes; at least one, each held by the caller. Repeats count once.
+             */
+            scopes: components["schemas"]["Scope"][];
+        };
+        /**
          * CompanyAboutDocument
          * @description The current details of one company, with when they were checked and which data source gave them.
          *
@@ -1071,7 +1374,7 @@ export interface components {
         DatabaseStateName: "ready" | "missing" | "fresh" | "upgrade_required" | "incompatible";
         /**
          * DatabaseStatusDocument
-         * @description The state of the user's database and how many backups it has.
+         * @description The state of the user's database, how many backups it has and whether it holds personal-use data.
          */
         DatabaseStatusDocument: {
             /**
@@ -1085,16 +1388,36 @@ export interface components {
              */
             current_revision: string | null;
             /**
+             * Database Id
+             * @description The database's identity. A record outside the engine that names a saved run gives this ID with the run's ID. A backup, a restore and a moved file keep the identity; a database created again after an erase has a new one. Null while there is no database file, or while it comes from a version that did not write one.
+             */
+            database_id: string | null;
+            /**
              * Expected Revision
              * @description The revision this version needs.
              */
             expected_revision: string;
             /**
+             * Personal Use Data Stored
+             * @description Whether the database has ever stored data from a source whose terms allow personal use only. Once true it stays true; a backup taken afterwards carries it too.
+             */
+            personal_use_data_stored: boolean;
+            /**
+             * Saved Runs
+             * @description How many saved runs the database holds; null while there is no database file.
+             */
+            saved_runs: number | null;
+            /**
              * Schema Version
-             * @default 1
+             * @default 3
              * @constant
              */
-            schema_version: 1;
+            schema_version: 3;
+            /**
+             * Size Bytes
+             * @description How many bytes the database holds on disk; null while there is no database file.
+             */
+            size_bytes: number | null;
             /** @description ready: usable. missing: no database yet; the first use creates it. fresh: an empty database that the first use sets up. upgrade_required: it comes from an older version and needs its one-time upgrade, which keeps the data. incompatible: its structure does not match this version, for example because a newer version made it. */
             state: components["schemas"]["DatabaseStateName"];
             /**
@@ -1144,6 +1467,135 @@ export interface components {
             stage: string;
         };
         /**
+         * DiagnosticReportDocument
+         * @description The diagnostic report: what a person attaches to a problem report, made on request and never sent.
+         *
+         *     It holds no token, no user name and no email address. A folder under the user's home folder is written with ``~``
+         *     in place of the home folder, and the log lines have every token, name and email address replaced.
+         */
+        DiagnosticReportDocument: {
+            /**
+             * Data Folder
+             * @description The folder that holds the engine's data.
+             */
+            data_folder: string;
+            /** @description The state of the user's own database; null when it could not be read. */
+            database: components["schemas"]["DatabaseStatusDocument"] | null;
+            /**
+             * Database Problem
+             * @description The reason code of the failure that stopped the database's state from being read; else null.
+             */
+            database_problem: string | null;
+            /**
+             * Engine Version
+             * @description The version of the engine package that made the report.
+             */
+            engine_version: string;
+            /**
+             * Generated At
+             * Format: date-time
+             * @description When the report was made, in UTC.
+             */
+            generated_at: string;
+            /**
+             * Log Folder
+             * @description The folder that holds the engine's log.
+             */
+            log_folder: string;
+            /**
+             * Log Lines
+             * @description The last lines of the engine's log, oldest first, at most 1,000, with secrets and names removed.
+             */
+            log_lines: string[];
+            /**
+             * Platform
+             * @description The operating system, its release and the processor architecture.
+             */
+            platform: string;
+            /**
+             * Python Version
+             * @description The version of the Python interpreter that runs the engine.
+             */
+            python_version: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** @description What the running service reports about itself; null when no service answered. */
+            service: components["schemas"]["EngineStatusDocument"] | null;
+            /**
+             * Settings Folder
+             * @description The engine's settings folder.
+             */
+            settings_folder: string;
+            /**
+             * Workspaces
+             * @description The workspaces of the user the report was made for.
+             */
+            workspaces: components["schemas"]["DiagnosticWorkspaceDocument"][];
+        };
+        /**
+         * DiagnosticWorkspaceDocument
+         * @description One workspace of the user, as the diagnostic report lists it.
+         */
+        DiagnosticWorkspaceDocument: {
+            /** @description Whether the workspace is the user's own or a sample. */
+            kind: components["schemas"]["WorkspaceKindName"];
+            /**
+             * Name
+             * @description The workspace's name.
+             */
+            name: string;
+        };
+        /** @description queued, completed, stopped, failed or interrupted; null while the refresh runs, and without a record. queued is not an end: the refresh waits to start. A client treats a value it does not know as unfinished. */
+        EndStateField: components["schemas"]["RefreshEndState"] | null;
+        /** @description When the refresh ended; null while it is queued or running, and without a record. */
+        EndedAtField: string | null;
+        /**
+         * EngineStatusDocument
+         * @description What a running engine reports about itself: ``GET /v1/service``.
+         *
+         *     It holds no name, email, token or path.
+         */
+        EngineStatusDocument: {
+            /**
+             * Engine Version
+             * @description The version of the engine package that answers.
+             */
+            engine_version: string;
+            /** @description The latest request that failed because of a problem on the engine's side; null when none has. */
+            latest_error: components["schemas"]["LatestErrorDocument"] | null;
+            /**
+             * Next Scheduled Run
+             * @description When the next scheduled refresh is due, in UTC; null when none is scheduled.
+             */
+            next_scheduled_run: string | null;
+            /**
+             * Queued Refresh Ids
+             * @description The refreshes that wait behind the running one, in the order they will run; empty when none waits.
+             */
+            queued_refresh_ids: string[];
+            /**
+             * Running Refresh Id
+             * @description The refresh that runs or is stopping; null when no refresh runs.
+             */
+            running_refresh_id: string | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When this engine process started to serve, in UTC.
+             */
+            started_at: string;
+        };
+        /**
          * EntriesAddedDocument
          * @description The outcome of ``watchlist add-selection --json`` and of adding entries through the API.
          *
@@ -1164,6 +1616,8 @@ export interface components {
             warnings: components["schemas"]["EntryWarningDocument"][];
             watchlist: components["schemas"]["WatchlistDocument"];
         };
+        /** @description The number of entries in the refresh; null without a record. */
+        EntryCountField: number | null;
         /**
          * EntryWarningCode
          * @description Why a ticker added to a watchlist could not be confirmed; a value is never renamed or removed.
@@ -1702,6 +2156,12 @@ export interface components {
             reason: string;
             reason_code: components["schemas"]["FailureReasonCode"];
             /**
+             * Request Id
+             * @description The ID the engine gave the API request that failed, which the engine's log and the response header IAN-Request-Id carry too; null for a command and for a failure inside a refresh job's event.
+             * @default null
+             */
+            request_id: string | null;
+            /**
              * Result
              * @description Always null, so success and failure share top-level keys.
              * @default null
@@ -1709,10 +2169,10 @@ export interface components {
             result: null;
             /**
              * Schema Version
-             * @default 16
+             * @default 17
              * @constant
              */
-            schema_version: 16;
+            schema_version: 17;
             status: components["schemas"]["FailureStatus"];
             /**
              * Ticker
@@ -1735,7 +2195,7 @@ export interface components {
          *     category.
          * @enum {string}
          */
-        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found" | "company_about_not_found" | "sample_unavailable" | "workspace_switch_refused" | "backup_not_found" | "backup_incompatible" | "database_backup_failed" | "operation_in_progress";
+        FailureReasonCode: "execution_error" | "historical_quality" | "provider_error" | "provider_unreachable" | "provider_rate_limited" | "provider_unexpected_response" | "provider_no_data" | "configuration_error" | "no_eligible_observations" | "invalid_input" | "invalid_parameter" | "database_upgrade_required" | "database_incompatible_schema" | "database_busy" | "database_permission_denied" | "database_invalid_file" | "database_io_error" | "database_resources_unavailable" | "database_initialization_failed" | "database_migration_failed" | "invalid_stored_run" | "unsupported_run_version" | "watchlist_not_found" | "watchlist_entry_not_found" | "watchlist_empty" | "watchlist_name_conflict" | "analysis_run_not_found" | "stored_selection_unreadable" | "unsupported_projection" | "not_authenticated" | "host_not_allowed" | "origin_not_allowed" | "endpoint_not_found" | "refresh_job_not_found" | "refresh_job_running" | "port_unavailable" | "help_term_not_found" | "help_document_not_found" | "instrument_profile_not_found" | "company_about_not_found" | "sample_unavailable" | "workspace_switch_refused" | "backup_not_found" | "backup_incompatible" | "database_backup_failed" | "operation_in_progress" | "service_already_running" | "service_start_failed" | "login_start_unavailable" | "scope_not_granted" | "client_not_found" | "workspace_not_found" | "workspace_name_conflict" | "user_limit_reached" | "schedule_not_found";
         /**
          * FailureRuleError
          * @description One rejected argument: the rule that rejected it, the parameters it names, the values and the message.
@@ -2273,10 +2733,20 @@ export interface components {
              */
             api_versions: string[];
             /**
+             * Database Id
+             * @description The identity of the user's database, as GET /v1/database shows it; null while there is no database file, or while it comes from a version that did not write one.
+             */
+            database_id: string | null;
+            /**
              * Engine Version
              * @description The version of the engine package.
              */
             engine_version: string;
+            /**
+             * Features
+             * @description The named capabilities this engine has, sorted. A client checks for the feature it needs, not for an exact engine version. A later version only adds names.
+             */
+            features: string[];
             /**
              * Locales
              * @description The locales engine text is available in, for a language picker.
@@ -2289,19 +2759,15 @@ export interface components {
             providers: components["schemas"]["ProviderItem"][];
             /**
              * Schema Version
-             * @default 5
+             * @default 8
              * @constant
              */
-            schema_version: 5;
+            schema_version: 8;
             /**
              * Sec Identity Configured
-             * @description Whether an SEC identity is configured; its value is never shown.
+             * @description Whether the user who owns the database has set both a name and an email, which the engine sends to SEC as its identity. GET /v1/users/me shows them.
              */
             sec_identity_configured: boolean;
-            /** @description Where the SEC identity in use comes from: stored (set through the engine), environment, settings_file or none. GET /v1/sec-identity serves the stored one. */
-            sec_identity_source: components["schemas"]["SecIdentitySourceName"];
-            /** @description The workspace the engine works on: user, the user's own, or sample, whose changes are discarded when the user switches back. Every response also states it in the IAN-Workspace header. */
-            workspace: components["schemas"]["WorkspaceName"];
         };
         /**
          * InstrumentKind
@@ -2381,6 +2847,28 @@ export interface components {
             ticker: string;
         };
         JsonValue: unknown;
+        /**
+         * LatestErrorDocument
+         * @description The latest request the engine could not serve because of a problem on its side, with the request's ID.
+         */
+        LatestErrorDocument: {
+            /**
+             * Occurred At
+             * Format: date-time
+             * @description When the request ended, in UTC.
+             */
+            occurred_at: string;
+            /**
+             * Reason Code
+             * @description The reason code of the failure document the request answered with.
+             */
+            reason_code: string;
+            /**
+             * Request Id
+             * @description The request's ID, which names the line in the engine's log and the failure document's request_id.
+             */
+            request_id: string;
+        };
         /**
          * LeftOutYearPart
          * @description One fiscal year of one field left out of a series, with the reason.
@@ -2632,6 +3120,17 @@ export interface components {
             /** Provider */
             provider: string | null;
         };
+        /** @description The number of entries that a stop left not started; null until the refresh ends, for an interrupted refresh, and without a record. */
+        NotStartedCountField: number | null;
+        /**
+         * OpenApiDocument
+         * @description The OpenAPI 3.1 description of this engine's API, as ``schemas/openapi.json`` holds it.
+         */
+        OpenApiDocument: {
+            [key: string]: components["schemas"]["JsonValue"];
+        };
+        /** @description What started the refresh: command_line, api or the name a client gave; null without a record. */
+        OriginField: string | null;
         /**
          * PeriodKind
          * @description Classification of the reporting period behind a financial fact.
@@ -2950,6 +3449,8 @@ export interface components {
          * @enum {string}
          */
         ReasonCode: "insufficient_history" | "non_contiguous_history" | "missing_fact" | "incompatible_period" | "incompatible_units" | "incompatible_currency" | "incompatible_scope" | "ambiguous_fact" | "not_available_as_of" | "quote_timing_unusable" | "stale_anchor" | "earlier_basis" | "nonpositive_beginning" | "nonpositive_ending" | "sign_change" | "fcf_not_growing" | "eps_not_growing" | "fcf_and_eps_not_growing" | "forward_growth_not_confirmed" | "consensus_unavailable" | "market_cap_unavailable" | "provider_error" | "provider_no_data" | "invalid_request" | "instrument_kind_not_applicable" | "industry_class_not_applicable" | "industry_class_unknown" | "unsupported_mapping" | "debt_not_visible" | "nonpositive_denominator" | "insufficient_tests" | "nonpositive_input" | "override_only";
+        /** @enum {string} */
+        RefreshEndState: "queued" | "completed" | "stopped" | "failed" | "interrupted";
         /**
          * RefreshEntryRequest
          * @description One entry of a refresh over a list of entries: a ticker and one strategy's selection.
@@ -3003,9 +3504,10 @@ export interface components {
          * RefreshJobDocument
          * @description A refresh job as it is now, with the events recorded after the sequence the poll named.
          *
-         *     ``state`` is an open vocabulary: ``running``, ``stopping``, ``completed``, ``stopped`` and ``failed``. ``summary``
-         *     is set for ``completed`` and ``stopped``, ``failure`` for ``failed``; the events already recorded are kept in
-         *     either case.
+         *     ``state`` is an open vocabulary: ``queued``, ``running``, ``stopping``, ``completed``, ``stopped`` and ``failed``.
+         *     ``summary`` is set for ``completed`` and ``stopped``, ``failure`` for ``failed``; the events already recorded are
+         *     kept in either case. A job stopped while it was queued has a summary with no result. Version 4 adds ``origin`` and
+         *     the state ``queued``.
          */
         RefreshJobDocument: {
             /**
@@ -3026,6 +3528,11 @@ export interface components {
              */
             next_after: number;
             /**
+             * Origin
+             * @description What started the refresh: command_line, api or the name a client gave.
+             */
+            origin: string;
+            /**
              * Refresh Id
              * Format: uuid
              * @description The refresh's ID, which is the job's and the ID of every run it saves.
@@ -3033,13 +3540,13 @@ export interface components {
             refresh_id: string;
             /**
              * Schema Version
-             * @default 3
+             * @default 4
              * @constant
              */
-            schema_version: 3;
+            schema_version: 4;
             /**
              * State
-             * @description running, stopping, completed, stopped or failed; treat any other value as running.
+             * @description queued, running, stopping, completed, stopped or failed; treat any other value as running. A queued job waits for the job before it and has no events yet.
              */
             state: string;
             /** @description The refresh summary, provider check included, once the job completed or stopped; null otherwise. */
@@ -3184,21 +3691,24 @@ export interface components {
         };
         /**
          * RefreshSummaryItemDocument
-         * @description One refresh, summarized from its stored runs.
+         * @description One refresh, summarized from its stored runs and its stored record.
          */
         RefreshSummaryItemDocument: {
+            end_state: components["schemas"]["EndStateField"];
+            ended_at: components["schemas"]["EndedAtField"];
+            entry_count: components["schemas"]["EntryCountField"];
             /**
              * First Completed At
-             * Format: date-time
-             * @description When the refresh's earliest stored run completed.
+             * @description When the refresh's earliest stored run completed; null when it has no stored run.
              */
-            first_completed_at: string;
+            first_completed_at: string | null;
             /**
              * Last Completed At
-             * Format: date-time
-             * @description When the refresh's latest stored run completed.
+             * @description When the refresh's latest stored run completed; null when it has no stored run.
              */
-            last_completed_at: string;
+            last_completed_at: string | null;
+            not_started_count: components["schemas"]["NotStartedCountField"];
+            origin: components["schemas"]["OriginField"];
             outcome_counts: components["schemas"]["RefreshOutcomeCountsDocument"];
             /**
              * Refresh Id
@@ -3207,9 +3717,11 @@ export interface components {
             refresh_id: string;
             /**
              * Run Count
-             * @description The number of stored runs; a stopped refresh stores fewer.
+             * @description The number of stored runs; a stopped refresh stores fewer, and a refresh can store none.
              */
             run_count: number;
+            started_at: components["schemas"]["StartedAtField"];
+            unexpected_problem_count: components["schemas"]["UnexpectedProblemCountField"];
             /**
              * Watchlist Id
              * @description The watchlist the refresh ran, as recorded when it ran; null for a refresh of a list of entries.
@@ -3261,10 +3773,10 @@ export interface components {
             items: components["schemas"]["RefreshSummaryItemDocument"][];
             /**
              * Schema Version
-             * @default 1
+             * @default 2
              * @constant
              */
-            schema_version: 1;
+            schema_version: 2;
         };
         /**
          * RemoveMethodRequest
@@ -3423,6 +3935,86 @@ export interface components {
             ticker: string;
         };
         /**
+         * RunRecordDocument
+         * @description The stored record of one saved run.
+         *
+         *     ``schema_version`` is this document's own lineage and is independent of every other document's.
+         */
+        RunRecordDocument: {
+            /**
+             * Analysis Run Id
+             * Format: uuid
+             * @description The run's ID. It never changes and is never reused.
+             */
+            analysis_run_id: string;
+            /**
+             * Database Id
+             * @description The identity of the database that holds the run, as GET /v1/database shows it. A reference to the run is this ID with analysis_run_id. Null if the database comes from a version that wrote no identity.
+             */
+            database_id: string | null;
+            /**
+             * Engine Version
+             * @description The version of the engine that wrote this document.
+             */
+            engine_version: string;
+            /**
+             * Envelope
+             * @description The stored run envelope, as written. Its fields are those of its run_schema_version; the engine does not convert them.
+             */
+            envelope: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Readable
+             * @description Whether this engine reads the run: every stored version is one it reads, and it declares the run's strategy. When false, GET /v1/runs/{analysis_run_id} and the other run documents refuse the run, and this record is the way to see what it said.
+             */
+            readable: boolean;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** @description The versions the run stores. */
+            versions: components["schemas"]["RunRecordVersions"];
+        };
+        /**
+         * RunRecordVersions
+         * @description The six version numbers a saved run stores in its row.
+         */
+        RunRecordVersions: {
+            /**
+             * Config Schema Version
+             * @description The version of the strategy's configuration.
+             */
+            config_schema_version: number;
+            /**
+             * Evidence Codec Version
+             * @description The version of the strategy's stored evidence.
+             */
+            evidence_codec_version: number;
+            /**
+             * Method Version
+             * @description The version of the strategy's method.
+             */
+            method_version: number;
+            /**
+             * Projection Version
+             * @description The version of the replay projection.
+             */
+            projection_version: number;
+            /**
+             * Result Schema Version
+             * @description The version of the strategy's result.
+             */
+            result_schema_version: number;
+            /**
+             * Run Schema Version
+             * @description The version of the run envelope.
+             */
+            run_schema_version: number;
+        };
+        /**
          * RunSummaryDocument
          * @description One saved run, summarized.
          */
@@ -3456,18 +4048,21 @@ export interface components {
          *     ``schema_version`` is this document's own lineage and is independent of every other document's.
          */
         RunsCompareDocument: {
+            end_state: components["schemas"]["EndStateField"];
+            ended_at: components["schemas"]["EndedAtField"];
+            entry_count: components["schemas"]["EntryCountField"];
             /**
              * First Completed At
-             * Format: date-time
-             * @description When the refresh's earliest stored run completed.
+             * @description When the refresh's earliest stored run completed; null when it has no stored run.
              */
-            first_completed_at: string;
+            first_completed_at: string | null;
             /**
              * Last Completed At
-             * Format: date-time
-             * @description When the refresh's latest stored run completed.
+             * @description When the refresh's latest stored run completed; null when it has no stored run.
              */
-            last_completed_at: string;
+            last_completed_at: string | null;
+            not_started_count: components["schemas"]["NotStartedCountField"];
+            origin: components["schemas"]["OriginField"];
             outcome_counts: components["schemas"]["RefreshOutcomeCountsDocument"];
             /**
              * Refresh Id
@@ -3481,20 +4076,22 @@ export interface components {
             rows: components["schemas"]["CompareRowDocument"][];
             /**
              * Run Count
-             * @description The number of stored runs; a stopped refresh stores fewer.
+             * @description The number of stored runs; a stopped refresh stores fewer, and a refresh can store none.
              */
             run_count: number;
             /**
              * Schema Version
-             * @default 7
+             * @default 8
              * @constant
              */
-            schema_version: 7;
+            schema_version: 8;
+            started_at: components["schemas"]["StartedAtField"];
             /**
              * Strategies
              * @description The columns, in order.
              */
             strategies: components["schemas"]["CompareStrategyDocument"][];
+            unexpected_problem_count: components["schemas"]["UnexpectedProblemCountField"];
             /**
              * Watchlist Id
              * @description The watchlist the refresh ran, as recorded when it ran; null for a refresh of a list of entries.
@@ -3532,7 +4129,7 @@ export interface components {
         SampleStatusDocument: {
             /**
              * Available
-             * @description Whether the sample can be opened; false only when this installation lacks it or it is damaged.
+             * @description Whether a sample workspace can be created; false only when this installation lacks the sample or it is damaged.
              */
             available: boolean;
             /**
@@ -3547,42 +4144,93 @@ export interface components {
             definition_version: number | null;
         };
         /**
-         * SecIdentityDocument
-         * @description The SEC identity the engine uses.
+         * ScheduleDocument
+         * @description The schedule of one watchlist.
          */
-        SecIdentityDocument: {
+        ScheduleDocument: {
             /**
-             * Configured
-             * @description Whether the engine has an SEC identity to send with its requests.
+             * Days
+             * @description The days of the week on which the engine refreshes the watchlist, in week order, Monday first: each one of mon, tue, wed, thu, fri, sat and sun.
              */
-            configured: boolean;
+            days: string[];
             /**
-             * Identity
-             * @description The identity stored through the engine; null when none is stored, also when the identity in use comes from the environment or the settings folder, whose value is never shown.
+             * Local Time
+             * @description The time of day of the refresh in the time zone, written HH:MM on a 24-hour clock.
              */
-            identity: string | null;
+            local_time: string;
+            /**
+             * Next Run At
+             * Format: date-time
+             * @description The next instant at which the engine service starts the refresh, in UTC. The service starts it only while the service runs; a run missed while it was off runs once at the next start when it is less than 24 hours late.
+             */
+            next_run_at: string;
             /**
              * Schema Version
              * @default 1
              * @constant
              */
             schema_version: 1;
-            /** @description Where the identity comes from, in the order the engine reads them: stored, set through the engine; environment, the SEC_USER_AGENT environment variable; settings_file, the SEC_USER_AGENT entry of the settings folder's .env file; none. */
-            source: components["schemas"]["SecIdentitySourceName"];
+            /**
+             * Time Zone
+             * @description The name of the time zone that local_time is read in, such as America/Toronto.
+             */
+            time_zone: string;
+            /**
+             * Watchlist Id
+             * Format: uuid
+             * @description The watchlist the schedule refreshes.
+             */
+            watchlist_id: string;
+            /**
+             * Watchlist Name
+             * @description The watchlist's display name now.
+             */
+            watchlist_name: string;
         };
         /**
-         * SecIdentityRequest
-         * @description The body that stores the SEC identity.
+         * ScheduleListDocument
+         * @description Every schedule of a workspace, ordered by watchlist name.
          */
-        SecIdentityRequest: {
+        ScheduleListDocument: {
             /**
-             * Identity
-             * @description The identity to send SEC with every request, such as a name and an email address. It is trimmed, must not be empty, may have up to 200 characters and no line breaks or other control characters.
+             * Schedules
+             * @description Each schedule, ordered by watchlist name.
              */
-            identity: string;
+            schedules: components["schemas"]["ScheduleDocument"][];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
         };
-        /** @enum {string} */
-        SecIdentitySourceName: "stored" | "environment" | "settings_file" | "none";
+        /**
+         * ScheduleRequest
+         * @description The body that sets a watchlist's schedule, or replaces it.
+         */
+        ScheduleRequest: {
+            /**
+             * Days
+             * @description The days of the week on which the engine refreshes the watchlist: one or more of mon, tue, wed, thu, fri, sat and sun. A day named twice counts once, so a watchlist is refreshed at most once a day.
+             */
+            days: string[];
+            /**
+             * Local Time
+             * @description The time of day of the refresh, written HH:MM on a 24-hour clock.
+             */
+            local_time: string;
+            /**
+             * Time Zone
+             * @description The name of the time zone that local_time is read in, such as America/Toronto or UTC.
+             */
+            time_zone: string;
+        };
+        /**
+         * Scope
+         * @description What a client token allows, in the fixed order documents list them.
+         * @enum {string}
+         */
+        Scope: "read" | "analyze" | "edit" | "admin" | "engine_admin";
         /**
          * SecurityIdentityPart
          * @description The identity snapshot a run retains; every descriptive field is null when the provider returned none.
@@ -3681,6 +4329,24 @@ export interface components {
             schema_version: 1;
         };
         /**
+         * ServiceStopDocument
+         * @description The answer to a request to stop the engine: the process has begun to stop.
+         */
+        ServiceStopDocument: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * State
+             * @description Always stopping: requests in flight and a running refresh get five seconds to finish, then the process ends.
+             * @constant
+             */
+            state: "stopping";
+        };
+        /**
          * ShareCountBasis
          * @description Where a share count was taken from.
          * @enum {string}
@@ -3692,6 +4358,21 @@ export interface components {
          * @enum {string}
          */
         SourceKind: "override" | "cache" | "provider" | "derived";
+        /** @description When the refresh's first entry began; null while it is queued, and without a record. */
+        StartedAtField: string | null;
+        /**
+         * StoredRefreshDocument
+         * @description One refresh read by its ID: the same item the refreshes list holds, with its own version.
+         */
+        StoredRefreshDocument: {
+            refresh: components["schemas"]["RefreshSummaryItemDocument"];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+        };
         /**
          * StrategiesDocument
          * @description The strategies this engine supports, in the order they are declared.
@@ -3757,6 +4438,8 @@ export interface components {
          * @enum {string}
          */
         TrendStatus: "BULLISH" | "BEARISH" | "UNKNOWN";
+        /** @description The number of entries that stopped because of an unexpected problem, before they produced an outcome; null until the refresh ends, for an interrupted refresh, and without a record. */
+        UnexpectedProblemCountField: number | null;
         /**
          * UnreadableEntryDocument
          * @description The first entry of a watchlist that this version cannot read, and why.
@@ -3782,6 +4465,60 @@ export interface components {
         };
         /** @enum {string} */
         UpgradeOutcomeName: "upgraded" | "initialized" | "ready";
+        /**
+         * UserDocument
+         * @description The user a request acts for: the name and email that are the SEC identity of the user's databases.
+         */
+        UserDocument: {
+            /**
+             * Administrator
+             * @description Whether the user is the engine's administrator, its first user.
+             */
+            administrator: boolean;
+            /**
+             * Email
+             * @description The user's email address; null until it is set.
+             */
+            email: string | null;
+            /**
+             * Name
+             * @description The user's name; null until it is set.
+             */
+            name: string | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Sec Identity Configured
+             * @description Whether both the name and the email are set, so the engine can send them to SEC as the identity it requires.
+             */
+            sec_identity_configured: boolean;
+            /**
+             * User Id
+             * Format: uuid
+             * @description The user's ID, which never changes.
+             */
+            user_id: string;
+        };
+        /**
+         * UserRequest
+         * @description The body that sets the user's name and email, which are the SEC identity of the user's databases.
+         */
+        UserRequest: {
+            /**
+             * Email
+             * @description The user's email address, such as name@example.com. It is trimmed, may have up to 100 characters, and must have one @, a dot in the part after it, and no spaces.
+             */
+            email: string;
+            /**
+             * Name
+             * @description The user's name. It is trimmed, must not be empty, may have up to 100 characters and no line breaks or other control characters.
+             */
+            name: string;
+        };
         /**
          * WatchlistDeleteDocument
          * @description The outcome of ``watchlist delete --json``, with the watchlist it removed when there was one.
@@ -3859,16 +4596,18 @@ export interface components {
         /**
          * WatchlistListDocument
          * @description The whole ``watchlist list --json`` output: every watchlist's summary, in the order listed. It is not paged.
+         *
+         *     Version 2 adds ``latest_refresh`` to each item.
          */
         WatchlistListDocument: {
             /** Items */
             items: components["schemas"]["WatchlistSummaryDocument"][];
             /**
              * Schema Version
-             * @default 1
+             * @default 2
              * @constant
              */
-            schema_version: 1;
+            schema_version: 2;
         };
         /**
          * WatchlistNameRequest
@@ -3933,6 +4672,8 @@ export interface components {
             display_name: string;
             /** Entry Count */
             entry_count: number;
+            /** @description The watchlist's refresh with the latest activity, as the refreshes list shows it; null when the watchlist has had no refresh. */
+            latest_refresh: components["schemas"]["RefreshSummaryItemDocument"] | null;
             /**
              * Updated At
              * @description Null until the watchlist is first changed.
@@ -3946,28 +4687,55 @@ export interface components {
         };
         /**
          * WorkspaceDocument
-         * @description The active workspace and the shipped sample's status.
+         * @description One workspace: its name and its kind.
          */
         WorkspaceDocument: {
-            /** @description The workspace every operation works on: user or sample. */
-            active: components["schemas"]["WorkspaceName"];
+            /** @description user for a workspace of the user's own data, sample for a sample copy. */
+            kind: components["schemas"]["WorkspaceKindName"];
+            /**
+             * Name
+             * @description The workspace's name, which a request names in the IAN-Workspace header; default is your own.
+             */
+            name: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+        };
+        /** @enum {string} */
+        WorkspaceKindName: "user" | "sample";
+        /**
+         * WorkspaceRequest
+         * @description The body that creates a workspace.
+         */
+        WorkspaceRequest: {
+            /** @description The kind of workspace. sample makes a fresh copy of the sample the engine ships; user is refused in this version. */
+            kind: components["schemas"]["WorkspaceKindName"];
+            /**
+             * Name
+             * @description The new workspace's name: 1 to 64 letters, digits, dots, hyphens or underscores, starting with a letter or a digit. A name the user already has is refused.
+             */
+            name: string;
+        };
+        /**
+         * WorkspacesDocument
+         * @description The user's workspaces and the shipped sample's status.
+         */
+        WorkspacesDocument: {
+            /**
+             * Items
+             * @description The user's workspaces: default first, then the others by name.
+             */
+            items: components["schemas"]["WorkspaceDocument"][];
             sample: components["schemas"]["SampleStatusDocument"];
             /**
              * Schema Version
-             * @default 2
+             * @default 1
              * @constant
              */
-            schema_version: 2;
-        };
-        /** @enum {string} */
-        WorkspaceName: "user" | "sample";
-        /**
-         * WorkspaceRequest
-         * @description The body that switches the workspace.
-         */
-        WorkspaceRequest: {
-            /** @description The workspace to switch to. sample makes a fresh copy of the built sample and switches to it, also when the sample is already active; user switches back and discards the copy and every change in it. */
-            kind: components["schemas"]["WorkspaceName"];
+            schema_version: 1;
         };
     };
     responses: never;
@@ -3998,8 +4766,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4015,8 +4785,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4032,12 +4804,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4051,8 +4863,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4068,8 +4882,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4085,8 +4901,608 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    list_clients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientListDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    register_client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description The document of what was created. */
+            201: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRegisteredDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    remove_client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The client's ID. */
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    change_client_scopes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The client's ID. */
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientScopesRequest"];
+            };
+        };
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4116,8 +5532,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4133,8 +5551,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4150,8 +5570,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4162,15 +5584,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4186,8 +5629,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4203,8 +5648,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4220,8 +5667,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4251,8 +5700,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4268,8 +5719,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4285,8 +5738,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4297,15 +5752,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4321,8 +5797,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4338,8 +5816,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4355,8 +5835,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4372,8 +5854,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4389,8 +5873,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4417,8 +5903,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4434,8 +5922,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4451,12 +5941,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4470,8 +6000,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4487,8 +6019,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4504,8 +6038,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4532,8 +6068,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4549,8 +6087,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4566,12 +6106,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4585,8 +6165,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4602,8 +6184,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4619,8 +6203,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4647,8 +6233,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4664,8 +6252,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4681,12 +6271,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4700,8 +6330,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4717,8 +6349,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4734,8 +6368,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4765,8 +6401,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4782,8 +6420,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4799,8 +6439,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -4811,15 +6453,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4835,8 +6498,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4852,8 +6517,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4869,8 +6536,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4901,8 +6570,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4918,8 +6589,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4935,12 +6608,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4954,8 +6667,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4964,15 +6679,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -4988,8 +6705,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5005,8 +6724,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5037,8 +6758,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5054,8 +6777,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5071,8 +6796,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5083,15 +6810,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5107,8 +6855,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5117,15 +6867,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5141,8 +6893,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5158,8 +6912,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5186,8 +6942,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5203,8 +6961,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5220,12 +6980,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5239,8 +7039,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5249,15 +7051,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5273,8 +7077,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5290,8 +7096,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5318,8 +7126,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5335,8 +7145,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5352,12 +7164,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5371,8 +7223,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5388,8 +7242,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5419,8 +7275,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5436,8 +7294,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5453,8 +7313,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5465,15 +7327,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5489,8 +7372,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5506,8 +7391,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5534,8 +7421,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5551,8 +7440,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5568,12 +7459,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5587,8 +7518,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5604,8 +7537,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5635,8 +7570,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5652,8 +7589,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5669,8 +7608,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5681,15 +7622,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5705,8 +7667,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5722,8 +7686,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5750,8 +7716,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5767,8 +7735,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5784,12 +7754,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5803,8 +7813,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5820,8 +7832,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5851,8 +7865,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5868,8 +7884,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5885,8 +7903,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -5897,15 +7917,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5921,8 +7962,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5938,8 +7981,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5955,8 +8000,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -5986,8 +8033,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6003,8 +8052,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6020,8 +8071,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6032,15 +8085,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6056,8 +8130,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6073,8 +8149,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6090,8 +8168,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6107,8 +8187,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6124,8 +8206,156 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_openapi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenApiDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6159,8 +8389,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6176,8 +8408,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6193,12 +8427,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6212,8 +8486,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6229,8 +8505,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6246,8 +8524,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6278,8 +8558,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description The job's URL. */
                     Location?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
@@ -6297,8 +8579,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6314,8 +8598,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6326,15 +8612,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6350,8 +8657,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6360,15 +8669,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6384,8 +8695,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6401,8 +8714,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6432,8 +8747,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6449,8 +8766,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6466,8 +8785,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6478,15 +8799,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6502,8 +8844,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6519,8 +8863,178 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The refresh's ID. */
+                refresh_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredRefreshDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6550,8 +9064,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6567,8 +9083,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6584,8 +9102,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6596,15 +9116,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6620,8 +9161,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6637,8 +9180,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6654,8 +9199,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6688,8 +9235,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6705,8 +9254,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6722,8 +9273,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6734,15 +9287,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6758,8 +9332,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6775,8 +9351,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6809,8 +9387,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6826,8 +9406,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6843,8 +9425,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -6855,15 +9439,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6879,8 +9484,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6896,8 +9503,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6937,8 +9546,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6954,8 +9565,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -6971,12 +9584,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6990,8 +9643,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7007,8 +9662,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7024,8 +9681,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7055,8 +9714,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7072,8 +9733,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7089,8 +9752,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -7101,15 +9766,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7125,8 +9811,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7142,8 +9830,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7159,8 +9849,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7190,8 +9882,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7207,8 +9901,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7224,8 +9920,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -7236,15 +9934,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7260,8 +9979,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7277,8 +9998,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7294,8 +10017,178 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_run_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The run's ID. */
+                analysis_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunRecordDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7328,8 +10221,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7345,8 +10240,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7362,8 +10259,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -7374,15 +10273,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7398,8 +10318,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7415,8 +10337,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7432,8 +10356,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7444,7 +10370,7 @@ export interface operations {
             };
         };
     };
-    get_sec_identity: {
+    list_schedules: {
         parameters: {
             query?: never;
             header?: never;
@@ -7460,14 +10386,16 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SecIdentityDocument"];
+                    "application/json": components["schemas"]["ScheduleListDocument"];
                 };
             };
             /** @description A rejected parameter, or a Host or Origin the server does not allow. */
@@ -7477,8 +10405,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7494,12 +10424,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7513,8 +10483,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7530,8 +10502,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7547,8 +10521,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7559,126 +10535,7 @@ export interface operations {
             };
         };
     };
-    set_sec_identity: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SecIdentityRequest"];
-            };
-        };
-        responses: {
-            /** @description The document. */
-            200: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SecIdentityDocument"];
-                };
-            };
-            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
-            400: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description No valid bearer token. */
-            401: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    /** @description The challenge: Bearer. */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description The endpoint does not accept this method. */
-            405: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description An unexpected failure. */
-            500: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-            /** @description The database is busy. */
-            503: {
-                headers: {
-                    /** @description no-store */
-                    "Cache-Control"?: string;
-                    /** @description The tag of the locale the engine's text is in. */
-                    "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
-                    "IAN-Workspace"?: string;
-                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
-                    Vary?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FailureEnvelope"];
-                };
-            };
-        };
-    };
-    clear_sec_identity: {
+    get_service_status: {
         parameters: {
             query?: never;
             header?: never;
@@ -7694,14 +10551,16 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SecIdentityDocument"];
+                    "application/json": components["schemas"]["EngineStatusDocument"];
                 };
             };
             /** @description A rejected parameter, or a Host or Origin the server does not allow. */
@@ -7711,8 +10570,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7728,12 +10589,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7747,8 +10648,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7764,8 +10667,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7774,15 +10679,290 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The database is busy. */
-            503: {
+        };
+    };
+    get_diagnostics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosticReportDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    stop_service: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The refresh job was accepted; its document says where it is and the Location header names its URL. */
+            202: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceStopDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7809,8 +10989,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7826,8 +11008,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7843,12 +11027,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7862,8 +11086,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7879,8 +11105,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7910,8 +11138,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7927,8 +11157,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7944,12 +11176,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7963,8 +11235,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -7980,8 +11254,306 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    get_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    set_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserRequest"];
+            };
+        };
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8008,8 +11580,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8025,8 +11599,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8042,12 +11618,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -8061,8 +11677,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8078,8 +11696,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8095,8 +11715,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8127,8 +11749,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8144,8 +11768,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8161,12 +11787,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -8180,8 +11846,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8190,15 +11858,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8214,8 +11884,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8231,8 +11903,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8262,8 +11936,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8279,8 +11955,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8296,8 +11974,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -8308,15 +11988,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8332,8 +12033,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8342,15 +12045,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8366,8 +12071,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8383,8 +12090,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8414,8 +12123,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8431,8 +12142,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8448,8 +12161,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -8460,15 +12175,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8484,8 +12220,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8501,8 +12239,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8518,8 +12258,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8553,8 +12295,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8570,8 +12314,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8587,8 +12333,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -8599,15 +12347,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8623,8 +12392,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8633,15 +12404,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8657,8 +12430,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8674,8 +12449,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8709,8 +12486,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8726,8 +12505,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8743,8 +12524,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -8755,15 +12538,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8779,8 +12583,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8789,15 +12595,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8813,8 +12621,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8830,8 +12640,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8863,8 +12675,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8880,8 +12694,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8897,8 +12713,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -8909,15 +12727,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8933,8 +12772,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8950,8 +12791,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -8967,8 +12810,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9002,8 +12847,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9019,8 +12866,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9036,8 +12885,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -9048,15 +12899,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9072,8 +12944,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9089,8 +12963,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9106,8 +12982,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9141,8 +13019,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9158,8 +13038,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9175,8 +13057,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
@@ -9187,15 +13071,36 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description No such resource, or, for a request that asks a data provider, no data provider has data for it. */
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
             404: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9211,8 +13116,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9228,8 +13135,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9245,8 +13154,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9257,11 +13168,14 @@ export interface operations {
             };
         };
     };
-    get_workspace: {
+    get_schedule: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description The watchlist's ID. */
+                watchlist_id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -9273,14 +13187,16 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkspaceDocument"];
+                    "application/json": components["schemas"]["ScheduleDocument"];
                 };
             };
             /** @description A rejected parameter, or a Host or Origin the server does not allow. */
@@ -9290,8 +13206,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9307,12 +13225,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -9326,8 +13284,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9343,8 +13303,29 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9355,7 +13336,493 @@ export interface operations {
             };
         };
     };
-    switch_workspace: {
+    set_schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The watchlist's ID. */
+                watchlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    remove_schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The watchlist's ID. */
+                watchlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    list_workspaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspacesDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    create_workspace: {
         parameters: {
             query?: never;
             header?: never;
@@ -9375,8 +13842,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9392,8 +13861,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9409,12 +13880,52 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     /** @description The challenge: Bearer. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -9428,8 +13939,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9438,15 +13951,17 @@ export interface operations {
                     "application/json": components["schemas"]["FailureEnvelope"];
                 };
             };
-            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, or a setup the request needs that is missing. */
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
             409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9462,8 +13977,10 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;
@@ -9479,8 +13996,197 @@ export interface operations {
                     "Cache-Control"?: string;
                     /** @description The tag of the locale the engine's text is in. */
                     "Content-Language"?: string;
-                    /** @description The workspace the engine works on: user, or sample while the sample workspace is active. */
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
                     "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+        };
+    };
+    delete_workspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The workspace's name. */
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document. */
+            200: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDocument"];
+                };
+            };
+            /** @description A rejected parameter, or a Host or Origin the server does not allow. */
+            400: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No valid bearer token. */
+            401: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    /** @description The challenge: Bearer. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The token does not grant the permission the endpoint needs. */
+            403: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description No such resource or workspace, or, for a request that asks a data provider, no data provider has data for it. */
+            404: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The endpoint does not accept this method. */
+            405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
+            409: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description An unexpected failure. */
+            500: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The database is busy. */
+            503: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
                     /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
                     Vary?: string;
                     [name: string]: unknown;

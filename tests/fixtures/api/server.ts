@@ -40,8 +40,9 @@ export function failure(
     parameters: null,
     provider_check: null,
     provider_failure: null,
+    request_id: null,
     result: null,
-    schema_version: 16,
+    schema_version: 17,
     ticker: null,
     unreadable: null,
   };
@@ -86,10 +87,10 @@ export function respond(url: URL, method = 'GET'): Reply {
   switch (path) {
     case '/v1/info':
       return ok(data.info);
-    case '/v1/sec-identity':
-      return ok(data.secIdentityNone);
-    case '/v1/workspace':
-      return ok(data.workspaceDocument('user'));
+    case '/v1/users/me':
+      return ok(data.userNone);
+    case '/v1/workspaces':
+      return ok(data.workspacesDocument());
     case '/v1/database':
       return ok(data.databaseStatus());
     case '/v1/database/backups':

@@ -245,7 +245,6 @@ const pendingLabel = computed(() =>
         <ul>
           <li>{{ t('dataCare.erase.item.watchlists') }}</li>
           <li>{{ t('dataCare.erase.item.refreshed') }}</li>
-          <li>{{ t('dataCare.erase.item.identity') }}</li>
           <li>{{ t('dataCare.erase.item.sample') }}</li>
           <li v-if="alsoDelete">{{ t('dataCare.erase.item.backups') }}</li>
         </ul>

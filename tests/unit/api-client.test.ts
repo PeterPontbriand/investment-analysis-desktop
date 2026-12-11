@@ -312,7 +312,7 @@ describe('every documented failure status', () => {
       ),
     ).toEqual([]);
     expect([...statuses].sort()).toEqual([
-      400, 401, 404, 405, 409, 429, 500, 502, 503,
+      400, 401, 403, 404, 405, 409, 429, 500, 502, 503,
     ]);
   });
 

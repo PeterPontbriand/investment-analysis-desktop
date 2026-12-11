@@ -74,7 +74,7 @@ test('the "As of" column header on a watchlist explains itself with the engine\'
   await page.getByRole('link', { name: 'Engine Tests', exact: true }).click();
   const header = page
     .getByRole('columnheader')
-    .getByRole('button', { name: words.watchlist.columns.asOf });
+    .getByRole('button', { name: words.watchlist.columns.asOf, exact: true });
   await header.hover();
   await expect(popup(page)).toHaveText(term.definition);
   await header.click();

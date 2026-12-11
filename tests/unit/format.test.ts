@@ -103,7 +103,7 @@ describe('completion time range', () => {
           'en',
           '2026-10-30T18:00:00+00:00',
           '2026-10-30T18:00:59+00:00',
-        ),
+        ) ?? '',
       ),
     ).toBe('Oct 30, 2026, 2:00 PM');
   });
@@ -115,7 +115,7 @@ describe('completion time range', () => {
           'en',
           '2026-10-30T17:58:00+00:00',
           '2026-10-30T18:02:00+00:00',
-        ),
+        ) ?? '',
       ).replace(/\s*[–-]\s*/, ' – '),
     ).toBe('Oct 30, 2026, 1:58 – 2:02 PM');
     expect(
@@ -124,8 +124,17 @@ describe('completion time range', () => {
           'en',
           '2026-10-30T18:00:00+00:00',
           '2026-10-30T18:01:00+00:00',
-        ),
+        ) ?? '',
       ),
     ).toContain('2:00');
+  });
+
+  it('shows the start time of a refresh that stored no run, and nothing when it has none', () => {
+    expect(
+      plain(
+        formatCompletion('en', null, null, '2026-10-30T18:02:00+00:00') ?? '',
+      ),
+    ).toBe('Oct 30, 2026, 2:02 PM');
+    expect(formatCompletion('en', null, null)).toBeNull();
   });
 });

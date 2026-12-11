@@ -8,26 +8,33 @@ import { useMessages } from '../i18n/index.ts';
 import ActionFailure from './ActionFailure.vue';
 import TermTrigger from './TermTrigger.vue';
 
-// The SEC identity's field, shared by the first-run screen and Settings
-// (D450, D453). It sends the text once and then shows what the engine
-// stored, so a typo is caught from the stored value, not the typed one
-// (D451). The application keeps no copy (D452): the text lives in the field
-// and in the engine's answer.
-const props = defineProps<{ initial: string; saveLabel: string }>();
+// The SEC identity's fields, shared by the first-run screen and Settings
+// (D450, D453, D516): the name and the email of the engine's user. It sends the
+// text once and then shows what the engine stored, so a typo is caught from the
+// stored value, not the typed one (D451). The application keeps no copy (D452):
+// the text lives in the fields and in the engine's answer.
+const props = defineProps<{
+  initialName: string;
+  initialEmail: string;
+  saveLabel: string;
+}>();
 const emit = defineEmits<{ saved: [identity: string] }>();
 
 const { t } = useMessages();
 const engine = useEngine();
 const action = useAction();
-const text = ref(props.initial);
+const name = ref(props.initialName);
+const email = ref(props.initialEmail);
 const blank = ref(false);
-const input = ref<HTMLInputElement | null>(null);
-const inputId = useId();
+const nameInput = ref<HTMLInputElement | null>(null);
+const emailInput = ref<HTMLInputElement | null>(null);
+const nameId = useId();
+const emailId = useId();
 const messageId = useId();
 
-// The stored value as the engine last returned it, shown read-only after a
-// save until the person chooses to edit it.
-const stored = ref<string | null>(null);
+// The stored values as the engine last returned them, shown read-only after a
+// save until the person chooses to edit them.
+const stored = ref<{ name: string; email: string } | null>(null);
 
 // A value the engine refuses has its own message, which never holds the value.
 const refusal = computed(() => {
@@ -42,29 +49,36 @@ const hasError = computed(() => blank.value || action.failure.value !== null);
 
 async function save(): Promise<void> {
   if (action.pending.value) return;
-  if (text.value.trim() === '') {
+  if (name.value.trim() === '' || email.value.trim() === '') {
     blank.value = true;
     return;
   }
   blank.value = false;
-  const attempt = text.value;
-  const result = await action.run(() => engine.secIdentity.save(attempt));
+  const attemptName = name.value;
+  const attemptEmail = email.value;
+  const result = await action.run(() =>
+    engine.secIdentity.save(attemptName, attemptEmail),
+  );
   if (result?.ok !== true) return;
-  stored.value = result.value.identity ?? attempt.trim();
-  emit('saved', stored.value);
+  stored.value = {
+    name: result.value.name ?? attemptName.trim(),
+    email: result.value.email ?? attemptEmail.trim(),
+  };
+  emit('saved', `${stored.value.name} ${stored.value.email}`);
 }
 
 async function edit(): Promise<void> {
-  text.value = stored.value ?? text.value;
+  name.value = stored.value?.name ?? name.value;
+  email.value = stored.value?.email ?? email.value;
   stored.value = null;
   await nextTick();
-  input.value?.focus();
+  nameInput.value?.focus();
 }
 
 watch(hasError, async (shown) => {
   if (!shown) return;
   await nextTick();
-  input.value?.focus();
+  (name.value.trim() === '' ? nameInput : emailInput).value?.focus();
 });
 </script>
 
@@ -81,20 +95,35 @@ watch(hasError, async (shown) => {
     </p>
     <template v-if="stored === null">
       <form novalidate @submit.prevent="save()">
-        <label :for="inputId">{{ t('identity.label') }}</label>
+        <label :for="nameId">{{ t('identity.nameLabel') }}</label>
         <input
-          :id="inputId"
-          ref="input"
-          v-model="text"
+          :id="nameId"
+          ref="nameInput"
+          v-model="name"
           type="text"
-          autocomplete="off"
+          autocomplete="name"
+          :spellcheck="false"
+          maxlength="100"
+          :aria-invalid="hasError ? 'true' : undefined"
+          :aria-describedby="hasError ? messageId : undefined"
+          @input="blank = false"
+        />
+        <label :for="emailId">{{ t('identity.emailLabel') }}</label>
+        <input
+          :id="emailId"
+          ref="emailInput"
+          v-model="email"
+          type="text"
+          inputmode="email"
+          autocomplete="email"
           autocapitalize="off"
           :spellcheck="false"
-          maxlength="200"
+          maxlength="100"
           :aria-invalid="hasError ? 'true' : undefined"
           :aria-describedby="hasError ? messageId : 'identity-example'"
           @input="blank = false"
         />
+        <p id="identity-example" class="example">{{ t('identity.example') }}</p>
         <button
           type="submit"
           class="primary"
@@ -102,7 +131,6 @@ watch(hasError, async (shown) => {
         >
           {{ action.pending.value ? t('identity.saving') : saveLabel }}
         </button>
-        <p id="identity-example" class="example">{{ t('identity.example') }}</p>
         <p v-if="blank" :id="messageId" class="field-message" role="alert">
           {{ t('identity.required') }}
         </p>
@@ -125,7 +153,9 @@ watch(hasError, async (shown) => {
       </form>
     </template>
     <div v-else role="status">
-      <p>{{ t('identity.savedAs', { identity: stored }) }}</p>
+      <p>
+        {{ t('identity.savedAs', { name: stored.name, email: stored.email }) }}
+      </p>
       <p>{{ t('identity.check') }}</p>
       <button type="button" @click="edit()">{{ t('identity.edit') }}</button>
     </div>
@@ -139,6 +169,10 @@ form {
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-block: var(--space-3);
+}
+
+label {
+  flex-basis: 100%;
 }
 
 input {

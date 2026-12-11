@@ -169,7 +169,7 @@ const counts = (
 // applicable and a quality run with no headline. The momentum group has no
 // outcome column; the other two groups have one.
 export const coreComparison: Schemas['RunsCompareDocument'] = {
-  schema_version: 7,
+  schema_version: 8,
   refresh_id: coreRefreshId,
   watchlist_id: coreId,
   watchlist_name: 'Core (as it was)',
@@ -177,6 +177,13 @@ export const coreComparison: Schemas['RunsCompareDocument'] = {
   last_completed_at: '2026-10-30T18:02:00+00:00',
   run_count: 5,
   outcome_counts: counts(3, 1, 1, 0),
+  origin: null,
+  started_at: null,
+  ended_at: null,
+  end_state: null,
+  entry_count: null,
+  unexpected_problem_count: null,
+  not_started_count: null,
   strategies: [
     strategyDocuments.momentum,
     strategyDocuments.graham,
@@ -225,7 +232,7 @@ export const coreComparison: Schemas['RunsCompareDocument'] = {
 
 // A refresh with a strategy that is no longer declared.
 export const retiredComparison: Schemas['RunsCompareDocument'] = {
-  schema_version: 7,
+  schema_version: 8,
   refresh_id: retiredRefreshId,
   watchlist_id: coreId,
   watchlist_name: 'Core (as it was)',
@@ -233,6 +240,13 @@ export const retiredComparison: Schemas['RunsCompareDocument'] = {
   last_completed_at: '2026-10-27T12:00:20+00:00',
   run_count: 2,
   outcome_counts: counts(1, 0, 0, 1),
+  origin: null,
+  started_at: null,
+  ended_at: null,
+  end_state: null,
+  entry_count: null,
+  unexpected_problem_count: null,
+  not_started_count: null,
   strategies: [strategyDocuments.momentum, strategyDocuments.retired],
   rows: [
     {
@@ -253,7 +267,7 @@ export const retiredComparison: Schemas['RunsCompareDocument'] = {
 
 // A refresh of entries that belong to no watchlist, with every run complete.
 export const adHocComparison: Schemas['RunsCompareDocument'] = {
-  schema_version: 7,
+  schema_version: 8,
   refresh_id: adHocRefreshId,
   watchlist_id: null,
   watchlist_name: null,
@@ -261,6 +275,13 @@ export const adHocComparison: Schemas['RunsCompareDocument'] = {
   last_completed_at: '2026-10-29T13:15:30+00:00',
   run_count: 2,
   outcome_counts: counts(2, 0, 0, 0),
+  origin: null,
+  started_at: null,
+  ended_at: null,
+  end_state: null,
+  entry_count: null,
+  unexpected_problem_count: null,
+  not_started_count: null,
   strategies: [strategyDocuments.momentum],
   rows: [
     {
@@ -287,7 +308,7 @@ export const adHocComparison: Schemas['RunsCompareDocument'] = {
 // An analysis of one ticker under two strategies: entries of no watchlist whose
 // rows all name the same ticker (D274).
 export const oneTickerComparison: Schemas['RunsCompareDocument'] = {
-  schema_version: 7,
+  schema_version: 8,
   refresh_id: analyzeRefreshId,
   watchlist_id: null,
   watchlist_name: null,
@@ -295,6 +316,13 @@ export const oneTickerComparison: Schemas['RunsCompareDocument'] = {
   last_completed_at: '2026-11-19T13:15:30+00:00',
   run_count: 2,
   outcome_counts: counts(2, 0, 0, 0),
+  origin: null,
+  started_at: null,
+  ended_at: null,
+  end_state: null,
+  entry_count: null,
+  unexpected_problem_count: null,
+  not_started_count: null,
   strategies: [strategyDocuments.momentum, strategyDocuments.graham],
   rows: [
     {

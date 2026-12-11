@@ -63,6 +63,26 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe('refresh follower', () => {
+  it('follows a refresh that waits in the queue as one that has not ended, until it runs', async () => {
+    const waiting = job({ state: 'queued', totals: totals(2, 0, 0) });
+    const answers: JobDocument[] = [
+      job({
+        state: 'running',
+        totals: totals(2, 1, 0),
+        events: [started(1, 0, 'T0', 'm')],
+        next_after: 1,
+      }),
+    ];
+    const fake = fakeClient(() => answers.shift()!);
+    const follower = createFollower(fake.client, lookup);
+    follower.start(waiting, ['T0', 'T1']);
+    expect(follower.current.value?.state).toBe('queued');
+    expect(follower.running.value).toBe(true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(follower.current.value?.state).toBe('running');
+    expect(follower.running.value).toBe(true);
+  });
+
   it('polls again at once when the engine has more, and after a second otherwise', async () => {
     const answers: JobDocument[] = [
       job({

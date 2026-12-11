@@ -21,6 +21,7 @@ const record = computed(() => engine.follower.current.value);
 const text = computed(() => {
   const held = record.value;
   if (held === null) return null;
+  if (held.state === 'queued') return t('nav.refreshQueued');
   if (!isEnded(held.state))
     return t('nav.refreshRunning', {
       finished: formatCount(locale.value, held.totals.finished),

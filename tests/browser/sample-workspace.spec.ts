@@ -4,7 +4,12 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { engineUrl, mockEngine } from './engine-mock.ts';
-import { engineWorld, newWorld, type World } from './engine-world.ts';
+import {
+  engineWorld,
+  newWorld,
+  workspaceKey,
+  type World,
+} from './engine-world.ts';
 import { selectionHandler } from '../fixtures/api/selection.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
@@ -16,16 +21,33 @@ const navLink = (page: Page, name: string) =>
 const banner = (page: Page) =>
   page.getByRole('region', { name: en.workspace.sampleName });
 
+// `inSample` starts the application in a sample workspace the person opened
+// before, as the application remembers it across a restart (D514).
 async function start(
   page: Page,
-  world: Partial<World> = {},
+  world: Partial<World> & { inSample?: boolean } = {},
   options: { firstRun?: boolean } = {},
 ) {
+  const { inSample, ...engineState } = world;
   if (options.firstRun === true)
     await page.addInitScript(() =>
       localStorage.removeItem('iad.firstRunDismissed'),
     );
-  const state = newWorld({ identity: 'Ada ada@example.com', ...world });
+  if (inSample === true)
+    await page.addInitScript(
+      ([key, name]) => {
+        if (sessionStorage.getItem('seeded') === null) {
+          localStorage.setItem(key!, name!);
+          sessionStorage.setItem('seeded', 'yes');
+        }
+      },
+      [workspaceKey, 'sample'],
+    );
+  const state = newWorld({
+    identity: { name: 'Ada', email: 'ada@example.com' },
+    ...(inSample === true ? { samples: ['sample'] } : {}),
+    ...engineState,
+  });
   const served = engineWorld(state);
   const forms = selectionHandler();
   const engine = await mockEngine(
@@ -50,12 +72,13 @@ test.describe('the first-run screen', () => {
       { identity: null },
       { firstRun: true },
     );
-    await page.getByLabel(en.identity.label).fill('Ada ada@example.com');
+    await page.getByLabel(en.identity.nameLabel).fill('Ada');
+    await page.getByLabel(en.identity.emailLabel).fill('ada@example.com');
     await page.getByRole('button', { name: en.identity.save }).click();
     await expect(h1(page)).toBeVisible();
     await page.getByRole('button', { name: en.firstRun.continue }).click();
     await expect(h1(page)).toHaveText(en.nav.gettingStarted);
-    expect(engine.actions('POST', '/v1/workspace')).toHaveLength(0);
+    expect(engine.actions('POST', '/v1/workspaces')).toHaveLength(0);
   });
 });
 
@@ -70,9 +93,18 @@ test.describe('opening and leaving', () => {
     const dialog = page.getByRole('dialog', { name: en.workspace.openTitle });
     await expect(dialog).toContainText(en.workspace.openBody);
     await dialog.getByRole('button', { name: en.workspace.open }).click();
-    const posts = await engine.recordedActions('POST', '/v1/workspace');
-    expect(posts[0]?.body).toEqual({ kind: 'sample' });
-    expect(state.workspace).toBe('sample');
+    const posts = await engine.recordedActions('POST', '/v1/workspaces');
+    expect(posts[0]?.body).toEqual({ name: 'sample', kind: 'sample' });
+    expect(state.samples).toEqual(['sample']);
+    // Later requests name the workspace, so they never touch the user's own.
+    await expect
+      .poll(
+        () =>
+          engine.requests
+            .filter((request) => request.url.pathname === '/v1/info')
+            .at(-1)?.headers['ian-workspace'],
+      )
+      .toBe('sample');
     await expect(h1(page)).toHaveText(en.nav.gettingStarted);
     await expect(banner(page)).toBeVisible();
     await expect(navLink(page, en.nav.tryIt)).toBeVisible();
@@ -88,7 +120,7 @@ test.describe('opening and leaving', () => {
   test('opening while the sample is open starts it again, after asking', async ({
     page,
   }) => {
-    const { engine } = await start(page, { workspace: 'sample' });
+    const { engine, state } = await start(page, { inSample: true });
     await settings(page);
     await page.getByRole('button', { name: en.workspace.open }).click();
     await expect(
@@ -98,12 +130,15 @@ test.describe('opening and leaving', () => {
       .getByRole('dialog')
       .getByRole('button', { name: en.workspace.open })
       .click();
-    await engine.recordedActions('POST', '/v1/workspace');
+    // The copy that existed is discarded, and a fresh one made under the same name.
+    await engine.recordedActions('DELETE', '/v1/workspaces/sample');
+    await engine.recordedActions('POST', '/v1/workspaces');
     await expect(h1(page)).toHaveText(en.nav.gettingStarted);
+    expect(state.samples).toEqual(['sample']);
   });
 
   test('goes back to the own workspace from Settings', async ({ page }) => {
-    const { state } = await start(page, { workspace: 'sample' });
+    const { state } = await start(page, { inSample: true });
     await settings(page);
     await page
       .locator('section[aria-labelledby="sample-heading"]')
@@ -114,7 +149,7 @@ test.describe('opening and leaving', () => {
       .getByRole('button', { name: en.workspace.back })
       .click();
     await expect(h1(page)).toHaveText(en.nav.watchlists);
-    expect(state.workspace).toBe('user');
+    expect(state.samples).toEqual([]);
   });
 
   test('says an engine without a sample has none, and cannot open it', async ({
@@ -126,16 +161,7 @@ test.describe('opening and leaving', () => {
     await page
       .getByRole('button', { name: en.workspace.open })
       .click({ force: true });
-    expect(engine.actions('POST', '/v1/workspace')).toHaveLength(0);
-  });
-
-  test('says an older engine needs updating, and does not offer to open', async ({
-    page,
-  }) => {
-    const { engine } = await start(page, { schemaVersion: 1 });
-    await settings(page);
-    await expect(page.getByText(en.sample.needsUpdate)).toBeVisible();
-    expect(engine.actions('POST', '/v1/workspace')).toHaveLength(0);
+    expect(engine.actions('POST', '/v1/workspaces')).toHaveLength(0);
   });
 });
 
@@ -165,7 +191,7 @@ test.describe('Getting started and Try it', () => {
   test('shows the guide’s six steps and the snapshot date while the sample is open', async ({
     page,
   }) => {
-    await start(page, { workspace: 'sample' });
+    await start(page, { inSample: true });
     await navLink(page, en.nav.tryIt).click();
     await expect(h1(page)).toHaveText(en.tryIt.heading);
     await expect(page.getByText(/prepared on/)).toBeVisible();
@@ -183,7 +209,7 @@ test.describe('Getting started and Try it', () => {
   test('warns on Try it that the refresh steps need an SEC identity, when none is set', async ({
     page,
   }) => {
-    await start(page, { workspace: 'sample', identity: null });
+    await start(page, { inSample: true, identity: null });
     await navLink(page, en.nav.tryIt).click();
     await expect(page.getByText(en.refresh.secIdentity)).toBeVisible();
   });

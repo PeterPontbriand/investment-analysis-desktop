@@ -9,9 +9,10 @@ export const engineUrl = `/#engine=${engineOrigin}&token=test-token`;
 const corsHeaders = {
   'Access-Control-Allow-Origin': appOrigin,
   'Access-Control-Allow-Headers':
-    'Authorization, Content-Type, Accept-Language',
+    'Authorization, Content-Type, Accept-Language, IAN-Workspace, IAN-Client',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
-  'Access-Control-Expose-Headers': 'WWW-Authenticate, IAN-Workspace',
+  'Access-Control-Expose-Headers':
+    'WWW-Authenticate, IAN-Workspace, IAN-Workspace-Kind, IAN-Request-Id',
   Vary: 'Origin',
 };
 
@@ -70,12 +71,18 @@ export function bodyProblem(
       : hasOnly(body, 'watchlist_id', 'string')
         ? null
         : 'bad refresh body';
-  if (path === '/v1/sec-identity' && method === 'PUT')
-    return hasOnly(body, 'identity', 'string') ? null : 'bad identity body';
-  if (path === '/v1/workspace' && method === 'POST')
+  if (path === '/v1/users/me' && method === 'PUT')
     return isObject(body) &&
-      Object.keys(body).length === 1 &&
-      (body.kind === 'user' || body.kind === 'sample')
+      Object.keys(body).length === 2 &&
+      typeof body.name === 'string' &&
+      typeof body.email === 'string'
+      ? null
+      : 'bad user body';
+  if (path === '/v1/workspaces' && method === 'POST')
+    return isObject(body) &&
+      Object.keys(body).length === 2 &&
+      typeof body.name === 'string' &&
+      body.kind === 'sample'
       ? null
       : 'bad workspace body';
   if (path === '/v1/database/restore' && method === 'POST')
@@ -156,8 +163,6 @@ export async function mockEngine(
 ): Promise<{
   requests: RecordedRequest[];
   rejected: string[];
-  // Changes the workspace the responses name in their header.
-  setWorkspace: (name: 'user' | 'sample') => void;
   paths: (path: string) => URL[];
   actions: (method: string, path: string) => RecordedRequest[];
   // The action requests, once at least `count` of them have been recorded: a
@@ -171,8 +176,6 @@ export async function mockEngine(
 }> {
   const requests: RecordedRequest[] = [];
   const rejected: string[] = [];
-  // The workspace every response says it came from.
-  let workspaceHeader = 'user';
   await page.route(`${engineOrigin}/**`, async (route: Route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') {
@@ -205,7 +208,6 @@ export async function mockEngine(
       headers: {
         ...corsHeaders,
         'Content-Type': 'application/json',
-        'IAN-Workspace': workspaceHeader,
         ...(reply.language === null
           ? {}
           : { 'Content-Language': reply.language }),
@@ -216,9 +218,6 @@ export async function mockEngine(
   return {
     requests,
     rejected,
-    setWorkspace: (name: 'user' | 'sample') => {
-      workspaceHeader = name;
-    },
     paths: (path) =>
       requests.filter((r) => r.url.pathname === path).map((r) => r.url),
     actions: (method, path) =>

@@ -67,17 +67,19 @@ test.describe('the backups against the engine', () => {
     page,
     engine,
   }) => {
-    const before = (
-      await engine.get<Schemas['SecIdentityDocument']>('/v1/sec-identity')
-    ).body;
+    const probe = 'Restore Probe';
+    const names = async () =>
+      (
+        await engine.get<Schemas['WatchlistListDocument']>('/v1/watchlists')
+      ).body.items.map((item) => item.display_name);
     const made = await engine.post<Schemas['BackupDocument']>(
       '/v1/database/backups',
     );
     expect(made.status).toBe(201);
     try {
-      await engine.put('/v1/sec-identity', {
-        identity: 'Test Person test.person@example.com',
-      });
+      // What is stored after the backup was made is not in it.
+      await engine.post('/v1/watchlists', { name: probe });
+      expect(await names()).toContain(probe);
       await openSettings(page, engine);
       await page
         .getByRole('listitem')
@@ -92,19 +94,12 @@ test.describe('the backups against the engine', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         en.nav.watchlists,
       );
-      const after = (
-        await engine.get<Schemas['SecIdentityDocument']>('/v1/sec-identity')
-      ).body;
-      expect(after.source).toBe(
-        before.source === 'stored' ? 'stored' : before.source,
-      );
-      expect(after.identity).toBe(before.identity);
+      expect(await names()).not.toContain(probe);
       // The engine made a backup of the data it replaced.
       expect(
         (await list(engine)).some((b) => b.kind === 'before_restore'),
       ).toBe(true);
     } finally {
-      await engine.delete('/v1/sec-identity');
       for (const backup of await list(engine))
         if (backup.kind === 'manual')
           await engine.delete(`/v1/database/backups/${backup.id}`);

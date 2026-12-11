@@ -4,7 +4,12 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { engineUrl, mockEngine } from './engine-mock.ts';
-import { engineWorld, newWorld, type World } from './engine-world.ts';
+import {
+  engineWorld,
+  newWorld,
+  workspaceKey,
+  type World,
+} from './engine-world.ts';
 import { instantText, plain } from './expected-text.ts';
 import { backupDocument } from '../fixtures/api/data.ts';
 import { selectionHandler } from '../fixtures/api/selection.ts';
@@ -18,14 +23,28 @@ const navLink = (page: Page, name: string) =>
 
 async function start(
   page: Page,
-  world: Partial<World> = {},
+  world: Partial<World> & { inSample?: boolean } = {},
   options: { firstRunSeen?: boolean } = {},
 ) {
+  const { inSample, ...engineState } = world;
+  if (inSample === true)
+    await page.addInitScript(
+      ([key, name]) => {
+        if (sessionStorage.getItem('seeded') === null) {
+          localStorage.setItem(key!, name!);
+          sessionStorage.setItem('seeded', 'yes');
+        }
+      },
+      [workspaceKey, 'sample'],
+    );
   if (options.firstRunSeen === false)
     await page.addInitScript(() =>
       localStorage.removeItem('iad.firstRunDismissed'),
     );
-  const state = newWorld(world);
+  const state = newWorld({
+    ...(inSample === true ? { samples: ['sample'] } : {}),
+    ...engineState,
+  });
   const served = engineWorld(state);
   const forms = selectionHandler();
   const engine = await mockEngine(
@@ -271,7 +290,7 @@ test.describe('the backups in Settings', () => {
   test('offers only the way back while the sample workspace is open', async ({
     page,
   }) => {
-    await start(page, { workspace: 'sample' });
+    await start(page, { inSample: true });
     await navLink(page, en.nav.settings).click();
     await expect(page.getByText(en.dataCare.sampleOpen)).toBeVisible();
     await expect(
@@ -281,7 +300,7 @@ test.describe('the backups in Settings', () => {
 });
 
 test.describe('removing all data', () => {
-  const identity = 'Ada ada@example.com';
+  const identity = { name: 'Ada', email: 'ada@example.com' };
   const withBackup = (page: Page) =>
     start(
       page,
@@ -292,7 +311,7 @@ test.describe('removing all data', () => {
       { firstRunSeen: true },
     );
 
-  test('keeps the backups by default, needs the box ticked, then starts again from the first-run screen', async ({
+  test('keeps the backups by default, needs the box ticked, then opens Getting started', async ({
     page,
   }) => {
     const { engine, state } = await withBackup(page);
@@ -314,16 +333,18 @@ test.describe('removing all data', () => {
     expect(engine.actions('POST', '/v1/database/erase')).toHaveLength(0);
     await dialog.getByLabel(en.dataCare.erase.check).check();
     await confirm.click();
-    await expect(h1(page)).toHaveText(en.firstRun.heading);
+    await expect(h1(page)).toHaveText(en.nav.gettingStarted);
     const sent = engine.actions('POST', '/v1/database/erase');
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body).toEqual({ delete_backups: false });
     expect(state.database.backups).toEqual([older]);
-    expect(state.identity).toBeNull();
+    // The name and the email are in the settings folder, which an erase leaves alone.
+    expect(state.identity).toEqual(identity);
+    await expect(page.getByText(en.firstRun.heading)).toHaveCount(0);
     expect(engine.rejected).toEqual([]);
   });
 
-  test('lets the person open Settings from the first-run screen and restore a kept backup', async ({
+  test('lets the person restore a kept backup after the data was removed', async ({
     page,
   }) => {
     const { engine, state } = await withBackup(page);
@@ -334,12 +355,9 @@ test.describe('removing all data', () => {
     await dialog
       .getByRole('button', { name: en.dataCare.erase.confirm })
       .click();
-    await expect(h1(page)).toHaveText(en.firstRun.heading);
-    await expect(page.getByText(en.firstRun.backupsKept)).toBeVisible();
-    // No sidebar item is the current one while the first-run screen is up (D498).
+    await expect(h1(page)).toHaveText(en.nav.gettingStarted);
     const current = page.locator('.sidebar a[aria-current="page"]');
-    await expect(current).toHaveCount(0);
-    // The sidebar still works: Settings opens, with the kept backup listed.
+    // Settings lists the kept backup.
     await navLink(page, en.nav.settings).click();
     await expect(h1(page)).toHaveText(en.settings.heading);
     await expect(current).toHaveText(en.nav.settings);
@@ -380,7 +398,7 @@ test.describe('removing all data', () => {
     expect(engine.actions('POST', '/v1/database/erase')).toHaveLength(0);
     await dialog.getByLabel(en.dataCare.erase.checkBackups).check();
     await confirm.click();
-    await expect(h1(page)).toHaveText(en.firstRun.heading);
+    await expect(h1(page)).toHaveText(en.nav.gettingStarted);
     const sent = engine.actions('POST', '/v1/database/erase');
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body).toEqual({ delete_backups: true });

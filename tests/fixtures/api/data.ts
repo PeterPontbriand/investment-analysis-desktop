@@ -10,32 +10,36 @@ export const emptyId = '33333333-3333-4333-8333-333333333333';
 
 export const info: Schemas['InfoDocument'] = {
   api_versions: ['v1'],
+  database_id: '44444444-4444-4444-8444-444444444444',
   engine_version: '4.5.6',
+  features: ['users', 'workspaces'],
   locales: [{ tag: 'en', name: 'English' }],
   providers: [
     { id: 'yahoo', name: 'Yahoo Finance' },
     { id: 'sec_edgar', name: 'SEC EDGAR' },
   ],
-  schema_version: 5,
+  schema_version: 8,
   sec_identity_configured: false,
-  sec_identity_source: 'none',
-  workspace: 'user',
 };
 
-export const secIdentityNone: Schemas['SecIdentityDocument'] = {
+// The engine's user (D516): with no name and no email, or with both.
+export const userNone: Schemas['UserDocument'] = {
   schema_version: 1,
-  configured: false,
-  source: 'none',
-  identity: null,
+  user_id: '55555555-5555-4555-8555-555555555555',
+  name: null,
+  email: null,
+  administrator: true,
+  sec_identity_configured: false,
 };
 
-export const secIdentityStored = (
-  identity: string,
-): Schemas['SecIdentityDocument'] => ({
-  schema_version: 1,
-  configured: true,
-  source: 'stored',
-  identity,
+export const userStored = (
+  name: string,
+  email: string,
+): Schemas['UserDocument'] => ({
+  ...userNone,
+  name,
+  email,
+  sec_identity_configured: true,
 });
 
 // The sample status the engine ships (D464): available, with the date it was
@@ -48,12 +52,21 @@ export const sampleStatus = (
   definition_version: available ? 3 : null,
 });
 
-export const workspaceDocument = (
-  active: Schemas['WorkspaceName'],
+// The user's workspaces: the own one first, then the sample workspaces named
+// (D514).
+export const workspacesDocument = (
+  samples: string[] = [],
   available = true,
-): Schemas['WorkspaceDocument'] => ({
-  schema_version: 2,
-  active,
+): Schemas['WorkspacesDocument'] => ({
+  schema_version: 1,
+  items: [
+    { schema_version: 1, name: 'default', kind: 'user' },
+    ...samples.map((name) => ({
+      schema_version: 1 as const,
+      name,
+      kind: 'sample' as const,
+    })),
+  ],
   sample: sampleStatus(available),
 });
 
@@ -269,6 +282,31 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           id: 'failure-refresh-running',
           name: 'Failure refresh running',
           definition: 'Made-up definition of failure-refresh-running.',
+        },
+        {
+          id: 'failure-service-already-running',
+          name: 'Failure service already running',
+          definition: 'Made-up definition of failure-service-already-running.',
+        },
+        {
+          id: 'failure-service-start-failed',
+          name: 'Failure service start failed',
+          definition: 'Made-up definition of failure-service-start-failed.',
+        },
+        {
+          id: 'failure-login-start-unavailable',
+          name: 'Failure login start unavailable',
+          definition: 'Made-up definition of failure-login-start-unavailable.',
+        },
+        {
+          id: 'failure-scope-not-granted',
+          name: 'Failure scope not granted',
+          definition: 'Made-up definition of failure-scope-not-granted.',
+        },
+        {
+          id: 'failure-user-limit-reached',
+          name: 'Failure user limit reached',
+          definition: 'Made-up definition of failure-user-limit-reached.',
         },
         {
           id: 'failure-sample-workspace',
@@ -548,6 +586,15 @@ export const references: Schemas['HelpReferencesDocument'] = {
       endpoint_not_found: 'failure-not-found',
       refresh_job_not_found: 'failure-not-found',
       refresh_job_running: 'failure-refresh-running',
+      service_already_running: 'failure-service-already-running',
+      service_start_failed: 'failure-service-start-failed',
+      login_start_unavailable: 'failure-login-start-unavailable',
+      scope_not_granted: 'failure-scope-not-granted',
+      client_not_found: 'failure-not-found',
+      workspace_not_found: 'failure-not-found',
+      workspace_name_conflict: 'failure-name-conflict',
+      user_limit_reached: 'failure-user-limit-reached',
+      schedule_not_found: 'failure-not-found',
       sample_unavailable: 'failure-sample-workspace',
       workspace_switch_refused: 'failure-sample-workspace',
       port_unavailable: 'failure-port-unavailable',
@@ -601,7 +648,7 @@ export const references: Schemas['HelpReferencesDocument'] = {
 };
 
 export const watchlists: Schemas['WatchlistListDocument'] = {
-  schema_version: 1,
+  schema_version: 2,
   items: [
     {
       watchlist_id: coreId,
@@ -609,6 +656,7 @@ export const watchlists: Schemas['WatchlistListDocument'] = {
       entry_count: 3,
       created_at: '2026-10-30T17:00:00+00:00',
       updated_at: '2026-11-02T15:00:00+00:00',
+      latest_refresh: null,
     },
     {
       watchlist_id: dividendsId,
@@ -616,6 +664,7 @@ export const watchlists: Schemas['WatchlistListDocument'] = {
       entry_count: 1,
       created_at: '2026-11-01T16:00:00+00:00',
       updated_at: null,
+      latest_refresh: null,
     },
     {
       watchlist_id: emptyId,
@@ -623,6 +672,7 @@ export const watchlists: Schemas['WatchlistListDocument'] = {
       entry_count: 0,
       created_at: '2026-11-03T16:00:00+00:00',
       updated_at: null,
+      latest_refresh: null,
     },
   ],
 };
@@ -707,6 +757,13 @@ export const refreshes: Schemas['RefreshSummaryItemDocument'][] = [
     last_completed_at: '2026-10-30T18:02:00+00:00',
     run_count: 12,
     outcome_counts: counts(9, 2, 0, 1),
+    origin: null,
+    started_at: null,
+    ended_at: null,
+    end_state: null,
+    entry_count: null,
+    unexpected_problem_count: null,
+    not_started_count: null,
   },
   {
     refresh_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
@@ -716,6 +773,13 @@ export const refreshes: Schemas['RefreshSummaryItemDocument'][] = [
     last_completed_at: '2026-10-29T13:15:30+00:00',
     run_count: 3,
     outcome_counts: counts(3, 0, 0, 0),
+    origin: null,
+    started_at: null,
+    ended_at: null,
+    end_state: null,
+    entry_count: null,
+    unexpected_problem_count: null,
+    not_started_count: null,
   },
 ];
 
@@ -765,12 +829,16 @@ export function databaseStatus(
   backupCount = 0,
 ): components['schemas']['DatabaseStatusDocument'] {
   return {
-    schema_version: 1,
+    schema_version: 3,
     state,
-    current_revision: state === 'upgrade_required' ? '0006' : '0010',
-    expected_revision: '0010',
+    current_revision: state === 'upgrade_required' ? '0006' : '0016',
+    expected_revision: '0016',
     upgrade_needed: state === 'upgrade_required',
     backups: backupCount,
+    personal_use_data_stored: false,
+    database_id: state === 'missing' ? null : info.database_id,
+    saved_runs: null,
+    size_bytes: null,
   };
 }
 
@@ -785,7 +853,7 @@ export function backupDocument(
     id: `bk-${createdAt.replace(/[-:]/g, '')}`,
     created_at: createdAt,
     kind,
-    engine_version: '0.2.0a10',
+    engine_version: '0.2.0a12',
     revision: '0010',
     size_bytes: sizeBytes,
   };
