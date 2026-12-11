@@ -123,8 +123,8 @@ const coreHeading = async (page: Page) =>
       '{time}',
       await rangeText(
         page,
-        coreComparison.first_completed_at,
-        coreComparison.last_completed_at,
+        coreComparison.first_completed_at!,
+        coreComparison.last_completed_at!,
       ),
     );
 

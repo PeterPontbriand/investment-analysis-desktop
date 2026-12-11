@@ -21,7 +21,8 @@
     "refreshFinished": "[ar-XB] Refresh finished",
     "refreshStopped": "[ar-XB] Refresh stopped",
     "refreshFailed": "[ar-XB] Refresh failed",
-    "tryIt": "[ar-XB] Try it"
+    "tryIt": "[ar-XB] Try it",
+    "refreshQueued": "[ar-XB] Refresh waiting"
   },
   "breadcrumb": {
     "label": "[ar-XB] Breadcrumb"
@@ -109,7 +110,8 @@
       "runs": "[ar-XB] Runs"
     },
     "adHoc": "[ar-XB] Ad hoc entries",
-    "empty": "[ar-XB] There are no refreshes yet."
+    "empty": "[ar-XB] There are no refreshes yet.",
+    "noTime": "[ar-XB] No time recorded"
   },
   "runs": {
     "filters": {
@@ -331,7 +333,7 @@
     "saving": "[ar-XB] Saving…",
     "removing": "[ar-XB] Removing…",
     "deleting": "[ar-XB] Deleting…",
-    "refreshRunning": "[ar-XB] A refresh is already running.",
+    "refreshRunning": "[ar-XB] Too many refreshes are waiting. Try again when one has ended.",
     "runsKept": "[ar-XB] Saved runs are kept.",
     "nameLabel": "[ar-XB] Name",
     "nameRequired": "[ar-XB] Enter a name.",
@@ -415,7 +417,8 @@
       "stopping": "[ar-XB] Stopping…",
       "finished": "[ar-XB] Refresh of {subject} finished",
       "stopped": "[ar-XB] Refresh of {subject} stopped",
-      "failed": "[ar-XB] Refresh of {subject} failed"
+      "failed": "[ar-XB] Refresh of {subject} failed",
+      "queued": "[ar-XB] Refresh of {subject} is waiting"
     },
     "announce": {
       "finished": "[ar-XB] Refresh of {subject} finished.",
@@ -460,28 +463,17 @@
     "heading": "[ar-XB] SEC identity",
     "intro": "[ar-XB] Your {identity} tells the SEC who is asking for its company filings. Strategies that read filings need one. Use your name and an email address.",
     "term": "[ar-XB] SEC identity",
-    "label": "[ar-XB] Your name and email address",
-    "example": "[ar-XB] For example: Your Name you{'@'}example.com",
+    "example": "[ar-XB] For example: Your Name, you{'@'}example.com",
     "required": "[ar-XB] Enter your name and an email address.",
     "save": "[ar-XB] Save",
     "saving": "[ar-XB] Saving…",
     "saved": "[ar-XB] Saved.",
-    "savedAs": "[ar-XB] Saved as: {identity}",
+    "savedAs": "[ar-XB] Saved as: {name}, {email}",
     "check": "[ar-XB] Check that it reads the way you meant it.",
     "edit": "[ar-XB] Edit",
-    "remove": "[ar-XB] Remove",
-    "removing": "[ar-XB] Removing…",
-    "removeTitle": "[ar-XB] Remove the SEC identity?",
-    "removeBody": "[ar-XB] Later requests use one that was set up outside this application, if there is one. Otherwise strategies that read filings fail until you enter one.",
-    "sourceLabel": "[ar-XB] Where the one in use comes from",
-    "sourceTerm": "[ar-XB] Source",
-    "source": {
-      "stored": "[ar-XB] Entered in this application.",
-      "environment": "[ar-XB] Set up outside this application, before it started. It is not shown here. Saving one here replaces it.",
-      "settings_file": "[ar-XB] Set up outside this application, in a settings file. It is not shown here. Saving one here replaces it.",
-      "none": "[ar-XB] None is set up."
-    },
-    "unsupported": "[ar-XB] This version of the analysis engine is too old to keep an SEC identity. Repair or update it to use this screen."
+    "unsupported": "[ar-XB] This version of the analysis engine is too old to keep an SEC identity. Repair or update it to use this screen.",
+    "nameLabel": "[ar-XB] Your name",
+    "emailLabel": "[ar-XB] Your email address"
   },
   "firstRun": {
     "heading": "[ar-XB] Welcome",
@@ -498,8 +490,7 @@
     "heading": "[ar-XB] Sample workspace",
     "intro": "[ar-XB] A set of example watchlists and saved runs for well-known companies, to explore. It comes with the application, so opening it needs no setup, no internet and no SEC identity.",
     "preparedOn": "[ar-XB] This sample is a snapshot that was prepared on {date}. Its figures are not today's.",
-    "unavailable": "[ar-XB] This installation of the analysis engine has no sample. Repair or reinstall it to get one.",
-    "needsUpdate": "[ar-XB] This version of the analysis engine is too old to open the sample. Repair or update it to use it."
+    "unavailable": "[ar-XB] This installation of the analysis engine has no sample. Repair or reinstall it to get one."
   },
   "tryIt": {
     "heading": "[ar-XB] Try it",
@@ -532,7 +523,7 @@
       "restoring": "[ar-XB] Restoring…"
     },
     "heading": "[ar-XB] Your data",
-    "intro": "[ar-XB] Backups are copies of all your data: watchlists, saved results, refreshed data and the identity you stored for the filing service. You can go back to one if something goes wrong.",
+    "intro": "[ar-XB] Backups are copies of all your data: watchlists, saved results and refreshed data. You can go back to one if something goes wrong.",
     "sampleOpen": "[ar-XB] You are in the sample workspace. Go back to your own workspace to look after your data.",
     "unsupported": "[ar-XB] This version of the analysis engine cannot make backups. Repair or update it to use them.",
     "backups": {
@@ -556,7 +547,7 @@
       "restore": "[ar-XB] Restore",
       "restoring": "[ar-XB] Restoring…",
       "restoreTitle": "[ar-XB] Restore the backup from {time}?",
-      "restoreBody": "[ar-XB] All your data changes back to how it was on {time}: watchlists, saved results, refreshed data and your filing-service identity. Anything added since is lost. A backup of your current data is made first.",
+      "restoreBody": "[ar-XB] All your data changes back to how it was on {time}: watchlists, saved results and refreshed data. Anything added since is lost. A backup of your current data is made first.",
       "busy": "[ar-XB] A refresh is running. Try again when it ends."
     },
     "erase": {
@@ -568,14 +559,13 @@
       "item": {
         "watchlists": "[ar-XB] all your watchlists and saved results",
         "refreshed": "[ar-XB] all refreshed data",
-        "identity": "[ar-XB] the filing-service identity stored by this application",
         "sample": "[ar-XB] the sample workspace",
         "backups": "[ar-XB] every backup"
       },
-      "kept": "[ar-XB] Your backups are kept. They still contain the data that they were made from. This includes the filing-service identity that this application stores. You can delete the backups one by one in Settings.",
+      "kept": "[ar-XB] Your backups are kept. They still contain the data that they were made from. You can delete the backups one by one in Settings.",
       "alsoDelete": "[ar-XB] Also delete all my backups",
       "checkBackups": "[ar-XB] I understand my backups will be permanently deleted, and that I cannot get my data back from them afterwards",
-      "outside": "[ar-XB] An identity set outside the application is not touched.",
+      "outside": "[ar-XB] Your name and email address for the SEC are not removed.",
       "undone": "[ar-XB] This cannot be undone.",
       "check": "[ar-XB] I understand this cannot be undone",
       "confirm": "[ar-XB] Remove all my data",

@@ -129,10 +129,13 @@ export type ApiClientOptions = {
   // The active locale tag, read for every request.
   locale: () => string;
   engineStatus: () => Promise<EngineStatus>;
-  // Told which workspace answered, from the IAN-Workspace header of every
-  // response, errors included; null when the header is missing or the browser
-  // does not let the page read it (D455).
-  onWorkspace?: (workspace: string | null) => void;
+  // The name of the workspace every request works in, sent as the
+  // IAN-Workspace header; null sends no header, so the request works in the
+  // user's own workspace. The engine keeps no current workspace (D514).
+  workspace?: () => string | null;
+  // Told when a request that named a workspace failed because the engine does
+  // not have it, so the application goes back to the user's own (D515).
+  onWorkspaceMissing?: (workspace: string) => void;
   // Told when a request failed because the data needs its one-time update, so
   // the application can show the update screen (D475).
   onUpgradeRequired?: () => void;
@@ -216,6 +219,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       },
     ): Promise<ApiResult<unknown>> => {
       const hasBody = requestOptions?.body !== undefined;
+      const workspace = options.workspace?.() ?? null;
       let response: Response;
       try {
         response = await send(
@@ -230,6 +234,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
             headers: {
               Authorization: `Bearer ${options.token}`,
               'Accept-Language': options.locale(),
+              ...(workspace === null ? {} : { 'IAN-Workspace': workspace }),
               ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
             },
             ...(hasBody ? { body: JSON.stringify(requestOptions?.body) } : {}),
@@ -242,9 +247,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         );
       }
       const contentLanguage = response.headers.get('Content-Language');
-      options.onWorkspace?.(response.headers.get('IAN-Workspace'));
       if (!response.ok) {
         const failure = await failureOf(response);
+        if (workspace !== null && failure.reasonCode === 'workspace_not_found')
+          options.onWorkspaceMissing?.(workspace);
         if (failure.reasonCode === 'database_upgrade_required')
           options.onUpgradeRequired?.();
         throw new ApiError('failure', {

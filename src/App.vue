@@ -67,7 +67,7 @@ watch(
   ([document, setup, supported]) => {
     if (firstRunClosed || firstRunOpen.value) return;
     if (setup !== 'none' || supported !== true || document === null) return;
-    if (document.configured || firstRunDismissed.value) return;
+    if (document.sec_identity_configured || firstRunDismissed.value) return;
     firstRunOpen.value = true;
   },
   { immediate: true },
@@ -124,7 +124,7 @@ watch(
 function keepF1(event: KeyboardEvent): void {
   if (event.key === 'F1') event.preventDefault();
 }
-// A switch of workspace made with the command line shows when the window is
+// A sample workspace removed with the command line shows when the window is
 // used again (D455).
 function readWorkspace(): void {
   if (engine.info.supportsWorkspaces.value === true)

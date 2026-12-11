@@ -103,11 +103,19 @@ const end = computed(() =>
   record.value === null ? null : endOf(record.value),
 );
 const stopping = computed(() => record.value?.state === 'stopping');
+// A refresh that waits for the one before it (D517).
+const queued = computed(() => record.value?.state === 'queued');
 const live = computed(() => record.value !== null && end.value === null);
 
 // The heading's message, and the same words as one string for announcements.
 const headingKey = computed(() =>
-  end.value !== null ? end.value : stopping.value ? 'stopping' : 'running',
+  end.value !== null
+    ? end.value
+    : stopping.value
+      ? 'stopping'
+      : queued.value
+        ? 'queued'
+        : 'running',
 );
 const heading = computed(() => {
   if (record.value === null) return '';

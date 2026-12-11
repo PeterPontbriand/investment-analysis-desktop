@@ -121,12 +121,16 @@ export function formatDateOrInstant(locale: string, value: string): string {
 }
 
 // First and last completion times: the last alone, unless they differ by a
-// minute or more, when they are shown as a range.
+// minute or more, when they are shown as a range. A refresh that stored no run
+// has neither, so its start time stands in (D518); null when it has none.
 export function formatCompletion(
   locale: string,
-  first: string,
-  last: string,
-): string {
+  first: string | null,
+  last: string | null,
+  startedAt: string | null = null,
+): string | null {
+  if (first === null || last === null)
+    return startedAt === null ? null : formatInstant(locale, startedAt);
   const start = new Date(first);
   const end = new Date(last);
   if (Math.abs(end.getTime() - start.getTime()) < 60_000)

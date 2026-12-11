@@ -13,8 +13,8 @@ export type InfoCache = {
   reload(): Promise<InfoDocument>;
   // Whether an SEC identity is configured; null while the answer is unknown (D242).
   secIdentityConfigured: ComputedRef<boolean | null>;
-  // Whether the engine has workspaces and the stored SEC identity: an older
-  // engine names neither (D446). null while the information is unknown.
+  // Whether the engine has workspaces and a user who holds the SEC identity:
+  // an older engine names neither (D446). null while the information is unknown.
   supportsWorkspaces: ComputedRef<boolean | null>;
   // A provider's name for a person, by identifier; null when the engine lists none.
   providerName(providerId: string): string | null;
@@ -60,7 +60,10 @@ export function createInfoCache(client: () => Promise<ApiClient>): InfoCache {
       () => info.value?.sec_identity_configured ?? null,
     ),
     supportsWorkspaces: computed(() =>
-      info.value === null ? null : 'workspace' in info.value,
+      info.value === null
+        ? null
+        : info.value.features.includes('workspaces') &&
+          info.value.features.includes('users'),
     ),
     providerName: (providerId) =>
       info.value?.providers.find((provider) => provider.id === providerId)

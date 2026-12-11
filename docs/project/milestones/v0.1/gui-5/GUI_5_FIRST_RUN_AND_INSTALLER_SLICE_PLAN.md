@@ -18,6 +18,7 @@
 | GUI.5g | [Keep backups when removing data](#gui5g-keep-backups-when-removing-data) | In progress | |
 | GUI.5h | [Show the exchange rate of a converted quote](#gui5h-show-the-exchange-rate-of-a-converted-quote) | In progress | |
 | GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | In progress | |
+| GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | In progress | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
 | GUI.5f | [App updates](#gui5f-app-updates) | Planned | |
 
@@ -85,6 +86,14 @@ The units run in the table's order, and keep their letters so that existing link
 - **Scope:** The refresh progress screen's rows, the refresh record's rows, tests, the pin to 0.2.0a9 and the re-vendor, and this plan. No engine change.
 - **Branch:** `feat/name-database-problem-94`.
 - **Detail:** The decisions are D508 to D513 in [Appendix K](#appendix-k-2026-12-08-decisions-for-gui5i).
+
+### GUI.5k: Work with the engine's workspaces, user and refresh queue
+
+- **Problem:** Engine 0.2.0a11 removes `/v1/workspace` and `/v1/sec-identity` with no alias. A request now names its workspace with the `IAN-Workspace` header, the SEC identity is the name and email of the engine's user, and a refresh started while another runs waits in a queue. The application cannot pin 0.2.0a11 until it does the same ([issue 102](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/102)).
+- **Decision:** The application keeps one sample workspace named `sample` and sends its name with every request while it is open. It reads and sets the SEC identity as two fields through `GET` and `PUT /v1/users/me`, and it offers no way to clear them. It shows a waiting refresh as such. The decisions are D514 to D522 in [Appendix L](#appendix-l-2026-12-11-decisions-for-gui5k).
+- **Scope:** The workspace, SEC identity and refresh follower code, the first-run screen, Settings and the erase text, the test fixtures and tests, the re-vendor at engine commit `3db1f11`, the pin to 0.2.0a11 and this plan. No engine change.
+- **Branch:** `claude/project-thread-msijk9`.
+- **Detail:** The decisions are D514 to D522 in [Appendix L](#appendix-l-2026-12-11-decisions-for-gui5k).
 
 ### GUI.5e: Release automation and acceptance
 
@@ -546,3 +555,25 @@ Numbers continue after D507. **Status:** the project owner approved the unit as 
 **D512 — Tests.** A unit test covers the rows' message and the rule of D508, and a browser test checks that a `database_busy` entry shows the engine's message beside the term. The existing test still checks that an `execution_error` entry hides its message. The real-engine suite has no way to make the engine fail a refresh entry on the database, so it gains no test.
 
 **D513 — Pin and order.** Engine 0.2.0a9 is prepared in the engine repository and tagged by the project owner; then `src-tauri/engine-pin.json` pins it with the wheel and requirements checksums of the release's `SHA256SUMS`, and the API description is re-vendored at engine commit `9304fe6` (tag `v0.2.0a9`). Only its version text differs from the one vendored at `9c62de9`, so the generated types do not change. The unit's pull request is opened after the pin.
+
+## Appendix L: 2026-12-11 decisions for GUI.5k
+
+Numbers continue after D513. **Status:** the project owner asked for this unit as issue 102 and the engine release notes describe it; the decisions below settle its details on the thread's recommendations. They change no stored format of the application's own and no dependency.
+
+**D514 — One sample workspace, kept across restarts (amends D455, D457).** The engine keeps no current workspace, so the application chooses. It offers one sample workspace, named `sample`. While the sample is open, every request carries `IAN-Workspace: sample`. A request for the user's own workspace carries no header. The application keeps the name in the webview's local storage, so a restart returns to the sample, as the engine used to do. "Open sample workspace" first deletes a `sample` workspace that exists, then creates a fresh copy (SW8). "Back to my workspace" deletes the copy and clears the stored name. If a delete is refused, the application stays where it was and shows the engine's message.
+
+**D515 — A workspace the engine no longer has.** When the engine answers `workspace_not_found` for a request that named the sample, or when the workspace list does not hold the stored name, the application goes back to the user's own workspace, clears the stored name and drops its caches. This covers a copy removed with the command line or by an erase.
+
+**D516 — The SEC identity is the user's name and email (amends D451, D452).** The first-run screen and Settings show two fields, "Your name" and "Your email address", and send both with `PUT /v1/users/me`. The fields stop at 100 characters, as the engine's rule does. The application shows the stored values after a save, as before. The engine has no operation that clears them, so the "Remove" action and the line that named the source are gone, with the help term `sec-identity-source`. The application reads only `sec_identity_configured` from `GET /v1/info`.
+
+**D517 — A refresh that waits.** A refresh started while another runs has the state `queued`. The progress screen says "Refresh of {subject} is waiting", the navigation marker says "Refresh waiting", and Stop removes it from the queue. The code `refresh_job_running` now means the queue is full, and the message says so.
+
+**D518 — A refresh with no stored run.** A refresh that stored no run has no completion time. The refresh list and the comparison show its start time, and "No time recorded" when it has none.
+
+**D519 — After removing all data.** An erase leaves the user's name and email alone, because they are in the settings folder. The first-run screen shows only when no identity is set, so after an erase the application opens Getting started. The erase dialog no longer lists the identity among what is removed and says that the name and email stay. The texts about backups no longer say that a backup holds the identity.
+
+**D520 — Help terms.** The application reads the help documents from the engine at run time, so no help bundle is vendored. The test fixtures gain a term for each new failure code, and the vendored API description and its types move to engine commit `3db1f11`, the commit of tag `v0.2.0a11`.
+
+**D521 — What the application does not send.** The application sends no `IAN-Client` header, and it never offers a scope. It uses the engine it starts with `ian serve`, whose token keeps every scope. Registered clients and their list belong to a later unit.
+
+**D522 — Tests.** The unit tests cover the client's workspace header, the workspace record (open, leave, a missing copy) and the user endpoint. The mocked browser tests keep the user's name and email and the sample workspaces in the mock engine, and check the header on every request. The real-engine tests give each worker its own settings and data folders, so they never touch the contributor's name, email or sample workspaces, and they read the name and email from `GET /v1/users/me`.

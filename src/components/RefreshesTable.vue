@@ -84,7 +84,8 @@ function countOf(counts: Record<string, number>, code: string): string {
                   locale,
                   refresh.first_completed_at,
                   refresh.last_completed_at,
-                )
+                  refresh.started_at,
+                ) ?? t('refreshes.noTime')
               }}</RouterLink>
               <RouterLink
                 v-if="engine.follower.runningId.value === refresh.refresh_id"

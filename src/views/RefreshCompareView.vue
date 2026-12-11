@@ -111,11 +111,12 @@ const watchlistName = computed(() =>
 const time = computed(() =>
   loaded.value === null
     ? ''
-    : formatCompletion(
+    : (formatCompletion(
         locale.value,
         loaded.value.document.first_completed_at,
         loaded.value.document.last_completed_at,
-      ),
+        loaded.value.document.started_at,
+      ) ?? t('refreshes.noTime')),
 );
 
 const crumbs = compareCrumbs(t('nav.refreshes'));

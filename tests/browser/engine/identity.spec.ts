@@ -1,8 +1,7 @@
-// The SEC identity and the workspace against a real engine (GUI.5b1): what
-// Settings and the first-run screen show and send is what the engine keeps. No
-// provider is reached. Each test passes with and without an SEC identity set up
-// outside the application, and leaves the engine as it found it. See README.md
-// in this folder.
+// The SEC identity and the workspace against a real engine (GUI.5b1, GUI.5k):
+// what Settings and the first-run screen show and send is what the engine keeps
+// as the name and the email of its user. No provider is reached. Each test
+// leaves the engine as it found it. See README.md in this folder.
 import type { components } from '../../../src/api/schema.ts';
 import en from '../../../src/locales/en.json' with { type: 'json' };
 import { expect, openApp, test } from './real-engine.ts';
@@ -13,74 +12,83 @@ const h1 = (page: import('@playwright/test').Page) =>
   page.getByRole('heading', { level: 1 });
 
 test.describe('the SEC identity against the engine', () => {
-  test('Settings shows what the engine says, saves through it and removes the stored one', async ({
+  // The engine refuses a name with a line break, on purpose.
+  test.use({ allowedHttpStatuses: [400] });
+
+  test('Settings shows what the engine says and saves through it', async ({
     page,
     engine,
   }) => {
+    const read = async () =>
+      (await engine.get<Schemas['UserDocument']>('/v1/users/me')).body;
+    const before = await read();
     await openApp(page, engine);
     await page
       .getByRole('navigation', { name: en.nav.label })
       .getByRole('link', { name: en.nav.settings })
       .click();
     await expect(h1(page)).toHaveText(en.nav.settings);
-    const before = (
-      await engine.get<Schemas['SecIdentityDocument']>('/v1/sec-identity')
-    ).body;
-    // The source line is the engine's own source, in the application's words.
-    await expect(
-      page.getByText(en.identity.source[before.source], { exact: false }),
-    ).toBeVisible();
+    await expect(page.getByLabel(en.identity.nameLabel)).toHaveValue(
+      before.name ?? '',
+    );
+    await expect(page.getByLabel(en.identity.emailLabel)).toHaveValue(
+      before.email ?? '',
+    );
 
     try {
+      await page.getByLabel(en.identity.nameLabel).fill('  Test Person  ');
       await page
-        .getByLabel(en.identity.label)
-        .fill('  Test Person test.person@example.com  ');
+        .getByLabel(en.identity.emailLabel)
+        .fill('  test.person@example.com  ');
       await page.getByRole('button', { name: en.identity.save }).click();
-      const read = async () =>
-        (await engine.get<Schemas['SecIdentityDocument']>('/v1/sec-identity'))
-          .body;
-      await expect.poll(async () => (await read()).source).toBe('stored');
+      await expect.poll(async () => (await read()).name).toBe('Test Person');
       const stored = await read();
-      // The page shows the value the engine stored, which it trimmed.
-      expect(stored.identity).toBe('Test Person test.person@example.com');
+      // The page shows the values the engine stored, which it trimmed.
+      expect(stored.email).toBe('test.person@example.com');
+      expect(stored.sec_identity_configured).toBe(true);
       await expect(
         page.getByText(
-          en.identity.savedAs.replace('{identity}', stored.identity ?? ''),
+          en.identity.savedAs
+            .replace('{name}', stored.name ?? '')
+            .replace('{email}', stored.email ?? ''),
         ),
       ).toBeVisible();
       // The identity is never in the information document.
       const info = (await engine.get<Schemas['InfoDocument']>('/v1/info')).body;
       expect(JSON.stringify(info)).not.toContain('test.person');
-      expect(info.sec_identity_source).toBe('stored');
+      expect(info.sec_identity_configured).toBe(true);
     } finally {
-      await engine.delete('/v1/sec-identity');
+      if (before.name !== null && before.email !== null)
+        await engine.put('/v1/users/me', {
+          name: before.name,
+          email: before.email,
+        });
     }
-    const after = (
-      await engine.get<Schemas['SecIdentityDocument']>('/v1/sec-identity')
-    ).body;
-    expect(after.source).toBe(
-      before.source === 'stored' ? 'none' : before.source,
-    );
   });
 
-  test('has the engine refuse a line break, and stops the field at the engine’s length limit', async ({
+  test('has the engine refuse a line break, and stops each field at the engine’s length limit', async ({
     page,
     engine,
   }) => {
     const refused = await engine.put<Schemas['FailureEnvelope']>(
-      '/v1/sec-identity',
-      { identity: 'a\nb' },
+      '/v1/users/me',
+      { name: 'a\nb', email: 'a@example.com' },
     );
     expect(refused.status).toBe(400);
+    expect(refused.body.reason_code).toBe('invalid_parameter');
     await openApp(page, engine);
     await page
       .getByRole('navigation', { name: en.nav.label })
       .getByRole('link', { name: en.nav.settings })
       .click();
-    await page.getByLabel(en.identity.label).fill('a'.repeat(201));
-    // The field stops at 200 characters, as the engine's rule does.
-    await expect(page.getByLabel(en.identity.label)).toHaveValue(
-      'a'.repeat(200),
+    await page.getByLabel(en.identity.nameLabel).fill('a'.repeat(101));
+    // The fields stop at 100 characters, as the engine's rule does.
+    await expect(page.getByLabel(en.identity.nameLabel)).toHaveValue(
+      'a'.repeat(100),
+    );
+    await page.getByLabel(en.identity.emailLabel).fill('b'.repeat(101));
+    await expect(page.getByLabel(en.identity.emailLabel)).toHaveValue(
+      'b'.repeat(100),
     );
   });
 
@@ -88,11 +96,10 @@ test.describe('the SEC identity against the engine', () => {
     page,
     engine,
   }) => {
-    const before = (
-      await engine.get<Schemas['SecIdentityDocument']>('/v1/sec-identity')
-    ).body;
+    const before = (await engine.get<Schemas['UserDocument']>('/v1/users/me'))
+      .body;
     await openApp(page, engine, { firstRun: true });
-    if (before.configured) {
+    if (before.sec_identity_configured) {
       await expect(h1(page)).not.toHaveText(en.firstRun.heading);
     } else {
       await expect(h1(page)).toHaveText(en.firstRun.heading);
@@ -107,10 +114,13 @@ test.describe('the workspace against the engine', () => {
     page,
     engine,
   }) => {
-    const workspace = (
-      await engine.get<Schemas['WorkspaceDocument']>('/v1/workspace')
+    const workspaces = (
+      await engine.get<Schemas['WorkspacesDocument']>('/v1/workspaces')
     ).body;
-    expect(workspace.active).toBe('user');
+    expect(workspaces.items[0]).toMatchObject({
+      name: 'default',
+      kind: 'user',
+    });
     await openApp(page, engine);
     await expect(
       page.getByRole('region', { name: en.workspace.sampleName }),

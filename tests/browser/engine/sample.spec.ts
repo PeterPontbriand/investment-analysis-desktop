@@ -24,7 +24,7 @@ test.describe('the sample workspace against the engine', () => {
     engine,
   }) => {
     const before = (
-      await engine.get<Schemas['WorkspaceDocument']>('/v1/workspace')
+      await engine.get<Schemas['WorkspacesDocument']>('/v1/workspaces')
     ).body;
     test.skip(!before.sample.available, 'This engine does not ship a sample.');
 
@@ -40,14 +40,21 @@ test.describe('the sample workspace against the engine', () => {
       await expect(
         page.getByRole('region', { name: en.workspace.sampleName }),
       ).toBeVisible();
-      const workspace = (
-        await engine.get<Schemas['WorkspaceDocument']>('/v1/workspace')
+      const workspaces = (
+        await engine.get<Schemas['WorkspacesDocument']>('/v1/workspaces')
       ).body;
-      expect(workspace.active).toBe('sample');
+      expect(workspaces.items.map((item) => item.kind)).toEqual([
+        'user',
+        'sample',
+      ]);
+      const sample = workspaces.items.find((item) => item.kind === 'sample');
 
       // The Watchlists screen lists what the engine serves for the sample.
       const served = (
-        await engine.get<Schemas['WatchlistListDocument']>('/v1/watchlists')
+        await engine.get<Schemas['WatchlistListDocument']>(
+          '/v1/watchlists',
+          sample?.name,
+        )
       ).body;
       expect(served.items.length).toBeGreaterThan(0);
       await navLink(page, en.nav.watchlists).click();
@@ -65,13 +72,19 @@ test.describe('the sample workspace against the engine', () => {
         .getByRole('button', { name: en.workspace.back })
         .click();
       await expect(h1(page)).toHaveText(en.nav.watchlists);
+      // The copy is discarded, and the engine is as it was found.
       expect(
-        (await engine.get<Schemas['WorkspaceDocument']>('/v1/workspace')).body
-          .active,
-      ).toBe('user');
+        (
+          await engine.get<Schemas['WorkspacesDocument']>('/v1/workspaces')
+        ).body.items.map((item) => item.kind),
+      ).toEqual(['user']);
     } finally {
-      // Leave the engine as found: the user's workspace.
-      await engine.post('/v1/workspace', { kind: 'user' });
+      const left = (
+        await engine.get<Schemas['WorkspacesDocument']>('/v1/workspaces')
+      ).body;
+      for (const item of left.items)
+        if (item.kind === 'sample')
+          await engine.delete(`/v1/workspaces/${item.name}`);
     }
   });
 });

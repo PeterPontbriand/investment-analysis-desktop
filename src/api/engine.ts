@@ -18,6 +18,7 @@ import {
   lookUpWatchlistName,
   type Follower,
 } from './refreshes.ts';
+import { setWorkspace, workspace as chosenWorkspace } from '../preferences.ts';
 import { createTerms, type Terms } from './terms.ts';
 import {
   createTickerIdentities,
@@ -80,7 +81,21 @@ export function viewOf(setup: EngineSetup): SetupView {
   return { kind: 'none' };
 }
 
-export function createEngine(platform: Platform, locale: () => string): Engine {
+// The workspace the application worked in before it closed, and the way to
+// keep a new choice (D514).
+export type WorkspaceChoice = {
+  chosen: string | null;
+  choose: (name: string | null) => void;
+};
+
+export function createEngine(
+  platform: Platform,
+  locale: () => string,
+  workspaceChoice: WorkspaceChoice = {
+    chosen: chosenWorkspace.value,
+    choose: setWorkspace,
+  },
+): Engine {
   const state = shallowRef<EngineState>({ kind: 'pending' });
   const setup = shallowRef<SetupView>({ kind: 'none' });
   // True once the running engine is known to be another version than the pin.
@@ -100,12 +115,15 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
     }
   }
   void poll();
-  // The workspace's header reader exists before the connection does.
+  // The workspace's reader and the missing-workspace report exist before the
+  // connection does.
   const headerSink: {
-    note: (value: string | null) => void;
+    header: () => string | null;
+    missing: (name: string) => void;
     upgradeRequired: () => void;
   } = {
-    note: () => {},
+    header: () => null,
+    missing: () => {},
     upgradeRequired: () => {},
   };
   const connected = platform.engineConnection().then((connection) => {
@@ -121,7 +139,8 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
       token: connection.token,
       locale,
       engineStatus: () => platform.engineStatus(),
-      onWorkspace: (value) => headerSink.note(value),
+      workspace: () => headerSink.header(),
+      onWorkspaceMissing: (name) => headerSink.missing(name),
       onUpgradeRequired: () => headerSink.upgradeRequired(),
     });
   });
@@ -133,12 +152,18 @@ export function createEngine(platform: Platform, locale: () => string): Engine {
   const companyAbout = createCompanyAbout(client);
   const secIdentity = createSecIdentity(client);
   // A switch drops what the old workspace's screens cached (D457).
-  const workspace = createWorkspace(client, () => {
-    identities.clearProfiles();
-    companyAbout.clear();
-    void info.reload().catch(() => {});
-  });
-  headerSink.note = workspace.noteHeader;
+  const workspace = createWorkspace(
+    client,
+    workspaceChoice.chosen,
+    workspaceChoice.choose,
+    () => {
+      identities.clearProfiles();
+      companyAbout.clear();
+      void info.reload().catch(() => {});
+    },
+  );
+  headerSink.header = workspace.header;
+  headerSink.missing = workspace.missing;
   // A change of the data (an update, a restore, a removal) drops what the
   // screens cached and reads again what depends on the data (D457, D481).
   const database = createDatabase(client, () => {

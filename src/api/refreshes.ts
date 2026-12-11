@@ -14,9 +14,10 @@ type Schemas = components['schemas'];
 export type JobDocument = Schemas['RefreshJobDocument'];
 
 export type JobState =
-  'running' | 'stopping' | 'completed' | 'stopped' | 'failed';
+  'queued' | 'running' | 'stopping' | 'completed' | 'stopped' | 'failed';
 
 const knownStates: JobState[] = [
+  'queued',
   'running',
   'stopping',
   'completed',

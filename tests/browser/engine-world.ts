@@ -1,13 +1,14 @@
-// A mock engine that keeps what the real one keeps between requests: the SEC
-// identity, the active workspace and the shipped sample (GUI.5b5). A test
-// changes the `World` it passes in, and the handler answers from it.
+// A mock engine that keeps what the real one keeps between requests: the
+// user's name and email, the sample workspaces and the shipped sample (GUI.5b5).
+// A test changes the `World` it passes in, and the handler answers from it.
 import type { components } from '../../src/api/schema.ts';
 import {
   backupDocument,
   databaseStatus,
   info,
-  secIdentityNone,
-  secIdentityStored,
+  userNone,
+  userStored,
+  workspacesDocument,
 } from '../fixtures/api/data.ts';
 import { failure, ok, type Reply } from '../fixtures/api/server.ts';
 import type { Handler } from './engine-mock.ts';
@@ -15,15 +16,13 @@ import type { Handler } from './engine-mock.ts';
 type Schemas = components['schemas'];
 
 export type World = {
-  identity: string | null;
-  workspace: 'user' | 'sample';
-  // The identity the environment supplies, which is never shown.
-  fromEnvironment: boolean;
+  // The user's name and email; null while none is set.
+  identity: { name: string; email: string } | null;
+  // The names of the user's sample workspaces; the own workspace is always there.
+  samples: string[];
   // Whether the engine ships a prebuilt sample (D464).
   sampleAvailable: boolean;
-  // An older engine answers the workspace with schema version 1 (D468).
-  schemaVersion: number;
-  // A refresh is running, so the engine refuses a workspace switch.
+  // A refresh is running, so the engine refuses a workspace deletion.
   refreshRunning: boolean;
   // The user's data: its state and its backups, newest first (API.25).
   database: {
@@ -36,22 +35,22 @@ export type World = {
 
 export const newWorld = (world: Partial<World> = {}): World => ({
   identity: null,
-  workspace: 'user',
-  fromEnvironment: false,
+  samples: [],
   sampleAvailable: true,
-  schemaVersion: 2,
   refreshRunning: false,
   database: { state: 'ready', backups: [], upgradeFails: null },
   ...world,
 });
 
+// The localStorage entry that makes the application start in the named sample
+// workspace, as it would after the person had opened it.
+export const workspaceKey = 'iad.workspace';
+
 export function engineWorld(world: World): Handler {
-  const identity = (): Schemas['SecIdentityDocument'] =>
+  const user = (): Schemas['UserDocument'] =>
     world.identity !== null
-      ? secIdentityStored(world.identity)
-      : world.fromEnvironment
-        ? { ...secIdentityNone, configured: true, source: 'environment' }
-        : secIdentityNone;
+      ? userStored(world.identity.name, world.identity.email)
+      : userNone;
   return (url, request): Reply | undefined => {
     const { method } = request;
     // While the data needs its update, only the information and the database
@@ -66,54 +65,65 @@ export function engineWorld(world: World): Handler {
         'database_upgrade_required',
         'The data needs its one-time update.',
       );
+    const workspaceRoute = /^\/v1\/workspaces\/([^/]+)$/.exec(url.pathname);
     switch (url.pathname) {
       case '/v1/info':
         return ok({
           ...info,
-          sec_identity_configured: identity().configured,
-          sec_identity_source: identity().source,
-          workspace: world.workspace,
+          sec_identity_configured: user().sec_identity_configured,
         });
-      case '/v1/sec-identity':
+      case '/v1/users/me':
         if (method === 'PUT') {
-          const text = (request.body as { identity: string }).identity.trim();
-          if (text === 'bad')
+          const body = request.body as { name: string; email: string };
+          if (body.name.trim() === 'bad')
             return failure(
               400,
               'invalid_parameter',
-              'The identity must not have line breaks.',
+              'The name must not have line breaks.',
             );
-          world.identity = text;
+          world.identity = {
+            name: body.name.trim(),
+            email: body.email.trim(),
+          };
         }
-        if (method === 'DELETE') world.identity = null;
-        return ok(identity());
-      case '/v1/workspace':
+        return ok(user());
+      case '/v1/workspaces':
         if (method === 'POST') {
-          const kind = (request.body as { kind: 'user' | 'sample' }).kind;
+          const body = request.body as { name: string };
+          if (!world.sampleAvailable)
+            return failure(
+              409,
+              'sample_unavailable',
+              'This engine has no sample.',
+            );
+          if (world.samples.includes(body.name))
+            return failure(
+              409,
+              'workspace_name_conflict',
+              'A workspace of that name exists.',
+            );
+          world.samples.push(body.name);
+          return {
+            status: 201,
+            body: { schema_version: 1, name: body.name, kind: 'sample' },
+            language: 'en',
+          };
+        }
+        return ok(workspacesDocument(world.samples, world.sampleAvailable));
+      default:
+        if (workspaceRoute !== null && method === 'DELETE') {
+          const name = decodeURIComponent(workspaceRoute[1] ?? '');
+          if (!world.samples.includes(name))
+            return failure(404, 'workspace_not_found', 'No such workspace.');
           if (world.refreshRunning)
             return failure(
               409,
               'workspace_switch_refused',
               'A refresh is running.',
             );
-          if (kind === 'sample' && !world.sampleAvailable)
-            return failure(
-              409,
-              'sample_unavailable',
-              'This engine has no sample.',
-            );
-          world.workspace = kind;
+          world.samples = world.samples.filter((one) => one !== name);
+          return ok({ schema_version: 1, name, kind: 'sample' });
         }
-        return ok({
-          schema_version: world.schemaVersion,
-          active: world.workspace,
-          sample: {
-            available: world.sampleAvailable,
-            built_on: world.sampleAvailable ? '2026-11-30' : null,
-            definition_version: world.sampleAvailable ? 3 : null,
-          },
-        });
-      default:
         return databaseReply(world, url.pathname, method, request.body);
     }
   };
@@ -188,8 +198,9 @@ function databaseReply(
     if ((body as { delete_backups: boolean }).delete_backups)
       database.backups = [];
     database.state = 'missing';
-    world.identity = null;
-    world.workspace = 'user';
+    // The name and the email are in the settings folder, which an erase leaves
+    // alone; the sample workspaces go.
+    world.samples = [];
     return ok(status());
   }
   // Every other request fails while the data needs its update (DC3).

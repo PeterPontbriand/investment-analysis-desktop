@@ -11,6 +11,7 @@ type Store = {
 
 const showPreviewsKey = 'iad.showPreviews';
 const firstRunDismissedKey = 'iad.firstRunDismissed';
+const workspaceKey = 'iad.workspace';
 
 export function createPreferences(store: () => Store) {
   function read(): boolean {
@@ -66,7 +67,31 @@ export function createPreferences(store: () => Store) {
     }
   }
 
+  // The name of the sample workspace the application works in, kept so that a
+  // restart returns to it (D514); null for the user's own workspace.
+  function readWorkspace(): string | null {
+    try {
+      const name = store().getItem(workspaceKey);
+      return name === null || name === '' ? null : name;
+    } catch {
+      return null;
+    }
+  }
+  const workspace = ref(readWorkspace());
+
+  function setWorkspace(name: string | null): void {
+    workspace.value = name;
+    try {
+      if (name === null) store().removeItem(workspaceKey);
+      else store().setItem(workspaceKey, name);
+    } catch {
+      // The choice holds until the application closes.
+    }
+  }
+
   return {
+    workspace,
+    setWorkspace,
     clearFirstRunDismissed,
     showPreviews,
     setShowPreviews,
@@ -76,6 +101,8 @@ export function createPreferences(store: () => Store) {
 }
 
 export const {
+  workspace,
+  setWorkspace,
   clearFirstRunDismissed,
   showPreviews,
   setShowPreviews,
