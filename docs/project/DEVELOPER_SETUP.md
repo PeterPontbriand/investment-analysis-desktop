@@ -145,7 +145,11 @@ A development build (`pnpm tauri dev`) never installs its own engine. It runs th
 2. `ian` on `PATH`,
 3. `ian` in uv's command folder (`uv tool dir --bin`), which the engine's installer puts on `PATH`.
 
-A release build ignores all three and manages its own copy of the pinned engine release (`src-tauri/engine-pin.json`), which is why a release build needs no engine checkout.
+A development build starts that engine as its own child process (`ian serve`), which stops when the application closes.
+
+A release build without `IAD_IAN_PATH` uses the engine service instead, which other applications share and which goes on running after the application closes. It installs the pinned engine release (`src-tauri/engine-pin.json`) into the shared folder `investment-analysis-engine-runtime` in the user's local application data, unless a newer engine is there already, which is why a release build needs no engine checkout. Its client token is in `engine-client.json` in the application's own local data folder.
+
+To try the service in a development build, set `IAD_ENGINE` to `service`. The build then runs `ian service start` with the `ian` on `PATH`. Set the `IAN_CONFIG_DIR`, `IAN_DATA_DIR` and `IAN_LOG_DIR` folders as the engine's [AGENTS.md](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/AGENTS.md#10-os-shell--execution) says for manual runs, so the build never uses your real engine service. A development build never turns on the start at login. Stop the service afterwards with `ian service stop` in the same PowerShell.
 
 For development, install the engine from a checkout of the [engine repository](https://github.com/PeterPontbriand/investment-analysis-engine). Its own [Developer Setup](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/DEVELOPER_SETUP.md) is the authority for the engine's tools and checks; this guide does not repeat it. In short, from the root of the engine clone:
 

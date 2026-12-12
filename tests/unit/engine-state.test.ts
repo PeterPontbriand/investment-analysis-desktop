@@ -30,7 +30,7 @@ describe('engine state messages', () => {
 
 describe('the setup view', () => {
   it('shows only an installation or a failure', () => {
-    const common = { pinVersion: '1', managed: false };
+    const common = { pinVersion: '1' };
     expect(viewOf({ ...common, state: 'idle' })).toEqual({ kind: 'none' });
     expect(viewOf({ ...common, state: 'installing', step: 'verify' })).toEqual({
       kind: 'installing',

@@ -50,6 +50,7 @@ describe('browser platform', () => {
       state: 'ready',
       baseUrl: 'http://127.0.0.1:5000',
       token: 'abc',
+      keepsRunning: false,
     });
   });
 
@@ -92,7 +93,6 @@ describe('browser platform', () => {
     expect(await plain.engineSetup()).toEqual({
       state: 'idle',
       pinVersion: null,
-      managed: false,
     });
     await plain.retryEngine();
     await plain.repairEngine();
@@ -104,7 +104,6 @@ describe('browser platform', () => {
         state: 'installing',
         step: 'python',
         pinVersion: '1',
-        managed: false,
       }),
       retry: () => calls.push('retry'),
       repair: () => calls.push('repair'),

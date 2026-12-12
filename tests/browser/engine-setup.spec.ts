@@ -1,5 +1,5 @@
 // The setup screen (GUI.5a2): shown while the managed engine installs, and for
-// each failure. The browser stands in for the shell with a script that holds
+// each failure, and while an update waits for a refresh. The browser stands in for the shell with a script that holds
 // the engine's connection while its state is installing or failed.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
@@ -9,29 +9,35 @@ import en from '../../src/locales/en.json' with { type: 'json' };
 type Scripted =
   | { state: 'idle' }
   | { state: 'installing'; step: string }
+  | { state: 'waiting' }
   | { state: 'failed'; failure: string; repair: boolean };
 
 declare global {
   interface Window {
-    __setup: Scripted & { pinVersion: string; managed: boolean };
+    __setup: Scripted & { pinVersion: string };
     __calls: string[];
   }
 }
 
 async function start(page: Page, initial: Scripted) {
   await page.addInitScript((first) => {
-    window.__setup = { ...first, pinVersion: '0.1.0', managed: false };
+    window.__setup = { ...first, pinVersion: '0.1.0' };
     window.__calls = [];
     (window as unknown as { engineSetupScript: unknown }).engineSetupScript = {
       read: () => window.__setup,
       // The shell starts the launch again; a good launch ends the setup.
       retry: () => {
         window.__calls.push('retry');
-        window.__setup = { state: 'idle', pinVersion: '0.1.0', managed: false };
+        window.__setup = { state: 'idle', pinVersion: '0.1.0' };
       },
       repair: () => {
         window.__calls.push('repair');
-        window.__setup = { state: 'idle', pinVersion: '0.1.0', managed: false };
+        window.__setup = { state: 'idle', pinVersion: '0.1.0' };
+      },
+      // Update now stops the refresh; the update then ends the setup.
+      updateNow: () => {
+        window.__calls.push('updateNow');
+        window.__setup = { state: 'idle', pinVersion: '0.1.0' };
       },
     };
   }, initial);
@@ -70,13 +76,30 @@ test.describe('while the engine installs', () => {
     await expect(h1(page)).toHaveText(en.engineSetup.heading);
 
     await page.evaluate(() => {
-      window.__setup = { state: 'idle', pinVersion: '0.1.0', managed: false };
+      window.__setup = { state: 'idle', pinVersion: '0.1.0' };
     });
 
     await expect(h1(page)).not.toHaveText(en.engineSetup.heading);
     await expect(
       page.getByRole('heading', { name: en.engineSetup.heading }),
     ).toHaveCount(0);
+  });
+});
+
+test.describe('while an update waits for a refresh', () => {
+  test('says so, and Update now goes on to the start screen', async ({
+    page,
+  }) => {
+    await start(page, { state: 'waiting' });
+    await expect(h1(page)).toHaveText(en.engineSetup.waitingHeading);
+    await expect(page.locator('p.message')).toHaveText(
+      en.engineSetup.waitingMessage,
+    );
+
+    await page.getByRole('button', { name: en.engineSetup.updateNow }).click();
+
+    await expect(h1(page)).not.toHaveText(en.engineSetup.waitingHeading);
+    expect(await page.evaluate(() => window.__calls)).toEqual(['updateNow']);
   });
 });
 

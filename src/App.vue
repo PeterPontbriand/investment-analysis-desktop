@@ -36,8 +36,11 @@ const engine = useEngine();
 
 // Closing the window while a refresh runs asks first (D255). The question is
 // the application's own dialog; with no refresh running the window closes.
+// The shared service goes on with the refresh after the window closes, so it
+// asks nothing (D534).
 const closeAsked = ref(false);
 engine.platform.onCloseRequested(() => {
+  if (engine.keepsRunning.value) return false;
   if (!engine.follower.running.value) return false;
   closeAsked.value = true;
   return true;

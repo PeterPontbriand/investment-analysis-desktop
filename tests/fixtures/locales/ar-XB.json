@@ -139,6 +139,7 @@
   "engineSetup": {
     "heading": "[ar-XB] Setting up the analysis engine",
     "failedHeading": "[ar-XB] The analysis engine could not be set up",
+    "waitingHeading": "[ar-XB] The analysis engine needs an update",
     "internetNotice": "[ar-XB] The first start needs an internet connection. The application downloads the analysis engine and the software that it runs on. This can take a few minutes.",
     "stepsLabel": "[ar-XB] Setup steps",
     "step": "[ar-XB] {step}: {status}",
@@ -161,7 +162,9 @@
       "checkFailed": "[ar-XB] A downloaded file did not pass its safety check, so it was not used. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed.",
       "wouldNotStart": "[ar-XB] The analysis engine could not start. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed."
     },
-    "repair": "[ar-XB] Repair the analysis engine"
+    "repair": "[ar-XB] Repair the analysis engine",
+    "waitingMessage": "[ar-XB] The update starts when the refresh ends. Update now stops the refresh. Entries that have not finished are not saved.",
+    "updateNow": "[ar-XB] Update now"
   },
   "about": {
     "app": {

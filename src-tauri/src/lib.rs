@@ -3,6 +3,8 @@ mod engine;
 mod install;
 mod menu;
 mod pin;
+mod runtime;
+mod service;
 mod setup;
 
 use std::thread;
@@ -26,8 +28,16 @@ fn main_window_origin(handle: &tauri::AppHandle) -> Option<String> {
     None
 }
 
+/// The argument with which the uninstaller asks the application to stop the engine service and its start at login.
+const STOP_SERVICE_ARGUMENT: &str = "--stop-engine-service";
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // The Windows uninstaller runs the application once with this argument, before it removes the files (D542).
+    if std::env::args().any(|argument| argument == STOP_SERVICE_ARGUMENT) {
+        setup::stop_service_for_uninstall();
+        return;
+    }
     let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
 
     #[cfg(feature = "e2e")]
@@ -41,7 +51,9 @@ pub fn run() {
             engine::engine_status,
             setup::engine_setup,
             setup::engine_retry,
-            setup::engine_repair
+            setup::engine_repair,
+            setup::engine_update_now,
+            setup::engine_reconnect
         ])
         .setup(|app| {
             menu::install(app);
