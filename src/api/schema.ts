@@ -837,6 +837,158 @@ export interface components {
          */
         AdjustmentWindow: "count_to_price" | "price_to_adjustment";
         /**
+         * AltmanDocument
+         * @description The Altman Z-Score document.
+         *
+         *     ``altman --json`` and a replay write it.
+         */
+        AltmanDocument: {
+            /**
+             * Analysis
+             * @constant
+             */
+            analysis: "altman";
+            anchor_filing: components["schemas"]["AnchorFilingPart"] | null;
+            /** Diagnostics */
+            diagnostics: (components["schemas"]["DiagnosticPart"] | components["schemas"]["ProviderDiagnosticPart"])[];
+            /**
+             * Effective As Of
+             * @description A date (YYYY-MM-DD) when the boundary was given as a date, else an ISO 8601 instant with its UTC offset.
+             */
+            effective_as_of: string;
+            explanation: components["schemas"]["ExplanationPart"] | null;
+            industry_class: components["schemas"]["IndustryClass"] | null;
+            industry_class_unknown: components["schemas"]["AltmanUnavailablePart"] | null;
+            input_failure: components["schemas"]["AltmanInputFailurePart"] | null;
+            instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
+            /** Limitations */
+            limitations: string[];
+            market_capitalization: components["schemas"]["AltmanMarketCapPart"] | null;
+            /**
+             * Method
+             * @constant
+             */
+            method: "altman";
+            /** Method Version */
+            method_version: number;
+            model: components["schemas"]["AltmanModel"] | null;
+            /** Provider Check */
+            provider_check: components["schemas"]["ProviderCheckItem"][] | null;
+            provider_failure: components["schemas"]["ProviderFailure"] | null;
+            /** Reason */
+            reason: string | null;
+            reason_code: components["schemas"]["ReasonCode"] | null;
+            /** Requested As Of */
+            requested_as_of: (string) | null;
+            /** Result Schema Version */
+            result_schema_version: number;
+            /** Schema Version */
+            schema_version: number;
+            score: components["schemas"]["MetricResultPart"] | null;
+            security_identity: components["schemas"]["SecurityIdentityPart"];
+            status: components["schemas"]["CalculationStatus"];
+            /** Ticker */
+            ticker: string;
+            /** Variables */
+            variables: components["schemas"]["AltmanVariablePart"][];
+            /** Warnings */
+            warnings: string[];
+            zone: components["schemas"]["AltmanZone"] | null;
+        };
+        /**
+         * AltmanInputFailurePart
+         * @description The input whose provider failure stopped the assembly, and the explanation.
+         */
+        AltmanInputFailurePart: {
+            /** Input Name */
+            input_name: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * AltmanMarketCapPart
+         * @description The market capitalization the classic Z used, with the price and the currencies behind it.
+         */
+        AltmanMarketCapPart: {
+            /** Filing Currency */
+            filing_currency: string | null;
+            /** Price */
+            price: number | null;
+            /** Price Date */
+            price_date: string | null;
+            /** Quote Currency */
+            quote_currency: string | null;
+            result: components["schemas"]["MetricResultPart"];
+        };
+        /**
+         * AltmanModel
+         * @description The model that scored the issuer, chosen from its industry class and never by the user.
+         * @enum {string}
+         */
+        AltmanModel: "z" | "z_double_prime";
+        /**
+         * AltmanOperandPart
+         * @description One input a variable used, under the name the calculation gives it, with its provenance.
+         */
+        AltmanOperandPart: {
+            input: components["schemas"]["ResolvedInputPart"];
+            /** Name */
+            name: string;
+        };
+        /**
+         * AltmanSelection
+         * @description The Altman Z-Score selection: the shared point-in-time and cache fields.
+         */
+        AltmanSelection: {
+            /**
+             * As of
+             * @description Run the analysis as of this date (the end of that day, UTC) or this moment, which needs a timezone offset; leave empty for the latest data.
+             * @default null
+             */
+            as_of: string | null;
+            /**
+             * Use cached data
+             * @description Whether the analysis may read and write the local cache of fetched data.
+             * @default true
+             */
+            use_cache: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method_id: "altman";
+        };
+        /**
+         * AltmanUnavailablePart
+         * @description Why a value is unavailable.
+         */
+        AltmanUnavailablePart: {
+            /** Reason */
+            reason: string;
+            reason_code: components["schemas"]["ReasonCode"];
+        };
+        /**
+         * AltmanVariablePart
+         * @description One variable of the score: its ratio and the operands and notes behind it.
+         */
+        AltmanVariablePart: {
+            /** Diagnostics */
+            diagnostics: string[];
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Operands */
+            operands: components["schemas"]["AltmanOperandPart"][];
+            ratio: components["schemas"]["MetricResultPart"];
+        };
+        /**
+         * AltmanZone
+         * @description The zone a score falls in. The cut-offs belong to the model.
+         * @enum {string}
+         */
+        AltmanZone: "safe" | "grey" | "distress";
+        /**
          * AnalysisDocument
          * @description One analysis of one ticker under one selection: the strategy's document and its text.
          *
@@ -849,7 +1001,7 @@ export interface components {
              */
             analysis_run_id: string | null;
             /** @description The strategy's document, as its command's --json writes it; its analysis key says which strategy. */
-            document: components["schemas"]["MomentumDocument"] | components["schemas"]["GrahamNumberDocument"] | components["schemas"]["GrahamGrowthDocument"] | components["schemas"]["FCFDocument"] | components["schemas"]["PiotroskiDocument"];
+            document: components["schemas"]["MomentumDocument"] | components["schemas"]["GrahamNumberDocument"] | components["schemas"]["GrahamGrowthDocument"] | components["schemas"]["FCFDocument"] | components["schemas"]["PiotroskiDocument"] | components["schemas"]["AltmanDocument"];
             /**
              * Schema Version
              * @default 1
@@ -4320,7 +4472,7 @@ export interface components {
                 [key: string]: components["schemas"]["JsonValue"];
             };
             /** @description The JSON Schema of the selection fields a request may carry, as schemas/selections publishes it. */
-            schema: components["schemas"]["MomentumSelection"] | components["schemas"]["GrahamNumberSelection"] | components["schemas"]["GrahamGrowthSelection"] | components["schemas"]["FCFGrowthSelection"] | components["schemas"]["PiotroskiSelection"];
+            schema: components["schemas"]["MomentumSelection"] | components["schemas"]["GrahamNumberSelection"] | components["schemas"]["GrahamGrowthSelection"] | components["schemas"]["FCFGrowthSelection"] | components["schemas"]["PiotroskiSelection"] | components["schemas"]["AltmanSelection"];
             /**
              * Schema Version
              * @default 1
@@ -4589,7 +4741,7 @@ export interface components {
              * Selection
              * @description The stored selection; its method_id says which strategy. Its as_of is a date when a date was given, else an instant with its UTC offset.
              */
-            selection: components["schemas"]["MomentumSelection"] | components["schemas"]["GrahamNumberSelection"] | components["schemas"]["GrahamGrowthSelection"] | components["schemas"]["FCFGrowthSelection"] | components["schemas"]["PiotroskiSelection"];
+            selection: components["schemas"]["MomentumSelection"] | components["schemas"]["GrahamNumberSelection"] | components["schemas"]["GrahamGrowthSelection"] | components["schemas"]["FCFGrowthSelection"] | components["schemas"]["PiotroskiSelection"] | components["schemas"]["AltmanSelection"];
             /** Ticker */
             ticker: string;
         };
@@ -9723,7 +9875,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MomentumDocument"] | components["schemas"]["GrahamNumberDocument"] | components["schemas"]["GrahamGrowthDocument"] | components["schemas"]["FCFDocument"] | components["schemas"]["PiotroskiDocument"];
+                    "application/json": components["schemas"]["MomentumDocument"] | components["schemas"]["GrahamNumberDocument"] | components["schemas"]["GrahamGrowthDocument"] | components["schemas"]["FCFDocument"] | components["schemas"]["PiotroskiDocument"] | components["schemas"]["AltmanDocument"];
                 };
             };
             /** @description A rejected parameter, or a Host or Origin the server does not allow. */
@@ -11125,7 +11277,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The strategy's method identifier. */
-                method_id: "sma_crossover" | "graham_number" | "graham_growth_value" | "reported_fcf_eps_cagr" | "piotroski";
+                method_id: "sma_crossover" | "graham_number" | "graham_growth_value" | "reported_fcf_eps_cagr" | "piotroski" | "altman";
             };
             cookie?: never;
         };

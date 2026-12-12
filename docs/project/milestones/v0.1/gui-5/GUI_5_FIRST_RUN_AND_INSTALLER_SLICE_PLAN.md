@@ -12,13 +12,13 @@
 | :--- | :--- | :--- | :--- |
 | GUI.5a1 | [Re-vendor and the new engine content](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-28 |
 | GUI.5a2 | [Managed engine installation and lifecycle](#gui5a-managed-engine-installation-and-lifecycle) | Complete | 2026-11-29 |
-| GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | In progress | |
-| GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | In progress | |
-| GUI.5d | [Database care](#gui5d-database-care) | In progress | |
-| GUI.5g | [Keep backups when removing data](#gui5g-keep-backups-when-removing-data) | In progress | |
-| GUI.5h | [Show the exchange rate of a converted quote](#gui5h-show-the-exchange-rate-of-a-converted-quote) | In progress | |
-| GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | In progress | |
-| GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | In progress | |
+| GUI.5b | [First-run and sample onboarding](#gui5b-first-run-and-sample-onboarding) | Complete | 2026-12-03 |
+| GUI.5d | [Database care](#gui5d-database-care) | Complete | 2026-12-03 |
+| GUI.5c | [Platform packaging and signing](#gui5c-platform-packaging-and-signing) | Complete | 2026-12-04 |
+| GUI.5g | [Keep backups when removing data](#gui5g-keep-backups-when-removing-data) | Complete | 2026-12-04 |
+| GUI.5h | [Show the exchange rate of a converted quote](#gui5h-show-the-exchange-rate-of-a-converted-quote) | Complete | 2026-12-07 |
+| GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | Complete | 2026-12-08 |
+| GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | Complete | 2026-12-10 |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
 | GUI.5f | [App updates](#gui5f-app-updates) | Planned | |
 
@@ -53,7 +53,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Decision:** Start with a signed Windows NSIS `.exe`, a signed and notarized macOS `.dmg`, and an AppImage candidate for Linux; consider `.deb` and Flatpak as later alternatives.
 - **Scope:** Validate packaging and architecture compatibility for Windows, macOS and Linux; establish signing and notarization requirements; and make recurring costs, certificates, credentials and operational responsibilities explicit. Do not claim signing or notarization until the release process has been established and verified. Builds made for a release pin an engine pre-release (D385). IAD #24 (macOS quit) is part of this unit, checked during its Mac time (D406).
 - **Branch:** `feat/gui-5c-platform-packaging`.
-- **Detail:** The decisions are D421 to D443 in [Appendix D](#appendix-d-2026-11-30-decisions-for-gui5c); the [spec](specs/gui-5c.md) is the handoff. [Packaging and signing](../../../RELEASE_SIGNING.md) says what the project owner provides, and the [Mac test guide](../../../MAC_TEST_GUIDE.pdf) is for a tester with a Mac.
+- **Detail:** The decisions are D421 to D443 in [Appendix D](#appendix-d-2026-11-30-decisions-for-gui5c); the [spec](specs/gui-5c.md) is the handoff. The unit closed with its packaging and the macOS quit fix; Windows signing and the Mac run moved to GUI.5e (D524). [Packaging and signing](../../../RELEASE_SIGNING.md) says what the project owner provides, and the [Mac test guide](../../../MAC_TEST_GUIDE.pdf) is for a tester with a Mac.
 
 ### GUI.5d: Database care
 
@@ -99,7 +99,7 @@ The units run in the table's order, and keep their letters so that existing link
 
 - **Problem:** A successful developer build does not demonstrate that a nontechnical user can install and use the released product.
 - **Decision:** Make release production repeatable through GitHub Actions where practical, and require clean-machine acceptance testing of actual installed artifacts. The pinned engine comes from a release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385).
-- **Scope:** Plan platform builds and installers, signing/notarization, checksums, signed updater artifacts and metadata, exact desktop/IAN version records, release assets and notes, and protected release secrets. Test fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network/provider failures, repair, updates and recovery, uninstall/reinstall, and user-data preservation on clean machines or equivalent VMs. Identify checks requiring actual platform hardware or operating systems.
+- **Scope:** Plan platform builds and installers, signing/notarization, checksums, signed updater artifacts and metadata, exact desktop/IAN version records, release assets and notes, and protected release secrets. Test fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network/provider failures, repair, updates and recovery, uninstall/reinstall, and user-data preservation on clean machines or equivalent VMs. Identify checks requiring actual platform hardware or operating systems. Windows signing and the Mac run move here from GUI.5c (D524).
 - **Branch:** `feat/gui-5e-release-acceptance`.
 - **Detail:** No lower-level slice plan exists yet.
 
@@ -577,3 +577,11 @@ Numbers continue after D513. **Status:** the project owner asked for this unit a
 **D521 — What the application does not send.** The application sends no `IAN-Client` header, and it never offers a scope. It uses the engine it starts with `ian serve`, whose token keeps every scope. Registered clients and their list belong to a later unit.
 
 **D522 — Tests.** The unit tests cover the client's workspace header, the workspace record (open, leave, a missing copy) and the user endpoint. The mocked browser tests keep the user's name and email and the sample workspaces in the mock engine, and check the header on every request. The real-engine tests give each worker its own settings and data folders, so they never touch the contributor's name, email or sample workspaces, and they read the name and email from `GET /v1/users/me`.
+
+## Appendix M: 2026-12-12 engine 0.2.0a13 and the status rows
+
+Numbers continue after D522. **Status:** the project owner approved the engine's path to `1.0.0` on 2026-12-12 ([IAN v0.2 plan, Appendix A](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/IMPLEMENTATION_PLAN.md#appendix-a-path-to-release-100-decisions), items N21 and N22). Its first desktop item is this pin and the status rows below.
+
+**D523 — Pin engine 0.2.0a13.** `src-tauri/engine-pin.json` pins engine 0.2.0a13 with the wheel and requirements checksums of the release's `SHA256SUMS`. The API description is re-vendored at engine commit `8481882`, the commit of tag `v0.2.0a13`. The release adds the Altman Z-Score strategy: a new document `altman`, a new selection `altman`, and watchlist entries that can hold that selection. The change is additive. The application names no strategy in its own code, so it shows Altman results, selections and watchlist entries from the engine's documents with no code change.
+
+**D524 — Status rows.** The rows of GUI.5b, 5c, 5d, 5g, 5h, 5i and 5k stayed "In progress" after their pull requests merged. Each row now says Complete, with the date of its last merged pull request: GUI.5b 2026-12-03 (part 5b5), GUI.5d 2026-12-03, GUI.5c 2026-12-04 (the macOS quit fix), GUI.5g 2026-12-04, GUI.5h 2026-12-07, GUI.5i 2026-12-08 and GUI.5k 2026-12-10. The rows are ordered by date. Two items of GUI.5c are not done: Windows signing (D435, issue 73) and the Mac run (D439, issue 85). Both move to GUI.5e. Windows signing must be complete before release `1.0.0` (N22).

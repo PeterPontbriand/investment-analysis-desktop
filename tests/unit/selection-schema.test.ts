@@ -34,8 +34,8 @@ describe('the vendored selection schemas', () => {
   };
   const refs = form.properties.schema.anyOf.map((entry) => entry.$ref);
 
-  it('lists the five strategies the engine declares', () => {
-    expect(refs).toHaveLength(5);
+  it('lists the six strategies the engine declares', () => {
+    expect(refs).toHaveLength(6);
   });
 
   it.each(refs)('%s uses only constructs the form supports', (ref) => {
