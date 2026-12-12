@@ -83,7 +83,7 @@ fn handle(stream: TcpStream, allowed_origin: &str) {
         {
             headers.push("Access-Control-Allow-Methods: GET, POST, PATCH, DELETE".to_string());
             headers.push(
-                "Access-Control-Allow-Headers: Authorization, Content-Type, Accept-Language"
+                "Access-Control-Allow-Headers: Authorization, Content-Type, Accept-Language, IAN-Workspace, IAN-Client"
                     .to_string(),
             );
             headers.push("Access-Control-Max-Age: 600".to_string());
