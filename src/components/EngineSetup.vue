@@ -9,7 +9,8 @@ import { setupSteps, type SetupFailure } from '../platform/index.ts';
 // engine installs, and when its setup failed. It says first that the first
 // start needs the internet, shows the steps with the current one marked in
 // words, and for a failure explains it in investor words with Try again and,
-// where it applies, Repair.
+// where it applies, Repair. An update of the shared engine that waits for a
+// refresh to end shows that, with Update now (D530).
 const engine = useEngine();
 const { t } = useMessages();
 
@@ -18,6 +19,7 @@ const failed = computed(() => {
   const current = view.value;
   return current.kind === 'failed' ? current : null;
 });
+const waiting = computed(() => view.value.kind === 'waiting');
 const currentIndex = computed(() => {
   const current = view.value;
   return current.kind === 'installing' ? setupSteps.indexOf(current.step) : -1;
@@ -43,6 +45,7 @@ const announcement = computed(() => {
       step: t(`engineSetup.steps.${current.step}`),
     });
   if (current.kind === 'failed') return t(failureMessages[current.failure]);
+  if (current.kind === 'waiting') return t('engineSetup.waitingMessage');
   return '';
 });
 
@@ -70,9 +73,25 @@ async function act(action: () => Promise<void>): Promise<void> {
 <template>
   <section class="setup">
     <h1 ref="heading" tabindex="-1">
-      {{ t(failed ? 'engineSetup.failedHeading' : 'engineSetup.heading') }}
+      {{
+        t(
+          failed
+            ? 'engineSetup.failedHeading'
+            : waiting
+              ? 'engineSetup.waitingHeading'
+              : 'engineSetup.heading',
+        )
+      }}
     </h1>
-    <template v-if="failed">
+    <template v-if="waiting">
+      <p class="message">{{ t('engineSetup.waitingMessage') }}</p>
+      <p class="actions">
+        <button type="button" :disabled="busy" @click="act(engine.updateNow)">
+          {{ t('engineSetup.updateNow') }}
+        </button>
+      </p>
+    </template>
+    <template v-else-if="failed">
       <p ref="message" tabindex="-1" class="message">
         {{ t(failureMessages[failed.failure]) }}
       </p>

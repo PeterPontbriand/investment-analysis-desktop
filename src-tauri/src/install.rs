@@ -74,7 +74,13 @@ impl Marker {
         })
     }
 
+    /// True when the marker's engine is the pinned version or newer, which this application accepts (D529).
+    pub fn at_least(&self, pin: &Pin) -> bool {
+        crate::runtime::at_least(&self.engine_version, &pin.engine_version)
+    }
+
     /// True when the marker was made from this pin.
+    #[cfg(test)]
     pub fn matches(&self, pin: &Pin) -> bool {
         self.engine_version == pin.engine_version
             && self.wheel_sha256 == pin.wheel.sha256
@@ -345,7 +351,6 @@ pub fn install(request: &Install<'_>, progress: &dyn Fn(Step)) -> Result<Marker,
                 let _ = fs::remove_dir_all(&install_dir);
                 return Err(FailureCase::WouldNotStart);
             }
-            remove_other_installs(engine_dir, &id);
             Ok(marker)
         }
         Err(case) => {
@@ -469,8 +474,9 @@ fn build(
     }
 }
 
-/// Deletes the folders of earlier installs, and anything an interrupted install left, once the new one is live.
-fn remove_other_installs(engine_dir: &Path, keep: &str) {
+/// Deletes the folders of earlier installs, and anything an interrupted install left. The caller runs it once the new
+/// install's service answers, because the running service may still use the old one until it is stopped (D530).
+pub fn remove_other_installs(engine_dir: &Path, keep: &str) {
     let Ok(entries) = fs::read_dir(installs_dir(engine_dir)) else {
         return;
     };
@@ -724,13 +730,15 @@ mod tests {
     }
 
     #[test]
-    fn a_successful_install_deletes_earlier_installs_and_leftovers() {
+    fn an_install_keeps_earlier_installs_until_the_caller_removes_them() {
         let scene = scene("cleanup");
         old_install(&scene);
         fs::create_dir_all(installs_dir(&scene.engine_dir).join("leftover")).unwrap();
         let fake = Fake::new(&scene.engine_dir);
 
-        run_install(&scene, &fake, true).unwrap();
+        let marker = run_install(&scene, &fake, true).unwrap();
+        assert!(installs_dir(&scene.engine_dir).join("0.9.0-1").exists());
+        remove_other_installs(&scene.engine_dir, &marker.install);
 
         let names: Vec<_> = fs::read_dir(installs_dir(&scene.engine_dir))
             .unwrap()

@@ -139,6 +139,12 @@ export type ApiClientOptions = {
   // Told when a request failed because the data needs its one-time update, so
   // the application can show the update screen (D475).
   onUpgradeRequired?: () => void;
+  // The application and its version, sent as the IAN-Client header (D533).
+  client?: string;
+  // Asked once when a request cannot reach the engine: the engine service may
+  // have restarted on another port. A new address and token are used for the
+  // request and every later one; null keeps the old ones (D531).
+  reconnect?: () => Promise<{ baseUrl: string; token: string } | null>;
   fetch?: typeof fetch;
 };
 
@@ -208,6 +214,7 @@ const methods: Method[] = ['get', 'post', 'put', 'patch', 'delete'];
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const send = options.fetch ?? ((...args) => fetch(...args));
+  let address = { baseUrl: options.baseUrl, token: options.token };
 
   function request(method: Method) {
     return async (
@@ -220,11 +227,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     ): Promise<ApiResult<unknown>> => {
       const hasBody = requestOptions?.body !== undefined;
       const workspace = options.workspace?.() ?? null;
-      let response: Response;
-      try {
-        response = await send(
+      const attempt = () =>
+        send(
           urlOf(
-            options.baseUrl,
+            address.baseUrl,
             path,
             requestOptions?.path,
             requestOptions?.query,
@@ -232,15 +238,26 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           {
             method: method.toUpperCase(),
             headers: {
-              Authorization: `Bearer ${options.token}`,
+              Authorization: `Bearer ${address.token}`,
               'Accept-Language': options.locale(),
+              ...(options.client === undefined
+                ? {}
+                : { 'IAN-Client': options.client }),
               ...(workspace === null ? {} : { 'IAN-Workspace': workspace }),
               ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
             },
             ...(hasBody ? { body: JSON.stringify(requestOptions?.body) } : {}),
           },
         );
-      } catch {
+      let response = await attempt().catch(() => null);
+      if (response === null) {
+        const renewed = (await options.reconnect?.().catch(() => null)) ?? null;
+        if (renewed !== null) {
+          address = renewed;
+          response = await attempt().catch(() => null);
+        }
+      }
+      if (response === null) {
         const status = await options.engineStatus().catch(() => 'running');
         throw new ApiError(
           status === 'exited' ? 'engine_exited' : 'unreachable',

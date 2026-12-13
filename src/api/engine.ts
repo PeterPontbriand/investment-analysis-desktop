@@ -6,6 +6,7 @@ import type {
   SetupFailure,
   SetupStep,
 } from '../platform/index.ts';
+import { appVersion } from '../appVersion.ts';
 import { ApiError, createApiClient, type ApiClient } from './client.ts';
 import { createCompanyAbout, type CompanyAboutCache } from './companyAbout.ts';
 import { connectionMessage } from './engineState.ts';
@@ -31,12 +32,12 @@ export type EngineState =
   // The engine is not usable: an engine state, or no engine in a browser build.
   | { kind: 'not_ready'; key: MessageKey };
 
-// What the setup screen shows, if anything: the managed engine installing, or
-// a failure. A running engine of another version than the pin is shown as a
-// failure to start, which Repair cures (D388).
+// What the setup screen shows, if anything: the managed engine installing, an
+// update that waits for a refresh to end (D530), or a failure.
 export type SetupView =
   | { kind: 'none' }
   | { kind: 'installing'; step: SetupStep }
+  | { kind: 'waiting' }
   | { kind: 'failed'; failure: SetupFailure; repair: boolean };
 
 // How often the setup state is read while the engine is not connected.
@@ -49,6 +50,11 @@ export type Engine = {
   retry(): Promise<void>;
   // Reinstalls the managed engine from the pin.
   repair(): Promise<void>;
+  // Lets a waiting update stop the running refresh (D530).
+  updateNow(): Promise<void>;
+  // True when the engine is the shared service, which goes on running after
+  // the application closes (D534).
+  keepsRunning: Ref<boolean>;
   // The shared client, once the connection is ready; rejects when it is not.
   client(): Promise<ApiClient>;
   terms: Terms;
@@ -76,6 +82,7 @@ export const engineKey: InjectionKey<Engine> = Symbol('engine');
 export function viewOf(setup: EngineSetup): SetupView {
   if (setup.state === 'installing')
     return { kind: 'installing', step: setup.step };
+  if (setup.state === 'waiting') return { kind: 'waiting' };
   if (setup.state === 'failed')
     return { kind: 'failed', failure: setup.failure, repair: setup.repair };
   return { kind: 'none' };
@@ -98,8 +105,7 @@ export function createEngine(
 ): Engine {
   const state = shallowRef<EngineState>({ kind: 'pending' });
   const setup = shallowRef<SetupView>({ kind: 'none' });
-  // True once the running engine is known to be another version than the pin.
-  let mismatched = false;
+  const keepsRunning = shallowRef(false);
   // The setup state is read while the connection is pending: the engine's
   // installation, and then its start, take a while.
   let connecting = true;
@@ -134,10 +140,18 @@ export function createEngine(
       throw new ApiError('unreachable');
     }
     state.value = { kind: 'ready' };
+    keepsRunning.value = connection.keepsRunning;
     return createApiClient({
       baseUrl: connection.baseUrl,
       token: connection.token,
       locale,
+      client: appVersion === '' ? undefined : `desktop/${appVersion}`,
+      reconnect: async () => {
+        const renewed = await platform.reconnectEngine();
+        return renewed.state === 'ready'
+          ? { baseUrl: renewed.baseUrl, token: renewed.token }
+          : null;
+      },
       engineStatus: () => platform.engineStatus(),
       workspace: () => headerSink.header(),
       onWorkspaceMissing: (name) => headerSink.missing(name),
@@ -204,7 +218,6 @@ export function createEngine(
   // ways that hide the update screen (D475). Only then the rest.
   void connected.then(
     async () => {
-      void checkVersion();
       try {
         await info.load();
         // An engine without the database operations answers 404 and has none.
@@ -217,33 +230,13 @@ export function createEngine(
     },
     () => {},
   );
-  // The managed engine must be the pinned version (D388): another version is
-  // shown as an engine that will not start, and Repair installs the pin.
-  async function checkVersion(): Promise<void> {
-    try {
-      const current = await platform.engineSetup();
-      if (!current.managed || current.pinVersion === null) return;
-      const document = await info.load();
-      if (document.engine_version === current.pinVersion) return;
-      mismatched = true;
-      setup.value = {
-        kind: 'failed',
-        failure: 'would_not_start',
-        repair: true,
-      };
-    } catch {
-      // A failed read leaves the engine as it is.
-    }
-  }
   return {
     state,
     setup,
     retry: () => platform.retryEngine(),
-    async repair() {
-      await platform.repairEngine();
-      // The running engine's connection belongs to the old install: start over.
-      if (mismatched) globalThis.location.reload();
-    },
+    repair: () => platform.repairEngine(),
+    updateNow: () => platform.updateEngineNow(),
+    keepsRunning,
     client,
     terms: createTerms(client, locale),
     platform,

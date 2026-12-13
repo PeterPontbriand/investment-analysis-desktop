@@ -35,6 +35,74 @@ describe('API adapter', () => {
     });
   });
 
+  it('names the application in the IAN-Client header when it has a version', async () => {
+    const fetchStub = vi.fn().mockResolvedValue(json(info));
+    const api = createApiClient({
+      baseUrl: 'http://127.0.0.1:5000',
+      token: 'secret',
+      locale: () => 'en',
+      client: 'desktop/1.2.3',
+      engineStatus: vi.fn().mockResolvedValue('running'),
+      fetch: fetchStub,
+    });
+
+    await api.get('/v1/info');
+
+    const [, init] = fetchStub.mock.calls[0] as [string, RequestInit];
+    expect(init.headers).toMatchObject({ 'IAN-Client': 'desktop/1.2.3' });
+  });
+
+  it('reconnects once after a network error and keeps the new address', async () => {
+    const fetchStub = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockImplementation(() => Promise.resolve(json(info)));
+    const reconnect = vi
+      .fn()
+      .mockResolvedValue({ baseUrl: 'http://127.0.0.1:6000', token: 'new' });
+    const status = vi.fn().mockResolvedValue('running');
+    const api = createApiClient({
+      baseUrl: 'http://127.0.0.1:5000',
+      token: 'old',
+      locale: () => 'en',
+      reconnect,
+      engineStatus: status,
+      fetch: fetchStub,
+    });
+
+    await api.get('/v1/info');
+    await api.get('/v1/info');
+
+    expect(reconnect).toHaveBeenCalledOnce();
+    expect(status).not.toHaveBeenCalled();
+    const calls = fetchStub.mock.calls as [string, RequestInit][];
+    expect(calls.map(([url]) => url)).toEqual([
+      'http://127.0.0.1:5000/v1/info',
+      'http://127.0.0.1:6000/v1/info',
+      'http://127.0.0.1:6000/v1/info',
+    ]);
+    expect(calls[2]![1].headers).toMatchObject({
+      Authorization: 'Bearer new',
+    });
+  });
+
+  it('reports the engine state when the reconnect finds no engine', async () => {
+    const failing = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    const api = createApiClient({
+      baseUrl: 'http://127.0.0.1:5000',
+      token: 't',
+      locale: () => 'en',
+      reconnect: vi.fn().mockResolvedValue(null),
+      engineStatus: vi.fn().mockResolvedValue('running'),
+      fetch: failing,
+    });
+
+    await expect(api.get('/v1/info')).rejects.toMatchObject({
+      kind: 'unreachable',
+    });
+    expect(failing).toHaveBeenCalledOnce();
+  });
+
   it('substitutes path parameters, URL-encoded', async () => {
     const fetchStub = vi.fn().mockResolvedValue(json({}));
 

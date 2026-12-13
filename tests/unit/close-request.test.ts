@@ -12,7 +12,7 @@ import { respond } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json';
 
 // The close request of D255, with the host's window faked.
-function host() {
+function host(keepsRunning = false) {
   const state = { handler: null as null | (() => boolean), closed: 0 };
   const platform: Platform = {
     engineConnection: () =>
@@ -20,6 +20,7 @@ function host() {
         state: 'ready',
         baseUrl: 'http://127.0.0.1:1',
         token: 't',
+        keepsRunning,
       }),
     engineStatus: () => Promise.resolve('running'),
     setWindowTitle: () => Promise.resolve(),
@@ -31,10 +32,11 @@ function host() {
       Promise.resolve({
         state: 'idle' as const,
         pinVersion: null,
-        managed: false,
       }),
     retryEngine: () => Promise.resolve(),
     repairEngine: () => Promise.resolve(),
+    updateEngineNow: () => Promise.resolve(),
+    reconnectEngine: () => Promise.resolve({ state: 'not_found' as const }),
     closeWindow: () => {
       state.closed += 1;
       return Promise.resolve();
@@ -100,6 +102,16 @@ describe('closing the window (D255)', () => {
   it('closes with no question when no refresh is running', async () => {
     const { state, platform } = host();
     const { wrapper } = await mountApp(platform);
+    expect(state.handler?.()).toBe(false);
+    await flushPromises();
+    expect(document.querySelector('dialog')).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('asks nothing while a refresh runs in the shared service, which goes on with it (D534)', async () => {
+    const { state, platform } = host(true);
+    const { wrapper, engine } = await mountApp(platform);
+    engine.follower.start(job());
     expect(state.handler?.()).toBe(false);
     await flushPromises();
     expect(document.querySelector('dialog')).toBeNull();

@@ -25,10 +25,11 @@ function platform(
       Promise.resolve({
         state: 'idle' as const,
         pinVersion: null,
-        managed: false,
       }),
     retryEngine: () => Promise.resolve(),
     repairEngine: () => Promise.resolve(),
+    updateEngineNow: () => Promise.resolve(),
+    reconnectEngine: () => Promise.resolve({ state: 'not_found' as const }),
   };
 }
 
@@ -53,6 +54,7 @@ const ready: EngineConnection = {
   state: 'ready',
   baseUrl: 'http://127.0.0.1:1',
   token: 't',
+  keepsRunning: false,
 };
 
 function stubEngine() {

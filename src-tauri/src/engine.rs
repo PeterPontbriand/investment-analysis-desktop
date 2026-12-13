@@ -1,8 +1,10 @@
 //! Starting, watching and stopping the analysis engine.
 //!
-//! The application starts `ian serve`, reads its one line of JSON from standard output and hands the base URL and
-//! the token to the webview through two commands. The token lives in memory only: it is never logged or written to
-//! disk. This module uses only the standard library, including a small JSON reader for the engine's two documents.
+//! A development build, or one with `IAD_IAN_PATH` set, starts `ian serve`, reads its one line of JSON from standard
+//! output and hands the base URL and the token to the webview through two commands; that token lives in memory only.
+//! A release build connects to the engine service instead (`service`), which keeps running when the application
+//! closes. No token is ever logged. This module uses only the standard library, including a small JSON reader for the
+//! engine's documents.
 
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -57,7 +59,7 @@ fn executable_names() -> &'static [&'static str] {
     }
 }
 
-fn find_in_directories(path_variable: &OsString) -> Option<PathBuf> {
+pub fn find_in_directories(path_variable: &OsString) -> Option<PathBuf> {
     std::env::split_paths(path_variable)
         .flat_map(|directory| {
             executable_names()
@@ -167,19 +169,30 @@ pub fn classify_output(first_line: &str, remainder: &str) -> Launch {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Connection {
     Pending,
-    Ready { base_url: String, token: String },
+    Ready {
+        base_url: String,
+        token: String,
+        /// True when the engine is the shared service, which keeps running after the application closes.
+        keeps_running: bool,
+    },
     NotFound,
-    LaunchFailed { reason_code: Option<String> },
+    LaunchFailed {
+        reason_code: Option<String>,
+    },
     TimedOut,
 }
 
 impl Connection {
     /// The document `engine_connection` returns to the webview.
-    fn to_json(&self) -> String {
+    pub fn to_json(&self) -> String {
         match self {
             Self::Pending => r#"{"state":"pending"}"#.to_string(),
-            Self::Ready { base_url, token } => format!(
-                r#"{{"state":"ready","base_url":{},"token":{}}}"#,
+            Self::Ready {
+                base_url,
+                token,
+                keeps_running,
+            } => format!(
+                r#"{{"state":"ready","base_url":{},"token":{},"keeps_running":{keeps_running}}}"#,
                 json_string(base_url),
                 json_string(token)
             ),
@@ -200,6 +213,8 @@ pub struct Engine {
     connection: Mutex<Connection>,
     resolved: Condvar,
     child: Mutex<Option<Child>>,
+    /// The port of the engine service, when the application uses the service rather than a child.
+    service_port: Mutex<Option<u16>>,
 }
 
 impl Default for Engine {
@@ -208,9 +223,13 @@ impl Default for Engine {
             connection: Mutex::new(Connection::Pending),
             resolved: Condvar::new(),
             child: Mutex::new(None),
+            service_port: Mutex::new(None),
         }
     }
 }
+
+/// How long a check that the service still listens may take.
+const SERVICE_CHECK_TIMEOUT: Duration = Duration::from_secs(2);
 
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex
@@ -225,7 +244,7 @@ impl Engine {
     }
 
     /// Waits until the launch has an outcome, then returns it.
-    fn wait_for_connection(&self) -> Connection {
+    pub fn wait_for_connection(&self) -> Connection {
         let mut connection = locked(&self.connection);
         while *connection == Connection::Pending {
             connection = self
@@ -241,7 +260,21 @@ impl Engine {
         *locked(&self.connection) = Connection::Pending;
     }
 
+    /// Records the port of the engine service the application is connected to.
+    pub fn set_service_port(&self, port: Option<u16>) {
+        *locked(&self.service_port) = port;
+    }
+
+    /// The current outcome, without waiting.
+    pub fn connection(&self) -> Connection {
+        locked(&self.connection).clone()
+    }
+
     pub fn is_running(&self) -> bool {
+        if let Some(port) = *locked(&self.service_port) {
+            let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+            return std::net::TcpStream::connect_timeout(&address, SERVICE_CHECK_TIMEOUT).is_ok();
+        }
         match locked(&self.child).as_mut() {
             Some(child) => matches!(child.try_wait(), Ok(None)),
             None => false,
@@ -362,6 +395,7 @@ pub fn attempt(engine: &Engine, origin: &str, executable: &Executable) -> Connec
             Connection::Ready {
                 base_url: format!("http://127.0.0.1:{port}"),
                 token,
+                keeps_running: false,
             }
         }
         Ok(Launch::Failed {
@@ -431,11 +465,12 @@ pub fn json_string(text: &str) -> String {
 #[derive(Debug, Clone, PartialEq)]
 pub enum JsonValue {
     Object(HashMap<String, JsonValue>),
-    Array,
+    Array(Vec<JsonValue>),
     String(String),
     /// A number's text, so an integer is not rounded through a float.
     Number(String),
-    Other,
+    Bool(bool),
+    Null,
 }
 
 /// Parses one JSON document, or returns `None` when the text is not exactly one valid document.
@@ -472,11 +507,11 @@ impl JsonParser<'_> {
         (self.peek() == Some(byte)).then(|| self.position += 1)
     }
 
-    fn literal(&mut self, word: &str) -> Option<JsonValue> {
+    fn literal(&mut self, word: &str, value: JsonValue) -> Option<JsonValue> {
         let end = self.position + word.len();
         (self.bytes.get(self.position..end)? == word.as_bytes()).then(|| {
             self.position = end;
-            JsonValue::Other
+            value
         })
     }
 
@@ -485,9 +520,9 @@ impl JsonParser<'_> {
             b'{' => self.nested(Self::object),
             b'[' => self.nested(Self::array),
             b'"' => self.string().map(JsonValue::String),
-            b't' => self.literal("true"),
-            b'f' => self.literal("false"),
-            b'n' => self.literal("null"),
+            b't' => self.literal("true", JsonValue::Bool(true)),
+            b'f' => self.literal("false", JsonValue::Bool(false)),
+            b'n' => self.literal("null", JsonValue::Null),
             b'-' | b'0'..=b'9' => self.number(),
             _ => None,
         }
@@ -533,20 +568,21 @@ impl JsonParser<'_> {
 
     fn array(&mut self) -> Option<JsonValue> {
         self.expect(b'[')?;
+        let mut items = Vec::new();
         self.skip_whitespace();
         if self.peek() == Some(b']') {
             self.position += 1;
-            return Some(JsonValue::Array);
+            return Some(JsonValue::Array(items));
         }
         loop {
             self.skip_whitespace();
-            self.value()?;
+            items.push(self.value()?);
             self.skip_whitespace();
             match self.peek()? {
                 b',' => self.position += 1,
                 b']' => {
                     self.position += 1;
-                    return Some(JsonValue::Array);
+                    return Some(JsonValue::Array(items));
                 }
                 _ => return None,
             }
@@ -824,9 +860,10 @@ mod tests {
             Connection::Ready {
                 base_url: "http://127.0.0.1:9".into(),
                 token: "t\"k".into(),
+                keeps_running: false,
             }
             .to_json(),
-            r#"{"state":"ready","base_url":"http://127.0.0.1:9","token":"t\"k"}"#
+            r#"{"state":"ready","base_url":"http://127.0.0.1:9","token":"t\"k","keeps_running":false}"#
         );
         assert_eq!(
             Connection::LaunchFailed { reason_code: None }.to_json(),

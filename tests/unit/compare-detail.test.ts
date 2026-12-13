@@ -24,6 +24,7 @@ const host: Platform = {
       state: 'ready',
       baseUrl: 'http://127.0.0.1:1',
       token: 't',
+      keepsRunning: false,
     }),
   engineStatus: () => Promise.resolve('running'),
   setWindowTitle: () => Promise.resolve(),
@@ -34,10 +35,11 @@ const host: Platform = {
     Promise.resolve({
       state: 'idle' as const,
       pinVersion: null,
-      managed: false,
     }),
   retryEngine: () => Promise.resolve(),
   repairEngine: () => Promise.resolve(),
+  updateEngineNow: () => Promise.resolve(),
+  reconnectEngine: () => Promise.resolve({ state: 'not_found' as const }),
 };
 
 async function mountAt(path: string) {

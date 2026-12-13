@@ -159,7 +159,9 @@ describe('setup', () => {
     expect(session.throwawayFolder).toBe('.tmp/sandbox/20261113-090507');
     // The throwaway folder and the engine's three folders inside it.
     expect(folders).toHaveLength(4);
-    const throwaway = folders[0] ?? '';
+    // The engine's folders use forward slashes, which the engine's settings
+    // loader accepts on Windows too.
+    const throwaway = (folders[0] ?? '').split('\\').join('/');
     expect(session.engineFolders).toEqual({
       IAN_CONFIG_DIR: `${throwaway}/config`,
       IAN_DATA_DIR: `${throwaway}/data`,

@@ -17,6 +17,7 @@ describe('useScreenData.replace', () => {
             state: 'ready',
             baseUrl: 'http://127.0.0.1:1',
             token: 't',
+            keepsRunning: false,
           }),
         engineStatus: () => Promise.resolve('running'),
         setWindowTitle: () => Promise.resolve(),
@@ -27,10 +28,11 @@ describe('useScreenData.replace', () => {
           Promise.resolve({
             state: 'idle' as const,
             pinVersion: null,
-            managed: false,
           }),
         retryEngine: () => Promise.resolve(),
         repairEngine: () => Promise.resolve(),
+        updateEngineNow: () => Promise.resolve(),
+        reconnectEngine: () => Promise.resolve({ state: 'not_found' as const }),
       },
       () => 'en',
     );

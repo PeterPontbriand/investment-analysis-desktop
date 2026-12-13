@@ -17,7 +17,12 @@ type Host = {
     read(): EngineSetup;
     retry(): void;
     repair(): void;
+    updateNow?(): void;
   };
+  // A test stands in for the shared engine service by setting this before the
+  // application starts: the connection then keeps running after the window
+  // closes (D534).
+  engineKeepsRunning?: boolean;
 };
 
 // The fragment is #engine=<base URL>&token=<token> (D58).
@@ -49,7 +54,11 @@ export function createBrowserPlatform(host: Host = window): Platform {
     );
   }
   const connection: EngineConnection = parsed
-    ? { state: 'ready', ...parsed }
+    ? {
+        state: 'ready',
+        ...parsed,
+        keepsRunning: host.engineKeepsRunning === true,
+      }
     : { state: 'no_engine' };
   const openedExternalUrls: string[] = [];
   host.openedExternalUrls = openedExternalUrls;
@@ -58,8 +67,9 @@ export function createBrowserPlatform(host: Host = window): Platform {
     // installing or has failed.
     engineConnection: async () => {
       while (
-        host.engineSetupScript?.read().state === 'installing' ||
-        host.engineSetupScript?.read().state === 'failed'
+        ['installing', 'waiting', 'failed'].includes(
+          host.engineSetupScript?.read().state ?? 'idle',
+        )
       )
         await new Promise((resolve) => setTimeout(resolve, 50));
       return connection;
@@ -71,7 +81,6 @@ export function createBrowserPlatform(host: Host = window): Platform {
         host.engineSetupScript?.read() ?? {
           state: 'idle',
           pinVersion: null,
-          managed: false,
         },
       ),
     retryEngine: () => {
@@ -82,6 +91,12 @@ export function createBrowserPlatform(host: Host = window): Platform {
       host.engineSetupScript?.repair();
       return Promise.resolve();
     },
+    updateEngineNow: () => {
+      host.engineSetupScript?.updateNow?.();
+      return Promise.resolve();
+    },
+    // A browser build has one fixed connection: the same one again.
+    reconnectEngine: () => Promise.resolve(connection),
     setWindowTitle: (title) => {
       host.document.title = title;
       return Promise.resolve();

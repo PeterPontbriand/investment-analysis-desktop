@@ -16,6 +16,7 @@
 | GUI.3 | [Actions and refresh progress against IAN API.4](#gui3-actions-and-refresh-progress) | Complete | 2026-11-20 |
 | GUI.4 | [Help in place against IAN API.6](#gui4-help-in-place) | Complete | 2026-11-25 |
 | GUI.5 | [First-run screen and installer](#gui5-first-run-and-installer) | In progress | |
+| GUI.7 | [Shared engine](#gui7-shared-engine) | In progress | |
 | GUI.6 | [Preview release and feedback intake](#gui6-preview-release-and-feedback) | Planned | |
 
 GUI.2, GUI.3, and GUI.4 cannot start until IAN API.2, API.4, and API.6 respectively have merged.
@@ -109,6 +110,14 @@ Q4's answer informs the approved signing and trust direction; the product-delive
 - **Open decision:** What becomes of [docs/project/SMOKE_TESTING.md](../../SMOKE_TESTING.md) (D310 in the [GUI.4 slice plan](gui-4/GUI_4_HELP_IN_PLACE_SLICE_PLAN.md#appendix-a-2026-11-20-decision-record)). It is no longer maintained per pull request. The expected answer is a short checklist for the installed application (the installer, the first start, the engine found, and the macOS quit check of [issue 24](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/24)), run once per release, but GUI.6 decides.
 - **Branch:** A dedicated release branch or tag from the accepted GUI implementation.
 - **Detail:** ⚠ no slice plan yet.
+
+### GUI.7: Shared engine
+
+- **Problem:** The engine is now a service that several applications share. The desktop still starts its own engine and keeps it in its own folder, so a refresh stops when the application closes and other applications cannot use that engine.
+- **Decision:** The desktop connects to the engine service with a client token of its own, keeps the engine runtime in a shared folder, accepts the pinned engine version or newer, and adds schedules and an Engine section in Settings (D525 to D544, approved 2026-12-12).
+- **Scope:** Four parts: connect to the service (GUI.7a), schedules (GUI.7b), the Engine section in Settings (GUI.7c) and the MCP adapter's token (GUI.7d). GUI.7c waits for [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423).
+- **Branch:** The branches are in the slice plan.
+- **Detail:** [GUI.7 shared engine slice plan](gui-7/GUI_7_SHARED_ENGINE_SLICE_PLAN.md).
 
 ## Acceptance criteria
 

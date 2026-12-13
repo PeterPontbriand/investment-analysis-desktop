@@ -139,6 +139,7 @@
   "engineSetup": {
     "heading": "Setting up the analysis engine",
     "failedHeading": "The analysis engine could not be set up",
+    "waitingHeading": "The analysis engine needs an update",
     "internetNotice": "The first start needs an internet connection. The application downloads the analysis engine and the software that it runs on. This can take a few minutes.",
     "stepsLabel": "Setup steps",
     "step": "{step}: {status}",
@@ -161,7 +162,9 @@
       "checkFailed": "A downloaded file did not pass its safety check, so it was not used. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed.",
       "wouldNotStart": "The analysis engine could not start. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed."
     },
-    "repair": "Repair the analysis engine"
+    "repair": "Repair the analysis engine",
+    "waitingMessage": "The update starts when the refresh ends. Update now stops the refresh. Entries that have not finished are not saved.",
+    "updateNow": "Update now"
   },
   "about": {
     "app": {

@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEngine, engineKey, type Engine } from '../../src/api/engine.ts';
 import EngineSetup from '../../src/components/EngineSetup.vue';
@@ -6,7 +6,6 @@ import { createAppI18n } from '../../src/i18n/index.ts';
 import { applyLocale } from '../../src/i18n/locale.ts';
 import type { EngineSetup as SetupState } from '../../src/platform/index.ts';
 import { shallowRef } from 'vue';
-import { respond } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json';
 
 const invoke = vi.hoisted(() => vi.fn());
@@ -22,14 +21,13 @@ afterEach(() => {
   invoke.mockReset();
 });
 
-const base = { pin_version: '0.1.0', managed: false };
+const base = { pin_version: '0.1.0' };
 
 describe('setup state parsing', () => {
   it('reads each state of the setup document', () => {
     expect(parseEngineSetup({ ...base, state: 'idle' })).toEqual({
       state: 'idle',
       pinVersion: '0.1.0',
-      managed: false,
     });
     expect(
       parseEngineSetup({ ...base, state: 'installing', step: 'python' }),
@@ -37,7 +35,6 @@ describe('setup state parsing', () => {
       state: 'installing',
       step: 'python',
       pinVersion: '0.1.0',
-      managed: false,
     });
     expect(
       parseEngineSetup({
@@ -45,14 +42,16 @@ describe('setup state parsing', () => {
         state: 'failed',
         case: 'check_failed',
         repair: true,
-        managed: true,
       }),
     ).toEqual({
       state: 'failed',
       failure: 'check_failed',
       repair: true,
       pinVersion: '0.1.0',
-      managed: true,
+    });
+    expect(parseEngineSetup({ ...base, state: 'waiting' })).toEqual({
+      state: 'waiting',
+      pinVersion: '0.1.0',
     });
   });
 
@@ -63,35 +62,60 @@ describe('setup state parsing', () => {
     expect(
       parseEngineSetup({ ...base, state: 'failed', case: 'x' }),
     ).toMatchObject({ failure: 'would_not_start', repair: false });
-    expect(
-      parseEngineSetup({ state: 'idle', pin_version: '', managed: false }),
-    ).toMatchObject({ pinVersion: null });
+    expect(parseEngineSetup({ state: 'idle', pin_version: '' })).toMatchObject({
+      pinVersion: null,
+    });
   });
 
-  it('asks the shell through its three commands', async () => {
+  it('asks the shell through its commands', async () => {
     invoke.mockResolvedValue({ ...base, state: 'idle' });
     const platform = createTauriPlatform();
 
     await platform.engineSetup();
     await platform.retryEngine();
     await platform.repairEngine();
+    await platform.updateEngineNow();
 
     expect(invoke.mock.calls.map((call) => call[0])).toEqual([
       'engine_setup',
       'engine_retry',
       'engine_repair',
+      'engine_update_now',
     ]);
+  });
+
+  it('reads a renewed connection from the shell', async () => {
+    invoke.mockResolvedValue({
+      state: 'ready',
+      base_url: 'http://127.0.0.1:4000',
+      token: 'new',
+      keeps_running: true,
+    });
+
+    const connection = await createTauriPlatform().reconnectEngine();
+
+    expect(invoke).toHaveBeenCalledWith('engine_reconnect');
+    expect(connection).toEqual({
+      state: 'ready',
+      baseUrl: 'http://127.0.0.1:4000',
+      token: 'new',
+      keepsRunning: true,
+    });
   });
 });
 
+type FakeConnection =
+  | { state: 'ready'; baseUrl: string; token: string; keepsRunning: boolean }
+  | { state: 'not_found' };
+
 function fakePlatform(
   readSetup: () => SetupState,
-  connection: Promise<
-    { state: 'ready'; baseUrl: string; token: string } | { state: 'not_found' }
-  >,
+  connection: Promise<FakeConnection>,
 ) {
   return {
     engineConnection: () => connection,
+    reconnectEngine: () => connection,
+    updateEngineNow: vi.fn(() => Promise.resolve()),
     engineStatus: () => Promise.resolve('running' as const),
     engineSetup: vi.fn(() => Promise.resolve(readSetup())),
     retryEngine: vi.fn(() => Promise.resolve()),
@@ -107,9 +131,13 @@ const installing: SetupState = {
   state: 'installing',
   step: 'engine',
   pinVersion: '0.1.0',
-  managed: false,
 };
-const ready = { state: 'ready' as const, baseUrl: 'http://x', token: 't' };
+const ready = {
+  state: 'ready' as const,
+  baseUrl: 'http://x',
+  token: 't',
+  keepsRunning: true,
+};
 
 describe('the setup poll', () => {
   it('reads the state while the connection is pending and stops at ready', async () => {
@@ -135,70 +163,23 @@ describe('the setup poll', () => {
     await vi.advanceTimersByTimeAsync(3000);
 
     expect(engine.setup.value).toEqual({ kind: 'none' });
-    // One more read after ready, for the version check; no more polling.
-    expect(platform.engineSetup.mock.calls.length).toBeLessThanOrEqual(
-      callsAtReady + 1,
-    );
+    expect(platform.engineSetup.mock.calls.length).toBe(callsAtReady);
+    expect(engine.keepsRunning.value).toBe(true);
   });
-});
 
-describe('the version rule', () => {
-  function stubInfo(): string {
-    const reply = respond(new URL('http://x/v1/info'));
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() =>
-        Promise.resolve(
-          new Response(JSON.stringify(reply.body), {
-            status: 200,
-            headers: { 'Content-Language': 'en' },
-          }),
-        ),
-      ),
-    );
-    return (reply.body as { engine_version: string }).engine_version;
-  }
-
-  it('shows a managed engine of another version as one that will not start, with Repair', async () => {
-    const version = stubInfo();
+  it('shows an update that waits for a refresh, and passes Update now to the shell', async () => {
+    vi.useFakeTimers();
     const platform = fakePlatform(
-      () => ({
-        state: 'idle',
-        pinVersion: `${version}-other`,
-        managed: true,
-      }),
-      Promise.resolve(ready),
+      () => ({ state: 'waiting', pinVersion: '0.1.0' }),
+      new Promise(() => {}),
     );
-
     const engine = createEngine(platform, () => 'en');
-    await flushPromises();
-    await flushPromises();
 
-    expect(engine.setup.value).toEqual({
-      kind: 'failed',
-      failure: 'would_not_start',
-      repair: true,
-    });
-  });
+    await vi.advanceTimersByTimeAsync(600);
+    expect(engine.setup.value).toEqual({ kind: 'waiting' });
 
-  it('accepts the pinned version, and an engine that is not managed', async () => {
-    const version = stubInfo();
-    for (const [pinVersion, managed] of [
-      [version, true],
-      ['9.9.9', false],
-    ] as const) {
-      const engine = createEngine(
-        fakePlatform(
-          () => ({ state: 'idle', pinVersion, managed }),
-          Promise.resolve(ready),
-        ),
-        () => 'en',
-      );
-      await flushPromises();
-      await flushPromises();
-
-      expect(engine.setup.value).toEqual({ kind: 'none' });
-    }
+    await engine.updateNow();
+    expect(platform.updateEngineNow).toHaveBeenCalledOnce();
   });
 });
 
@@ -210,6 +191,7 @@ describe('the setup screen', () => {
       setup: shallowRef(view),
       retry: vi.fn(() => Promise.resolve()),
       repair: vi.fn(() => Promise.resolve()),
+      updateNow: vi.fn(() => Promise.resolve()),
     };
     const wrapper = mount(EngineSetup, {
       global: {
@@ -267,5 +249,18 @@ describe('the setup screen', () => {
     expect(withRepair.engine.repair).toHaveBeenCalledOnce();
     await withRepair.wrapper.findAll('button')[0]!.trigger('click');
     expect(withRepair.engine.retry).toHaveBeenCalledOnce();
+  });
+
+  it('says that an update waits for the refresh, and offers Update now', async () => {
+    const { wrapper, engine } = mountScreen({ kind: 'waiting' });
+
+    expect(wrapper.find('h1').text()).toBe(en.engineSetup.waitingHeading);
+    expect(wrapper.text()).toContain(en.engineSetup.waitingMessage);
+    const buttons = wrapper.findAll('button');
+    expect(buttons.map((button) => button.text())).toEqual([
+      en.engineSetup.updateNow,
+    ]);
+    await buttons[0]!.trigger('click');
+    expect(engine.updateNow).toHaveBeenCalledOnce();
   });
 });
