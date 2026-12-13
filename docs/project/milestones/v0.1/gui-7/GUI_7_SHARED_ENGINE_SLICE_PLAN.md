@@ -31,9 +31,9 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 
 - **Problem:** the engine runs scheduled refreshes, but the desktop has no way to set one.
 - **Decision:** the watchlist screen gets a schedule panel (D540). A sample workspace hides it (D541).
-- **Scope:** the schedule panel, the next scheduled refresh in the watchlists list, and their tests.
+- **Scope:** the schedule panel, the next scheduled refresh in the watchlists list, and their tests (D543). Build choices are in [Appendix C](#appendix-c--build-choices-of-gui7b-2026-12-13).
 - **Branch:** `claude/project-thread-educff`.
-- **Detail:** ⚠ no slice plan yet.
+- **Detail:** this plan.
 
 ### GUI.7c: The Engine section in Settings
 
@@ -66,6 +66,10 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - A refused token is replaced with a new registration, and the old client is removed (D532).
 - Every request carries `IAN-Client: desktop/<application version>` (D533).
 - The Windows uninstaller stops the engine service and turns off its start at login, and keeps the runtime and the data (D542).
+- The schedule panel saves the days, the time and the time zone that the engine then serves, shows the engine's next refresh in local time, and removes the schedule after a confirmation (D540).
+- The watchlists list shows each watchlist's next scheduled refresh (D540).
+- A sample workspace shows no schedule panel and no list column, only the line that schedules run only in the person's own data (D541).
+- A scheduled refresh runs while the application is closed (D543, checked on the project owner's PC).
 
 ## Engine gaps
 
@@ -224,3 +228,17 @@ These choices carry out the decisions above and change none of them.
 - **The exact version check removed (amends D388):** the webview no longer compares the engine's version with the pin. The shell checks the minimum version and the features (D529).
 - **Mode for developers:** `IAD_ENGINE=service` makes a development build use the service (D526).
 - **Uninstall:** the installer hook runs the application with `--stop-engine-service`, which runs `ian service stop` and `ian service disable` from the runtime. An update runs the old uninstaller with `/UPDATE` and leaves the service running.
+
+## Appendix C — Build choices of GUI.7b 2026-12-13
+
+These choices carry out D540 and D541 and change neither.
+
+- **One read for the schedules:** the panel and the watchlists list read `GET /v1/schedules`. The panel takes its watchlist's schedule from that list. `GET /v1/watchlists/{watchlist_id}/schedule` answers 404 for a watchlist with no schedule, and the webview logs each 404 as an error.
+- **Empty fields for a new schedule:** a watchlist with no schedule shows no day and no time, and the time zone is the computer's. **Save** asks for at least one day and a time before it sends anything. The application proposes no days and no time of its own.
+- **The time zones:** the list is the zones the webview knows (`Intl.supportedValuesOf('timeZone')`), the computer's zone, the stored schedule's zone and `UTC`, each once, in alphabetical order. Each zone shows its name as written, such as `America/Toronto`.
+- **A zone the engine does not know:** the engine refuses it with `invalid_parameter` for `time_zone`. Its message names the API field, so the panel shows its own message instead: the engine does not know this time zone.
+- **Where the panel is:** after the entries and before the refreshes of the watchlist. It shows for a watchlist with no entries too.
+- **The panel's note:** "A scheduled refresh runs while the computer is on and you are signed in to it, even when this application is closed." It says "signed in" because the service runs from login to logout (D535). The note also says that a refresh missed for more than 24 hours is skipped.
+- **The list column:** "Next scheduled refresh", sortable like the other columns, with "—" for a watchlist with no schedule. While the kind of the workspace is unknown, the column and the panel do not show.
+- **After Remove:** the **Remove schedule** button is gone, so focus goes to the panel's title.
+- **Development builds:** a build that starts its own `ian serve` (D526) stores schedules but never runs them, because only the engine service runs schedules.

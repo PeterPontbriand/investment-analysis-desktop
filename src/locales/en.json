@@ -54,7 +54,8 @@
       "name": "Name",
       "entries": "Entries",
       "created": "Created",
-      "updated": "Last changed"
+      "updated": "Last changed",
+      "nextRefresh": "Next scheduled refresh"
     },
     "empty": "There are no watchlists yet.",
     "newWatchlist": "New watchlist",
@@ -102,6 +103,26 @@
     "entryWarning": "{ticker}: {warning}",
     "removeUnreadable": "Remove entry {index} ({ticker})",
     "removeUnreadableTitle": "Remove entry {index} ({ticker})?"
+  },
+  "schedule": {
+    "heading": "Schedule",
+    "note": "A scheduled refresh runs while the computer is on and you are signed in to it, even when this application is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped.",
+    "none": "This watchlist has no schedule.",
+    "next": "Next scheduled refresh: {date}",
+    "days": "Days",
+    "time": "Time",
+    "timeZone": "Time zone",
+    "save": "Save schedule",
+    "remove": "Remove schedule",
+    "daysRequired": "Choose at least one day.",
+    "timeRequired": "Enter a time.",
+    "zoneUnknown": "The engine does not know this time zone. Choose a different one.",
+    "saved": "The schedule is saved.",
+    "removed": "The schedule is removed.",
+    "removeTitle": "Remove the schedule of {name}?",
+    "removeAction": "Remove",
+    "removeStarted": "A refresh that has already started does not stop.",
+    "sampleOnly": "Schedules run only in your own data."
   },
   "refreshes": {
     "columns": {

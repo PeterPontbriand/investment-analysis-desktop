@@ -2,6 +2,8 @@
 /* global HTMLElement -- DOM types; src/ configures no browser globals */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useEngine } from '../api/engine.ts';
+import { readSchedules } from '../api/schedules.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
 import NameForm from '../components/NameForm.vue';
@@ -24,9 +26,41 @@ import {
 
 const { t, plural, locale } = useMessages();
 const router = useRouter();
+const engine = useEngine();
+// The next scheduled refresh shows only in the user's own workspace, because a
+// sample workspace's schedule never runs (D540, D541).
+const scheduled = computed(() => engine.workspace.active.value === 'user');
+// A computed source, so that only a change of its value reads the list again.
+const inSample = computed(() => engine.workspace.active.value === 'sample');
+
+// Whether the user's own workspace is in use, once the engine said which one
+// is; false when that cannot be read.
+async function ownWorkspace(): Promise<boolean> {
+  if (engine.workspace.active.value === null)
+    await engine.workspace.load().catch(() => {});
+  return engine.workspace.active.value === 'user';
+}
+
 const { state, reload } = useScreenData(
-  async (client) => (await client.get('/v1/watchlists')).data,
+  async (client) => {
+    const [list, schedules] = await Promise.all([
+      client.get('/v1/watchlists').then((result) => result.data),
+      ownWorkspace().then((own) => (own ? readSchedules(client) : [])),
+    ]);
+    const next = new Map(
+      schedules.map((one) => [one.watchlist_id, one.next_run_at]),
+    );
+    return {
+      items: list.items.map((item) => ({
+        ...item,
+        next_run_at: next.get(item.watchlist_id) ?? null,
+      })),
+    };
+  },
   [],
+  // A switch to or from a sample workspace reads the list again; learning the
+  // kind of the workspace at start-up does not.
+  [inSample],
 );
 
 // What the user's last action did, from the screen that sent them here (D220).
@@ -36,7 +70,7 @@ onMounted(() => {
   if (notice !== null) heading.value?.focus();
 });
 
-type SortKey = 'name' | 'entries' | 'created' | 'updated';
+type SortKey = 'name' | 'entries' | 'created' | 'updated' | 'next';
 const sort = ref<TableSort<SortKey> | null>(null);
 const collator = computed(() => new Intl.Collator(locale.value));
 const items = computed(() =>
@@ -51,20 +85,28 @@ const items = computed(() =>
               ? item.entry_count
               : key === 'created'
                 ? Date.parse(item.created_at)
-                : item.updated_at === null
-                  ? null
-                  : Date.parse(item.updated_at),
+                : key === 'next'
+                  ? item.next_run_at === null
+                    ? null
+                    : Date.parse(item.next_run_at)
+                  : item.updated_at === null
+                    ? null
+                    : Date.parse(item.updated_at),
         collator.value.compare,
       )
     : [],
 );
 
-const columns = [
+const allColumns = [
   { key: 'name', label: 'watchlists.columns.name' },
   { key: 'entries', label: 'watchlists.columns.entries' },
   { key: 'created', label: 'watchlists.columns.created' },
   { key: 'updated', label: 'watchlists.columns.updated' },
+  { key: 'next', label: 'watchlists.columns.nextRefresh' },
 ] as const;
+const columns = computed(() =>
+  allColumns.filter((column) => column.key !== 'next' || scheduled.value),
+);
 
 const creating = ref(false);
 const newButton = ref<{ focus: () => void } | null>(null);
@@ -170,6 +212,13 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
               item.updated_at === null
                 ? t('common.noValue')
                 : formatInstant(locale, item.updated_at)
+            }}
+          </td>
+          <td v-if="scheduled">
+            {{
+              item.next_run_at === null
+                ? t('common.noValue')
+                : formatInstant(locale, item.next_run_at)
             }}
           </td>
         </tr>

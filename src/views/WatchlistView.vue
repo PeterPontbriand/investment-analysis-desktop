@@ -21,6 +21,7 @@ import {
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
 import RefreshesTable from '../components/RefreshesTable.vue';
+import SchedulePanel from '../components/SchedulePanel.vue';
 import SortButton from '../components/SortButton.vue';
 import RemoveEntryButton from '../components/RemoveEntryButton.vue';
 import RemoveEntryDialog from '../components/RemoveEntryDialog.vue';
@@ -590,6 +591,20 @@ registerScreen({
         </tbody>
       </table>
     </TableScroll>
+    <!-- A sample workspace's schedule never runs (D541); while the kind of
+         the workspace is unknown, neither shows. -->
+    <SchedulePanel
+      v-if="engine.workspace.active.value === 'user'"
+      :watchlist-id="state.data.watchlist_id"
+      :watchlist-name="state.data.display_name"
+    />
+    <PanelSection
+      v-else-if="engine.workspace.active.value === 'sample'"
+      heading-id="watchlist-schedule-heading"
+    >
+      <template #title>{{ t('schedule.heading') }}</template>
+      <p>{{ t('schedule.sampleOnly') }}</p>
+    </PanelSection>
     <PanelSection heading-id="watchlist-refreshes-heading">
       <template #title>{{ t('watchlist.refreshesHeading') }}</template>
       <RefreshesTable

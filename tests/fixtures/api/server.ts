@@ -103,6 +103,8 @@ export function respond(url: URL, method = 'GET'): Reply {
       return ok(data.references);
     case '/v1/watchlists':
       return ok(data.watchlists);
+    case '/v1/schedules':
+      return ok({ schema_version: 1, schedules: [] });
     case '/v1/refreshes/job':
       return failure(404, 'refresh_job_not_found', 'No refresh job.');
     case '/v1/refreshes': {
