@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
 import { workspaceKey } from './engine-world.ts';
+import { instantText } from './expected-text.ts';
 import { coreId, workspacesDocument } from '../fixtures/api/data.ts';
 import { failure, ok } from '../fixtures/api/server.ts';
 import type { components } from '../../src/api/schema.ts';
@@ -107,16 +108,10 @@ async function openCore(page: Page) {
   return page.getByRole('region', { name: en.schedule.heading });
 }
 
-// An instant as the application shows it, in the zone the browser runs in.
-const shown = (instant: string) =>
-  new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: computerZone,
-  }).format(new Date(instant));
-
-const nextText = (instant: string) =>
-  en.schedule.next.replace('{date}', shown(instant));
+// The panel's line for the next refresh, with the instant as the browser
+// under test formats it (expected-text.ts).
+const nextText = async (page: Page, instant: string) =>
+  en.schedule.next.replace('{date}', await instantText(page, instant, 'en-US'));
 
 test.describe('the schedule panel', () => {
   // The refused time zone is answered with a 400, which the browser logs.
@@ -146,7 +141,9 @@ test.describe('the schedule panel', () => {
     await panel.getByLabel(en.schedule.time, { exact: true }).fill('09:00');
     await panel.getByRole('button', { name: en.schedule.save }).click();
     await expect(panel.getByText(en.schedule.saved)).toBeVisible();
-    await expect(panel.getByText(nextText(changedRun))).toBeVisible();
+    await expect(
+      panel.getByText(await nextText(page, changedRun)),
+    ).toBeVisible();
     const [put] = await engine.recordedActions(
       'PUT',
       `/v1/watchlists/${coreId}/schedule`,
@@ -166,7 +163,7 @@ test.describe('the schedule panel', () => {
     const stored = new Map([[coreId, coreSchedule]]);
     const engine = await open(page, stored);
     const panel = await openCore(page);
-    await expect(panel.getByText(nextText(nextRun))).toBeVisible();
+    await expect(panel.getByText(await nextText(page, nextRun))).toBeVisible();
     const days = panel.getByRole('group', { name: en.schedule.days });
     await expect(days.getByRole('checkbox', { name: 'Monday' })).toBeChecked();
     await expect(days.getByRole('checkbox', { name: 'Friday' })).toBeChecked();
@@ -275,7 +272,7 @@ test.describe('the watchlists list', () => {
     });
     await expect(header).toBeVisible();
     const core = page.getByRole('row').filter({ hasText: 'Core' });
-    await expect(core).toContainText(shown(nextRun));
+    await expect(core).toContainText(await instantText(page, nextRun, 'en-US'));
     const dividends = page.getByRole('row').filter({ hasText: 'Dividends' });
     await expect(dividends.getByRole('cell').last()).toHaveText(
       en.common.noValue,

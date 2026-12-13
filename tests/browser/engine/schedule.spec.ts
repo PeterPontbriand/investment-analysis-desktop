@@ -6,20 +6,10 @@
 import type { Page } from '@playwright/test';
 import type { components } from '../../../src/api/schema.ts';
 import en from '../../../src/locales/en.json' with { type: 'json' };
+import { instantText } from '../expected-text.ts';
 import { expect, openApp, test } from './real-engine.ts';
 
 type Schemas = components['schemas'];
-
-// The zone the engine tests run in (playwright.engine.config.ts).
-const browserZone = 'America/Toronto';
-
-// An instant as the application shows it, in the zone the browser runs in.
-const shown = (instant: string) =>
-  new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: browserZone,
-  }).format(new Date(instant));
 
 const navLink = (page: Page, name: string) =>
   page
@@ -61,7 +51,7 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
     expect(stored.body.time_zone).toBe('UTC');
     const next = en.schedule.next.replace(
       '{date}',
-      shown(stored.body.next_run_at),
+      await instantText(page, stored.body.next_run_at, 'en-US'),
     );
     await expect(panel.getByText(next)).toBeVisible();
 
@@ -73,7 +63,7 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
       }),
     ).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: name })).toContainText(
-      shown(stored.body.next_run_at),
+      await instantText(page, stored.body.next_run_at, 'en-US'),
     );
 
     // Remove deletes the engine's schedule.
