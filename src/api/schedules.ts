@@ -77,3 +77,13 @@ export async function readSchedule(
   const schedules = await readSchedules(client);
   return schedules.find((one) => one.watchlist_id === watchlistId) ?? null;
 }
+
+// A schedule's time of day, written HH:MM, in the locale's short time style.
+// It is a wall-clock time in the schedule's own zone, so it is formatted as is.
+export function formatLocalTime(locale: string, localTime: string): string {
+  const [hours, minutes] = localTime.split(':').map(Number);
+  return new Intl.DateTimeFormat(locale, {
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(2024, 0, 1, hours ?? 0, minutes ?? 0)));
+}

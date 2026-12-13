@@ -108,6 +108,13 @@ async function openCore(page: Page) {
   return page.getByRole('region', { name: en.schedule.heading });
 }
 
+// The panel's line for a stored schedule.
+const summaryText = (days: string, time: string, zone: string) =>
+  en.schedule.summary
+    .replace('{days}', days)
+    .replace('{time}', time)
+    .replace('{zone}', zone);
+
 // The panel's line for the next refresh, with the instant as the browser
 // under test formats it (expected-text.ts).
 const nextText = async (page: Page, instant: string) =>
@@ -126,6 +133,9 @@ test.describe('the schedule panel', () => {
     await expect(
       panel.getByRole('button', { name: en.schedule.remove }),
     ).toHaveCount(0);
+    // The fields show only once the person asks for them, with Monday focused.
+    await expect(panel.getByRole('checkbox')).toHaveCount(0);
+    await panel.getByRole('button', { name: en.schedule.set }).click();
     // The time zone starts as the computer's.
     await expect(panel.getByLabel(en.schedule.timeZone)).toHaveValue(
       computerZone,
@@ -136,6 +146,7 @@ test.describe('the schedule panel', () => {
     await expect(days.getByRole('checkbox').first()).toHaveAccessibleName(
       'Monday',
     );
+    await expect(days.getByRole('checkbox').first()).toBeFocused();
     await days.getByRole('checkbox', { name: 'Wednesday' }).check();
     await days.getByRole('checkbox', { name: 'Monday' }).check();
     await panel.getByLabel(en.schedule.time, { exact: true }).fill('09:00');
@@ -143,6 +154,16 @@ test.describe('the schedule panel', () => {
     await expect(panel.getByText(en.schedule.saved)).toBeVisible();
     await expect(
       panel.getByText(await nextText(page, changedRun)),
+    ).toBeVisible();
+    // The fields close, and focus goes back to the button that opens them.
+    await expect(panel.getByRole('checkbox')).toHaveCount(0);
+    await expect(
+      panel.getByRole('button', { name: en.schedule.change }),
+    ).toBeFocused();
+    await expect(
+      panel.getByText(
+        summaryText('Monday, Wednesday', '9:00 AM', computerZone),
+      ),
     ).toBeVisible();
     const [put] = await engine.recordedActions(
       'PUT',
@@ -164,6 +185,10 @@ test.describe('the schedule panel', () => {
     const engine = await open(page, stored);
     const panel = await openCore(page);
     await expect(panel.getByText(await nextText(page, nextRun))).toBeVisible();
+    await expect(
+      panel.getByText(summaryText('Monday, Friday', '6:30 PM', computerZone)),
+    ).toBeVisible();
+    await panel.getByRole('button', { name: en.schedule.change }).click();
     const days = panel.getByRole('group', { name: en.schedule.days });
     await expect(days.getByRole('checkbox', { name: 'Monday' })).toBeChecked();
     await expect(days.getByRole('checkbox', { name: 'Friday' })).toBeChecked();
@@ -225,6 +250,7 @@ test.describe('the schedule panel', () => {
   }) => {
     const engine = await open(page, new Map());
     const panel = await openCore(page);
+    await panel.getByRole('button', { name: en.schedule.set }).click();
     const save = panel.getByRole('button', { name: en.schedule.save });
     await save.click();
     await expect(panel.getByRole('alert')).toHaveText(en.schedule.daysRequired);
@@ -240,6 +266,16 @@ test.describe('the schedule panel', () => {
     expect(
       engine.actions('PUT', `/v1/watchlists/${coreId}/schedule`),
     ).toHaveLength(0);
+    // Cancel closes the fields, sends nothing and returns focus.
+    await panel.getByRole('button', { name: en.actions.cancel }).click();
+    await expect(panel.getByRole('checkbox')).toHaveCount(0);
+    await expect(
+      panel.getByRole('button', { name: en.schedule.set }),
+    ).toBeFocused();
+    await expect(panel.getByText(en.schedule.none)).toBeVisible();
+    expect(
+      engine.actions('PUT', `/v1/watchlists/${coreId}/schedule`),
+    ).toHaveLength(0);
   });
 
   test('says when the engine does not know the time zone', async ({ page }) => {
@@ -248,6 +284,7 @@ test.describe('the schedule panel', () => {
     ]);
     const engine = await open(page, stored);
     const panel = await openCore(page);
+    await panel.getByRole('button', { name: en.schedule.change }).click();
     // The stored zone is offered even though the webview does not know it.
     await expect(panel.getByLabel(en.schedule.timeZone)).toHaveValue(
       'Mars/Base',

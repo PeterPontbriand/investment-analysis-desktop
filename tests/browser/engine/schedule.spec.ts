@@ -36,6 +36,7 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
     const panel = page.getByRole('region', { name: en.schedule.heading });
     await expect(panel.getByText(en.schedule.none)).toBeVisible();
 
+    await panel.getByRole('button', { name: en.schedule.set }).click();
     const days = panel.getByRole('group', { name: en.schedule.days });
     await days.getByRole('checkbox', { name: 'Tuesday' }).check();
     await days.getByRole('checkbox', { name: 'Thursday' }).check();

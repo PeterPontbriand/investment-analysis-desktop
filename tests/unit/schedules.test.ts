@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatLocalTime,
   inWeekOrder,
   timeZoneChoices,
   weekDayNames,
@@ -57,5 +58,17 @@ describe('time zone choices', () => {
       'Etc/GMT+5',
       'UTC',
     ]);
+  });
+});
+
+describe('a schedule time', () => {
+  it('shows HH:MM in the locale, with no time zone shift', () => {
+    expect(formatLocalTime('en-US', '18:30')).toBe(
+      new Intl.DateTimeFormat('en-US', {
+        timeStyle: 'short',
+        timeZone: 'UTC',
+      }).format(new Date(Date.UTC(2024, 0, 1, 18, 30))),
+    );
+    expect(formatLocalTime('en-GB', '07:05')).toBe('07:05');
   });
 });

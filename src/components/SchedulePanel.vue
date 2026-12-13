@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /* global document, HTMLElement, HTMLInputElement -- DOM types; src/ configures no browser globals */
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, nextTick, ref, useId } from 'vue';
 import { ApiError } from '../api/client.ts';
 import {
   computerTimeZone,
+  formatLocalTime,
   inWeekOrder,
   readSchedule,
   timeZoneChoices,
@@ -13,7 +14,7 @@ import {
 } from '../api/schedules.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import { useAction } from '../composables/useAction.ts';
-import { formatInstant } from '../i18n/format.ts';
+import { formatInstant, formatList } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import ActionFailure from './ActionFailure.vue';
 import ConfirmDialog from './ConfirmDialog.vue';
@@ -21,8 +22,9 @@ import PanelSection from './PanelSection.vue';
 import ScreenState from './ScreenState.vue';
 
 // The schedule of one watchlist (D540): the days, the time and the time zone
-// of its scheduled refresh. Save sends the whole schedule; Remove deletes it
-// after a confirmation. The fields show what the engine last answered.
+// of its scheduled refresh. The panel shows the schedule the engine last
+// answered; Set or Change opens the fields, Save sends the whole schedule, and
+// Remove deletes it after a confirmation.
 const props = defineProps<{ watchlistId: string; watchlistName: string }>();
 
 const { t, locale } = useMessages();
@@ -31,29 +33,36 @@ const { state, reload, replace } = useScreenData(
   [],
   [() => props.watchlistId],
 );
+const stored = computed(() =>
+  state.value.kind === 'ready' ? state.value.data : null,
+);
 
+const dayNames = computed(() => weekDayNames(locale.value));
+const summary = computed(() => {
+  const schedule = stored.value;
+  if (schedule === null) return null;
+  const names = inWeekOrder(schedule.days).map(
+    (day) => dayNames.value.find((item) => item.day === day)?.name ?? day,
+  );
+  return t('schedule.summary', {
+    days: formatList(locale.value, names),
+    time: formatLocalTime(locale.value, schedule.local_time),
+    zone: schedule.time_zone,
+  });
+});
+
+// The fields, shown only while the person sets or changes the schedule.
+const editing = ref(false);
 const days = ref<WeekDay[]>([]);
 const time = ref('');
 const zone = ref(computerTimeZone());
-const dayNames = computed(() => weekDayNames(locale.value));
 const zones = computed(() =>
   timeZoneChoices([
     computerTimeZone(),
-    ...(state.value.kind === 'ready' && state.value.data !== null
-      ? [state.value.data.time_zone]
-      : []),
+    zone.value,
+    ...(stored.value === null ? [] : [stored.value.time_zone]),
   ]),
 );
-
-// The fields start from the stored schedule, or empty with the computer's zone.
-function fill(schedule: ScheduleDocument | null): void {
-  days.value = schedule === null ? [] : inWeekOrder(schedule.days);
-  time.value = schedule?.local_time ?? '';
-  zone.value = schedule?.time_zone ?? computerTimeZone();
-}
-watch(state, (current) => {
-  if (current.kind === 'ready') fill(current.data);
-});
 
 const save = useAction();
 const remove = useAction();
@@ -67,6 +76,7 @@ const timeId = useId();
 const zoneId = useId();
 const firstDay = ref<HTMLInputElement[]>([]);
 const timeInput = ref<HTMLInputElement | null>(null);
+const editButton = ref<HTMLElement | null>(null);
 
 // The engine refuses a zone it does not know; its own text names the field
 // by its API name, so the application says it in its own words.
@@ -81,14 +91,34 @@ const unknownZone = computed(() => {
   );
 });
 
-function edited(): void {
+// The fields start from the stored schedule, or empty with the computer's zone.
+async function openFields(): Promise<void> {
+  const schedule: ScheduleDocument | null = stored.value;
+  days.value = schedule === null ? [] : inWeekOrder(schedule.days);
+  time.value = schedule?.local_time ?? '';
+  zone.value = schedule?.time_zone ?? computerTimeZone();
   missing.value = null;
   done.value = null;
+  save.clear();
+  editing.value = true;
+  await nextTick();
+  firstDay.value[0]?.focus();
+}
+
+async function closeFields(): Promise<void> {
+  editing.value = false;
+  missing.value = null;
+  save.clear();
+  await nextTick();
+  editButton.value?.focus();
+}
+
+function edited(): void {
+  missing.value = null;
 }
 
 async function submit(): Promise<void> {
   if (save.pending.value) return;
-  done.value = null;
   if (days.value.length === 0) {
     missing.value = 'days';
     await nextTick();
@@ -115,8 +145,8 @@ async function submit(): Promise<void> {
   );
   if (!result?.ok) return;
   replace(result.value.data);
-  fill(result.value.data);
   done.value = 'saved';
+  await closeFields();
 }
 
 // Remove, after a confirmation (D540).
@@ -147,7 +177,6 @@ async function confirmRemove(): Promise<void> {
   if (!result?.ok) return;
   removing.value = false;
   replace(null);
-  fill(null);
   done.value = 'removed';
   // The Remove button is gone: focus goes to the panel's title.
   await nextTick();
@@ -167,107 +196,117 @@ async function confirmRemove(): Promise<void> {
       :state="state"
       @retry="reload()"
     />
-    <template v-else>
-      <p class="current">
+    <form v-else-if="editing" novalidate @submit.prevent="submit()">
+      <fieldset
+        class="days"
+        :aria-describedby="missing === 'days' ? messageId : undefined"
+      >
+        <legend>{{ t('schedule.days') }}</legend>
+        <label v-for="item in dayNames" :key="item.day">
+          <input
+            ref="firstDay"
+            v-model="days"
+            type="checkbox"
+            :value="item.day"
+            @change="edited()"
+          />
+          {{ item.name }}
+        </label>
+      </fieldset>
+      <div class="fields">
+        <label :for="timeId">{{ t('schedule.time') }}</label>
+        <input
+          :id="timeId"
+          ref="timeInput"
+          v-model="time"
+          type="time"
+          step="60"
+          :aria-invalid="missing === 'time' ? 'true' : undefined"
+          :aria-describedby="missing === 'time' ? messageId : undefined"
+          @input="edited()"
+        />
+        <label :for="zoneId">{{ t('schedule.timeZone') }}</label>
+        <select
+          :id="zoneId"
+          v-model="zone"
+          :aria-invalid="unknownZone ? 'true' : undefined"
+          :aria-describedby="unknownZone ? messageId : undefined"
+          @change="save.clear()"
+        >
+          <option v-for="name in zones" :key="name" :value="name">
+            {{ name }}
+          </option>
+        </select>
+      </div>
+      <div class="buttons">
+        <button
+          type="submit"
+          class="primary"
+          :aria-disabled="save.pending.value ? 'true' : 'false'"
+        >
+          {{ save.pending.value ? t('actions.saving') : t('schedule.save') }}
+        </button>
+        <button type="button" @click="closeFields()">
+          {{ t('actions.cancel') }}
+        </button>
+      </div>
+      <p
+        v-if="missing !== null"
+        :id="messageId"
+        class="field-message"
+        role="alert"
+      >
         {{
-          state.data === null
-            ? t('schedule.none')
-            : t('schedule.next', {
-                date: formatInstant(locale, state.data.next_run_at),
-              })
+          missing === 'days'
+            ? t('schedule.daysRequired')
+            : t('schedule.timeRequired')
         }}
       </p>
-      <form novalidate @submit.prevent="submit()">
-        <fieldset
-          class="days"
-          :aria-describedby="missing === 'days' ? messageId : undefined"
-        >
-          <legend>{{ t('schedule.days') }}</legend>
-          <label v-for="item in dayNames" :key="item.day">
-            <input
-              ref="firstDay"
-              v-model="days"
-              type="checkbox"
-              :value="item.day"
-              @change="edited()"
-            />
-            {{ item.name }}
-          </label>
-        </fieldset>
-        <div class="fields">
-          <label :for="timeId">{{ t('schedule.time') }}</label>
-          <input
-            :id="timeId"
-            ref="timeInput"
-            v-model="time"
-            type="time"
-            step="60"
-            :aria-invalid="missing === 'time' ? 'true' : undefined"
-            :aria-describedby="missing === 'time' ? messageId : undefined"
-            @input="edited()"
-          />
-          <label :for="zoneId">{{ t('schedule.timeZone') }}</label>
-          <select
-            :id="zoneId"
-            v-model="zone"
-            :aria-invalid="unknownZone ? 'true' : undefined"
-            :aria-describedby="unknownZone ? messageId : undefined"
-            @change="edited()"
-          >
-            <option v-for="name in zones" :key="name" :value="name">
-              {{ name }}
-            </option>
-          </select>
-        </div>
-        <div class="buttons">
-          <button
-            type="submit"
-            class="primary"
-            :aria-disabled="save.pending.value ? 'true' : 'false'"
-          >
-            {{ save.pending.value ? t('actions.saving') : t('schedule.save') }}
-          </button>
-          <button
-            v-if="state.data !== null"
-            type="button"
-            class="danger"
-            @click="openRemove($event.currentTarget as HTMLElement)"
-          >
-            {{ t('schedule.remove') }}
-          </button>
-        </div>
-        <p
-          v-if="missing !== null"
-          :id="messageId"
-          class="field-message"
-          role="alert"
-        >
+      <p
+        v-else-if="unknownZone"
+        :id="messageId"
+        class="field-message"
+        role="alert"
+      >
+        {{ t('schedule.zoneUnknown') }}
+      </p>
+      <ActionFailure
+        v-else-if="save.failure.value !== null"
+        :id="messageId"
+        class="field-message"
+        :error="save.failure.value"
+        @retry="submit()"
+      />
+    </form>
+    <template v-else>
+      <p v-if="state.data === null">{{ t('schedule.none') }}</p>
+      <template v-else>
+        <p>{{ summary }}</p>
+        <p>
           {{
-            missing === 'days'
-              ? t('schedule.daysRequired')
-              : t('schedule.timeRequired')
+            t('schedule.next', {
+              date: formatInstant(locale, state.data.next_run_at),
+            })
           }}
         </p>
-        <p
-          v-else-if="unknownZone"
-          :id="messageId"
-          class="field-message"
-          role="alert"
+      </template>
+      <div class="buttons">
+        <button ref="editButton" type="button" @click="openFields()">
+          {{ state.data === null ? t('schedule.set') : t('schedule.change') }}
+        </button>
+        <button
+          v-if="state.data !== null"
+          type="button"
+          class="danger"
+          @click="openRemove($event.currentTarget as HTMLElement)"
         >
-          {{ t('schedule.zoneUnknown') }}
-        </p>
-        <ActionFailure
-          v-else-if="save.failure.value !== null"
-          :id="messageId"
-          class="field-message"
-          :error="save.failure.value"
-          @retry="submit()"
-        />
-      </form>
-      <p v-if="done !== null" role="status">
-        {{ done === 'saved' ? t('schedule.saved') : t('schedule.removed') }}
-      </p>
+          {{ t('schedule.remove') }}
+        </button>
+      </div>
     </template>
+    <p v-if="done !== null && !editing" role="status">
+      {{ done === 'saved' ? t('schedule.saved') : t('schedule.removed') }}
+    </p>
   </PanelSection>
   <ConfirmDialog
     v-if="removing"
