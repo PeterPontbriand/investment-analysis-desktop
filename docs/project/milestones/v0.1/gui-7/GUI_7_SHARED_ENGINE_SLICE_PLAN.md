@@ -10,8 +10,8 @@
 
 | Unit | Scope | Status | Completed |
 | :--- | :--- | :--- | :--- |
-| GUI.7a | [Connect to the engine service](#gui7a-connect-to-the-engine-service) | In progress | |
-| GUI.7b | [Schedules](#gui7b-schedules) | Planned | |
+| GUI.7a | [Connect to the engine service](#gui7a-connect-to-the-engine-service) | Complete | 2026-12-13 |
+| GUI.7b | [Schedules](#gui7b-schedules) | In progress | |
 | GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Planned | |
 | GUI.7d | [The MCP adapter's token](#gui7d-the-mcp-adapters-token) | Planned | |
 
@@ -32,7 +32,7 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - **Problem:** the engine runs scheduled refreshes, but the desktop has no way to set one.
 - **Decision:** the watchlist screen gets a schedule panel (D540). A sample workspace hides it (D541).
 - **Scope:** the schedule panel, the next scheduled refresh in the watchlists list, and their tests.
-- **Branch:** set when the unit starts.
+- **Branch:** `claude/project-thread-educff`.
 - **Detail:** ⚠ no slice plan yet.
 
 ### GUI.7c: The Engine section in Settings
