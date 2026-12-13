@@ -597,6 +597,7 @@ registerScreen({
       v-if="engine.workspace.active.value === 'user'"
       :watchlist-id="state.data.watchlist_id"
       :watchlist-name="state.data.display_name"
+      @done="status = { key: $event }"
     />
     <PanelSection
       v-else-if="engine.workspace.active.value === 'sample'"

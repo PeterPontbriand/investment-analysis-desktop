@@ -108,6 +108,11 @@ async function openCore(page: Page) {
   return page.getByRole('region', { name: en.schedule.heading });
 }
 
+// The screen's notification block, under the title row (SCREEN_LAYOUT), which
+// shows what a save or a removal did.
+const notice = (page: Page, text: string) =>
+  page.getByRole('status').filter({ hasText: text });
+
 // The panel's line for a stored schedule.
 const summaryText = (days: string, time: string, zone: string) =>
   en.schedule.summary
@@ -151,7 +156,7 @@ test.describe('the schedule panel', () => {
     await days.getByRole('checkbox', { name: 'Monday' }).check();
     await panel.getByLabel(en.schedule.time, { exact: true }).fill('09:00');
     await panel.getByRole('button', { name: en.schedule.save }).click();
-    await expect(panel.getByText(en.schedule.saved)).toBeVisible();
+    await expect(notice(page, en.schedule.saved)).toBeVisible();
     await expect(
       panel.getByText(await nextText(page, changedRun)),
     ).toBeVisible();
@@ -201,7 +206,7 @@ test.describe('the schedule panel', () => {
     await days.getByRole('checkbox', { name: 'Friday' }).uncheck();
     await panel.getByLabel(en.schedule.timeZone).selectOption('UTC');
     await panel.getByRole('button', { name: en.schedule.save }).click();
-    await expect(panel.getByText(en.schedule.saved)).toBeVisible();
+    await expect(notice(page, en.schedule.saved)).toBeVisible();
     const [put] = await engine.recordedActions(
       'PUT',
       `/v1/watchlists/${coreId}/schedule`,
@@ -236,7 +241,7 @@ test.describe('the schedule panel', () => {
       .getByRole('button', { name: en.schedule.removeAction })
       .click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(panel.getByText(en.schedule.removed)).toBeVisible();
+    await expect(notice(page, en.schedule.removed)).toBeVisible();
     await expect(panel.getByText(en.schedule.none)).toBeVisible();
     await expect(
       page.getByRole('heading', { name: en.schedule.heading }),

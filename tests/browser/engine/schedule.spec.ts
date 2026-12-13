@@ -43,7 +43,9 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
     await panel.getByLabel(en.schedule.time, { exact: true }).fill('07:45');
     await panel.getByLabel(en.schedule.timeZone).selectOption('UTC');
     await panel.getByRole('button', { name: en.schedule.save }).click();
-    await expect(panel.getByText(en.schedule.saved)).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: en.schedule.saved }),
+    ).toBeVisible();
 
     const stored = await engine.get<Schemas['ScheduleDocument']>(schedulePath);
     expect(stored.status).toBe(200);
@@ -74,7 +76,9 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
       .getByRole('dialog')
       .getByRole('button', { name: en.schedule.removeAction })
       .click();
-    await expect(panel.getByText(en.schedule.removed)).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: en.schedule.removed }),
+    ).toBeVisible();
     await expect
       .poll(async () => (await engine.get(schedulePath)).status)
       .toBe(404);

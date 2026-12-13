@@ -24,8 +24,13 @@ import ScreenState from './ScreenState.vue';
 // The schedule of one watchlist (D540): the days, the time and the time zone
 // of its scheduled refresh. The panel shows the schedule the engine last
 // answered; Set or Change opens the fields, Save sends the whole schedule, and
-// Remove deletes it after a confirmation.
+// Remove deletes it after a confirmation. The screen shows what each did.
 const props = defineProps<{ watchlistId: string; watchlistName: string }>();
+// What a save or a removal did, for the screen's notification block
+// (SCREEN_LAYOUT): the screen shows one block, under its title row.
+const emit = defineEmits<{
+  done: [key: 'schedule.saved' | 'schedule.removed'];
+}>();
 
 const { t, locale } = useMessages();
 const { state, reload, replace } = useScreenData(
@@ -66,8 +71,6 @@ const zones = computed(() =>
 
 const save = useAction();
 const remove = useAction();
-// What the last action did, shown in the panel.
-const done = ref<'saved' | 'removed' | null>(null);
 // A field the person must fill before anything is sent.
 const missing = ref<'days' | 'time' | null>(null);
 const headingId = 'watchlist-schedule-heading';
@@ -98,7 +101,6 @@ async function openFields(): Promise<void> {
   time.value = schedule?.local_time ?? '';
   zone.value = schedule?.time_zone ?? computerTimeZone();
   missing.value = null;
-  done.value = null;
   save.clear();
   editing.value = true;
   await nextTick();
@@ -145,7 +147,7 @@ async function submit(): Promise<void> {
   );
   if (!result?.ok) return;
   replace(result.value.data);
-  done.value = 'saved';
+  emit('done', 'schedule.saved');
   await closeFields();
 }
 
@@ -177,7 +179,7 @@ async function confirmRemove(): Promise<void> {
   if (!result?.ok) return;
   removing.value = false;
   replace(null);
-  done.value = 'removed';
+  emit('done', 'schedule.removed');
   // The Remove button is gone: focus goes to the panel's title.
   await nextTick();
   document.getElementById(headingId)?.focus();
@@ -304,9 +306,6 @@ async function confirmRemove(): Promise<void> {
         </button>
       </div>
     </template>
-    <p v-if="done !== null && !editing" role="status">
-      {{ done === 'saved' ? t('schedule.saved') : t('schedule.removed') }}
-    </p>
   </PanelSection>
   <ConfirmDialog
     v-if="removing"
