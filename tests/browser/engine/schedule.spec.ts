@@ -1,5 +1,5 @@
-// The schedule panel against a real engine (GUI.7b): what the panel saves is
-// the schedule the engine then serves, the next scheduled refresh the panel
+// The schedule dialog against a real engine (GUI.7b): what the dialog saves is
+// the schedule the engine then serves, the next scheduled refresh the summary line
 // and the watchlists list show is the engine's `next_run_at`, and Remove
 // deletes the engine's schedule. No provider is reached. The test makes its
 // own watchlist and deletes it at the end. See README.md in this folder.
@@ -16,7 +16,7 @@ const navLink = (page: Page, name: string) =>
     .getByRole('navigation', { name: en.nav.label })
     .getByRole('link', { name });
 
-test('the schedule panel saves, shows and removes the engine’s schedule', async ({
+test('the schedule dialog saves, shows and removes the engine’s schedule', async ({
   page,
   engine,
 }, testInfo) => {
@@ -33,16 +33,18 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
     await navLink(page, en.nav.watchlists).click();
     await page.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
-    const panel = page.getByRole('region', { name: en.schedule.heading });
-    await expect(panel.getByText(en.schedule.none)).toBeVisible();
-
-    await panel.getByRole('button', { name: en.schedule.set }).click();
-    const days = panel.getByRole('group', { name: en.schedule.days });
+    const openButton = page.getByRole('button', {
+      name: en.schedule.open,
+      exact: true,
+    });
+    await openButton.click();
+    let dialog = page.getByRole('dialog');
+    const days = dialog.getByRole('group', { name: en.schedule.days });
     await days.getByRole('checkbox', { name: 'Tuesday' }).check();
     await days.getByRole('checkbox', { name: 'Thursday' }).check();
-    await panel.getByLabel(en.schedule.time, { exact: true }).fill('07:45');
-    await panel.getByLabel(en.schedule.timeZone).selectOption('UTC');
-    await panel.getByRole('button', { name: en.schedule.save }).click();
+    await dialog.getByLabel(en.schedule.time, { exact: true }).fill('07:45');
+    await dialog.getByLabel(en.schedule.timeZone).selectOption('UTC');
+    await dialog.getByRole('button', { name: en.schedule.save }).click();
     await expect(
       page.getByRole('status').filter({ hasText: en.schedule.saved }),
     ).toBeVisible();
@@ -52,11 +54,17 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
     expect(stored.body.days).toEqual(['tue', 'thu']);
     expect(stored.body.local_time).toBe('07:45');
     expect(stored.body.time_zone).toBe('UTC');
-    const next = en.schedule.next.replace(
-      '{date}',
-      await instantText(page, stored.body.next_run_at, 'en-US'),
-    );
-    await expect(panel.getByText(next)).toBeVisible();
+    // The summary line ends with the engine's next refresh.
+    const next = await instantText(page, stored.body.next_run_at, 'en-US');
+    await expect(
+      page.getByText(
+        en.schedule.summary
+          .replace('{days}', 'Tuesday, Thursday')
+          .replace('{time}', '7:45 AM')
+          .replace('{zone}', 'UTC')
+          .replace('{date}', next),
+      ),
+    ).toBeVisible();
 
     // The watchlists list shows the same next refresh.
     await navLink(page, en.nav.watchlists).click();
@@ -66,14 +74,15 @@ test('the schedule panel saves, shows and removes the engine’s schedule', asyn
       }),
     ).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: name })).toContainText(
-      await instantText(page, stored.body.next_run_at, 'en-US'),
+      next,
     );
 
     // Remove deletes the engine's schedule.
     await page.getByRole('link', { name, exact: true }).click();
-    await panel.getByRole('button', { name: en.schedule.remove }).click();
-    await page
-      .getByRole('dialog')
+    await openButton.click();
+    dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: en.schedule.remove }).click();
+    await dialog
       .getByRole('button', { name: en.schedule.removeAction })
       .click();
     await expect(

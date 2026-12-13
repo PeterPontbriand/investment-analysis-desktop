@@ -30,8 +30,8 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 ### GUI.7b: Schedules
 
 - **Problem:** the engine runs scheduled refreshes, but the desktop has no way to set one.
-- **Decision:** the watchlist screen gets a schedule panel (D540). A sample workspace hides it (D541).
-- **Scope:** the schedule panel, the next scheduled refresh in the watchlists list, and their tests (D543). Build choices are in [Appendix C](#appendix-c--build-choices-of-gui7b-2026-12-13).
+- **Decision:** the watchlist screen gets the schedule controls (D540), in a dialog opened from the title row, with the schedule as a summary line (D545). A sample workspace hides them (D541).
+- **Scope:** the schedule dialog and summary line, the next scheduled refresh in the watchlists list, and their tests (D543). Build choices are in [Appendix C](#appendix-c--build-choices-of-gui7b-2026-12-13), and D545 is in [Appendix D](#appendix-d--d545-proposed-2026-12-13).
 - **Branch:** `claude/project-thread-educff`.
 - **Detail:** this plan.
 
@@ -66,9 +66,9 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - A refused token is replaced with a new registration, and the old client is removed (D532).
 - Every request carries `IAN-Client: desktop/<application version>` (D533).
 - The Windows uninstaller stops the engine service and turns off its start at login, and keeps the runtime and the data (D542).
-- The schedule panel saves the days, the time and the time zone that the engine then serves, shows the engine's next refresh in local time, and removes the schedule after a confirmation (D540).
+- The schedule dialog saves the days, the time and the time zone that the engine then serves, shows the engine's next refresh in local time, and removes the schedule after a confirmation (D540).
 - The watchlists list shows each watchlist's next scheduled refresh (D540).
-- A sample workspace shows no schedule panel and no list column, only the line that schedules run only in the person's own data (D541).
+- A sample workspace shows no schedule button and no list column, only the line that schedules run only in the person's own data (D541).
 - A scheduled refresh runs while the application is closed (D543, checked on the project owner's PC).
 
 ## Engine gaps
@@ -231,17 +231,27 @@ These choices carry out the decisions above and change none of them.
 
 ## Appendix C — Build choices of GUI.7b 2026-12-13
 
-These choices carry out D540 and D541 and change neither.
+These choices carry out D540, D541 and D545.
 
-- **One read for the schedules:** the panel and the watchlists list read `GET /v1/schedules`. The panel takes its watchlist's schedule from that list. `GET /v1/watchlists/{watchlist_id}/schedule` answers 404 for a watchlist with no schedule, and the webview logs each 404 as an error.
-- **The fields open on request:** the panel shows the stored schedule as one line (the days, the time and the time zone) and the next refresh. **Set a schedule** or **Change schedule** opens the fields; **Save schedule** and **Cancel** close them. Why: WebKit logs a content-security error for every native select it draws (D111), and a select that is always on the watchlist screen made browser tests that end on that screen fail on Windows and macOS. A select drawn only while the person edits the schedule avoids it.
-- **Empty fields for a new schedule:** a watchlist with no schedule shows no day and no time, and the time zone is the computer's. **Save schedule** asks for at least one day and a time before it sends anything. The application proposes no days and no time of its own.
-- **What an action did:** "The schedule is saved." and "The schedule is removed." show in the watchlist screen's notification block, under the title row, as SCREEN_LAYOUT asks for the result of an action. The panel shows no message of its own. The project owner asked for this after a first look on 2026-12-13.
-- **The stored time:** the line shows the schedule's time in the locale's short time style, as a time of day in the schedule's own zone, with no conversion.
+- **One read for the schedules:** the watchlist screen and the watchlists list read `GET /v1/schedules`. The watchlist screen takes its watchlist's schedule from that list. `GET /v1/watchlists/{watchlist_id}/schedule` answers 404 for a watchlist with no schedule, and the webview logs each 404 as an error.
+- **Empty fields for a new schedule:** for a watchlist with no schedule, the dialog shows no day and no time, and the time zone is the computer's. **Save schedule** asks for at least one day and a time before it sends anything. The application proposes no days and no time of its own.
+- **Remove in the same dialog:** **Remove schedule** turns the dialog into the confirmation, with **Cancel**, which goes back to the fields, and **Remove**. A second dialog over the first is not used.
+- **What an action did:** "The schedule is saved." and "The schedule is removed." show in the watchlist screen's notification block, under the title row, as SCREEN_LAYOUT asks for the result of an action.
+- **The summary line:** "Refreshed on a schedule: {days} at {time}, time zone {zone}. Next scheduled refresh: {date}." The time is the schedule's time of day in the locale's short time style, in the schedule's own zone, with no conversion. The next refresh is the engine's `next_run_at` in local time. A watchlist with no schedule has no line.
 - **The time zones:** the list is the zones the webview knows (`Intl.supportedValuesOf('timeZone')`), the computer's zone, the stored schedule's zone and `UTC`, each once, in alphabetical order. Each zone shows its name as written, such as `America/Toronto`.
-- **A zone the engine does not know:** the engine refuses it with `invalid_parameter` for `time_zone`. Its message names the API field, so the panel shows its own message instead: the engine does not know this time zone.
-- **Where the panel is:** after the entries and before the refreshes of the watchlist. It shows for a watchlist with no entries too.
-- **The panel's note:** "A scheduled refresh runs while the computer is on and you are signed in to it, even when this application is closed." It says "signed in" because the service runs from login to logout (D535). The note also says that a refresh missed for more than 24 hours is skipped.
-- **The list column:** "Next scheduled refresh", sortable like the other columns, with "—" for a watchlist with no schedule. While the kind of the workspace is unknown, the column and the panel do not show.
-- **Focus:** opening the fields focuses the first day. Saving or cancelling returns focus to the button that opens the fields. After Remove the **Remove schedule** button is gone, so focus goes to the panel's title.
+- **A zone the engine does not know:** the engine refuses it with `invalid_parameter` for `time_zone`. Its message names the API field, so the dialog shows its own message instead: the engine does not know this time zone.
+- **The dialog's note:** "A scheduled refresh runs while the computer is on and you are signed in to it, even when this application is closed." It says "signed in" because the service runs from login to logout (D535). The note also says that a refresh missed for more than 24 hours is skipped.
+- **The list column:** "Next scheduled refresh", sortable like the other columns, with "—" for a watchlist with no schedule. While the kind of the workspace is unknown, the column, the button and the line do not show.
+- **Focus:** opening the dialog focuses the first day. Saving, removing, cancelling and Escape return focus to the title-row button.
+- **A native select only in the dialog:** WebKit logs a content-security error for every native select it draws (D111). A select that was always on the watchlist screen made browser tests that end on that screen fail on Windows and macOS. The time zone select is drawn only in the dialog.
 - **Development builds:** a build that starts its own `ian serve` (D526) stores schedules but never runs them, because only the engine service runs schedules.
+
+## Appendix D — D545 (proposed 2026-12-13)
+
+Proposed to the project owner after a first look at the schedule panel on 2026-12-13. Not yet approved.
+
+#### D545. The schedule opens from the title row (amends D540)
+
+- **Recommended:** the watchlist screen has an icon button **Schedule** (a clock) in the title row. It opens a dialog with the days, the time and the time zone, **Save schedule**, **Remove schedule** and **Cancel**. The stored schedule shows as one summary line under the title row, with the next refresh in local time. The results of Save and Remove show in the notification block. There is no schedule panel.
+- Why: the panel sat below the entries table. On a long watchlist the person scrolled far to reach it, and the result of Save showed at the top of the screen, out of sight. SCREEN_LAYOUT puts actions on the title in the title row, always-true facts in the summary strip, and results in the notification block, all at the top.
+- Alternatives: the panel above the entries table, which still puts a long form between the title and the entries; or the panel below the entries, as D540 first placed it.

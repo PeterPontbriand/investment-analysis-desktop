@@ -1,4 +1,4 @@
-// The schedule panel of the watchlist screen and the next scheduled refresh in
+// The schedule dialog and summary line of the watchlist screen and the next scheduled refresh in
 // the watchlists list (GUI.7b), against a mock engine that keeps the schedules
 // between requests.
 import type { Page } from '@playwright/test';
@@ -105,7 +105,19 @@ async function open(
 async function openCore(page: Page) {
   await page.getByRole('link', { name: 'Core' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Core');
-  return page.getByRole('region', { name: en.schedule.heading });
+}
+
+const scheduleButton = (page: Page) =>
+  page.getByRole('button', { name: en.schedule.open, exact: true });
+
+// Opens the schedule dialog from the title row.
+async function openDialog(page: Page) {
+  await scheduleButton(page).click();
+  const dialog = page.getByRole('dialog', {
+    name: en.schedule.title.replace('{name}', 'Core'),
+  });
+  await expect(dialog).toBeVisible();
+  return dialog;
 }
 
 // The screen's notification block, under the title row (SCREEN_LAYOUT), which
@@ -113,39 +125,44 @@ async function openCore(page: Page) {
 const notice = (page: Page, text: string) =>
   page.getByRole('status').filter({ hasText: text });
 
-// The panel's line for a stored schedule.
-const summaryText = (days: string, time: string, zone: string) =>
+// The start of the summary line, before the schedule's days.
+const summaryStart = en.schedule.summary.split('{days}')[0]!.trim();
+
+// The summary line of a stored schedule, with the next refresh as the browser
+// under test formats it (expected-text.ts).
+const summaryText = async (
+  page: Page,
+  days: string,
+  time: string,
+  zone: string,
+  instant: string,
+) =>
   en.schedule.summary
     .replace('{days}', days)
     .replace('{time}', time)
-    .replace('{zone}', zone);
+    .replace('{zone}', zone)
+    .replace('{date}', await instantText(page, instant, 'en-US'));
 
-// The panel's line for the next refresh, with the instant as the browser
-// under test formats it (expected-text.ts).
-const nextText = async (page: Page, instant: string) =>
-  en.schedule.next.replace('{date}', await instantText(page, instant, 'en-US'));
-
-test.describe('the schedule panel', () => {
+test.describe('the schedule dialog', () => {
   // The refused time zone is answered with a 400, which the browser logs.
   test.use({ allowedHttpStatuses: [400] });
 
   test('sets a schedule for a watchlist that has none', async ({ page }) => {
     const stored = new Map<string, ScheduleDocument>();
     const engine = await open(page, stored);
-    const panel = await openCore(page);
-    await expect(panel.getByText(en.schedule.none)).toBeVisible();
-    await expect(panel.getByText(en.schedule.note)).toBeVisible();
+    await openCore(page);
+    // No schedule: no summary line.
+    await expect(page.getByText(summaryStart)).toHaveCount(0);
+    const dialog = await openDialog(page);
+    await expect(dialog.getByText(en.schedule.note)).toBeVisible();
     await expect(
-      panel.getByRole('button', { name: en.schedule.remove }),
+      dialog.getByRole('button', { name: en.schedule.remove }),
     ).toHaveCount(0);
-    // The fields show only once the person asks for them, with Monday focused.
-    await expect(panel.getByRole('checkbox')).toHaveCount(0);
-    await panel.getByRole('button', { name: en.schedule.set }).click();
     // The time zone starts as the computer's.
-    await expect(panel.getByLabel(en.schedule.timeZone)).toHaveValue(
+    await expect(dialog.getByLabel(en.schedule.timeZone)).toHaveValue(
       computerZone,
     );
-    const days = panel.getByRole('group', { name: en.schedule.days });
+    const days = dialog.getByRole('group', { name: en.schedule.days });
     await expect(days.getByRole('checkbox')).toHaveCount(7);
     // The days are in week order, Monday first, named for the locale.
     await expect(days.getByRole('checkbox').first()).toHaveAccessibleName(
@@ -154,22 +171,22 @@ test.describe('the schedule panel', () => {
     await expect(days.getByRole('checkbox').first()).toBeFocused();
     await days.getByRole('checkbox', { name: 'Wednesday' }).check();
     await days.getByRole('checkbox', { name: 'Monday' }).check();
-    await panel.getByLabel(en.schedule.time, { exact: true }).fill('09:00');
-    await panel.getByRole('button', { name: en.schedule.save }).click();
+    await dialog.getByLabel(en.schedule.time, { exact: true }).fill('09:00');
+    await dialog.getByRole('button', { name: en.schedule.save }).click();
+    await expect(dialog).toHaveCount(0);
     await expect(notice(page, en.schedule.saved)).toBeVisible();
     await expect(
-      panel.getByText(await nextText(page, changedRun)),
-    ).toBeVisible();
-    // The fields close, and focus goes back to the button that opens them.
-    await expect(panel.getByRole('checkbox')).toHaveCount(0);
-    await expect(
-      panel.getByRole('button', { name: en.schedule.change }),
-    ).toBeFocused();
-    await expect(
-      panel.getByText(
-        summaryText('Monday, Wednesday', '9:00 AM', computerZone),
+      page.getByText(
+        await summaryText(
+          page,
+          'Monday, Wednesday',
+          '9:00 AM',
+          computerZone,
+          changedRun,
+        ),
       ),
     ).toBeVisible();
+    await expect(scheduleButton(page)).toBeFocused();
     const [put] = await engine.recordedActions(
       'PUT',
       `/v1/watchlists/${coreId}/schedule`,
@@ -179,33 +196,37 @@ test.describe('the schedule panel', () => {
       local_time: '09:00',
       time_zone: computerZone,
     });
-    await expect(
-      panel.getByRole('button', { name: en.schedule.remove }),
-    ).toBeVisible();
     expect(engine.rejected).toEqual([]);
   });
 
   test('shows the stored schedule and changes it', async ({ page }) => {
     const stored = new Map([[coreId, coreSchedule]]);
     const engine = await open(page, stored);
-    const panel = await openCore(page);
-    await expect(panel.getByText(await nextText(page, nextRun))).toBeVisible();
+    await openCore(page);
     await expect(
-      panel.getByText(summaryText('Monday, Friday', '6:30 PM', computerZone)),
+      page.getByText(
+        await summaryText(
+          page,
+          'Monday, Friday',
+          '6:30 PM',
+          computerZone,
+          nextRun,
+        ),
+      ),
     ).toBeVisible();
-    await panel.getByRole('button', { name: en.schedule.change }).click();
-    const days = panel.getByRole('group', { name: en.schedule.days });
+    const dialog = await openDialog(page);
+    const days = dialog.getByRole('group', { name: en.schedule.days });
     await expect(days.getByRole('checkbox', { name: 'Monday' })).toBeChecked();
     await expect(days.getByRole('checkbox', { name: 'Friday' })).toBeChecked();
     await expect(
       days.getByRole('checkbox', { name: 'Tuesday' }),
     ).not.toBeChecked();
     await expect(
-      panel.getByLabel(en.schedule.time, { exact: true }),
+      dialog.getByLabel(en.schedule.time, { exact: true }),
     ).toHaveValue('18:30');
     await days.getByRole('checkbox', { name: 'Friday' }).uncheck();
-    await panel.getByLabel(en.schedule.timeZone).selectOption('UTC');
-    await panel.getByRole('button', { name: en.schedule.save }).click();
+    await dialog.getByLabel(en.schedule.timeZone).selectOption('UTC');
+    await dialog.getByRole('button', { name: en.schedule.save }).click();
     await expect(notice(page, en.schedule.saved)).toBeVisible();
     const [put] = await engine.recordedActions(
       'PUT',
@@ -222,62 +243,65 @@ test.describe('the schedule panel', () => {
   test('removes the schedule after a confirmation', async ({ page }) => {
     const stored = new Map([[coreId, coreSchedule]]);
     const engine = await open(page, stored);
-    const panel = await openCore(page);
-    await panel.getByRole('button', { name: en.schedule.remove }).click();
-    const dialog = page.getByRole('dialog', {
+    await openCore(page);
+    let dialog = await openDialog(page);
+    await dialog.getByRole('button', { name: en.schedule.remove }).click();
+    const confirm = page.getByRole('dialog', {
       name: en.schedule.removeTitle.replace('{name}', 'Core'),
     });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(en.schedule.removeStarted)).toBeVisible();
-    // Cancel sends nothing and keeps the schedule.
-    await dialog.getByRole('button', { name: en.actions.cancel }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(confirm.getByText(en.schedule.removeStarted)).toBeVisible();
+    // Cancel goes back to the fields and sends nothing.
+    await confirm.getByRole('button', { name: en.actions.cancel }).click();
+    dialog = page.getByRole('dialog', {
+      name: en.schedule.title.replace('{name}', 'Core'),
+    });
+    await expect(
+      dialog.getByRole('checkbox', { name: 'Monday' }),
+    ).toBeFocused();
     expect(
       engine.actions('DELETE', `/v1/watchlists/${coreId}/schedule`),
     ).toHaveLength(0);
-    await panel.getByRole('button', { name: en.schedule.remove }).click();
-    await page
-      .getByRole('dialog')
+    await dialog.getByRole('button', { name: en.schedule.remove }).click();
+    await confirm
       .getByRole('button', { name: en.schedule.removeAction })
       .click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(notice(page, en.schedule.removed)).toBeVisible();
-    await expect(panel.getByText(en.schedule.none)).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: en.schedule.heading }),
-    ).toBeFocused();
+    await expect(page.getByText(summaryStart)).toHaveCount(0);
+    await expect(scheduleButton(page)).toBeFocused();
     await engine.recordedActions('DELETE', `/v1/watchlists/${coreId}/schedule`);
     expect(stored.size).toBe(0);
   });
 
-  test('asks for a day and a time before it sends anything', async ({
+  test('asks for a day and a time before it sends anything, and Cancel sends nothing', async ({
     page,
   }) => {
     const engine = await open(page, new Map());
-    const panel = await openCore(page);
-    await panel.getByRole('button', { name: en.schedule.set }).click();
-    const save = panel.getByRole('button', { name: en.schedule.save });
+    await openCore(page);
+    const dialog = await openDialog(page);
+    const save = dialog.getByRole('button', { name: en.schedule.save });
     await save.click();
-    await expect(panel.getByRole('alert')).toHaveText(en.schedule.daysRequired);
-    const days = panel.getByRole('group', { name: en.schedule.days });
+    await expect(dialog.getByRole('alert')).toHaveText(
+      en.schedule.daysRequired,
+    );
+    const days = dialog.getByRole('group', { name: en.schedule.days });
     await expect(days.getByRole('checkbox', { name: 'Monday' })).toBeFocused();
     await days.getByRole('checkbox', { name: 'Monday' }).check();
-    await expect(panel.getByRole('alert')).toHaveCount(0);
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
     await save.click();
-    await expect(panel.getByRole('alert')).toHaveText(en.schedule.timeRequired);
+    await expect(dialog.getByRole('alert')).toHaveText(
+      en.schedule.timeRequired,
+    );
     await expect(
-      panel.getByLabel(en.schedule.time, { exact: true }),
+      dialog.getByLabel(en.schedule.time, { exact: true }),
     ).toBeFocused();
-    expect(
-      engine.actions('PUT', `/v1/watchlists/${coreId}/schedule`),
-    ).toHaveLength(0);
-    // Cancel closes the fields, sends nothing and returns focus.
-    await panel.getByRole('button', { name: en.actions.cancel }).click();
-    await expect(panel.getByRole('checkbox')).toHaveCount(0);
-    await expect(
-      panel.getByRole('button', { name: en.schedule.set }),
-    ).toBeFocused();
-    await expect(panel.getByText(en.schedule.none)).toBeVisible();
+    await dialog.getByRole('button', { name: en.actions.cancel }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(scheduleButton(page)).toBeFocused();
+    // Escape closes it too.
+    await openDialog(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(
       engine.actions('PUT', `/v1/watchlists/${coreId}/schedule`),
     ).toHaveLength(0);
@@ -288,15 +312,15 @@ test.describe('the schedule panel', () => {
       [coreId, { ...coreSchedule, time_zone: 'Mars/Base' }],
     ]);
     const engine = await open(page, stored);
-    const panel = await openCore(page);
-    await panel.getByRole('button', { name: en.schedule.change }).click();
+    await openCore(page);
+    const dialog = await openDialog(page);
     // The stored zone is offered even though the webview does not know it.
-    await expect(panel.getByLabel(en.schedule.timeZone)).toHaveValue(
+    await expect(dialog.getByLabel(en.schedule.timeZone)).toHaveValue(
       'Mars/Base',
     );
-    await panel.getByRole('button', { name: en.schedule.save }).click();
-    await expect(panel.getByRole('alert')).toHaveText(en.schedule.zoneUnknown);
-    await expect(panel.getByLabel(en.schedule.timeZone)).toHaveAttribute(
+    await dialog.getByRole('button', { name: en.schedule.save }).click();
+    await expect(dialog.getByRole('alert')).toHaveText(en.schedule.zoneUnknown);
+    await expect(dialog.getByLabel(en.schedule.timeZone)).toHaveAttribute(
       'aria-invalid',
       'true',
     );
@@ -323,7 +347,7 @@ test.describe('the watchlists list', () => {
 });
 
 test.describe('a sample workspace', () => {
-  test('hides the schedule panel and the list column', async ({ page }) => {
+  test('shows no schedule button and no list column', async ({ page }) => {
     await page.addInitScript(
       ([key, name]) => localStorage.setItem(key!, name!),
       [workspaceKey, 'sample'],
@@ -342,12 +366,9 @@ test.describe('a sample workspace', () => {
         name: en.watchlists.columns.nextRefresh,
       }),
     ).toHaveCount(0);
-    const panel = await openCore(page);
-    await expect(panel.getByText(en.schedule.sampleOnly)).toBeVisible();
-    await expect(panel.getByRole('checkbox')).toHaveCount(0);
-    await expect(
-      panel.getByRole('button', { name: en.schedule.save }),
-    ).toHaveCount(0);
+    await openCore(page);
+    await expect(page.getByText(en.schedule.sampleOnly)).toBeVisible();
+    await expect(scheduleButton(page)).toHaveCount(0);
     expect(engine.paths('/v1/schedules')).toHaveLength(0);
   });
 });
