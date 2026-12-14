@@ -100,6 +100,18 @@ export function bodyProblem(
     path !== '/v1/database/restore'
   )
     return body === undefined ? null : 'this database operation takes no body';
+  // A schedule names its days, its time and its time zone, and nothing else
+  // (D540).
+  if (/^\/v1\/watchlists\/[^/]+\/schedule$/.test(path) && method === 'PUT')
+    return isObject(body) &&
+      Object.keys(body).length === 3 &&
+      Array.isArray(body.days) &&
+      (body.days as unknown[]).every((day) => typeof day === 'string') &&
+      typeof body.local_time === 'string' &&
+      /^\d{2}:\d{2}$/.test(body.local_time) &&
+      typeof body.time_zone === 'string'
+      ? null
+      : 'bad schedule body';
   if (/\/remove-tickers$/.test(path))
     return hasOnly(body, 'tickers', 'array') ? null : 'bad remove-tickers body';
   if (/\/remove-method$/.test(path))

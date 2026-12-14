@@ -128,6 +128,7 @@ test.describe('watchlists', () => {
       en.watchlists.columns.entries,
       en.watchlists.columns.created,
       en.watchlists.columns.updated,
+      en.watchlists.columns.nextRefresh,
     ]);
     await expect
       .poll(() => cells(rows(page).nth(0)))
@@ -136,6 +137,7 @@ test.describe('watchlists', () => {
         '3',
         await instantText(page, '2026-10-30T17:00:00+00:00'),
         await instantText(page, '2026-11-02T15:00:00+00:00'),
+        en.common.noValue,
       ]);
     await expect
       .poll(() => cells(rows(page).nth(1)))
@@ -143,6 +145,7 @@ test.describe('watchlists', () => {
         'Dividends',
         '1',
         await instantText(page, '2026-11-01T16:00:00+00:00'),
+        en.common.noValue,
         en.common.noValue,
       ]);
   });

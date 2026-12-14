@@ -7,7 +7,8 @@ import { ref } from 'vue';
 // and on keyboard focus; Escape dismisses the tooltip while the pointer or
 // focus stays (WCAG 1.4.13). Attributes (type, aria-*, class, events) fall
 // through to the button.
-export type IconName = 'add' | 'refresh' | 'rename' | 'delete' | 'details';
+export type IconName =
+  'add' | 'refresh' | 'rename' | 'delete' | 'details' | 'schedule';
 
 defineProps<{ icon: IconName; label: string }>();
 
@@ -24,6 +25,8 @@ function onKey(event: KeyboardEvent): void {
 
 const paths: Record<IconName, string[]> = {
   add: ['M5 12h14', 'M12 5v14'],
+  // A clock face with its hands.
+  schedule: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', 'M12 7v5l3 2'],
   refresh: [
     'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8',
     'M21 3v5h-5',

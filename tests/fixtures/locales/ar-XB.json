@@ -54,7 +54,8 @@
       "name": "[ar-XB] Name",
       "entries": "[ar-XB] Entries",
       "created": "[ar-XB] Created",
-      "updated": "[ar-XB] Last changed"
+      "updated": "[ar-XB] Last changed",
+      "nextRefresh": "[ar-XB] Next scheduled refresh"
     },
     "empty": "[ar-XB] There are no watchlists yet.",
     "newWatchlist": "[ar-XB] New watchlist",
@@ -102,6 +103,26 @@
     "entryWarning": "[ar-XB] {ticker}: {warning}",
     "removeUnreadable": "[ar-XB] Remove entry {index} ({ticker})",
     "removeUnreadableTitle": "[ar-XB] Remove entry {index} ({ticker})?"
+  },
+  "schedule": {
+    "open": "[ar-XB] Schedule",
+    "title": "[ar-XB] Schedule of {name}",
+    "note": "[ar-XB] A scheduled refresh runs while the computer is on and you are signed in to it, even when this application is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped.",
+    "summary": "[ar-XB] Refreshed on a schedule: {days} at {time}, time zone {zone}. Next scheduled refresh: {date}.",
+    "days": "[ar-XB] Days",
+    "time": "[ar-XB] Time",
+    "timeZone": "[ar-XB] Time zone",
+    "save": "[ar-XB] Save schedule",
+    "remove": "[ar-XB] Remove schedule",
+    "daysRequired": "[ar-XB] Choose at least one day.",
+    "timeRequired": "[ar-XB] Enter a time.",
+    "zoneUnknown": "[ar-XB] The engine does not know this time zone. Choose a different one.",
+    "saved": "[ar-XB] The schedule is saved.",
+    "removed": "[ar-XB] The schedule is removed.",
+    "removeTitle": "[ar-XB] Remove the schedule of {name}?",
+    "removeAction": "[ar-XB] Remove",
+    "removeStarted": "[ar-XB] A refresh that has already started does not stop.",
+    "sampleOnly": "[ar-XB] Schedules run only in your own data."
   },
   "refreshes": {
     "columns": {

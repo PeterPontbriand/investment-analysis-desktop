@@ -21,6 +21,7 @@ import {
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
 import RefreshesTable from '../components/RefreshesTable.vue';
+import ScheduleDialog from '../components/ScheduleDialog.vue';
 import SortButton from '../components/SortButton.vue';
 import RemoveEntryButton from '../components/RemoveEntryButton.vue';
 import RemoveEntryDialog from '../components/RemoveEntryDialog.vue';
@@ -41,7 +42,18 @@ import {
   type Notice,
 } from '../composables/useNotice.ts';
 import { currentProfileSource } from '../api/identitySource.ts';
-import { formatDateOrInstant } from '../i18n/format.ts';
+import {
+  formatDateOrInstant,
+  formatInstant,
+  formatList,
+} from '../i18n/format.ts';
+import {
+  formatLocalTime,
+  inWeekOrder,
+  readSchedule,
+  weekDayNames,
+  type ScheduleDocument,
+} from '../api/schedules.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
 import EntryOptions from '../selection/EntryOptions.vue';
@@ -365,6 +377,62 @@ const deleteTitle = computed(() =>
     : t('watchlist.deleteTitleNoName'),
 );
 
+// The schedule of the watchlist (D540, D545). A sample workspace's schedule
+// never runs (D541), so only the user's own workspace reads and shows one;
+// while the kind of the workspace is unknown, nothing shows.
+const ownWorkspace = computed(() => engine.workspace.active.value === 'user');
+const inSample = computed(() => engine.workspace.active.value === 'sample');
+
+async function isOwnWorkspace(): Promise<boolean> {
+  if (engine.workspace.active.value === null)
+    await engine.workspace.load().catch(() => {});
+  return engine.workspace.active.value === 'user';
+}
+
+const schedule = useScreenData<ScheduleDocument | null>(
+  async (client) =>
+    (await isOwnWorkspace()) ? readSchedule(client, watchlistId.value) : null,
+  [],
+  [watchlistId, inSample],
+);
+
+// The summary line of a stored schedule: its days, its time and its zone,
+// then the engine's next refresh in local time.
+const scheduleLine = computed(() => {
+  const current = schedule.state.value;
+  if (current.kind !== 'ready' || current.data === null) return null;
+  const names = weekDayNames(locale.value);
+  const days = inWeekOrder(current.data.days).map(
+    (day) => names.find((item) => item.day === day)?.name ?? day,
+  );
+  return t('schedule.summary', {
+    days: formatList(locale.value, days),
+    time: formatLocalTime(locale.value, current.data.local_time),
+    zone: current.data.time_zone,
+    date: formatInstant(locale.value, current.data.next_run_at),
+  });
+});
+
+const scheduleOpener = ref<HTMLElement | null>(null);
+const scheduleOpen = ref(false);
+
+function openSchedule(opener: HTMLElement): void {
+  scheduleOpener.value = opener;
+  scheduleOpen.value = true;
+}
+
+function scheduleSaved(document: ScheduleDocument): void {
+  schedule.replace(document);
+  scheduleOpen.value = false;
+  status.value = { key: 'schedule.saved' };
+}
+
+function scheduleRemoved(): void {
+  schedule.replace(null);
+  scheduleOpen.value = false;
+  status.value = { key: 'schedule.removed' };
+}
+
 // The trail's label: the watchlist's name once it has loaded (D382).
 registerScreen({
   label: () =>
@@ -447,6 +515,13 @@ registerScreen({
           :watchlist-id="state.data.watchlist_id"
         />
         <IconButton
+          v-if="ownWorkspace && schedule.state.value.kind === 'ready'"
+          type="button"
+          icon="schedule"
+          :label="t('schedule.open')"
+          @click="openSchedule($event.currentTarget as HTMLElement)"
+        />
+        <IconButton
           type="button"
           icon="details"
           :label="t('watchlist.details')"
@@ -496,6 +571,13 @@ registerScreen({
       :refresh="refreshStart"
     />
     <SecIdentityNotice />
+    <p v-if="scheduleLine !== null" class="summary">{{ scheduleLine }}</p>
+    <p v-else-if="inSample" class="summary">{{ t('schedule.sampleOnly') }}</p>
+    <ScreenState
+      v-else-if="ownWorkspace && schedule.state.value.kind === 'error'"
+      :state="schedule.state.value"
+      @retry="schedule.reload()"
+    />
     <EmptyMessage v-if="state.data.entries.length === 0">{{
       t('watchlist.noEntries')
     }}</EmptyMessage>
@@ -597,6 +679,16 @@ registerScreen({
         empty-key="watchlist.noRefreshes"
       />
     </PanelSection>
+    <ScheduleDialog
+      v-if="scheduleOpen && schedule.state.value.kind === 'ready'"
+      :watchlist-id="state.data.watchlist_id"
+      :watchlist-name="state.data.display_name"
+      :schedule="schedule.state.value.data"
+      :opener="scheduleOpener"
+      @saved="scheduleSaved"
+      @removed="scheduleRemoved()"
+      @close="scheduleOpen = false"
+    />
     <RemoveEntryDialog
       v-if="removing !== null"
       :watchlist-name="state.data.display_name"
@@ -649,6 +741,11 @@ registerScreen({
 </template>
 
 <style scoped>
+.summary {
+  color: var(--color-text-secondary);
+  margin-block: 0 var(--space-3);
+}
+
 .options-row td {
   white-space: normal;
 }
