@@ -31,7 +31,7 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 
 - **Problem:** the engine runs scheduled refreshes, but the desktop has no way to set one.
 - **Decision:** the watchlist screen gets the schedule controls (D540), in a dialog opened from the title row, with the schedule as a summary line (D545). A sample workspace hides them (D541).
-- **Scope:** the schedule dialog and summary line, the next scheduled refresh in the watchlists list, and their tests (D543). Build choices are in [Appendix C](#appendix-c--build-choices-of-gui7b-2026-12-13), and D545 is in [Appendix D](#appendix-d--d545-proposed-2026-12-13).
+- **Scope:** the schedule dialog and summary line, the next scheduled refresh in the watchlists list, and their tests (D543). Build choices are in [Appendix C](#appendix-c--build-choices-of-gui7b-2026-12-13), and D545 is in [Appendix D](#appendix-d--d545-approved-2026-12-14).
 - **Branch:** `claude/project-thread-educff`.
 - **Detail:** this plan.
 
@@ -246,9 +246,9 @@ These choices carry out D540, D541 and D545.
 - **A native select only in the dialog:** WebKit logs a content-security error for every native select it draws (D111). A select that was always on the watchlist screen made browser tests that end on that screen fail on Windows and macOS. The time zone select is drawn only in the dialog.
 - **Development builds:** a build that starts its own `ian serve` (D526) stores schedules but never runs them, because only the engine service runs schedules.
 
-## Appendix D — D545 (proposed 2026-12-13)
+## Appendix D — D545 (approved 2026-12-14)
 
-Proposed to the project owner after a first look at the schedule panel on 2026-12-13. Not yet approved.
+Proposed to the project owner after a first look at the schedule panel on 2026-12-13. The project owner approved it on 2026-12-14. The **Recommended** text is the decision.
 
 #### D545. The schedule opens from the title row (amends D540)
 
