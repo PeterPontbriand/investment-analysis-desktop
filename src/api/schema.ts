@@ -578,7 +578,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Stop the engine process that answers. Requests in flight and a running refresh get five seconds to finish. A refresh that has not ended then, and every queued refresh, is recorded as interrupted at the next start. */
+        /** Stop the engine process that answers. Requests in flight and a running refresh get five seconds to finish. A refresh that has not ended then, and every queued refresh, is recorded as interrupted at the next start. With when_idle in the body, the stop is refused while a refresh runs or waits. */
         post: operations["stop_service"];
         delete?: never;
         options?: never;
@@ -861,6 +861,8 @@ export interface components {
             industry_class_unknown: components["schemas"]["AltmanUnavailablePart"] | null;
             input_failure: components["schemas"]["AltmanInputFailurePart"] | null;
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
+            /** @description The license classes of the provider data in the document and in each part, derived from the providers the document names and from what its strategy declares each part is computed from. */
+            readonly license_classes: components["schemas"]["LicenseClassesPart"];
             /** Limitations */
             limitations: string[];
             market_capitalization: components["schemas"]["AltmanMarketCapPart"] | null;
@@ -907,9 +909,10 @@ export interface components {
         };
         /**
          * AltmanMarketCapPart
-         * @description The market capitalization the classic Z used, with the price and the currencies behind it.
+         * @description The market capitalization the classic Z used, with the price, the currencies and the conversion behind it.
          */
         AltmanMarketCapPart: {
+            conversion: components["schemas"]["PriceConversionPart"] | null;
             /** Filing Currency */
             filing_currency: string | null;
             /** Price */
@@ -1004,10 +1007,10 @@ export interface components {
             document: components["schemas"]["MomentumDocument"] | components["schemas"]["GrahamNumberDocument"] | components["schemas"]["GrahamGrowthDocument"] | components["schemas"]["FCFDocument"] | components["schemas"]["PiotroskiDocument"] | components["schemas"]["AltmanDocument"];
             /**
              * Schema Version
-             * @default 1
+             * @default 2
              * @constant
              */
-            schema_version: 1;
+            schema_version: 2;
             /** @description The same run as text, in each presentation mode. */
             text: components["schemas"]["AnalysisTextDocument"];
         };
@@ -1055,6 +1058,8 @@ export interface components {
             details: string;
             /** Diagnostics */
             diagnostics: string;
+            /** @description The license classes of the provider data in the analysis document, which each text shows. The texts are marked as a whole, so `parts` is empty. */
+            license_classes: components["schemas"]["LicenseClassesPart"];
         };
         /**
          * AnchorFilingPart
@@ -1352,6 +1357,8 @@ export interface components {
              * @description The industry the data source places the company in, as it writes it; no classification scheme is applied, and null when none is given.
              */
             industry: string | null;
+            /** @description The license class of the data source that gave the details. The document is marked as a whole. */
+            license_classes: components["schemas"]["LicenseClassesPart"];
             /**
              * Provider Id
              * @description The data source that gave the details; /v1/info lists the data sources with their names.
@@ -1365,10 +1372,10 @@ export interface components {
             refreshed_at: string;
             /**
              * Schema Version
-             * @default 1
+             * @default 2
              * @constant
              */
-            schema_version: 1;
+            schema_version: 2;
             /**
              * Ticker
              * @description The ticker the details describe, trimmed and upper-cased.
@@ -1401,6 +1408,11 @@ export interface components {
              * @description The column header the text table uses for the cell.
              */
             label: string;
+            /**
+             * License Classes
+             * @description The license classes of the provider data the cell's value is computed from, in a fixed order; empty when it is computed from none. `personal_use_only` means that the provider's terms allow the data only for the person who fetched it, on that person's own devices.
+             */
+            license_classes: components["schemas"]["LicenseClass"][];
             /** @description The reason code the result carries for the cell, if any. */
             reason_code: components["schemas"]["ReasonCode"] | null;
             /** @description The status of a number cell's value; null for a text cell. */
@@ -1894,6 +1906,8 @@ export interface components {
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
             /** Left Out Years */
             left_out_years: components["schemas"]["LeftOutYearPart"][];
+            /** @description The license classes of the provider data in the document and in each part, derived from the providers the document names and from what its strategy declares each part is computed from. */
+            readonly license_classes: components["schemas"]["LicenseClassesPart"];
             /** Limitations */
             limitations: string[];
             market_capitalization: components["schemas"]["FCFMarketCapPart"] | null;
@@ -2041,6 +2055,8 @@ export interface components {
             accession: string | null;
             /** Affirmed */
             affirmed: boolean;
+            /** Linked Us Ticker */
+            linked_us_ticker: string | null;
             /** Reason */
             reason: string | null;
             reason_code: components["schemas"]["ReasonCode"] | null;
@@ -2069,6 +2085,7 @@ export interface components {
          * @description Market capitalization at the boundary with the share count, price and splits behind it.
          */
         FCFMarketCapPart: {
+            conversion: components["schemas"]["PriceConversionPart"] | null;
             /** Filing Currency */
             filing_currency: string | null;
             /** Form */
@@ -2432,6 +2449,8 @@ export interface components {
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
             /** Left Out Years */
             left_out_years: components["schemas"]["LeftOutYearPart"][];
+            /** @description The license classes of the provider data in the document and in each part, derived from the providers the document names and from what its strategy declares each part is computed from. */
+            readonly license_classes: components["schemas"]["LicenseClassesPart"];
             /** Limitations */
             limitations: string[];
             /**
@@ -2560,6 +2579,8 @@ export interface components {
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
             /** Left Out Years */
             left_out_years: components["schemas"]["LeftOutYearPart"][];
+            /** @description The license classes of the provider data in the document and in each part, derived from the providers the document names and from what its strategy declares each part is computed from. */
+            readonly license_classes: components["schemas"]["LicenseClassesPart"];
             /** Limitations */
             limitations: string[];
             /**
@@ -2968,6 +2989,8 @@ export interface components {
             issuer_identifier: string | null;
             /** @description The kind of instrument, from the reviewed list; null when the provider's value is not on it. */
             kind: components["schemas"]["InstrumentKind"] | null;
+            /** @description The license classes of the providers that gave the identity, the kind and the quote currency. The document is marked as a whole, so `parts` is empty. */
+            license_classes: components["schemas"]["LicenseClassesPart"];
             /** @description The exchange or venue the instrument is listed on, as the data provider reports it, with the reviewed code it maps to; null when the provider gave none. */
             listing_venue: components["schemas"]["ListingVenuePart"] | null;
             /**
@@ -2988,10 +3011,10 @@ export interface components {
             refreshed_at: string;
             /**
              * Schema Version
-             * @default 2
+             * @default 3
              * @constant
              */
-            schema_version: 2;
+            schema_version: 3;
             /**
              * Ticker
              * @description The ticker the profile describes, trimmed and upper-cased.
@@ -3038,6 +3061,30 @@ export interface components {
             /** Reason */
             reason: string;
             reason_code: components["schemas"]["ReasonCode"];
+        };
+        /**
+         * LicenseClass
+         * @description What a provider's terms allow.
+         * @enum {string}
+         */
+        LicenseClass: "open" | "attribution_required" | "personal_use_only" | "user_supplied";
+        /**
+         * LicenseClassesPart
+         * @description The license classes of the provider data a document holds, for the whole document and for each part.
+         */
+        LicenseClassesPart: {
+            /**
+             * Document
+             * @description Every license class of the provider data anywhere in the document, in a fixed order; empty when the document holds no provider data. `personal_use_only` means that the provider's terms allow the data only for the person who fetched it, on that person's own devices.
+             */
+            document: components["schemas"]["LicenseClass"][];
+            /**
+             * Parts
+             * @description The license classes of each part that holds provider data, keyed by the part's top-level key, or by `key.field` for a part whose fields are marked one by one. A part that holds no provider data is not listed. Empty when the document is marked only as a whole: then `document` covers all of it.
+             */
+            parts: {
+                [key: string]: components["schemas"]["LicenseClass"][];
+            };
         };
         /**
          * LineagePart
@@ -3142,6 +3189,8 @@ export interface components {
             effective_as_of: string;
             explanation: components["schemas"]["ExplanationPart"] | null;
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
+            /** @description The license classes of the provider data in the document and in each part, derived from the providers the document names and from what its strategy declares each part is computed from. */
+            readonly license_classes: components["schemas"]["LicenseClassesPart"];
             /** Limitations */
             limitations: string[];
             /**
@@ -3317,6 +3366,8 @@ export interface components {
             industry_class_unknown: components["schemas"]["PiotroskiUnavailablePart"] | null;
             input_failure: components["schemas"]["PiotroskiInputFailurePart"] | null;
             instrument_kind: components["schemas"]["InstrumentKindPart"] | null;
+            /** @description The license classes of the provider data in the document and in each part, derived from the providers the document names and from what its strategy declares each part is computed from. */
+            readonly license_classes: components["schemas"]["LicenseClassesPart"];
             /** Limitations */
             limitations: string[];
             /**
@@ -3472,6 +3523,59 @@ export interface components {
         /** @enum {string} */
         PriceComparisonStatus: "available" | "unavailable";
         /**
+         * PriceConversionPart
+         * @description The conversion of a market price into the filing currency, or why a needed conversion could not be made.
+         */
+        PriceConversionPart: {
+            /**
+             * Converted Price
+             * @description The price in the filing currency, or null when no price or no rate was available.
+             */
+            converted_price: number | null;
+            /** @description Why a needed conversion could not be made, or null when it was made. */
+            failure: components["schemas"]["RateFailure"] | null;
+            /**
+             * Fetched At
+             * @description When the engine read the rate.
+             */
+            fetched_at: string | null;
+            /**
+             * Label
+             * @description How the rate is described: an indicative daily average.
+             */
+            label: string;
+            /**
+             * Rate
+             * @description The rate used, or null when the conversion could not be made.
+             */
+            rate: number | null;
+            /**
+             * Rate Date
+             * @description The date the rate describes.
+             */
+            rate_date: string | null;
+            /**
+             * Series
+             * @description The rate's series: Canadian dollars per one US dollar.
+             */
+            series: string;
+            /**
+             * Source
+             * @description The provider of the rate: `bank_of_canada`.
+             */
+            source: string;
+            /**
+             * Target Currency
+             * @description The filing currency the price is converted into.
+             */
+            target_currency: string;
+            /**
+             * Usable From
+             * @description The first day a price may use the rate: the day after its date.
+             */
+            usable_from: string | null;
+        };
+        /**
          * ProviderCheckItem
          * @description The verdict for one provider.
          */
@@ -3595,6 +3699,12 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * RateFailure
+         * @description Why no rate could be found for a quote.
+         * @enum {string}
+         */
+        RateFailure: "exchange_rate_unavailable" | "exchange_rate_stale";
         /**
          * ReasonCode
          * @description Machine-readable reasons shared by deterministic metric results.
@@ -3957,14 +4067,16 @@ export interface components {
          * @description A saved run replayed as text in one presentation mode.
          */
         ReplayTextDocument: {
+            /** @description The license classes of the provider data in the run's document, which the text shows. The text is marked as a whole, so `parts` is empty. */
+            license_classes: components["schemas"]["LicenseClassesPart"];
             /** @description The presentation mode of the text. */
             mode: components["schemas"]["TextPresentationMode"];
             /**
              * Schema Version
-             * @default 1
+             * @default 2
              * @constant
              */
-            schema_version: 1;
+            schema_version: 2;
             /**
              * Text
              * @description The text the mode shows, as the command line would print it.
@@ -4061,6 +4173,8 @@ export interface components {
             headline: components["schemas"]["CompareHeadlineDocument"] | null;
             /** @description Why the run has no headline, if it has none. */
             headline_unavailable: components["schemas"]["HeadlineUnavailable"] | null;
+            /** @description The license classes of the provider data in the overview: `security_identity` from the providers it names, and `headline` from its cells, each of which also carries its own. */
+            license_classes: components["schemas"]["LicenseClassesPart"];
             /** @description The run's outcome, read from its stored record. */
             outcome: components["schemas"]["RunOutcome"];
             /**
@@ -4075,10 +4189,10 @@ export interface components {
             requested_as_of: (string) | null;
             /**
              * Schema Version
-             * @default 4
+             * @default 5
              * @constant
              */
-            schema_version: 4;
+            schema_version: 5;
             /** @description The identity snapshot the run retained when it ran. Show a ticker tied to this run with it, never with the ticker's current profile, which can describe a different company after a ticker reuse. Every descriptive field is null when no provider gave one. */
             security_identity: components["schemas"]["SecurityIdentityPart"];
             /** @description The strategy that produced the run. */
@@ -4233,10 +4347,10 @@ export interface components {
             run_count: number;
             /**
              * Schema Version
-             * @default 8
+             * @default 9
              * @constant
              */
-            schema_version: 8;
+            schema_version: 9;
             started_at: components["schemas"]["StartedAtField"];
             /**
              * Strategies
@@ -4512,6 +4626,17 @@ export interface components {
         SourceKind: "override" | "cache" | "provider" | "derived";
         /** @description When the refresh's first entry began; null while it is queued, and without a record. */
         StartedAtField: string | null;
+        /**
+         * StopRequest
+         * @description The optional body of the request that stops the engine service.
+         */
+        StopRequest: {
+            /**
+             * When Idle
+             * @description Stop only when no refresh runs or waits. Then the request is refused with operation_in_progress while a refresh runs or waits, and the check and the stop are one step, so no refresh starts in between. Left out or false, the service stops at once and a refresh that runs gets five seconds to finish.
+             */
+            when_idle?: boolean;
+        };
         /**
          * StoredRefreshDocument
          * @description One refresh read by its ID: the same item the refreshes list holds, with its own version.
@@ -10986,7 +11111,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["StopRequest"];
+            };
+        };
         responses: {
             /** @description The refresh job was accepted; its document says where it is and the Location header names its URL. */
             202: {
@@ -11087,6 +11216,25 @@ export interface operations {
             };
             /** @description The endpoint does not accept this method. */
             405: {
+                headers: {
+                    /** @description no-store */
+                    "Cache-Control"?: string;
+                    /** @description The tag of the locale the engine's text is in. */
+                    "Content-Language"?: string;
+                    /** @description The name of the workspace the request used: default, or the one the request header named. */
+                    "IAN-Workspace"?: string;
+                    /** @description The kind of that workspace: user, or sample. */
+                    "IAN-Workspace-Kind"?: string;
+                    /** @description Names Accept-Language, and also Origin for a request from an allowed origin. */
+                    Vary?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureEnvelope"];
+                };
+            };
+            /** @description The stored data or the setup refuses the request: a name already in use, an entry this version cannot read, an empty watchlist to refresh, a refresh job already running, a setup the request needs that is missing, or no room for another user. */
+            409: {
                 headers: {
                     /** @description no-store */
                     "Cache-Control"?: string;

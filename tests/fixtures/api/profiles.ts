@@ -13,7 +13,7 @@ export const profile = (
   currency: string | null,
   refreshedAt = '2026-11-02T15:00:00+00:00',
 ): Schemas['InstrumentProfileDocument'] => ({
-  schema_version: 2,
+  schema_version: 3,
   ticker,
   refreshed_at: refreshedAt,
   instrument_name: name,
@@ -23,6 +23,7 @@ export const profile = (
   kind,
   quote_currency: currency,
   provider_id: 'yahoo',
+  license_classes: { document: [], parts: {} },
 });
 
 // The venues the fixtures use (D360): a wording that differs from the venue
