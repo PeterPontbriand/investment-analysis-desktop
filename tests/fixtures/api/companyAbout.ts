@@ -9,7 +9,7 @@ export const aboutDocument = (
   ticker: string,
   fields: Partial<Schemas['CompanyAboutDocument']> = {},
 ): Schemas['CompanyAboutDocument'] => ({
-  schema_version: 1,
+  schema_version: 2,
   ticker,
   refreshed_at: '2026-11-25T15:00:00+00:00',
   provider_id: 'yahoo',
@@ -19,6 +19,7 @@ export const aboutDocument = (
   employees: null,
   chief_executive: null,
   industry: null,
+  license_classes: { document: [], parts: {} },
   ...fields,
 });
 
