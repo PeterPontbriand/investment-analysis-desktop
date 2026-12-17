@@ -300,11 +300,6 @@ fn service_pass(
     };
     match service.connect(port) {
         Ok(connected) => {
-            // The start at login is on by default: set it once, when the application first registers (D535). A
-            // development build leaves it alone, so a trial with throwaway folders never starts at login.
-            if release && connected.first_registration && !status.login_start {
-                let _ = service.set_login_start(true);
-            }
             if release {
                 tidy_up(context);
             }
@@ -457,30 +452,6 @@ pub fn engine_reconnect(handle: tauri::AppHandle) -> tauri::ipc::Response {
         run_launch(&engine, &setup, false);
     }
     tauri::ipc::Response::new(engine.wait_for_connection().to_json())
-}
-
-/// The Windows uninstaller's step (D542): stops the engine service and removes its start at login, so no engine runs
-/// after the application is gone. It keeps the runtime and every piece of data. Other systems have no uninstaller.
-pub fn stop_service_for_uninstall() {
-    #[cfg(windows)]
-    {
-        let Some(local) = std::env::var_os("LOCALAPPDATA") else {
-            return;
-        };
-        let engine_dir = runtime::runtime_dir(Path::new(&local));
-        let Some(ian) = install::managed_executable(&engine_dir) else {
-            return;
-        };
-        let runner = SystemRunner;
-        for action in ["stop", "disable"] {
-            let _ = install::Runner::run(
-                &runner,
-                &ian,
-                &[OsString::from("service"), OsString::from(action)],
-                &[],
-            );
-        }
-    }
 }
 
 #[cfg(test)]

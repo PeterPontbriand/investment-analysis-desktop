@@ -40,8 +40,7 @@
     "externalBin": ["binaries/uv"],
     "windows": {
       "nsis": {
-        "installMode": "currentUser",
-        "installerHooks": "./windows/hooks.nsh"
+        "installMode": "currentUser"
       }
     },
     "macOS": {

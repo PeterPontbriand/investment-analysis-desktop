@@ -22,8 +22,8 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 ### GUI.7a: Connect to the engine service
 
 - **Problem:** the desktop starts its own engine as a child process and keeps it in its own folder. Other applications cannot share that engine, and a refresh stops when the application closes.
-- **Decision:** a release build connects to the engine service and starts it when none runs (D526, D531). The engine runtime moves to the shared folder `investment-analysis-engine-runtime` (D527, D528). The desktop accepts the pinned version or newer, with the features it uses (D529), and updates an older running engine after its refresh ends (D530). It registers as a client once and keeps the token in a file (D532). Requests name the application (D533). Closing asks nothing in service mode (D534). The start at login is on by default (D535). The Windows uninstaller stops the service (D542).
-- **Scope:** the Rust shell's setup, the webview's connection and setup screen, the close request, the Windows installer hooks, and their tests (D543). Build choices are in [Appendix B](#appendix-b--build-choices-of-gui7a-2026-12-12).
+- **Decision:** a release build connects to the engine service and starts it when none runs (D526, D531). The engine runtime moves to the shared folder `investment-analysis-engine-runtime` (D527, D528). The desktop accepts the pinned version or newer, with the features it uses (D529), and updates an older running engine after its refresh ends (D530). It registers as a client once and keeps the token in a file (D532). Requests name the application (D533). Closing asks nothing in service mode (D534). The application does not change the start at login (D535, amended by D546). The Windows uninstaller leaves the service alone (D542, amended by D546).
+- **Scope:** the Rust shell's setup, the webview's connection and setup screen, the close request, and their tests (D543). Build choices are in [Appendix B](#appendix-b--build-choices-of-gui7a-2026-12-12).
 - **Branch:** `claude/project-thread-6510xc`.
 - **Detail:** this plan.
 
@@ -60,12 +60,12 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 ## Acceptance criteria
 
 - A release build installed over an earlier build starts the engine service, and the earlier engine folder in the application's data is gone (D528, D543).
-- The engine service starts at login after the first start (D535).
+- The first start of the application does not change the start at login (D546).
 - A refresh goes on after the application closes, and closing asks nothing (D534).
 - An older running engine is replaced only after its refresh ends, or at Update now (D530).
 - A refused token is replaced with a new registration, and the old client is removed (D532).
 - Every request carries `IAN-Client: desktop/<application version>` (D533).
-- The Windows uninstaller stops the engine service and turns off its start at login, and keeps the runtime and the data (D542).
+- Removing the application on Windows leaves a running engine service running, and leaves its start at login as it was (D546).
 - The schedule dialog saves the days, the time and the time zone that the engine then serves, shows the engine's next refresh in local time, and removes the schedule after a confirmation (D540).
 - The watchlists list shows each watchlist's next scheduled refresh (D540).
 - A sample workspace shows no schedule button and no list column, only the line that schedules run only in the person's own data (D541).
@@ -159,7 +159,7 @@ Recorded as approved. Each item's **Recommended** text is the decision.
 
 #### D535. Start at login (SS5)
 
-- **Recommended:** on by default. After the first successful start, the shell runs `ian service enable`. Settings shows the setting and changes it with `enable` and `disable` (D536). The state comes from `ian service status --json` (`login_start`). With the start off, the application starts the service when it opens, and the service runs until logout.
+- **Recommended:** on by default. After the first successful start, the shell runs `ian service enable`. (D546 removed this step: the engine install sets the start at login.) Settings shows the setting and changes it with `enable` and `disable` (D536). The state comes from `ian service status --json` (`login_start`). With the start off, the application starts the service when it opens, and the service runs until logout.
 - The macOS check (an unsigned build shows the engine as an unnamed background item) goes into the pending Mac checks, issue 85.
 
 ### D. Settings: the Engine section (GUI.7c)
@@ -204,7 +204,7 @@ Recorded as approved. Each item's **Recommended** text is the decision.
 
 #### D542. Uninstalling the desktop (SS8)
 
-- **Recommended:** the Windows uninstaller runs `ian service stop` and `ian service disable` from the runtime, so no engine starts at login after the desktop is gone. It keeps the runtime and every piece of data. Removing the runtime waits for the engine's `ian service uninstall` (G1). The macOS and Linux packages have no uninstaller; GUI.5e documents the commands. This changes the NSIS configuration in GUI.7a.
+- **Recommended:** (D546 removed the stop and the disable: the uninstaller leaves the service alone.) The Windows uninstaller runs `ian service stop` and `ian service disable` from the runtime, so no engine starts at login after the desktop is gone. It keeps the runtime and every piece of data. Removing the runtime waits for the engine's `ian service uninstall` (G1). The macOS and Linux packages have no uninstaller; GUI.5e documents the commands. This changes the NSIS configuration in GUI.7a.
 
 #### D543. Tests and checks
 
@@ -227,7 +227,7 @@ These choices carry out the decisions above and change none of them.
 - **The token file:** `engine-client.json` in the application's local data folder. On macOS and Linux only the user can read it.
 - **The exact version check removed (amends D388):** the webview no longer compares the engine's version with the pin. The shell checks the minimum version and the features (D529).
 - **Mode for developers:** `IAD_ENGINE=service` makes a development build use the service (D526).
-- **Uninstall:** the installer hook runs the application with `--stop-engine-service`, which runs `ian service stop` and `ian service disable` from the runtime. An update runs the old uninstaller with `/UPDATE` and leaves the service running.
+- **Uninstall:** the installer hook ran the application with `--stop-engine-service`, which ran `ian service stop` and `ian service disable` from the runtime. D546 removed the hook and the option.
 
 ## Appendix C — Build choices of GUI.7b 2026-12-13
 
@@ -255,3 +255,15 @@ Proposed to the project owner after a first look at the schedule panel on 2026-1
 - **Recommended:** the watchlist screen has an icon button **Schedule** (a clock) in the title row. It opens a dialog with the days, the time and the time zone, **Save schedule**, **Remove schedule** and **Cancel**. The stored schedule shows as one summary line under the title row, with the next refresh in local time. The results of Save and Remove show in the notification block. There is no schedule panel.
 - Why: the panel sat below the entries table. On a long watchlist the person scrolled far to reach it, and the result of Save showed at the top of the screen, out of sight. SCREEN_LAYOUT puts actions on the title in the title row, always-true facts in the summary strip, and results in the notification block, all at the top.
 - Alternatives: the panel above the entries table, which still puts a long form between the title and the entries; or the panel below the entries, as D540 first placed it.
+
+## Appendix E — D546 (approved 2026-12-17)
+
+The project owner ruled that the Engine owns its service. The project owner approved D546 on 2026-12-17.
+
+#### D546. The application leaves the service alone (amends D535 and D542)
+
+- **Recommended:** the Engine install sets the start at login, and the Engine removal stops the service. The application starts the service when it opens and none runs (D526, D531). The application never stops the service and never changes the start at login on its own. Only the person changes it, in the Settings Engine panel (D536).
+  - D535 no longer turns on the start at login at the first registration.
+  - D542 no longer stops the service or turns off its start at login. The Windows installer has no uninstall hook, and the `--stop-engine-service` option is removed.
+- Why: another suite app may use the same service. Removing the Desktop app must not stop that app's service, and the application must not override the choice made on the Suite installer's Engine install page.
+- Alternative: keep both steps, as D535 and D542 first decided.
