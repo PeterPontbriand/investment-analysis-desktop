@@ -242,8 +242,6 @@ pub enum Failure {
 pub struct Connected {
     pub port: u16,
     pub token: String,
-    /// True when this application registered for the first time.
-    pub first_registration: bool,
 }
 
 /// The service as seen through one `ian` and this application's registration file.
@@ -373,9 +371,6 @@ impl Service<'_> {
     /// service refuses it, and confirms the version and the features.
     pub fn connect(&self, port: u16) -> Result<Connected, Failure> {
         let stored = read_client(self.client_file);
-        // A registration made because no file existed is this application's first; one that replaces a refused
-        // token is not.
-        let first_registration = stored.is_none();
         if let Some(record) = &stored {
             let probe = self.prober.info(port, &record.token);
             if probe != Probe::Refused {
@@ -383,7 +378,6 @@ impl Service<'_> {
                 return Ok(Connected {
                     port,
                     token: record.token.clone(),
-                    first_registration: false,
                 });
             }
             eprintln!("engine service: the stored client token was refused; registering again");
@@ -401,7 +395,6 @@ impl Service<'_> {
         Ok(Connected {
             port,
             token: record.token,
-            first_registration,
         })
     }
 }
@@ -613,7 +606,6 @@ mod tests {
         let connected = service.connect(37749).unwrap();
 
         assert_eq!(connected.token, "ian_new");
-        assert!(connected.first_registration);
         assert_eq!(
             fake.calls.borrow().as_slice(),
             [
@@ -660,7 +652,6 @@ mod tests {
         };
         let connected = service.connect(37749).unwrap();
         assert_eq!(connected.token, "ian_old");
-        assert!(!connected.first_registration);
         assert!(fake.calls.borrow().is_empty());
 
         let refusing = FakeProber {
@@ -673,7 +664,6 @@ mod tests {
         };
         let connected = service.connect(37749).unwrap();
         assert_eq!(connected.token, "ian_new");
-        assert!(!connected.first_registration);
         assert_eq!(
             fake.calls.borrow().last().unwrap(),
             "client remove id-old --json"
@@ -742,9 +732,7 @@ mod tests {
         let first = service
             .connect(port)
             .expect("the first connection registers");
-        assert!(first.first_registration);
         let again = service.connect(port).expect("the stored token is used");
-        assert!(!again.first_registration);
         assert_eq!(again.token, first.token);
 
         let stored = read_client(&client_file).expect("the registration is kept");
