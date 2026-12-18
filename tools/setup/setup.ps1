@@ -4,8 +4,7 @@ Sets up a Windows computer for development of Investment Analysis Desktop.
 
 .DESCRIPTION
 Installs what is missing (Git, fnm, Rust, uv, the C++ build tools), selects the Node version pinned in
-.node-version, installs the pnpm version pinned in package.json, installs the repository's dependencies, fetches the
-pinned uv that Tauri bundles, and installs the engine (IAN) from a checkout beside this repository so that
+.node-version, installs the pnpm version pinned in package.json, installs the repository's dependencies, and installs the engine (IAN) from a checkout beside this repository so that
 `pnpm tauri dev` finds `ian`. It is safe to run again: every step checks first and skips what is done.
 
 Run it from the repository root with:
@@ -120,7 +119,6 @@ try {
 
     Write-Step 'Dependencies'
     pnpm install --frozen-lockfile; Assert-Ok 'pnpm install'
-    pnpm uv:fetch; Assert-Ok 'pnpm uv:fetch'
 
     Write-Step 'Rust toolchain pinned by rust-toolchain.toml (downloads on first use)'
     cargo --version; Assert-Ok 'cargo'

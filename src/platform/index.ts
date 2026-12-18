@@ -9,9 +9,7 @@ export type {
   EngineStatus,
   Platform,
   SetupFailure,
-  SetupStep,
 } from './types.ts';
-export { setupSteps } from './types.ts';
 
 let current: Platform | undefined;
 

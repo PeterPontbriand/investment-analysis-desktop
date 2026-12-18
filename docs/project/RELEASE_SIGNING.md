@@ -15,7 +15,7 @@ Open the repository's Actions page, choose Package, and Run workflow. The workfl
 
 An artifact is named `signed-...` only when the macOS signing secrets below exist. Artifacts are kept by GitHub for 90 days and need a signed-in GitHub account to download. To test on a Mac without GitHub access, download the disk image and send it to the tester, with the [Mac test guide](MAC_TEST_GUIDE.pdf).
 
-Every bundle contains the pinned `uv` (checksum-verified by `pnpm uv:fetch`) and the pin file naming the engine release; the application downloads the engine from that release the first time it starts, and checks its checksums before installing.
+A bundle contains no engine. The suite installer installs the engine, and the application uses it when it is the version in `src-tauri/engine-pin.json` or newer.
 
 ## Giving a tester a build
 

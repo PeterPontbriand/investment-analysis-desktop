@@ -158,39 +158,24 @@
     }
   },
   "engineSetup": {
-    "heading": "Setting up the analysis engine",
-    "failedHeading": "The analysis engine could not be set up",
-    "waitingHeading": "The analysis engine needs an update",
-    "internetNotice": "The first start needs an internet connection. The application downloads the analysis engine and the software that it runs on. This can take a few minutes.",
-    "stepsLabel": "Setup steps",
-    "step": "{step}: {status}",
-    "steps": {
-      "connection": "Check the internet connection",
-      "python": "Prepare the software that the engine runs on",
-      "engine": "Install the analysis engine",
-      "verify": "Check that it starts"
+    "heading": {
+      "notInstalled": "Install the Investment Analysis Engine",
+      "tooOld": "Update the Investment Analysis Engine",
+      "wouldNotStart": "The Investment Analysis Engine did not start"
     },
-    "status": {
-      "done": "done",
-      "current": "in progress",
-      "waiting": "waiting"
+    "message": {
+      "notInstalled": "The Desktop app needs the Engine, which the installer installs. Open the installer, install the Engine, then come back here.",
+      "tooOld": "The Desktop app needs version {minimum} of the Engine or newer. This computer has version {installed}. Open the installer and update the Engine.",
+      "tooOldUnknown": "The Desktop app needs version {minimum} of the Engine or newer. Open the installer and update the Engine.",
+      "wouldNotStart": "The Engine is installed but did not start. Check again. If it still does not start, restart the computer, then check again. Nothing you saved is changed."
     },
-    "announce": {
-      "installing": "Setting up the analysis engine. Current step: {step}."
-    },
-    "failure": {
-      "offline": "The internet could not be reached. Connect to the internet, then try again. Nothing you saved was changed.",
-      "checkFailed": "A downloaded file did not pass its safety check, so it was not used. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed.",
-      "wouldNotStart": "The analysis engine could not start. Try again, or repair the analysis engine, which installs it afresh. Nothing you saved was changed."
-    },
-    "repair": "Repair the analysis engine",
-    "waitingMessage": "The update starts when the refresh ends. Update now stops the refresh. Entries that have not finished are not saved.",
-    "updateNow": "Update now"
+    "openInstaller": "Open installer",
+    "checkAgain": "Check again"
   },
   "about": {
     "app": {
       "heading": "Investment Analysis Desktop (IAD)",
-      "intro": "IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. It also installs and starts its own copy of IAN.",
+      "intro": "IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. The suite installer installs and updates IAN, and IAD starts it when it does not run.",
       "labels": {
         "version": "Application version",
         "license": "License",
@@ -495,7 +480,7 @@
     "savedAs": "Saved as: {name}, {email}",
     "check": "Check that it reads the way you meant it.",
     "edit": "Edit",
-    "unsupported": "This version of the analysis engine is too old to keep an SEC identity. Repair or update it to use this screen.",
+    "unsupported": "This version of the analysis engine is too old to keep an SEC identity. Update it with the installer to use this screen.",
     "nameLabel": "Your name",
     "emailLabel": "Your email address"
   },
@@ -514,7 +499,7 @@
     "heading": "Sample workspace",
     "intro": "A set of example watchlists and saved runs for well-known companies, to explore. It comes with the application, so opening it needs no setup, no internet and no SEC identity.",
     "preparedOn": "This sample is a snapshot that was prepared on {date}. Its figures are not today's.",
-    "unavailable": "This installation of the analysis engine has no sample. Repair or reinstall it to get one."
+    "unavailable": "This installation of the analysis engine has no sample. Install it again with the installer to get one."
   },
   "tryIt": {
     "heading": "Try it",
@@ -549,7 +534,7 @@
     "heading": "Your data",
     "intro": "Backups are copies of all your data: watchlists, saved results and refreshed data. You can go back to one if something goes wrong.",
     "sampleOpen": "You are in the sample workspace. Go back to your own workspace to look after your data.",
-    "unsupported": "This version of the analysis engine cannot make backups. Repair or update it to use them.",
+    "unsupported": "This version of the analysis engine cannot make backups. Update it with the installer to use them.",
     "backups": {
       "heading": "Backups",
       "storage": "Backups are kept on this computer next to your data. They protect against mistakes and failed updates, not against a lost or damaged disk.",

@@ -1,6 +1,6 @@
 # Developer setup
 
-This guide takes a fresh computer to a running development build of Investment Analysis Desktop (IAD), with Windows first and short notes for macOS and Linux. It follows the repository's own pins, so when a version here differs from a file, the file wins: [`.node-version`](../../.node-version), the `packageManager` and `engines` fields of [`package.json`](../../package.json), [`rust-toolchain.toml`](../../rust-toolchain.toml), [`src-tauri/uv-pin.json`](../../src-tauri/uv-pin.json) and the workflows in [`.github/workflows/`](../../.github/workflows/).
+This guide takes a fresh computer to a running development build of Investment Analysis Desktop (IAD), with Windows first and short notes for macOS and Linux. It follows the repository's own pins, so when a version here differs from a file, the file wins: [`.node-version`](../../.node-version), the `packageManager` and `engines` fields of [`package.json`](../../package.json), [`rust-toolchain.toml`](../../rust-toolchain.toml) and the workflows in [`.github/workflows/`](../../.github/workflows/).
 
 ## What you need
 
@@ -13,7 +13,7 @@ This guide takes a fresh computer to a running development build of Investment A
 | Tauri system prerequisites     | MSVC build tools and WebView2 (Windows); see each system below  | [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) |
 | `uv` and the engine checkout   | for the engine the development build runs; see [the engine](#the-engine-the-development-build-runs) | the engine repository's setup guide |
 
-You do not install `uv` for IAD itself: `pnpm uv:fetch` downloads the pinned `uv` that Tauri bundles. You do need `uv` to install the engine from a checkout of the engine repository.
+IAD itself does not use `uv`. You need `uv` to install the engine from a checkout of the engine repository.
 
 ## Windows quick start: one script
 
@@ -23,7 +23,7 @@ On Windows, [`tools/setup/setup.ps1`](../../tools/setup/setup.ps1) does everythi
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup\setup.ps1
 ```
 
-It checks each tool and installs only what is missing: Git, the C++ build tools (this asks for administrator approval and takes several minutes), Rust, `uv`, fnm with the Node version in `.node-version`, and the pnpm version in `package.json`. It then runs `pnpm install --frozen-lockfile` and `pnpm uv:fetch`, and clones the engine into a folder named `investment-analysis-engine` beside this repository when there is none, installs it and runs `ian about`. It stops with a message at the first step that fails. It is safe to run again after a fix.
+It checks each tool and installs only what is missing: Git, the C++ build tools (this asks for administrator approval and takes several minutes), Rust, `uv`, fnm with the Node version in `.node-version`, and the pnpm version in `package.json`. It then runs `pnpm install --frozen-lockfile`, and clones the engine into a folder named `investment-analysis-engine` beside this repository when there is none, installs it and runs `ian about`. It stops with a message at the first step that fails. It is safe to run again after a fix.
 
 Options: `-EnginePath` names an engine checkout you already have (for example `-EnginePath C:\Source\investment-analysis-engine`), and `-SkipEngine` leaves the engine out. When it finishes, open a new PowerShell and run `pnpm sandbox` as described in [Verify the setup](#verify-the-setup).
 
@@ -113,10 +113,9 @@ From the root of your IAD clone:
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm uv:fetch
 ```
 
-`--frozen-lockfile` installs exactly what `pnpm-lock.yaml` records, as CI does. `pnpm uv:fetch` downloads the pinned `uv` into `src-tauri/binaries/`, checks its SHA-256 against `src-tauri/uv-pin.json` and puts it where Tauri's `externalBin` expects it. Tauri's build stops if that file is missing, so run it once per clone (and again after the pin changes).
+`--frozen-lockfile` installs exactly what `pnpm-lock.yaml` records, as CI does.
 
 ### 4. Install the Rust toolchain
 
@@ -147,9 +146,9 @@ A development build (`pnpm tauri dev`) never installs its own engine. It runs th
 
 A development build starts that engine as its own child process (`ian serve`), which stops when the application closes.
 
-A release build without `IAD_IAN_PATH` uses the engine service instead, which other applications share and which goes on running after the application closes. It installs the pinned engine release (`src-tauri/engine-pin.json`) into the shared folder `investment-analysis-engine-runtime` in the user's local application data, unless a newer engine is there already, which is why a release build needs no engine checkout. Its client token is in `engine-client.json` in the application's own local data folder.
+A release build without `IAD_IAN_PATH` uses the engine service instead, which other applications share and which goes on running after the application closes. It never installs the engine: it uses the engine that the suite installer (or the engine's own install script) put in the shared folder `investment-analysis-engine-runtime` in the user's local application data, when that engine is the version in `src-tauri/engine-pin.json` or newer. `IAN_RUNTIME_DIR` moves that folder, as it does for the engine. When no engine is there, or it is too old, the application shows a setup screen that opens the suite installer. Its client token is in `engine-client.json` in the application's own local data folder.
 
-To try the service in a development build, set `IAD_ENGINE` to `service`. The build then runs `ian service start` with the `ian` on `PATH`. Set the `IAN_CONFIG_DIR`, `IAN_DATA_DIR` and `IAN_LOG_DIR` folders as the engine's [AGENTS.md](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/AGENTS.md#10-os-shell--execution) says for manual runs, so the build never uses your real engine service. The application never changes the start at login on its own. Stop the service afterwards with `ian service stop` in the same PowerShell.
+To try the service in a development build, set `IAD_ENGINE` to `service`. The build then uses the engine in the runtime folder, as a release build does, and runs its `ian service start`. Set the `IAN_CONFIG_DIR`, `IAN_DATA_DIR` and `IAN_LOG_DIR` folders as the engine's [AGENTS.md](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/AGENTS.md#10-os-shell--execution) says for manual runs, so the build never uses your real engine service. The application never changes the start at login on its own. Stop the service afterwards with `ian service stop` in the same PowerShell.
 
 For development, install the engine from a checkout of the [engine repository](https://github.com/PeterPontbriand/investment-analysis-engine). Its own [Developer Setup](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/DEVELOPER_SETUP.md) is the authority for the engine's tools and checks; this guide does not repeat it. In short, from the root of the engine clone:
 
@@ -202,14 +201,14 @@ pnpm sandbox
 - Install Rust with `brew install rustup` followed by `rustup default stable`, or with the installer from <https://rustup.rs>; the repository's `rust-toolchain.toml` then selects 1.99.1.
 - Install Node 26 with `brew install node@26`, or a version manager that reads `.node-version`, then `npm install --global pnpm@12.16.1`.
 - Install `uv` with `brew install uv` and the engine as above, with `ian about` in a new terminal.
-- Then `pnpm install --frozen-lockfile`, `pnpm uv:fetch` and `pnpm tauri dev`.
+- Then `pnpm install --frozen-lockfile` and `pnpm tauri dev`.
 
 ## Linux
 
 - Install a C toolchain and Tauri's WebKitGTK 4.1 packages. On Debian and Ubuntu, CI uses: `sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf xvfb`. Other distributions need the equivalents listed in [Tauri's prerequisites](https://v2.tauri.app/start/prerequisites/#linux).
 - Install Rust with <https://rustup.rs>, Node 26 and pnpm 12.16.1 as above, and `uv` as the [uv documentation](https://docs.astral.sh/uv/getting-started/installation/) describes.
 - After `pnpm install --frozen-lockfile`, run `pnpm exec playwright install-deps chromium webkit` for the browser tests' system libraries.
-- Then `pnpm uv:fetch` and `pnpm tauri dev`. On a machine without a display, run the gate under `xvfb-run --auto-servernum`.
+- Then `pnpm tauri dev`. On a machine without a display, run the gate under `xvfb-run --auto-servernum`.
 
 ## Common errors
 
@@ -219,7 +218,6 @@ pnpm sandbox
 | `corepack` not found, or `corepack enable` does nothing                                  | Node 26 does not include Corepack. Use `npm install --global pnpm@12.16.1`.                                                                                               |
 | `Unsupported engine` or `ERR_PNPM_UNSUPPORTED_ENGINE`                                    | Node is not 26.x. Check `node --version`, and open a new PowerShell after installing Node.                                                                                 |
 | `node_modules` missing, or `vite` / `tauri` "is not recognized"                          | Dependencies are not installed. Run `pnpm install --frozen-lockfile`. Running a script never installs them.                                                               |
-| `resource path binaries\uv-x86_64-pc-windows-msvc.exe doesn't exist` (a Tauri build error) | The bundled `uv` was not fetched. Run `pnpm uv:fetch`.                                                                                                                  |
 | `error: linker link.exe not found`, or `link.exe` is the wrong one                       | The C++ build tools are missing. Install the Build Tools workload from [step 1](#1-install-the-tools), then open a new PowerShell. If it persists, run from the "Developer PowerShell for VS" that the installation adds to the Start menu. |
 | `'cargo' is not recognized`                                                              | Rust is not installed or the PowerShell predates it. Open a new one.                                                                                                       |
 | The window opens but shows that the engine would not start or `ian` was not found        | No `ian` is reachable. Run `ian about` in a new PowerShell; if that fails, repeat the install in [the engine section](#the-engine-the-development-build-runs) or set `IAD_IAN_PATH`. |

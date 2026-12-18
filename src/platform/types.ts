@@ -14,36 +14,32 @@ export type EngineConnection =
 
 export type EngineStatus = 'running' | 'exited';
 
-// The steps of installing the managed engine, in order.
-export const setupSteps = ['connection', 'python', 'engine', 'verify'] as const;
-export type SetupStep = (typeof setupSteps)[number];
+// Why the installed engine cannot be used (D550): the suite installer has not
+// installed it, it is older than this application needs, or it did not start.
+export type SetupFailure = 'not_installed' | 'too_old' | 'would_not_start';
 
-// Why the setup failed: no connection, a download that failed its check, or an
-// engine that will not start.
-export type SetupFailure = 'offline' | 'check_failed' | 'would_not_start';
-
-// Where the managed engine's installation stands. `pinVersion` is the engine
-// version this application installs, and the oldest it works with (D529).
-// `waiting` is an update of an older running engine that waits until no
-// refresh runs or waits (D530).
+// Where finding the installed engine stands. `pinVersion` is the oldest engine
+// version this application works with (D529). `installedVersion` is the
+// version found when the engine is too old and the version is known.
 export type EngineSetup = { pinVersion: string | null } & (
   | { state: 'idle' }
-  | { state: 'installing'; step: SetupStep }
-  | { state: 'waiting' }
-  | { state: 'failed'; failure: SetupFailure; repair: boolean }
+  | {
+      state: 'failed';
+      failure: SetupFailure;
+      installedVersion: string | null;
+    }
 );
 
 export interface Platform {
   engineConnection(): Promise<EngineConnection>;
   engineStatus(): Promise<EngineStatus>;
-  // The managed engine's setup state; a browser build reports idle.
+  // The state of finding the installed engine; a browser build reports idle.
   engineSetup(): Promise<EngineSetup>;
   // Starts the launch again after a failed setup.
   retryEngine(): Promise<void>;
-  // Reinstalls the managed engine from the pin, keeping the user's data.
-  repairEngine(): Promise<void>;
-  // Lets a waiting update stop the running refresh instead (D530).
-  updateEngineNow(): Promise<void>;
+  // Starts the suite installer; false when it cannot be found or started, and
+  // the caller then opens the download page (D551).
+  openInstaller(): Promise<boolean>;
   // Connects again after a request could not reach the engine service, which
   // may have restarted on another port (D531).
   reconnectEngine(): Promise<EngineConnection>;

@@ -58,7 +58,7 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - **Decision:** the desktop finds the engine in the runtime folder and never downloads or installs anything (EI11, EI13, D547 to D555). When the engine is missing, too old or does not start, the setup screen offers **Open installer** and **Check again** (D550, D551).
 - **Scope:** the Rust shell's setup, the setup screen, the removal of the bundled `uv` and of the install code, the Windows setup program's texts (issue 111), and their tests (D559, D560).
 - **Branch:** `feat/gui-7e-installed-engine`.
-- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
+- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18); build choices in [Appendix G](#appendix-g--build-choices-of-gui7e-2026-12-18).
 
 ### GUI.7f: Show the data terms
 
@@ -72,7 +72,7 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 
 - The desktop changes no engine behaviour. Each gap goes to the engine as an issue.
 - Development builds, `IAD_IAN_PATH`, `pnpm sandbox` and the real-engine tests keep the child `ian serve` and never touch the computer's real service (D526).
-- No new dependency, Tauri capability or permission in GUI.7a, GUI.7b or GUI.7e. GUI.7c adds the opener plugin's reveal permission (D537). GUI.7e removes the Rust libraries `sha2` and `ureq`, which nothing uses after it (D552).
+- No new dependency, Tauri capability or permission in GUI.7a, GUI.7b or GUI.7e. GUI.7c adds the opener plugin's reveal permission (D537). GUI.7e removes the Rust library `sha2`, which nothing uses after it (D552; `ureq` stays, see Appendix G).
 - The desktop never downloads, installs, updates or removes the engine after GUI.7e (EI11).
 
 ## Acceptance criteria
@@ -398,3 +398,15 @@ The project owner approved D547 to D561 on 2026-12-18, each as recommended. The 
   3. GUI.7c, the Settings Engine panel with the idle-only stop (D556), once an engine release closes engine issue #423.
 - SUI.3 adds the installer record (D551, its SR14). The first public catalogue lists no desktop (SUI.3's SR6), because the desktop has no release yet. After the desktop's first release with GUI.7e, a later suite catalogue pull request adds the desktop entry, with `minimum_engine` equal to the desktop's pinned `engine_version`, which SU2 already reads.
 - GUI.7e needs no engine change and no other suite change.
+
+## Appendix G — Build choices of GUI.7e 2026-12-18
+
+These choices carry out D547 to D555 and change none of them, except the correction in the first item.
+
+- **`ureq` stays (corrects D552):** D552 said that nothing uses `ureq` after the removal. The shell still sends `GET /v1/info` with it, to confirm the service's version and features (D529). Only `sha2` leaves `Cargo.toml`.
+- **No progress steps and no update:** the setup state is idle or failed, with the case `not_installed`, `too_old` or `would_not_start`, and `installed_version` for an engine that is too old. A failed state stays while a check runs, so the screen does not flicker during the check every 5 seconds.
+- **Which version is too old:** the shell compares `engine_version` in `current.json` with the minimum before it starts anything. It then compares the running service's version, and the version and features that `GET /v1/info` reports, so a running service that is older than the installed engine also shows "Update the Investment Analysis Engine".
+- **The service mode for developers:** a development build with `IAD_ENGINE=service` now uses the engine in the runtime folder, as a release build does, instead of the `ian` on `PATH`. `IAN_RUNTIME_DIR` moves the folder for such a test.
+- **Open installer:** the shell starts the program that `suite-installer.json` names, with `open` on macOS. When the record or the program is missing, or the start fails, the webview opens `https://peterpontbriand.github.io/investment-analysis-suite/` (suite decisions SR9 and SR14).
+- **The old folder and the old installs:** the shell no longer deletes `<app local data>/engine/` or the other installs in the runtime folder. The suite installer deletes old installs after an update.
+- **Windows setup texts:** `src-tauri/windows/English.nsh` is the same file as the suite installer's, made for `tauri-cli` 2.12.4.

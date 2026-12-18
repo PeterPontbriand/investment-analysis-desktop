@@ -31,8 +31,6 @@ pub enum ExecutableSource {
     Environment,
     /// A search of `PATH`, in a development build only.
     Path,
-    /// The engine the application installed into its own folder.
-    Managed,
 }
 
 impl ExecutableSource {
@@ -40,7 +38,6 @@ impl ExecutableSource {
         match self {
             Self::Environment => EXECUTABLE_VARIABLE,
             Self::Path => "PATH",
-            Self::Managed => "managed",
         }
     }
 }
@@ -69,44 +66,25 @@ pub fn find_in_directories(path_variable: &OsString) -> Option<PathBuf> {
         .find(|candidate| candidate.is_file())
 }
 
-/// What `choose_executable` decides.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Choice {
-    Run(Executable),
-    /// A release build with no managed engine to run: install it first.
-    InstallFirst,
-}
-
-/// Chooses the engine executable. `IAD_IAN_PATH` comes first when it is set and not empty. In a release build the
-/// managed engine is next (`managed` is its `ian`, when a live install exists), and `PATH` is never searched. In a
-/// development build the first `ian` on `PATH` is next, and the managed engine is never used; when nothing is found
-/// the bare name `ian` is returned, so that starting it fails as "not found".
+/// Chooses the engine executable that a build with its own child `ian serve` runs (D526). `IAD_IAN_PATH` comes first
+/// when it is set and not empty. The first `ian` on `PATH` is next; when nothing is found the bare name `ian` is
+/// returned, so that starting it fails as "not found". A release build without `IAD_IAN_PATH` uses the engine
+/// service instead and never comes here.
 pub fn choose_executable(
     iad_ian_path: Option<OsString>,
     path_variable: Option<OsString>,
-    release: bool,
-    managed: Option<PathBuf>,
-) -> Choice {
+) -> Executable {
     if let Some(configured) = iad_ian_path.filter(|value| !value.is_empty()) {
-        return Choice::Run(Executable {
+        return Executable {
             path: PathBuf::from(configured),
             source: ExecutableSource::Environment,
-        });
-    }
-    if release {
-        return match managed {
-            Some(path) => Choice::Run(Executable {
-                path,
-                source: ExecutableSource::Managed,
-            }),
-            None => Choice::InstallFirst,
         };
     }
     let found = path_variable.as_ref().and_then(find_in_directories);
-    Choice::Run(Executable {
+    Executable {
         path: found.unwrap_or_else(|| PathBuf::from("ian")),
         source: ExecutableSource::Path,
-    })
+    }
 }
 
 /// The origin of a webview URL, as `scheme://host[:port]`, which is what the engine's `--allow-origin` takes.
@@ -674,82 +652,52 @@ mod tests {
         (directory, file)
     }
 
-    fn managed() -> Option<PathBuf> {
-        Some(PathBuf::from("managed-ian"))
-    }
-
     #[test]
-    fn the_environment_variable_wins_in_both_build_kinds() {
+    fn the_environment_variable_wins() {
         let (directory, _) = directory_with_ian("iad-engine-test-wins");
         let path = std::env::join_paths([&directory]).unwrap();
-        let expected = Choice::Run(Executable {
-            path: PathBuf::from("custom-ian"),
-            source: ExecutableSource::Environment,
-        });
 
-        for release in [false, true] {
-            assert_eq!(
-                choose_executable(os("custom-ian"), Some(path.clone()), release, managed()),
-                expected
-            );
-            assert_eq!(
-                choose_executable(os("custom-ian"), Some(path.clone()), release, None),
-                expected
-            );
-        }
+        assert_eq!(
+            choose_executable(os("custom-ian"), Some(path)),
+            Executable {
+                path: PathBuf::from("custom-ian"),
+                source: ExecutableSource::Environment,
+            }
+        );
         fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]
-    fn a_development_build_searches_path_and_never_uses_the_managed_engine() {
+    fn without_the_variable_the_first_ian_on_path_runs() {
         let (directory, file) = directory_with_ian("iad-engine-test-search");
         let path = std::env::join_paths([&directory]).unwrap();
 
         for variable in [None, os("")] {
             assert_eq!(
-                choose_executable(variable, Some(path.clone()), false, managed()),
-                Choice::Run(Executable {
+                choose_executable(variable, Some(path.clone())),
+                Executable {
                     path: file.clone(),
                     source: ExecutableSource::Path,
-                })
+                }
             );
         }
         fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]
-    fn a_development_build_with_nothing_on_path_falls_back_to_the_bare_name() {
+    fn with_nothing_on_path_the_bare_name_is_used() {
         let empty = std::env::temp_dir().join("iad-engine-test-empty");
         fs::create_dir_all(&empty).unwrap();
         let path = std::env::join_paths([&empty]).unwrap();
 
         assert_eq!(
-            choose_executable(None, Some(path), false, managed()),
-            Choice::Run(Executable {
+            choose_executable(None, Some(path)),
+            Executable {
                 path: PathBuf::from("ian"),
                 source: ExecutableSource::Path,
-            })
+            }
         );
         fs::remove_dir_all(empty).unwrap();
-    }
-
-    #[test]
-    fn a_release_build_runs_the_managed_engine_and_never_searches_path() {
-        let (directory, _) = directory_with_ian("iad-engine-test-release");
-        let path = std::env::join_paths([&directory]).unwrap();
-
-        assert_eq!(
-            choose_executable(None, Some(path.clone()), true, managed()),
-            Choice::Run(Executable {
-                path: PathBuf::from("managed-ian"),
-                source: ExecutableSource::Managed,
-            })
-        );
-        assert_eq!(
-            choose_executable(os(""), Some(path), true, None),
-            Choice::InstallFirst
-        );
-        fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

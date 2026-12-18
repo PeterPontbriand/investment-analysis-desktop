@@ -1,14 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { openUrl } from '@tauri-apps/plugin-opener';
-import {
-  setupSteps,
-  type EngineConnection,
-  type EngineSetup,
-  type EngineStatus,
-  type Platform,
-  type SetupFailure,
-  type SetupStep,
+import type {
+  EngineConnection,
+  EngineSetup,
+  EngineStatus,
+  Platform,
+  SetupFailure,
 } from './types.ts';
 
 type RawConnection =
@@ -17,39 +15,38 @@ type RawConnection =
   | { state: 'not_found' | 'timed_out' };
 
 type RawSetup = {
-  state: 'idle' | 'installing' | 'waiting' | 'failed';
-  step?: string;
+  state: 'idle' | 'failed';
   case?: string;
-  repair?: boolean;
+  installed_version?: string | null;
   pin_version: string;
 };
 
 const failures: readonly SetupFailure[] = [
-  'offline',
-  'check_failed',
+  'not_installed',
+  'too_old',
   'would_not_start',
 ];
 
-// Reads the setup document; anything it does not recognise is "would not
-// start", which offers a repair.
+// Reads the setup document; a failure it does not recognise is "would not
+// start".
 export function parseEngineSetup(raw: RawSetup): EngineSetup {
   const common = {
     pinVersion: raw.pin_version === '' ? null : raw.pin_version,
   };
-  if (raw.state === 'installing') {
-    const step = setupSteps.find((known) => known === raw.step);
-    return { ...common, state: 'installing', step: step ?? setupSteps[0] };
-  }
-  if (raw.state === 'waiting') return { ...common, state: 'waiting' };
   if (raw.state === 'failed') {
     const failure: SetupFailure =
       failures.find((known) => known === raw.case) ?? 'would_not_start';
-    return { ...common, state: 'failed', failure, repair: raw.repair === true };
+    const installed = raw.installed_version;
+    return {
+      ...common,
+      state: 'failed',
+      failure,
+      installedVersion:
+        typeof installed === 'string' && installed !== '' ? installed : null,
+    };
   }
   return { ...common, state: 'idle' };
 }
-
-export type { SetupStep };
 
 // Reads the connection document of the shell.
 export function parseEngineConnection(raw: RawConnection): EngineConnection {
@@ -76,8 +73,7 @@ export function createTauriPlatform(): Platform {
     engineSetup: async () =>
       parseEngineSetup(await invoke<RawSetup>('engine_setup')),
     retryEngine: () => invoke<void>('engine_retry'),
-    repairEngine: () => invoke<void>('engine_repair'),
-    updateEngineNow: () => invoke<void>('engine_update_now'),
+    openInstaller: () => invoke<boolean>('engine_open_installer'),
     reconnectEngine: async () =>
       parseEngineConnection(await invoke<RawConnection>('engine_reconnect')),
     setWindowTitle: (title) => getCurrentWindow().setTitle(title),

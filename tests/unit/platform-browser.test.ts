@@ -15,7 +15,7 @@ function host(hash: string) {
       | {
           read(): EngineSetup;
           retry(): void;
-          repair(): void;
+          openInstaller?(): boolean;
         }
       | undefined,
   };
@@ -95,24 +95,28 @@ describe('browser platform', () => {
       pinVersion: null,
     });
     await plain.retryEngine();
-    await plain.repairEngine();
+    expect(await plain.openInstaller()).toBe(false);
 
     const page = host('');
     const calls: string[] = [];
     page.engineSetupScript = {
       read: () => ({
-        state: 'installing',
-        step: 'python',
+        state: 'failed',
+        failure: 'not_installed',
+        installedVersion: null,
         pinVersion: '1',
       }),
       retry: () => calls.push('retry'),
-      repair: () => calls.push('repair'),
+      openInstaller: () => {
+        calls.push('openInstaller');
+        return true;
+      },
     };
     const scripted = createBrowserPlatform(page);
 
-    expect(await scripted.engineSetup()).toMatchObject({ state: 'installing' });
+    expect(await scripted.engineSetup()).toMatchObject({ state: 'failed' });
     await scripted.retryEngine();
-    await scripted.repairEngine();
-    expect(calls).toEqual(['retry', 'repair']);
+    expect(await scripted.openInstaller()).toBe(true);
+    expect(calls).toEqual(['retry', 'openInstaller']);
   });
 });

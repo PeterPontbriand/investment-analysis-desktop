@@ -11,13 +11,14 @@ type Host = {
   document: Pick<Document, 'title'>;
   // The addresses the application asked to open, which the browser tests read.
   openedExternalUrls?: string[];
-  // A test stands in for the managed engine's installation by setting this
-  // before the application starts; a browser has none of its own.
+  // A test stands in for finding the installed engine by setting this before
+  // the application starts; a browser has none of its own.
   engineSetupScript?: {
     read(): EngineSetup;
     retry(): void;
-    repair(): void;
-    updateNow?(): void;
+    // True when the script starts the suite installer; false or missing makes
+    // the application open the download page.
+    openInstaller?(): boolean;
   };
   // A test stands in for the shared engine service by setting this before the
   // application starts: the connection then keeps running after the window
@@ -63,14 +64,10 @@ export function createBrowserPlatform(host: Host = window): Platform {
   const openedExternalUrls: string[] = [];
   host.openedExternalUrls = openedExternalUrls;
   return {
-    // As in the desktop shell, the connection waits while a scripted setup is
-    // installing or has failed.
+    // As in the desktop shell, the connection waits while a scripted setup has
+    // failed.
     engineConnection: async () => {
-      while (
-        ['installing', 'waiting', 'failed'].includes(
-          host.engineSetupScript?.read().state ?? 'idle',
-        )
-      )
+      while (host.engineSetupScript?.read().state === 'failed')
         await new Promise((resolve) => setTimeout(resolve, 50));
       return connection;
     },
@@ -87,14 +84,8 @@ export function createBrowserPlatform(host: Host = window): Platform {
       host.engineSetupScript?.retry();
       return Promise.resolve();
     },
-    repairEngine: () => {
-      host.engineSetupScript?.repair();
-      return Promise.resolve();
-    },
-    updateEngineNow: () => {
-      host.engineSetupScript?.updateNow?.();
-      return Promise.resolve();
-    },
+    openInstaller: () =>
+      Promise.resolve(host.engineSetupScript?.openInstaller?.() === true),
     // A browser build has one fixed connection: the same one again.
     reconnectEngine: () => Promise.resolve(connection),
     setWindowTitle: (title) => {
