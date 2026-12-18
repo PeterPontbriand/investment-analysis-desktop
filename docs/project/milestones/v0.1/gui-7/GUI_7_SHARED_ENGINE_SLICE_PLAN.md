@@ -2,20 +2,21 @@
 
 ## At a glance
 
-- **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, and an Engine section in Settings.
-- **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; the MCP adapter's token until the engine's MCP decisions exist; and the Overview screen, which GUI.5j owns.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12).
+- **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, and the data terms of engine `0.2.0a14`.
+- **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; installing and updating the engine, which the [suite installer](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) owns; and the Overview screen, which GUI.5j owns.
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, and D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
 
 ## Sequence and status
 
 | Unit | Scope | Status | Completed |
 | :--- | :--- | :--- | :--- |
 | GUI.7a | [Connect to the engine service](#gui7a-connect-to-the-engine-service) | Complete | 2026-12-13 |
-| GUI.7b | [Schedules](#gui7b-schedules) | In progress | |
+| GUI.7b | [Schedules](#gui7b-schedules) | Complete | 2026-12-14 |
+| GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | In progress | |
+| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Planned | |
 | GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Planned | |
-| GUI.7d | [The MCP adapter's token](#gui7d-the-mcp-adapters-token) | Planned | |
 
-The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544). GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d waits for the engine's MCP decision list.
+The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e and GUI.7f build on `0.2.0a14` (D561). GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d was dropped and keeps its section below.
 
 ## Units of work
 
@@ -38,31 +39,48 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 ### GUI.7c: The Engine section in Settings
 
 - **Problem:** the person cannot see the engine's state, start at login, a diagnostic report or the connected applications.
-- **Decision:** a Settings panel "Engine" with the status, the start at login switch, the diagnostic report, Restart and Stop, and the connected applications (D536 to D539).
+- **Decision:** a Settings panel "Engine" with the status, the start at login switch, the diagnostic report, Restart and Stop, and the connected applications (D536 to D539). Restart and Stop first ask for a stop that waits for no refresh (`when_idle`), and GUI.7c adds `idle_stop` to the required features (D556).
 - **Scope:** the panel and its tests. It needs the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423).
 - **Branch:** set when the unit starts.
 - **Detail:** ⚠ no slice plan yet.
 
-### GUI.7d: The MCP adapter's token
+### GUI.7d: The MCP adapter's token (dropped)
 
 - **Problem:** the engine's MCP adapter needs a token, and the desktop may be where the person gets it.
-- **Decision:** waits for the engine's MCP decision list (D525).
-- **Scope:** set by that decision list.
+- **Decision:** dropped. The engine's MCP decision MA22 (2026-12-13) says that the desktop has no part in the MCP adapter. The adapter registers as an ordinary client through `ian client`.
+- **Scope:** none.
+- **Branch:** none.
+- **Detail:** the engine's [MCP plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/mcp/MCP_CONTRACT_AND_SLICE_PLAN.md).
+
+### GUI.7e: Use an installed engine
+
+- **Problem:** the suite installer now installs, updates and removes the engine (suite units SUI.1 and SUI.2), but the desktop still downloads, installs and updates its own copy.
+- **Decision:** the desktop finds the engine in the runtime folder and never downloads or installs anything (EI11, EI13, D547 to D555). When the engine is missing, too old or does not start, the setup screen offers **Open installer** and **Check again** (D550, D551).
+- **Scope:** the Rust shell's setup, the setup screen, the removal of the bundled `uv` and of the install code, the Windows setup program's texts (issue 111), and their tests (D559, D560).
+- **Branch:** `feat/gui-7e-installed-engine`.
+- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
+
+### GUI.7f: Show the data terms
+
+- **Problem:** engine `0.2.0a14` marks the license class of the provider data in each document, and the desktop does not show it.
+- **Decision:** one line "Data terms:" on each screen that shows provider data, with each class linked to its help term (D557, D558).
+- **Scope:** run details, the ticker's details, the refresh comparison and the run overview, and their tests. It also checks that a Bank of Canada rate and SEC data name their source.
 - **Branch:** set when the unit starts.
-- **Detail:** ⚠ no slice plan yet.
+- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
 
 ## Scope limits
 
 - The desktop changes no engine behaviour. Each gap goes to the engine as an issue.
 - Development builds, `IAD_IAN_PATH`, `pnpm sandbox` and the real-engine tests keep the child `ian serve` and never touch the computer's real service (D526).
-- No new dependency, Tauri capability or permission in GUI.7a or GUI.7b. GUI.7c adds the opener plugin's reveal permission (D537).
+- No new dependency, Tauri capability or permission in GUI.7a, GUI.7b or GUI.7e. GUI.7c adds the opener plugin's reveal permission (D537). GUI.7e removes the Rust libraries `sha2` and `ureq`, which nothing uses after it (D552).
+- The desktop never downloads, installs, updates or removes the engine after GUI.7e (EI11).
 
 ## Acceptance criteria
 
-- A release build installed over an earlier build starts the engine service, and the earlier engine folder in the application's data is gone (D528, D543).
+- A release build finds the engine that the suite installer installed and starts the engine service when none runs, with no download (D549).
+- With no engine, an engine older than the minimum, or an engine that does not start, the setup screen says so and offers **Open installer** and **Check again** (D550, D551).
 - The first start of the application does not change the start at login (D546).
 - A refresh goes on after the application closes, and closing asks nothing (D534).
-- An older running engine is replaced only after its refresh ends, or at Update now (D530).
 - A refused token is replaced with a new registration, and the old client is removed (D532).
 - Every request carries `IAN-Client: desktop/<application version>` (D533).
 - Removing the application on Windows leaves a running engine service running, and leaves its start at login as it was (D546).
@@ -70,6 +88,7 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - The watchlists list shows each watchlist's next scheduled refresh (D540).
 - A sample workspace shows no schedule button and no list column, only the line that schedules run only in the person's own data (D541).
 - A scheduled refresh runs while the application is closed (D543, checked on the project owner's PC).
+- The Windows setup program says "stop", not "kill", when the application is running (D554).
 
 ## Engine gaps
 
@@ -267,3 +286,115 @@ The project owner ruled that the Engine owns its service. The project owner appr
   - D542 no longer stops the service or turns off its start at login. The Windows installer has no uninstall hook, and the `--stop-engine-service` option is removed.
 - Why: another suite app may use the same service. Removing the Desktop app must not stop that app's service, and the application must not override the choice made on the Suite installer's Engine install page.
 - Alternative: keep both steps, as D535 and D542 first decided.
+
+## Appendix F — GUI.7e decisions (approved 2026-12-18)
+
+The project owner approved D547 to D561 on 2026-12-18, each as recommended. The list is recorded word for word, with its heading levels changed.
+
+
+**What is settled already.** EI11 and EI13 (engine plan Appendix D) define GUI.7e: the desktop finds the installed engine and never downloads or installs anything. This list settles only what they leave open, and it places the two `0.2.0a14` features that the desktop has not adopted: idle-only stop and license classes.
+
+**What exists today.** The desktop bundles `uv` 0.13.10, downloads the pinned engine, installs it in the runtime folder, updates an older running engine (D530), offers **Repair**, turns on the start at login at its first registration (D535), and stops the service from its Windows uninstaller (D542). The suite installer (SUI.1, SUI.2) now installs, updates and removes the engine and the desktop.
+
+**Terms.** The *runtime folder* is `investment-analysis-engine-runtime` in the user's local application data. The *suite installer* is the Investment Analysis Suite installer. The *minimum engine* is the engine version in the desktop's pin file.
+
+### A. Shape and records
+
+#### D547. One pull request for GUI.7e, after the #112 change
+
+- **Recommended:** GUI.7e is one pull request on branch `feat/gui-7e-installed-engine`. It does what EI13 lists (removals, D552) and EI11 (finding the engine, D549 to D551). It starts from `main` after the separate change for desktop issue #112 has merged (branch `claude/project-thread-gqs11n`, decision D546, D553). GUI.7e also closes issue #111 ("stop", not "kill", in the Windows setup program, D554), because it changes the same Windows installer configuration.
+- Alternative: #111 as its own pull request.
+
+#### D548. Plan records in the first commit
+
+- **Recommended:** the first commit of GUI.7e changes only plan documents:
+  - GUI.7 slice plan: GUI.7b becomes Complete 2026-12-14 (desktop PR #108). GUI.7e is added as In progress, GUI.7c stays Planned, and GUI.7f (D558) is added as Planned. GUI.7d leaves the table; its section stays and says that the engine's MCP decision MA22 (2026-12-13) dropped it. Appendix F records this list (Appendix E holds D546 from the #112 change).
+  - GUI.5 slice plan: GUI.5f leaves the table; its section stays and says that EI10 dropped it, because the suite installer updates the desktop. GUI.5e says that its acceptance runs through the suite installer (EI13).
+  - v0.1 implementation plan: the GUI.7 scope line names 7a, 7b, 7c, 7e and 7f.
+- Why dropped rows leave the tables: the sequence-table check allows only Complete, In progress, Next, Planned and Deferred. Kept sections keep every existing link working.
+
+### B. Finding the engine
+
+#### D549. How the desktop finds the engine (EI11)
+
+- **Recommended:** a release build, and a development build with `IAD_ENGINE=service`, reads `current.json` in the runtime folder. It honours `IAN_RUNTIME_DIR` when that holds an absolute path, as the engine does. It accepts the marker only when `install` is a valid folder name and `installs/<install>/venv` exists. It runs that install's own `ian` (`venv/Scripts/ian.exe` on Windows, `venv/bin/ian` on macOS and Linux).
+- Why not the `bin/ian` shim that EI11 names: on Windows the shim is `ian.cmd`, which needs `cmd.exe` and can show a console window. The engine's installation guide names the venv command as "the `ian` command of that install", and GUI.7a already runs it.
+- Then the desktop works as GUI.7a does: `service.json`, `ian service start` when no service answers, its client token (D532), and the minimum version and features (D529). `IAD_IAN_PATH` and the development builds with a child `ian serve` (D526) do not change.
+
+#### D550. The setup screen when the engine is missing, too old or does not start
+
+- **Recommended:** the setup screen has three states and no progress steps. Each has **Open installer** (D551) and **Check again**. While the screen shows, the desktop also checks by itself every 5 seconds, so the screen goes away soon after the installer has finished.
+
+  | State | Heading | Text |
+  | :--- | :--- | :--- |
+  | No engine in the runtime folder | Install the Investment Analysis Engine | The Desktop app needs the Engine, which the installer installs. Open the installer, install the Engine, then come back here. |
+  | The installed engine, or the running service, is older than the minimum or lacks a feature | Update the Investment Analysis Engine | The Desktop app needs version {minimum} of the Engine or newer. This computer has version {installed}. Open the installer and update the Engine. |
+  | The engine is installed and new enough, but does not answer within 30 seconds | The Investment Analysis Engine did not start | The Engine is installed but did not start. Check again. If it still does not start, restart the computer, then check again. Nothing you saved is changed. |
+
+- The texts follow the interface text rules (desktop AGENTS.md). The build may adjust the wording within those rules; the PC check (D560) shows the final texts.
+
+#### D551. How **Open installer** finds the suite installer
+
+- **Recommended:** the suite installer writes a small record `suite-installer.json` in its own folder (`<local data>/investment-analysis-suite/`) each time it starts. The record holds `format` (1), `version` and `program`, the path of its own program: the `.exe` on Windows, the `.app` folder on macOS, `$APPIMAGE` on Linux. The desktop reads the record, checks that the path still exists, and starts that program. When the record or the program is missing, the button opens the suite's download page, `https://peterpontbriand.github.io/investment-analysis-suite/`. SUI.3 adds the record as its proposed item SR14 and puts the download page on the suite repository's GitHub Pages site (SR1, SR9), so no extra suite pull request is needed. Until SUI.3 merges, the button opens the download page.
+- Why: one rule on all three systems. On Linux the suite installer is an AppImage that can be anywhere, so no other way finds it.
+- Alternative: one way for each system and no suite change: the per-user uninstall entry in the Windows registry (`DisplayIcon`), `open -b io.github.peterpontbriand.investment-analysis-suite` on macOS, and always the download page on Linux.
+
+#### D552. What GUI.7e removes (EI13)
+
+- **Recommended:** the bundled `uv` (`externalBin`, `src-tauri/uv-pin.json`, `tools/uv/`, the `uv:fetch` script and its Package workflow step, its test and the developer guide's step); the download and install code (`download.rs`, `install.rs`, the install part of `setup.rs`); **Repair**; the move from the old folder (D528); the update flow and **Update now** (D530); the first-start internet notice.
+- The pin file keeps only `engine_version`, which becomes the minimum engine. The wheel and requirements checksums, `base_url` and `python` go. The real-engine browser tests still read `engine_version` from it.
+- `sha2` and `ureq` leave `src-tauri/Cargo.toml` and `Cargo.lock`, because nothing uses them after the removal. This is a removal only. AGENTS.md reserves edits of these files for the project owner, so this item asks for that approval.
+- Texts that tell the person to "repair" the engine (SEC identity, sample, backups) say instead to update the Engine with the installer.
+
+#### D553. The desktop leaves the service alone (already done by D546)
+
+- **Recommended:** no work in GUI.7e. The separate #112 change (D546, Appendix E of the GUI.7 slice plan) removes the uninstaller's stop and the start at login at the first registration, and amends D535 and D542. GUI.7e keeps that rule: the desktop starts the service when none answers (D531) and never stops it or changes the start at login, except through the Settings Engine panel (GUI.7c).
+
+#### D554. "Stop", not "kill", in the Windows setup program (closes #111)
+
+- **Recommended:** as issue #111 proposes: a copy of Tauri's English NSIS language file in `src-tauri/windows/English.nsh` with "Click OK to stop it." and "could not be stopped. Close it, then try again.", set by `bundle.windows.nsis.customLanguageFiles`. The #112 change already removes the hooks file and `installerHooks`.
+
+#### D555. People with an earlier desktop build
+
+- **Recommended:** nothing moves (EI18). The suite installer updates the runtime folder that GUI.7a built. A folder `<app local data>/engine/` from a build older than GUI.7a stays on disk; only the project owner's PCs ran such builds, and GUI.7a already removed it there. The pull request lists this among the user-visible changes.
+
+### C. The `0.2.0a14` features
+
+#### D556. Idle-only stop goes into GUI.7c
+
+- **Recommended:** after GUI.7e the desktop never stops the service, so GUI.7e adds no stop. GUI.7c's **Restart** and **Stop** send `{"when_idle": true}` first, as D538 already says for engine gap G2, and ask the person only when the engine answers 409 `operation_in_progress`. GUI.7c adds `idle_stop` to the required features. The minimum engine stays `0.2.0a14`, which has it. The suite installer already uses the idle-only stop for engine updates.
+
+#### D557. License classes: show the data terms, once per screen
+
+- **Recommended:** each screen that shows provider data gets one line "Data terms:" with the classes of everything on that screen, each linked to its help term (`license-open`, `license-attribution-required`, `license-personal-use-only`, `license-user-supplied`). For example: "Data terms: Personal use only, Open data." The screens: run details (the document's `license_classes.document`), the ticker's details (instrument profile and company details), the refresh comparison and the run overview (the classes of all their cells). A screen with no provider data shows no line. The desktop adds `license_classes` to the required features.
+- Why: the desktop shows the data only to the person who fetched it, which personal-use terms allow. The line tells the person which values they may not pass on, for example in a screenshot. It does not hide or change any value.
+- Alternatives: (b) a mark on each value or cell, which puts a mark on almost every price cell; (c) no display, because the desktop passes nothing on. Then the license marks serve only the MCP adapter.
+- PT9 (name the source next to a Bank of Canada rate or SEC data) is checked in the same unit. The desktop's own texts do not name the Bank of Canada today; the converted price (IAD #90) shows text that the engine serves. The unit checks each screen that shows a rate or SEC data, and adds the source's name where it is missing.
+
+#### D558. Where the data terms are built
+
+- **Recommended:** a separate pull request, GUI.7f "Show the data terms", after GUI.7e, in the GUI.7 slice plan because the `0.2.0a14` pin left it. It needs no engine change.
+- Alternative: inside GUI.7e. It mixes a screen change into a change of how the engine is found.
+
+### D. Tests, checks and order
+
+#### D559. Tests
+
+- **Recommended:**
+  - Rust unit tests with a temporary folder: the runtime folder with and without `IAN_RUNTIME_DIR`, a missing, malformed or wrong `current.json`, a missing venv, an older engine and a missing feature, the installer record (present, missing, stale path), and the download page fallback.
+  - Mocked browser tests: the three setup states, **Check again**, the 5-second check, and **Open installer**.
+  - The real-engine tests and `pnpm sandbox` do not change: they use the child `ian serve`.
+  - CI on all three systems, as for GUI.7b.
+
+#### D560. The check on the project owner's PC
+
+- **Recommended:** one short Windows check list. Step 1 is only the `gh run download` command for the Package run. Then: install the desktop by running its setup program (with the Engine already installed by the suite installer); the desktop connects with no download and no setup screen; with `IAN_RUNTIME_DIR` set to an empty folder in a fresh PowerShell window, the desktop shows "Install the Investment Analysis Engine", and **Open installer** opens the download page; while the desktop is open, the setup program says "Click OK to stop it.". The Mac checks go into issue #85.
+
+#### D561. Order and versions
+
+- **Recommended:**
+  1. GUI.7e (this list), building on engine `0.2.0a14`. No new engine pin.
+  2. GUI.7f, the data terms (D557, D558).
+  3. GUI.7c, the Settings Engine panel with the idle-only stop (D556), once an engine release closes engine issue #423.
+- SUI.3 adds the installer record (D551, its SR14). The first public catalogue lists no desktop (SUI.3's SR6), because the desktop has no release yet. After the desktop's first release with GUI.7e, a later suite catalogue pull request adds the desktop entry, with `minimum_engine` equal to the desktop's pinned `engine_version`, which SU2 already reads.
+- GUI.7e needs no engine change and no other suite change.

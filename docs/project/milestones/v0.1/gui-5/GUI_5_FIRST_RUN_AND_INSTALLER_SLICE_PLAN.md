@@ -20,9 +20,8 @@
 | GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | Complete | 2026-12-08 |
 | GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | Complete | 2026-12-10 |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
-| GUI.5f | [App updates](#gui5f-app-updates) | Planned | |
 
-The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f (D473) needs signing keys and a release feed, and follows GUI.5e. GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
+The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
 
 ## Units of work
 
@@ -99,17 +98,17 @@ The units run in the table's order, and keep their letters so that existing link
 
 - **Problem:** A successful developer build does not demonstrate that a nontechnical user can install and use the released product.
 - **Decision:** Make release production repeatable through GitHub Actions where practical, and require clean-machine acceptance testing of actual installed artifacts. The pinned engine comes from a release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385).
-- **Scope:** Plan platform builds and installers, signing/notarization, checksums, signed updater artifacts and metadata, exact desktop/IAN version records, release assets and notes, and protected release secrets. Test fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network/provider failures, repair, updates and recovery, uninstall/reinstall, and user-data preservation on clean machines or equivalent VMs. Identify checks requiring actual platform hardware or operating systems. Windows signing and the Mac run move here from GUI.5c (D524).
+- **Scope:** Plan platform builds and installers, signing/notarization, checksums, signed updater artifacts and metadata, exact desktop/IAN version records, release assets and notes, and protected release secrets. Test, through the suite installer (EI13), fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network/provider failures, repair, updates and recovery, uninstall/reinstall, and user-data preservation on clean machines or equivalent VMs. Identify checks requiring actual platform hardware or operating systems. Windows signing and the Mac run move here from GUI.5c (D524).
 - **Branch:** `feat/gui-5e-release-acceptance`.
 - **Detail:** No lower-level slice plan exists yet.
 
-### GUI.5f: App updates
+### GUI.5f: App updates (dropped)
 
 - **Problem:** Updating the desktop product must not leave an unusable application, and the user must say yes to an update.
-- **Decision:** Treat desktop and IAN versions as a compatible product pair; prefer Tauri's signed updater with explicit user confirmation (D344 to D352). The confirmation says when results saved before the update can no longer be opened in detail (D391). Data safety through updates is GUI.5d's: the engine backs up before any change to the data (D478).
-- **Scope:** Define compatible version metadata, protect updater signing keys and release credentials, handle interrupted or failed updates, and recover from incomplete or incompatible installations. It needs the signing arrangements of GUI.5c and the release production of GUI.5e.
-- **Branch:** `feat/gui-5f-app-updates`.
-- **Detail:** No lower-level slice plan exists yet.
+- **Decision:** Dropped on 2026-12-13. The suite installer installs, updates and removes the desktop, so the desktop has no updater of its own (the engine plan's suite installer decision EI10). Data safety through updates stays GUI.5d's: the engine backs up before any change to the data (D478).
+- **Scope:** none.
+- **Branch:** none.
+- **Detail:** the [suite installer plan](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) and [GUI.7e](../gui-7/GUI_7_SHARED_ENGINE_SLICE_PLAN.md#gui7e-use-an-installed-engine).
 
 ## Scope limits
 
