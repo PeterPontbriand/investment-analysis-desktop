@@ -143,13 +143,16 @@
     },
     "check": {
       "heading": "Watchlists to check",
-      "empty": "The latest refresh of each watchlist completed every entry."
+      "empty": "The latest refresh of each watchlist completed every entry.",
+      "noRefresh": "No refresh yet",
+      "missed": "The scheduled refresh due {time} did not run:"
     },
     "columns": {
       "completed": "Completed",
       "watchlist": "Watchlist",
       "latestRefresh": "Latest refresh",
-      "outcomes": "Outcomes"
+      "outcomes": "Outcomes",
+      "startedBy": "Started by"
     },
     "notStarted": "Not started"
   },

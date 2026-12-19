@@ -62,24 +62,59 @@ export function latestActivity(refresh: RefreshItem): string | null {
 const timeOf = (instant: string | null): number =>
   instant === null ? Number.NEGATIVE_INFINITY : new Date(instant).getTime();
 
-export type WatchlistToCheck = {
-  watchlist: WatchlistItem;
-  refresh: RefreshItem;
+export type ScheduleItem = Schemas['ScheduleDocument'];
+
+// A schedule's latest due time that started no refresh (D565 (d)): the engine
+// reached it too late, or could not start the refresh.
+export type MissedSchedule = {
+  dueAt: string;
+  result: 'skipped_late' | 'not_started';
 };
 
-// The watchlists to check (D565, D567), newest latest refresh first; a
-// watchlist with no refresh is never listed.
-export function watchlistsToCheck(items: WatchlistItem[]): WatchlistToCheck[] {
+export function missedSchedule(
+  schedule: ScheduleItem | undefined,
+): MissedSchedule | null {
+  if (schedule === undefined || schedule.last_due_at === null) return null;
+  const result = schedule.last_due_result;
+  return result === 'skipped_late' || result === 'not_started'
+    ? { dueAt: schedule.last_due_at, result }
+    : null;
+}
+
+export type WatchlistToCheck = {
+  watchlist: WatchlistItem;
+  // The latest refresh; null when the watchlist has none.
+  refresh: RefreshItem | null;
+  missed: MissedSchedule | null;
+};
+
+// The watchlists to check (D565, D567), newest first: by the later of the
+// latest refresh's activity and a missed due time. A watchlist with no refresh
+// and no missed scheduled refresh is never listed.
+export function watchlistsToCheck(
+  items: WatchlistItem[],
+  schedules: ScheduleItem[] = [],
+): WatchlistToCheck[] {
+  const byWatchlist = new Map(
+    schedules.map((schedule) => [schedule.watchlist_id, schedule]),
+  );
   const listed: WatchlistToCheck[] = [];
   for (const watchlist of items) {
     const refresh = watchlist.latest_refresh;
-    if (refresh !== null && needsCheck(refresh))
-      listed.push({ watchlist, refresh });
+    const missed = missedSchedule(byWatchlist.get(watchlist.watchlist_id));
+    if ((refresh !== null && needsCheck(refresh)) || missed !== null)
+      listed.push({ watchlist, refresh, missed });
   }
-  return listed.sort(
-    (a, b) =>
-      timeOf(latestActivity(b.refresh)) - timeOf(latestActivity(a.refresh)),
-  );
+  const newest = (item: WatchlistToCheck): number =>
+    Math.max(
+      item.refresh === null
+        ? Number.NEGATIVE_INFINITY
+        : timeOf(latestActivity(item.refresh)),
+      item.missed === null
+        ? Number.NEGATIVE_INFINITY
+        : timeOf(item.missed.dueAt),
+    );
+  return listed.sort((a, b) => newest(b) - newest(a));
 }
 
 // The number of recent refreshes the Overview shows (D566).

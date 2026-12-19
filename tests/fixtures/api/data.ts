@@ -517,6 +517,42 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           definition: 'A refresh that the engine stopped running.',
         },
         {
+          id: 'refresh-origin-schedule',
+          name: 'Started by a Schedule',
+          definition: 'A refresh that a watchlist schedule started.',
+        },
+        {
+          id: 'refresh-origin-client',
+          name: 'Started by an Application',
+          definition: 'A refresh that a registered application started.',
+        },
+        {
+          id: 'refresh-origin-api',
+          name: 'Started Through the API',
+          definition:
+            'A refresh that a caller started with no application name.',
+        },
+        {
+          id: 'refresh-origin-command-line',
+          name: 'Started from the Command Line',
+          definition: 'A refresh started with the ian command.',
+        },
+        {
+          id: 'schedule-due-started',
+          name: 'Scheduled Refresh Started',
+          definition: 'A due time at which the refresh started.',
+        },
+        {
+          id: 'schedule-due-skipped-late',
+          name: 'Scheduled Refresh Skipped',
+          definition: 'A due time reached 24 hours or more late.',
+        },
+        {
+          id: 'schedule-due-not-started',
+          name: 'Scheduled Refresh Not Started',
+          definition: 'A due time at which the refresh could not start.',
+        },
+        {
           id: 'entry-not-started',
           name: 'Entry Not Started',
           definition: 'An entry that never began.',
@@ -575,6 +611,17 @@ export const references: Schemas['HelpReferencesDocument'] = {
       unavailable: 'outcome-unavailable',
       not_applicable: 'outcome-not-applicable',
       failed: 'outcome-failed',
+    },
+    RefreshOriginKind: {
+      schedule: 'refresh-origin-schedule',
+      client: 'refresh-origin-client',
+      api: 'refresh-origin-api',
+      command_line: 'refresh-origin-command-line',
+    },
+    DueResultName: {
+      started: 'schedule-due-started',
+      skipped_late: 'schedule-due-skipped-late',
+      not_started: 'schedule-due-not-started',
     },
     RefreshEndState: {
       queued: 'refresh-queued',

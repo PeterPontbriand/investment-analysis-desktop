@@ -22,6 +22,21 @@ import ar from '../fixtures/locales/ar-XB.json' with { type: 'json' };
 
 type Schemas = components['schemas'];
 type RefreshItem = Schemas['RefreshSummaryItemDocument'];
+type ScheduleItem = Schemas['ScheduleDocument'];
+
+// A schedule of Dividends whose latest due time the engine reached too late.
+const skippedDividends: ScheduleItem = {
+  schema_version: 2,
+  watchlist_id: dividendsId,
+  watchlist_name: 'Dividends',
+  days: ['sat'],
+  local_time: '09:00',
+  time_zone: 'America/Toronto',
+  next_run_at: '2026-11-07T14:00:00Z',
+  last_due_at: '2026-11-01T13:00:00Z',
+  last_due_result: 'skipped_late',
+  last_refresh_id: null,
+};
 
 const directions = [
   { name: 'left to right', dir: 'ltr', words: en },
@@ -50,6 +65,7 @@ const stoppedCore: RefreshItem = {
   ...refreshes[0]!,
   refresh_id: coreRefreshId,
   origin: 'schedule',
+  origin_kind: 'schedule',
   started_at: '2026-10-30T17:57:00+00:00',
   ended_at: '2026-10-30T18:03:00+00:00',
   end_state: 'stopped',
@@ -64,7 +80,8 @@ const completedDividends: RefreshItem = {
   watchlist_name: 'Dividends',
   first_completed_at: '2026-10-31T13:15:00+00:00',
   last_completed_at: '2026-10-31T13:15:30+00:00',
-  origin: 'schedule',
+  origin: 'desktop',
+  origin_kind: 'client',
   started_at: '2026-10-31T13:14:00+00:00',
   ended_at: '2026-10-31T13:16:00+00:00',
   end_state: 'completed',
@@ -85,11 +102,14 @@ const withLatest = (latest: Record<string, RefreshItem>) => ({
 function panels(
   items: RefreshItem[],
   latest: Record<string, RefreshItem>,
+  schedules: ScheduleItem[] = [],
 ): Handler {
   return (url, request) => {
     if (request.method !== 'GET') return undefined;
     if (url.pathname === '/v1/refreshes')
-      return ok({ schema_version: 2, has_more: false, items });
+      return ok({ schema_version: 3, has_more: false, items });
+    if (url.pathname === '/v1/schedules')
+      return ok({ schema_version: 3, has_more: false, items: schedules });
     if (url.pathname === '/v1/watchlists') return ok(withLatest(latest));
     if (url.pathname === `/v1/refreshes/${coreRefreshId}/compare`)
       return ok({
@@ -160,6 +180,18 @@ for (const direction of directions) {
       await expect(rows.nth(0)).not.toContainText(
         termName('refresh-completed'),
       );
+      // Who started each refresh, by the engine's term (D566).
+      await expect(
+        panel.getByRole('columnheader', {
+          name: words.overview.columns.startedBy,
+        }),
+      ).toBeVisible();
+      await expect(rows.nth(0)).toContainText(
+        termName('refresh-origin-client'),
+      );
+      await expect(rows.nth(1)).toContainText(
+        termName('refresh-origin-schedule'),
+      );
       expect(
         engine
           .paths('/v1/refreshes')
@@ -198,6 +230,48 @@ for (const direction of directions) {
         .getByRole('link', { name: 'Core' })
         .click();
       await expect(h1(page)).toHaveText('Core');
+    });
+
+    test('lists a watchlist whose scheduled refresh did not run, with its due time and result (D565 (d), D567)', async ({
+      page,
+    }) => {
+      await start(
+        page,
+        direction,
+        panels(filled.items, filled.latest, [skippedDividends]),
+      );
+      const rows = toCheck(page, direction).locator('tbody tr');
+      await expect(rows).toHaveCount(2);
+      // Its due time is newer than the Core refresh, so it comes first.
+      await expect(rows.nth(0)).toContainText('Dividends');
+      await expect(rows.nth(0)).toContainText(
+        termName('schedule-due-skipped-late'),
+      );
+      await expect(rows.nth(0)).toContainText(
+        words.overview.check.missed.split('{time}')[0]!.trim(),
+      );
+      await expect(rows.nth(1)).toContainText('Core');
+    });
+
+    test('lists a missed scheduled refresh of a watchlist with no refresh yet', async ({
+      page,
+    }) => {
+      await start(
+        page,
+        direction,
+        panels([], {}, [
+          { ...skippedDividends, last_due_result: 'not_started' },
+        ]),
+      );
+      await expect(recent(page, direction)).toContainText(
+        words.overview.recent.empty,
+      );
+      const rows = toCheck(page, direction).locator('tbody tr');
+      await expect(rows).toHaveCount(1);
+      await expect(rows.nth(0)).toContainText(words.overview.check.noRefresh);
+      await expect(rows.nth(0)).toContainText(
+        termName('schedule-due-not-started'),
+      );
     });
 
     test('says when every latest refresh completed every entry (D567)', async ({

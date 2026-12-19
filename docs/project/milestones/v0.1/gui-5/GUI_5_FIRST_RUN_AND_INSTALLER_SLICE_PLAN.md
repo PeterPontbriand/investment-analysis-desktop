@@ -99,7 +99,7 @@ The units run in the table's order, and keep their letters so that existing link
 
 - **Problem:** A person must open each watchlist or refresh to learn whether anything went wrong. Refreshes now also run on a schedule while the application is closed ([issue 45](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/45)).
 - **Decision:** A new Overview screen, the start screen after the first start, shows the recent refreshes and the watchlists to check, with the facts of each refresh's record. The comparison and Refreshes screens show how a refresh ended. The decisions are D562 to D575 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
-- **Scope:** The Overview screen, the sidebar and start screen, the end-state line on the comparison and Refreshes screens, Getting started, the test fixtures and tests, the re-vendor and pin of the engine release that closes IAN issue 445, and this plan. It builds on the catch-up unit of [issue 115](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/115), which adopts engine 0.2.0a15 and its `origin_kind` (IAN issue 424).
+- **Scope:** The Overview screen, the sidebar and start screen, the end-state line on the comparison and Refreshes screens, Getting started, the test fixtures and tests, and this plan. It builds on GUI.7g, the unit of [issue 115](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/115), which pins engine 0.2.0a15. That release serves `origin_kind` (IAN issue 424) and the result of each schedule's latest due time (IAN issue 445).
 - **Branch:** `feat/gui-5j-overview-45`.
 - **Detail:** The decisions are D562 to D575 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
 
@@ -708,3 +708,8 @@ An Overview row that says "stopped" links to a comparison that does not say it t
 - The Overview asks the engine for a running refresh each time it opens. The app otherwise finds a running refresh only at start. A scheduled refresh that starts while the Overview is open shows the next time the Overview opens.
 - The comparison shows the record facts as the same pills and term names that the Overview uses, beside the counts. It does not show them as a sentence.
 - The browser tests with the mock engine that start on another screen reach it through the sidebar, because the start screen is now the Overview.
+- The engine pin moved to GUI.7g (issue 115), which pins `0.2.0a15`. This unit pins nothing of its own.
+- A missed scheduled refresh (D565 (d)) shows in the Outcomes cell as "The scheduled refresh due {time} did not run:" and the help term of `last_due_result`. A watchlist with no refresh shows "No refresh yet" as its latest refresh. Rows are ordered by the later of the latest refresh's activity and the missed due time.
+- The Overview reads the schedules only in the user's own workspace, because a sample workspace's schedules never run (D541).
+- The "Watchlists to check" panel also shows when no watchlist has a refresh but a scheduled refresh was missed.
+- "Started by" is empty for a refresh from before the engine kept records, which has no `origin_kind`.

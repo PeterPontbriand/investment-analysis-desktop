@@ -3,15 +3,18 @@ import { onMounted, watch } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import { labelTerms } from '../api/labelTerms.ts';
 import { isEnded } from '../api/refreshes.ts';
+import { readSchedules } from '../api/schedules.ts';
 import { useScreenData } from '../api/useScreenData.ts';
+import { readWatchlists } from '../api/watchlists.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
 import PanelSection from '../components/PanelSection.vue';
 import RefreshFacts from '../components/RefreshFacts.vue';
 import ScreenState from '../components/ScreenState.vue';
 import TableScroll from '../components/TableScroll.vue';
+import TermName from '../components/TermName.vue';
 import TermTrigger from '../components/TermTrigger.vue';
 import { registerScreen } from '../composables/useTrail.ts';
-import { formatCompletion } from '../i18n/format.ts';
+import { formatCompletion, formatInstant } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import { compareLocation } from './navigation.ts';
 import {
@@ -26,22 +29,32 @@ import {
 const { t, locale } = useMessages();
 const engine = useEngine();
 
+// A sample workspace's schedules never run (D541), so only the user's own
+// workspace reads them.
+async function ownWorkspace(): Promise<boolean> {
+  if (engine.workspace.active.value === null)
+    await engine.workspace.load().catch(() => {});
+  return engine.workspace.active.value === 'user';
+}
+
 const { state, reload } = useScreenData(
   async (client) => {
-    const [outcomeOrder, refreshes, watchlists] = await Promise.all([
+    const [outcomeOrder, refreshes, watchlists, schedules] = await Promise.all([
       engine.terms.codeSetValues('RunOutcome'),
-      client.get('/v1/refreshes', {
-        query: { limit: String(recentRefreshCount) },
-      }),
-      client.get('/v1/watchlists'),
+      client.get('/v1/refreshes', { query: { limit: recentRefreshCount } }),
+      readWatchlists(client),
+      ownWorkspace().then((own) => (own ? readSchedules(client) : [])),
     ]);
+    const toCheck = watchlistsToCheck(watchlists, schedules);
     return {
       outcomeOrder,
       refreshes: refreshes.data.items,
-      toCheck: watchlistsToCheck(watchlists.data.items),
-      anyRefreshed: watchlists.data.items.some(
-        (item) => item.latest_refresh !== null,
-      ),
+      toCheck,
+      // With no refresh and nothing missed, the recent panel's empty line
+      // already says it (D567).
+      showChecks:
+        toCheck.length > 0 ||
+        watchlists.some((item) => item.latest_refresh !== null),
     };
   },
   ['references', 'help'],
@@ -94,6 +107,7 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
               <tr>
                 <th scope="col">{{ t('overview.columns.completed') }}</th>
                 <th scope="col">{{ t('overview.columns.watchlist') }}</th>
+                <th scope="col">{{ t('overview.columns.startedBy') }}</th>
                 <th scope="col">{{ t('overview.columns.outcomes') }}</th>
               </tr>
             </thead>
@@ -119,6 +133,13 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
                   >
                 </td>
                 <td>
+                  <TermName
+                    v-if="refresh.origin_kind !== null"
+                    code-set="RefreshOriginKind"
+                    :code="refresh.origin_kind"
+                  />
+                </td>
+                <td>
                   <RefreshFacts
                     :refresh="refresh"
                     :outcome-order="state.data.outcomeOrder"
@@ -135,10 +156,7 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
         </p>
       </template>
     </PanelSection>
-    <PanelSection
-      v-if="state.data.anyRefreshed"
-      heading-id="watchlists-to-check"
-    >
+    <PanelSection v-if="state.data.showChecks" heading-id="watchlists-to-check">
       <template #title>{{ t('overview.check.heading') }}</template>
       <EmptyMessage v-if="state.data.toCheck.length === 0">{{
         t('overview.check.empty')
@@ -167,15 +185,30 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
                 >
               </th>
               <td>
-                <RouterLink :to="compareLocation(item.refresh.refresh_id)">{{
-                  timeOf(item.refresh)
-                }}</RouterLink>
+                <RouterLink
+                  v-if="item.refresh !== null"
+                  :to="compareLocation(item.refresh.refresh_id)"
+                  >{{ timeOf(item.refresh) }}</RouterLink
+                >
+                <template v-else>{{ t('overview.check.noRefresh') }}</template>
               </td>
               <td>
                 <RefreshFacts
+                  v-if="item.refresh !== null"
                   :refresh="item.refresh"
                   :outcome-order="state.data.outcomeOrder"
                 />
+                <p v-if="item.missed !== null" class="missed">
+                  {{
+                    t('overview.check.missed', {
+                      time: formatInstant(locale, item.missed.dueAt),
+                    })
+                  }}
+                  <TermName
+                    code-set="DueResultName"
+                    :code="item.missed.result"
+                  />
+                </p>
               </td>
             </tr>
           </tbody>
@@ -184,3 +217,9 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
     </PanelSection>
   </template>
 </template>
+
+<style scoped>
+.missed {
+  margin-block: 0;
+}
+</style>

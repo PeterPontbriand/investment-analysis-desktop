@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   entriesWithoutRun,
   latestActivity,
+  missedSchedule,
   needsCheck,
   shownEndState,
   watchlistsToCheck,
   type RefreshItem,
+  type ScheduleItem,
   type WatchlistItem,
 } from '../../src/views/overviewModel.ts';
 
@@ -23,6 +25,7 @@ const refresh = (overrides: Partial<RefreshItem> = {}): RefreshItem => ({
     failed: 0,
   },
   origin: 'schedule',
+  origin_kind: 'schedule',
   started_at: '2026-12-01T09:59:00+00:00',
   ended_at: '2026-12-01T10:06:00+00:00',
   end_state: 'completed',
@@ -143,5 +146,65 @@ describe('the watchlists to check (D565)', () => {
         }),
       ),
     ).toBe('2026-12-01T09:59:00+00:00');
+  });
+});
+
+describe('a missed scheduled refresh (D565 (d))', () => {
+  const schedule = (
+    id: string,
+    result: ScheduleItem['last_due_result'],
+    dueAt: string | null = '2026-12-04T23:30:00Z',
+  ): ScheduleItem => ({
+    schema_version: 2,
+    watchlist_id: id,
+    watchlist_name: `List ${id}`,
+    days: ['mon'],
+    local_time: '18:30',
+    time_zone: 'America/Toronto',
+    next_run_at: '2026-12-07T23:30:00Z',
+    last_due_at: dueAt,
+    last_due_result: result,
+    last_refresh_id: null,
+  });
+
+  it('is a due time the engine skipped or could not start, and no other', () => {
+    expect(missedSchedule(schedule('a', 'skipped_late'))).toEqual({
+      dueAt: '2026-12-04T23:30:00Z',
+      result: 'skipped_late',
+    });
+    expect(missedSchedule(schedule('a', 'not_started'))?.result).toBe(
+      'not_started',
+    );
+    expect(missedSchedule(schedule('a', 'started'))).toBeNull();
+    expect(missedSchedule(schedule('a', null, null))).toBeNull();
+    expect(missedSchedule(undefined)).toBeNull();
+  });
+
+  it('lists a watchlist with or without a refresh, ordered with the refreshes by the later time', () => {
+    const items = [
+      watchlist(
+        'a',
+        refresh({
+          end_state: 'stopped',
+          ended_at: '2026-12-03T10:00:00+00:00',
+        }),
+      ),
+      watchlist('b', null),
+      watchlist('c', refresh()),
+      watchlist('d', null),
+    ];
+    const listed = watchlistsToCheck(items, [
+      schedule('b', 'skipped_late', '2026-12-05T10:00:00+00:00'),
+      schedule('c', 'not_started', '2026-12-02T10:00:00+00:00'),
+      schedule('d', 'started'),
+    ]);
+    expect(listed.map((item) => item.watchlist.watchlist_id)).toEqual([
+      'b',
+      'a',
+      'c',
+    ]);
+    expect(listed[0]?.refresh).toBeNull();
+    expect(listed[1]?.missed).toBeNull();
+    expect(listed[2]?.missed?.result).toBe('not_started');
   });
 });

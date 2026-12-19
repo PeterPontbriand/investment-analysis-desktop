@@ -143,13 +143,16 @@
     },
     "check": {
       "heading": "[ar-XB] Watchlists to check",
-      "empty": "[ar-XB] The latest refresh of each watchlist completed every entry."
+      "empty": "[ar-XB] The latest refresh of each watchlist completed every entry.",
+      "noRefresh": "[ar-XB] No refresh yet",
+      "missed": "[ar-XB] The scheduled refresh due {time} did not run:"
     },
     "columns": {
       "completed": "[ar-XB] Completed",
       "watchlist": "[ar-XB] Watchlist",
       "latestRefresh": "[ar-XB] Latest refresh",
-      "outcomes": "[ar-XB] Outcomes"
+      "outcomes": "[ar-XB] Outcomes",
+      "startedBy": "[ar-XB] Started by"
     },
     "notStarted": "[ar-XB] Not started"
   },

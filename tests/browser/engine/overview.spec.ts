@@ -1,7 +1,7 @@
 // The Overview against a real engine (GUI.5j, D574): the recent refreshes
 // panel shows the refreshes `GET /v1/refreshes` serves, in its order, and the
 // watchlists panel shows the watchlists that the rule of D565 picks from what
-// `GET /v1/watchlists` serves. The test makes its own watchlist, refreshes it
+// `GET /v1/watchlists` and `GET /v1/schedules` serve. The test makes its own watchlist, refreshes it
 // and deletes it. Its one entry is a ticker no provider knows, so the refresh
 // ends without a provider's data, with or without an SEC identity. See
 // README.md in this folder.
@@ -65,7 +65,14 @@ test('the Overview shows the refreshes and the watchlists the engine serves', as
       )
     ).body.items;
     const watchlists = (
-      await engine.get<Schemas['WatchlistListDocument']>('/v1/watchlists')
+      await engine.get<Schemas['WatchlistListDocument']>(
+        '/v1/watchlists?limit=500',
+      )
+    ).body.items;
+    const schedules = (
+      await engine.get<Schemas['ScheduleListDocument']>(
+        '/v1/schedules?limit=500',
+      )
     ).body.items;
     expect(served.some((item) => item.refresh_id === refreshId)).toBe(true);
 
@@ -81,8 +88,17 @@ test('the Overview shows the refreshes and the watchlists the engine serves', as
       await expect(recentRows.nth(index)).toContainText(
         item.watchlist_name ?? en.refreshes.adHoc,
       );
+    // A refresh started through the API names that kind by the engine's term.
+    const ours = served.findIndex((item) => item.refresh_id === refreshId);
+    expect(served[ours]?.origin_kind).not.toBeNull();
+    await expect(
+      recentRows.nth(ours).locator('td').nth(1).locator('[data-term-id]'),
+    ).toHaveAttribute(
+      'data-term-id',
+      `refresh-origin-${(served[ours]?.origin_kind ?? '').replace('_', '-')}`,
+    );
 
-    const expected = watchlistsToCheck(watchlists);
+    const expected = watchlistsToCheck(watchlists, schedules);
     const checkRegion = region(page, en.overview.check.heading);
     if (expected.length === 0)
       await expect(checkRegion).toContainText(en.overview.check.empty);
