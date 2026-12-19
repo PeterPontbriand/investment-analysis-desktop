@@ -1,7 +1,7 @@
 // Add entries (GUI.3b): the screen, the requests it sends and the checks it
 // makes before sending, driven against the engine mock.
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import { coreId } from '../fixtures/api/data.ts';
 import { failure } from '../fixtures/api/server.ts';
 import * as selection from '../fixtures/api/selection.ts';
@@ -44,6 +44,7 @@ test.describe('the screen', () => {
   test('is offered for an empty watchlist', async ({ page }) => {
     await mockEngine(page);
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await page.getByRole('link', { name: 'Empty' }).click();
     await expect(heading(page)).toHaveText('Empty');
     await page.getByRole('button', { name: en.watchlist.addEntries }).click();
@@ -59,6 +60,7 @@ test.describe('the screen', () => {
         : undefined,
     );
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await page.getByRole('link', { name: 'Core' }).click();
     await expect(page.getByText(/cannot be read/)).toBeVisible();
     await expect(
@@ -74,6 +76,7 @@ test.describe('the screen', () => {
         : undefined,
     );
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await page.getByRole('link', { name: 'Core' }).click();
     await expect(heading(page)).toHaveText('Core');
     opened = true;

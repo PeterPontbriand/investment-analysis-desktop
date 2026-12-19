@@ -9,6 +9,7 @@ import EmptyMessage from './EmptyMessage.vue';
 import ScreenState from './ScreenState.vue';
 import TableScroll from './TableScroll.vue';
 import TermName from './TermName.vue';
+import { shownEndState } from '../views/overviewModel.ts';
 import TermTrigger from './TermTrigger.vue';
 import { labelTerms } from '../api/labelTerms.ts';
 
@@ -93,6 +94,14 @@ function countOf(counts: Record<string, number>, code: string): string {
                 :to="progressLocation(refresh.refresh_id)"
                 >{{ t('refresh.runningTag') }}</RouterLink
               >
+              <!-- How the refresh ended, when not completed (D571). -->
+              <span
+                v-if="shownEndState(refresh) !== null"
+                class="running-note end-note"
+                ><TermName
+                  code-set="RefreshEndState"
+                  :code="shownEndState(refresh) ?? ''"
+              /></span>
             </th>
             <td>
               <template v-if="refresh.watchlist_name !== null">{{

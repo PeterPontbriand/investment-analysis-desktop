@@ -1,6 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { focusByKeyboard } from './keyboard.ts';
 import { instantText, plain, rangeText } from './expected-text.ts';
 import {
@@ -62,6 +67,7 @@ const withRetired: Handler = (url) =>
 async function open(page: Page, handler?: Handler) {
   const engine = await mockEngine(page, handler);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   return engine;
 }
 

@@ -7,6 +7,8 @@ export const labelTerms = {
   adHocEntries: 'refresh',
   warnings: 'analysis-warning',
   limitations: 'analysis-limitation',
+  unexpectedProblem: 'entry-unexpected-problem',
+  notStarted: 'entry-not-started',
 } as const satisfies Record<string, string>;
 
 export type LabelTermKey = keyof typeof labelTerms;

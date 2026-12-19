@@ -3,7 +3,7 @@
 // and right to left, against the engine mock.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 import ar from '../fixtures/locales/ar-XB.json' with { type: 'json' };
 
@@ -33,6 +33,7 @@ async function start(page: Page, direction: Direction) {
     });
   await mockEngine(page);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await expect(page.locator('html')).toHaveAttribute('dir', direction.dir);
 }
 
@@ -65,6 +66,7 @@ for (const direction of directions) {
       await openRuns(page, direction);
       await expect(menu(page, direction)).toHaveText([
         direction.words.nav.gettingStarted,
+        direction.words.nav.overview,
         direction.words.nav.analyze,
         direction.words.nav.watchlists,
         direction.words.nav.refreshes,

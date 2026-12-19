@@ -1,5 +1,10 @@
 import { expect, type Page } from '@playwright/test';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { coreId } from '../fixtures/api/data.ts';
 import {
   finished,
@@ -108,6 +113,7 @@ export async function openApp(
             : jobHandler(script, extra)(url, request),
   );
   await page.goto(engineUrl);
+  await showWatchlists(page);
   return engine;
 }
 

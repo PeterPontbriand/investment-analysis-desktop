@@ -94,6 +94,27 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
   <PanelSection :key="reads" heading-id="what-you-can-do" class="text">
     <template #title>{{ t('gettingStarted.listHeading') }}</template>
     <ul>
+      <i18n-t keypath="gettingStarted.overview" scope="global" tag="li">
+        <template #screen>
+          <RouterLink :to="{ name: 'overview' }">{{
+            t('nav.overview')
+          }}</RouterLink>
+        </template>
+        <template #refreshes>
+          <TermTrigger
+            term-id="refresh"
+            :name="t('gettingStarted.terms.refreshes')"
+            >{{ t('gettingStarted.terms.refreshes') }}</TermTrigger
+          >
+        </template>
+        <template #watchlists>
+          <TermTrigger
+            term-id="watchlist"
+            :name="t('gettingStarted.terms.watchlists')"
+            >{{ t('gettingStarted.terms.watchlists') }}</TermTrigger
+          >
+        </template>
+      </i18n-t>
       <i18n-t keypath="gettingStarted.analyze" scope="global" tag="li">
         <template #screen>
           <RouterLink :to="{ name: 'analyze' }">{{

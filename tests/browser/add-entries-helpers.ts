@@ -7,6 +7,7 @@ import {
   mockEngine,
   type Handler,
   type RecordedRequest,
+  showWatchlists,
 } from './engine-mock.ts';
 import { coreId, watchlistDocuments } from '../fixtures/api/data.ts';
 import { entriesAdded } from '../fixtures/api/actions.ts';
@@ -69,6 +70,7 @@ export async function openAdd(page: Page, options: Options = {}) {
     return served(url);
   });
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await page.getByRole('link', { name: 'Core' }).click();
   const words = options.words ?? en;
   await page.getByRole('button', { name: words.watchlist.addEntries }).click();

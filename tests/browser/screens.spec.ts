@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import { coreId } from '../fixtures/api/data.ts';
 import { failure, ok } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
@@ -16,20 +16,26 @@ async function cells(row: Locator): Promise<string[]> {
 
 const rows = (page: Page) => page.locator('tbody tr');
 
-async function open(page: Page, handler?: Parameters<typeof mockEngine>[1]) {
+async function open(
+  page: Page,
+  handler?: Parameters<typeof mockEngine>[1],
+  startScreen = false,
+) {
   const engine = await mockEngine(page, handler);
   await page.goto(engineUrl);
+  if (!startScreen) await showWatchlists(page);
   return engine;
 }
 
 test.describe('shell and navigation', () => {
-  test('starts on Watchlists with a persistent navigation and breadcrumb', async ({
+  test('starts on the Overview with a persistent navigation and breadcrumb', async ({
     page,
   }) => {
-    await open(page);
+    await open(page, undefined, true);
     const nav = page.getByRole('navigation', { name: en.nav.label });
     await expect(nav.getByRole('link')).toHaveText([
       en.nav.gettingStarted,
+      en.nav.overview,
       en.nav.analyze,
       en.nav.watchlists,
       en.nav.refreshes,
@@ -39,11 +45,11 @@ test.describe('shell and navigation', () => {
       en.nav.settings,
     ]);
     await expect(
-      nav.getByRole('link', { name: en.nav.watchlists }),
+      nav.getByRole('link', { name: en.nav.overview }),
     ).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText(en.app.preReleaseNotice)).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      en.nav.watchlists,
+      en.nav.overview,
     );
     // A screen with no parent has no trail (D173).
     await expect(
@@ -245,7 +251,9 @@ test.describe('watchlists', () => {
     expect(
       engine
         .paths('/v1/refreshes')
-        .map((url) => url.searchParams.get('watchlist_id')),
+        .map((url) => url.searchParams.get('watchlist_id'))
+        // The Overview, the start screen, asks for every watchlist's refreshes.
+        .filter((id) => id !== null),
     ).toEqual([coreId]);
   });
 
@@ -542,10 +550,11 @@ test.describe('errors', () => {
     });
     await expect(page.getByRole('status')).toContainText(en.state.databaseBusy);
     await expect(page.getByText('Run the command')).toHaveCount(0);
+    const asked = engine.paths('/v1/watchlists').length;
     busy = false;
     await page.getByRole('button', { name: en.common.tryAgain }).click();
     await expect(rows(page)).toHaveCount(3);
-    expect(engine.paths('/v1/watchlists')).toHaveLength(2);
+    expect(engine.paths('/v1/watchlists')).toHaveLength(asked + 1);
   });
 
   test('shows a failed help index request as the failure state, not raw codes, and recovers on Try again', async ({

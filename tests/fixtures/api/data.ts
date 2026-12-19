@@ -488,6 +488,43 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           name: 'Refresh',
           definition: 'A pass that analyzes every entry again.',
         },
+        // The terms of a refresh's record (GUI.5j): its end states and the
+        // entries that saved no run.
+        {
+          id: 'refresh-queued',
+          name: 'Refresh Queued',
+          definition: 'A refresh that waits for the one before it.',
+        },
+        {
+          id: 'refresh-completed',
+          name: 'Refresh Completed',
+          definition: 'A refresh in which every entry began and ended.',
+        },
+        {
+          id: 'refresh-stopped',
+          name: 'Refresh Stopped',
+          definition: 'A refresh that ended before every entry began.',
+        },
+        {
+          id: 'refresh-failed',
+          name: 'Refresh Failed',
+          definition: 'A refresh that ended on a problem of its own.',
+        },
+        {
+          id: 'refresh-interrupted',
+          name: 'Refresh Interrupted',
+          definition: 'A refresh that the engine stopped running.',
+        },
+        {
+          id: 'entry-not-started',
+          name: 'Entry Not Started',
+          definition: 'An entry that never began.',
+        },
+        {
+          id: 'entry-unexpected-problem',
+          name: 'Entry Stopped on an Unexpected Problem',
+          definition: 'An entry that stopped before it had an outcome.',
+        },
         {
           id: 'analysis-warning',
           name: 'Analysis Warning',
@@ -537,6 +574,13 @@ export const references: Schemas['HelpReferencesDocument'] = {
       unavailable: 'outcome-unavailable',
       not_applicable: 'outcome-not-applicable',
       failed: 'outcome-failed',
+    },
+    RefreshEndState: {
+      queued: 'refresh-queued',
+      completed: 'refresh-completed',
+      stopped: 'refresh-stopped',
+      failed: 'refresh-failed',
+      interrupted: 'refresh-interrupted',
     },
     CellStatusValue: {
       ok: 'status-ok',

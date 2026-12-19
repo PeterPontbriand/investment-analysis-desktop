@@ -3,7 +3,12 @@
 // between requests.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { workspaceKey } from './engine-world.ts';
 import { instantText } from './expected-text.ts';
 import { coreId, workspacesDocument } from '../fixtures/api/data.ts';
@@ -99,6 +104,7 @@ async function open(
       (await extra(url, request)) ?? schedules(url, request),
   );
   await page.goto(engineUrl);
+  await showWatchlists(page);
   return engine;
 }
 

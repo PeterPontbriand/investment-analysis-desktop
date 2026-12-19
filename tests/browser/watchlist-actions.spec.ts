@@ -1,7 +1,12 @@
 // The watchlist actions of GUI.3a, driven by keyboard against the engine mock.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { coreId, watchlistDocuments } from '../fixtures/api/data.ts';
 import * as actions from '../fixtures/api/actions.ts';
 import { failure, ok } from '../fixtures/api/server.ts';
@@ -64,6 +69,7 @@ async function expectInert(
 async function open(page: Page, handler?: Handler) {
   const engine = await mockEngine(page, handler);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   return engine;
 }
 

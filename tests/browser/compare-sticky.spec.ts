@@ -4,7 +4,7 @@
 // text directions.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import { focusByKeyboard } from './keyboard.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 import ar from '../fixtures/locales/ar-XB.json' with { type: 'json' };
@@ -33,6 +33,7 @@ async function openComparison(
   await page.setViewportSize({ width: 640, height: 800 });
   await mockEngine(page);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await page
     .getByRole('navigation', { name: direction.words.nav.label })
     .getByRole('link', { name: direction.words.nav.refreshes })

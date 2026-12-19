@@ -702,3 +702,9 @@ An Overview row that says "stopped" links to a comparison that does not say it t
 - Holdings, value, performance or any portfolio view.
 - A change to the Watchlists screen.
 - `pnpm sandbox` still makes no refresh (D507), so the sandbox Overview starts empty until a refresh runs.
+
+#### Build choices
+
+- The Overview asks the engine for a running refresh each time it opens. The app otherwise finds a running refresh only at start. A scheduled refresh that starts while the Overview is open shows the next time the Overview opens.
+- The comparison shows the record facts as the same pills and term names that the Overview uses, beside the counts. It does not show them as a sentence.
+- The browser tests with the mock engine that start on another screen reach it through the sidebar, because the start screen is now the Overview.

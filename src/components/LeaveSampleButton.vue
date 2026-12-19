@@ -31,7 +31,7 @@ async function leave(): Promise<void> {
   asking.value = false;
   closePanel({ returnFocus: false });
   trail.value = [];
-  await router.replace({ name: 'watchlists' });
+  await router.replace({ name: 'overview' });
 }
 </script>
 

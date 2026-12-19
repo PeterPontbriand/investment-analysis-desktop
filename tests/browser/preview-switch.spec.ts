@@ -3,7 +3,7 @@
 // test runs left to right and right to left, against the engine mock.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import { openAdd } from './add-entries-helpers.ts';
 import { focusByKeyboard } from './keyboard.ts';
 import { helpIndex } from '../fixtures/api/data.ts';
@@ -40,6 +40,7 @@ async function start(
   if (init) await page.addInitScript(init);
   await mockEngine(page);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await expect(page.locator('html')).toHaveAttribute('dir', direction.dir);
 }
 

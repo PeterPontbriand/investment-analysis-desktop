@@ -17,6 +17,7 @@ import TermTrigger from '../components/TermTrigger.vue';
 import TickerButton from '../components/TickerButton.vue';
 import TableScroll from '../components/TableScroll.vue';
 import OutcomePill from '../components/OutcomePill.vue';
+import RefreshFacts from '../components/RefreshFacts.vue';
 import SortButton from '../components/SortButton.vue';
 import { useRefreshStart } from '../composables/useRefreshStart.ts';
 import { useRouteParam } from '../composables/useRouteParam.ts';
@@ -36,6 +37,7 @@ import {
 import { directionOf as directionIn, nextSort } from './tableSort.ts';
 import { compareCrumbs, progressLocation } from './navigation.ts';
 import { sharedTicker } from './refreshModel.ts';
+import { entriesWithoutRun, shownEndState } from './overviewModel.ts';
 
 const { t, plural, locale } = useMessages();
 const engine = useEngine();
@@ -140,6 +142,15 @@ const pillsCoverRuns = computed(
       loaded.value.document.run_count,
 );
 
+// How the refresh ended and its entries that saved no run, when its record
+// says more than its runs (D571).
+const recordSaysMore = computed(() => {
+  if (loaded.value === null) return false;
+  const document = loaded.value.document;
+  const { unexpected, notStarted } = entriesWithoutRun(document);
+  return shownEndState(document) !== null || unexpected + notStarted > 0;
+});
+
 // The rows are ordered by one header at a time; none is the engine's order.
 const sort = ref<SortState | null>(null);
 const collator = computed(() => new Intl.Collator(locale.value));
@@ -227,6 +238,13 @@ registerScreen({
         <OutcomePill :code="item.code" :count="item.count" />
       </li>
     </ul>
+    <RefreshFacts
+      v-if="recordSaysMore"
+      class="record-facts"
+      :refresh="state.data.document"
+      :outcome-order="[]"
+      record-only
+    />
     <TableScroll sticky="thead .ticker">
       <table class="compare">
         <thead>
@@ -337,6 +355,11 @@ registerScreen({
 </template>
 
 <style scoped>
+/* The record's facts sit with the outcome counts above the table. */
+.record-facts {
+  margin: 0 0 var(--space-3);
+}
+
 .counts {
   color: var(--color-text-secondary);
   display: flex;
