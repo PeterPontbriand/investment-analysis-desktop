@@ -39,6 +39,18 @@ const corsHeaders = {
   Vary: 'Origin',
 };
 
+// The application opens on the Overview (D569). A test about another screen
+// starts from Watchlists, reached through the sidebar, in either direction.
+export async function showWatchlists(page: Page): Promise<void> {
+  await page
+    .getByRole('navigation', { name: /^(\[ar-XB\] )?Main$/ })
+    .getByRole('link', { name: /^(\[ar-XB\] )?Watchlists$/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    /^(\[ar-XB\] )?Watchlists$/,
+  );
+}
+
 export type RequestDetails = { method: string; body: unknown };
 
 // A handler may answer later, so a test can hold a request open.

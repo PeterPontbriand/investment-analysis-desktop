@@ -99,7 +99,8 @@ async function finishUpgrade(): Promise<void> {
   upgradeOpen.value = false;
   closePanel({ returnFocus: false });
   trail.value = [];
-  await router.replace({ name: 'watchlists' });
+  // The Overview is the home screen (D569).
+  await router.replace({ name: 'overview' });
 }
 
 async function finishFirstRun(screen: string): Promise<void> {
@@ -284,6 +285,14 @@ onBeforeUnmount(() => headingWatch?.disconnect());
               :to="{ name: 'try-it' }"
               @click="fromSidebar({ name: 'try-it' })"
               >{{ t('nav.tryIt') }}</RouterLink
+            >
+          </li>
+          <li>
+            <RouterLink
+              :aria-current-value="currentValue"
+              :to="{ name: 'overview' }"
+              @click="fromSidebar({ name: 'overview' })"
+              >{{ t('nav.overview') }}</RouterLink
             >
           </li>
           <li>

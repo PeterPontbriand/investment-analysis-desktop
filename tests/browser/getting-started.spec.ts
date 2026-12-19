@@ -65,6 +65,7 @@ const fill = (message: string, values: Record<string, string>) =>
   message.replace(/\{(\w+)\}/g, (_match, name: string) => values[name]!);
 
 const screens = [
+  'overview',
   'analyze',
   'watchlists',
   'refreshes',
@@ -86,6 +87,8 @@ for (const direction of directions) {
   const triggers = [
     [said.terms.strategies, 'analysis-strategy'],
     [said.terms.tickers, 'ticker'],
+    [said.terms.refreshes, 'refresh'],
+    [said.terms.watchlists, 'watchlist'],
     [said.terms.ticker, 'ticker'],
     [said.terms.watchlists, 'watchlist'],
     [said.terms.entries, 'entry'],
@@ -94,11 +97,11 @@ for (const direction of directions) {
   ] as const;
 
   test.describe(`getting started (${direction.name})`, () => {
-    test('is first in the sidebar, with Help just above About and Settings last, and the application opens on Watchlists', async ({
+    test('is first in the sidebar, with Help just above About and Settings last, and the application opens on the Overview', async ({
       page,
     }) => {
       await start(page, direction);
-      await expect(h1(page)).toHaveText(nav.watchlists);
+      await expect(h1(page)).toHaveText(nav.overview);
       await expect(sidebar(page, direction).getByRole('link')).toHaveText([
         nav.gettingStarted,
         ...screens.map((screen) => nav[screen]),
@@ -117,6 +120,11 @@ for (const direction of directions) {
         }),
       );
       await expect(main(page).getByRole('listitem')).toHaveText([
+        fill(said.overview, {
+          screen: nav.overview,
+          refreshes: said.terms.refreshes,
+          watchlists: said.terms.watchlists,
+        }),
         fill(said.analyze, { screen: nav.analyze, ticker: said.terms.ticker }),
         fill(said.watchlists, {
           screen: nav.watchlists,

@@ -2,7 +2,7 @@
 // pending state, cancel, unsupported options, keyboard use and text direction.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import { failure, type Reply } from '../fixtures/api/server.ts';
 import * as selection from '../fixtures/api/selection.ts';
 import {
@@ -441,6 +441,7 @@ test.describe('keyboard and text direction', () => {
     });
     await mockEngine(page, selection.selectionHandler());
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await page.getByRole('link', { name: 'Core' }).click();
     await page.getByRole('button', { name: ar.watchlist.addEntries }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

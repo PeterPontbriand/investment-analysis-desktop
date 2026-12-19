@@ -2,7 +2,7 @@
 // refresh of entries, checks the body it was sent and plays a scripted job.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import { advance, jobHandler } from './refresh-helpers.ts';
 import {
   analysisScript,
@@ -54,7 +54,7 @@ const momentum = 'sma_crossover';
 const grahamNumber = 'graham_number';
 
 test.describe('analyzing', () => {
-  test('is the navigation item after Getting started, and starts one refresh of entries from the keyboard', async ({
+  test('is the navigation item after the Overview, and starts one refresh of entries from the keyboard', async ({
     page,
   }) => {
     const engine = await openAnalyze(page);
@@ -62,7 +62,7 @@ test.describe('analyzing', () => {
       page
         .getByRole('navigation', { name: en.nav.label })
         .getByRole('link')
-        .nth(1),
+        .nth(2),
     ).toHaveText(en.nav.analyze);
     // Each visit opens an empty form with nothing chosen (D267, D269).
     await expect(ticker(page)).toHaveValue('');
@@ -497,6 +497,7 @@ test.describe('both text directions', () => {
       ),
     );
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.getByRole('link', { name: ar.nav.analyze }).click();
     await expect(

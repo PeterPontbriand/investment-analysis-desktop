@@ -4,7 +4,7 @@
 // workspace it works in. The mock stands in for the engine.
 import type { Page, Request } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import {
   engineWorld,
   newWorld,
@@ -60,6 +60,9 @@ async function start(
     (url, request) => served(url, request) ?? forms(url),
   );
   await page.goto(engineUrl);
+  // The first-run screen stands in front of the screens until it is left.
+  if (options.firstRunSeen === true || state.identity !== null)
+    await showWatchlists(page);
   return { engine, state };
 }
 
@@ -154,7 +157,7 @@ test.describe('the first-run screen', () => {
         finished: allStrategies.items.length,
       });
     await page.reload();
-    await expect(h1(page)).toHaveText(en.nav.watchlists);
+    await expect(h1(page)).toHaveText(en.nav.overview);
   });
 
   test('is not shown when the user has a name and an email', async ({
@@ -174,6 +177,7 @@ test.describe('the first-run screen', () => {
       localStorage.removeItem('iad.firstRunDismissed'),
     );
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await expect(h1(page)).toHaveText(en.nav.watchlists);
     await navLink(page, en.nav.settings).click();
     await expect(page.getByText(en.identity.unsupported)).toBeVisible();
@@ -292,7 +296,7 @@ test.describe('the sample workspace banner', () => {
       expect(request.headers).not.toHaveProperty('ian-workspace');
   });
 
-  test('goes back to the user’s workspace after asking, and lands on Watchlists', async ({
+  test('goes back to the user’s workspace after asking, and lands on the Overview (D569)', async ({
     page,
   }) => {
     const { engine, state } = await start(
@@ -306,7 +310,7 @@ test.describe('the sample workspace banner', () => {
     await expect(dialog).toContainText(en.workspace.backBody);
     await dialog.getByRole('button', { name: en.workspace.back }).click();
     await engine.recordedActions('DELETE', '/v1/workspaces/sample');
-    await expect(h1(page)).toHaveText(en.nav.watchlists);
+    await expect(h1(page)).toHaveText(en.nav.overview);
     await expect(
       page.getByRole('region', { name: en.workspace.sampleName }),
     ).toHaveCount(0);

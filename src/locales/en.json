@@ -10,6 +10,7 @@
   "nav": {
     "label": "Main",
     "gettingStarted": "Getting started",
+    "overview": "Overview",
     "analyze": "Analyze a ticker",
     "watchlists": "Watchlists",
     "refreshes": "Refreshes",
@@ -133,6 +134,24 @@
     "adHoc": "Ad hoc entries",
     "empty": "There are no refreshes yet.",
     "noTime": "No time recorded"
+  },
+  "overview": {
+    "recent": {
+      "heading": "Recent refreshes",
+      "empty": "No refreshes yet.",
+      "all": "All refreshes"
+    },
+    "check": {
+      "heading": "Watchlists to check",
+      "empty": "The latest refresh of each watchlist completed every entry."
+    },
+    "columns": {
+      "completed": "Completed",
+      "watchlist": "Watchlist",
+      "latestRefresh": "Latest refresh",
+      "outcomes": "Outcomes"
+    },
+    "notStarted": "Not started"
   },
   "runs": {
     "filters": {
@@ -302,6 +321,7 @@
     "advice": "It explains; it does not recommend buying or selling anything.",
     "listHeading": "What you can do here",
     "analyze": "{screen}: run one or more strategies on a single {ticker} and read the results.",
+    "overview": "{screen}: see your latest {refreshes} and which {watchlists} to check.",
     "watchlists": "{screen}: build {watchlists} of {entries} and run them again whenever you like.",
     "refreshes": "{screen}: see each {refresh}, follow one while it runs, and compare its results.",
     "runs": "{screen}: find any saved {run}, filter the list and open its details.",
@@ -313,6 +333,7 @@
       "tickers": "tickers",
       "ticker": "ticker",
       "watchlists": "watchlists",
+      "refreshes": "refreshes",
       "entries": "entries",
       "refresh": "refresh",
       "run": "analysis run"

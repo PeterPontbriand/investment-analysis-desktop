@@ -73,17 +73,18 @@ function stubEngine() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('app shell', () => {
-  it('shows the product name, the notice and the navigation, and starts on Watchlists', async () => {
+  it('shows the product name, the notice and the navigation, and starts on the Overview (D569)', async () => {
     stubEngine();
     const { wrapper, router } = await mountApp(
       platform(Promise.resolve(ready)),
     );
 
-    expect(router.currentRoute.value.name).toBe('watchlists');
+    expect(router.currentRoute.value.name).toBe('overview');
     expect(wrapper.get('.product').text()).toBe(en.app.name);
     expect(wrapper.get('.notice').text()).toBe(en.app.preReleaseNotice);
     expect(wrapper.findAll('nav a').map((link) => link.text())).toEqual([
       en.nav.gettingStarted,
+      en.nav.overview,
       en.nav.analyze,
       en.nav.watchlists,
       en.nav.refreshes,
@@ -103,7 +104,7 @@ describe('app shell', () => {
     const pending = new Promise<EngineConnection>((resolve) => {
       connect = resolve;
     });
-    const { wrapper } = await mountApp(platform(pending));
+    const { wrapper } = await mountApp(platform(pending), '/watchlists');
     expect(wrapper.get('[role="status"]').text()).toBe(en.engine.loading);
 
     connect(ready);

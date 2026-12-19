@@ -2,7 +2,12 @@
 // engine's words under the headline, with the term's help on the heading.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { explanationParts, runDetails } from '../fixtures/api/compare.ts';
 import { helpIndex } from '../fixtures/api/data.ts';
 import { ok } from '../fixtures/api/server.ts';
@@ -22,6 +27,7 @@ const serving =
 async function openRun(page: Page, handler: Handler) {
   await mockEngine(page, handler);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await page
     .getByRole('navigation', { name: en.nav.label })
     .getByRole('link', { name: en.nav.runs })
