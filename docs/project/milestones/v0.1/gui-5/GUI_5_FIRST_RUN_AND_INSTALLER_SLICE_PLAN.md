@@ -19,6 +19,7 @@
 | GUI.5h | [Show the exchange rate of a converted quote](#gui5h-show-the-exchange-rate-of-a-converted-quote) | Complete | 2026-12-07 |
 | GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | Complete | 2026-12-08 |
 | GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | Complete | 2026-12-10 |
+| GUI.5j | [Overview screen](#gui5j-overview-screen) | In progress | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
@@ -93,6 +94,14 @@ The units run in the table's order, and keep their letters so that existing link
 - **Scope:** The workspace, SEC identity and refresh follower code, the first-run screen, Settings and the erase text, the test fixtures and tests, the re-vendor at engine commit `fba93a3`, the pin to 0.2.0a12 and this plan. No engine change.
 - **Branch:** `claude/project-thread-msijk9`.
 - **Detail:** The decisions are D514 to D522 in [Appendix L](#appendix-l-2026-12-11-decisions-for-gui5k).
+
+### GUI.5j: Overview screen
+
+- **Problem:** A person must open each watchlist or refresh to learn whether anything went wrong. Refreshes now also run on a schedule while the application is closed ([issue 45](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/45)).
+- **Decision:** A new Overview screen, the start screen after the first start, shows the recent refreshes and the watchlists to check, with the facts of each refresh's record. The comparison and Refreshes screens show how a refresh ended. The decisions are D562 to D575 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
+- **Scope:** The Overview screen, the sidebar and start screen, the end-state line on the comparison and Refreshes screens, Getting started, the test fixtures and tests, the re-vendor and pin of the engine release that closes IAN issue 445, and this plan. It builds on the catch-up unit of [issue 115](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/115), which adopts engine 0.2.0a15 and its `origin_kind` (IAN issue 424).
+- **Branch:** `feat/gui-5j-overview-45`.
+- **Detail:** The decisions are D562 to D575 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
 
 ### GUI.5e: Release automation and acceptance
 
@@ -584,3 +593,112 @@ Numbers continue after D522. **Status:** the project owner approved the engine's
 **D523 — Pin engine 0.2.0a13.** `src-tauri/engine-pin.json` pins engine 0.2.0a13 with the wheel and requirements checksums of the release's `SHA256SUMS`. The API description is re-vendored at engine commit `8481882`, the commit of tag `v0.2.0a13`. The release adds the Altman Z-Score strategy: a new document `altman`, a new selection `altman`, and watchlist entries that can hold that selection. The change is additive. The application names no strategy in its own code, so it shows Altman results, selections and watchlist entries from the engine's documents with no code change.
 
 **D524 — Status rows.** The rows of GUI.5b, 5c, 5d, 5g, 5h, 5i and 5k stayed "In progress" after their pull requests merged. Each row now says Complete, with the date of its last merged pull request: GUI.5b 2026-12-03 (part 5b5), GUI.5d 2026-12-03, GUI.5c 2026-12-04 (the macOS quit fix), GUI.5g 2026-12-04, GUI.5h 2026-12-07, GUI.5i 2026-12-08 and GUI.5k 2026-12-10. The rows are ordered by date. Two items of GUI.5c are not done: Windows signing (D435, issue 73) and the Mac run (D439, issue 85). Both move to GUI.5e. Windows signing must be complete before release `1.0.0` (N22).
+
+## Appendix N: 2026-12-19 decisions for GUI.5j
+
+Numbers continue after D561. **Status:** the project owner approved the Overview decision list (OV1 to OV14) and the engine list it depends on (E1 to E4) on 2026-12-19, every item as recommended. OV1 to OV14 are D562 to D575, word for word below. The engine list's items are engine decisions and keep their own names:
+
+- **E1:** the engine adds `origin_kind` to the refresh documents ([IAN issue 424](https://github.com/PeterPontbriand/investment-analysis-engine/issues/424), merged in the engine's FRZ.2).
+- **E2:** the engine serves the result of each schedule's latest due time in the schedule documents: `last_due_at`, `last_due_result` (`started`, `skipped_late`, `not_started`) and `last_refresh_id` ([IAN issue 445](https://github.com/PeterPontbriand/investment-analysis-engine/issues/445)).
+- **E3:** the engine corrects the stated order of its refreshes list (latest activity, not latest completion). No behaviour changes.
+- **E4:** this unit waits for, and pins, the engine release that carries E1 and E2.
+
+#### D562 (OV1). Unit and place in the plans
+
+- **Recommended:** unit **GUI.5j "Overview screen"** in the GUI.5 slice plan. The GUI.7 plan and the engine's shared-service plan (SS27) already name GUI.5j. Decisions go in a new Appendix N. One branch, `feat/gui-5j-overview-45`, and one pull request with "Closes #45".
+- Alternative: a new unit in the GUI.7 plan. The GUI.7 plan now excludes the Overview, so its scope line changes too.
+
+#### D563 (OV2). Engine requests and pin
+
+- **Recommended:** two requests, at the same time: `GET /v1/refreshes?limit=5` and `GET /v1/watchlists` (with `latest_refresh`), plus the help code sets the screen shows. No request per watchlist. If E2 is approved, a third request: `GET /v1/schedules`. The unit re-vendors the engine schema and pins the engine release from E4.
+
+#### D564 (OV3). Facts of each refresh
+
+- **Recommended:** each refresh shows, in one "Outcomes" cell:
+  - one pill for each nonzero run outcome, in the order the engine serves them;
+  - "Unexpected problem" and "Not started" with their counts, when above zero, with help from the glossary entries "Entry Stopped on an Unexpected Problem" and "Entry Not Started", as the refresh progress screen shows them;
+  - the end state, when it is not `completed`, with the help term of its value (`queued`, `stopped`, `failed`, `interrupted`).
+- A running refresh shows the existing "running" link to its progress. A refresh from before the engine stored records shows its pills only.
+
+#### D565 (OV4). Which watchlists the second panel lists
+
+The desktop must not judge which outcome matters. The glossary says an unavailable result "is not a fault", and not applicable is "a valid outcome".
+
+- **Recommended:** list a watchlist when any of these is true:
+  - (a) its latest refresh has a run whose outcome is not `completed`;
+  - (b) its latest refresh has an entry with an unexpected problem or an entry not started;
+  - (c) its latest refresh ended `stopped`, `failed` or `interrupted`;
+  - (d) its schedule's latest due time did not start a refresh (E2 of the engine list below).
+  
+  The rule uses engine codes only. Each row shows the facts of OV3, so the person sees which kind. Note: a watchlist with an entry that is not applicable stays on the list after each refresh.
+- Alternative B: list only (b), (c), (d) and runs with outcome `failed`. Less noise, but the desktop then decides that unavailable does not matter.
+- Alternative C: list every watchlist with its latest refresh, with no filter. It repeats the Watchlists screen.
+
+#### D566 (OV5). Recent refreshes panel
+
+- **Recommended:** the 5 refreshes with the latest activity, in a table with four columns:
+  - **Completed:** the time, formatted as on the Refreshes screen, linking to the refresh comparison.
+  - **Watchlist:** the name when it ran, or the existing "Ad hoc entries" label with its help. Plain text, because the watchlist can be gone or renamed.
+  - **Started by:** the help term of `origin_kind` (E1 of the engine list below), such as the schedule or an application.
+  - **Outcomes:** the cell of OV3.
+- Under the table, a link "All refreshes" opens the Refreshes screen.
+- With no refresh yet: one line, "No refreshes yet.", and a link to Watchlists.
+
+#### D567 (OV6). Watchlists panel
+
+- **Recommended:** a table with three columns: **Watchlist** (the current name, linking to the watchlist), **Latest refresh** (the time, linking to its comparison) and **Outcomes** (the cell of OV3). For (d), the cell says that the scheduled refresh did not run, with the due time and the help term of `last_due_result`. Rows are ordered by the latest refresh, newest first.
+- A watchlist with no refresh and no missed scheduled refresh is not listed.
+- With no watchlist to list: one line, "The latest refresh of each watchlist completed every entry." When no watchlist has a refresh, the panel is left out, because OV5's empty line already says it.
+
+#### D568 (OV7). Screen layout
+
+- **Recommended:** title row "Overview" with no action buttons, no summary strip and no details panel. Each table sits in a `PanelSection` with its title above it, recent refreshes first. The screen loads both panels in one load, with one loading state and one failure state with "Try again" (`ScreenState`).
+
+#### D569 (OV8). Sidebar and start screen
+
+- **Recommended:** "Overview" is a sidebar item after "Getting started" (and "Try it" while the sample is open) and before "Analyze a ticker".
+- **Recommended:** the application opens on Overview on every start after the first, in place of Watchlists (amends D449). The places that now land on Watchlists as the home screen also land on Overview: after the data update (D475) and after "Back to my workspace" (D457). A new user still lands on Getting started after the first-run screen.
+- Alternative: keep Watchlists as the start screen and only add the sidebar item.
+
+#### D570 (OV9). When the data loads
+
+- **Recommended:** the screen loads when it opens, on "Try again", and again when a refresh that the application follows ends. This includes a scheduled refresh, because refreshes now end while the screen is open and nobody started them from the desktop.
+- Alternative: load only when the screen opens, as the other list screens do.
+
+#### D571 (OV10). The comparison and Refreshes screens
+
+An Overview row that says "stopped" links to a comparison that does not say it today. The desktop shows no record fact outside the progress screen.
+
+- **Recommended:** the refresh comparison gains one line under its title when the record says more than the runs: the end state, when it is not `completed`, and the counts of entries without a run, for example "This refresh was stopped. 3 entries were not started." The Refreshes table shows the end state beside the time when it is not `completed`.
+- Alternative: leave both screens as they are.
+
+#### D572 (OV11). Words, help and glossary
+
+- **Recommended:** screen text follows the interface text rules, all in the message catalog:
+  - title "Overview"; panel titles "Recent refreshes" and "Watchlists to check";
+  - column headers "Completed", "Watchlist", "Started by", "Latest refresh", "Outcomes";
+  - the lines of OV5, OV6 and OV10.
+- Outcome pills, end states, origin kinds and the "Ad hoc entries" label explain themselves through the engine's help. Panel titles stay plain text.
+- Getting started gains one line for the new screen, with "refresh" and "watchlist" as help triggers.
+- No new term, no acronym and no data source name, so no glossary entry. No internal technical detail.
+
+#### D573 (OV12). Documents
+
+- **Recommended:** update Getting started (OV11), the GUI.5 slice plan (sequence row, unit section, Appendix N), and the GUI.7 plan's engine gaps table (G4 closed by the pinned release). The Try it guide, README and SCREEN_LAYOUT.md do not change.
+
+#### D574 (OV13). Tests
+
+- **Recommended:**
+  - Unit tests: every branch of the OV4 rule, the order of OV6, and the OV3 cell for each end state, with and without a record.
+  - Browser tests with the mock engine, Chromium and WebKit, both text directions: both panels, their links, the empty lines, the running link, the failure state, the reload when a refresh ends, the comparison line, the sidebar order and the start screen. Existing tests that expect Watchlists as the start screen or the old sidebar order change with it.
+  - Real-engine test: the recent refreshes panel matches what `GET /v1/refreshes` serves, and the watchlists panel matches `GET /v1/watchlists`. It passes with and without an SEC identity.
+
+#### D575 (OV14). Where the checks run
+
+- **Recommended:** the thread implements in the cloud and pushes the branch, and pull-request CI runs the gate and the browser tests. The thread runs the real-engine test in the cloud with the pinned engine. The real-engine tests use a child `ian serve`, which runs no schedules, so one short check on the project owner's PC remains: set a schedule a few minutes ahead, close the desktop, wait, open it, and see the scheduled refresh on the Overview.
+
+#### Not in this unit
+
+- Holdings, value, performance or any portfolio view.
+- A change to the Watchlists screen.
+- `pnpm sandbox` still makes no refresh (D507), so the sandbox Overview starts empty until a refresh runs.
