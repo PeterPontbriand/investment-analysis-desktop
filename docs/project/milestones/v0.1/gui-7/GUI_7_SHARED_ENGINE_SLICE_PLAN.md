@@ -2,9 +2,9 @@
 
 ## At a glance
 
-- **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, and the data terms of engine `0.2.0a14`.
+- **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, the data terms of engine `0.2.0a14`, and the adoption of engine `0.2.0a15`.
 - **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; installing and updating the engine, which the [suite installer](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) owns; and the Overview screen, which GUI.5j owns.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, and D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19).
 
 ## Sequence and status
 
@@ -12,11 +12,12 @@
 | :--- | :--- | :--- | :--- |
 | GUI.7a | [Connect to the engine service](#gui7a-connect-to-the-engine-service) | Complete | 2026-12-13 |
 | GUI.7b | [Schedules](#gui7b-schedules) | Complete | 2026-12-14 |
-| GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | In progress | |
+| GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | Complete | 2026-12-19 |
+| GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | In progress | |
 | GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Planned | |
 | GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Planned | |
 
-The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e and GUI.7f build on `0.2.0a14` (D561). GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d was dropped and keeps its section below.
+The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d was dropped and keeps its section below.
 
 ## Units of work
 
@@ -67,6 +68,14 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - **Scope:** run details, the ticker's details, the refresh comparison and the run overview, and their tests. It also checks that a Bank of Canada rate and SEC data name their source.
 - **Branch:** set when the unit starts.
 - **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
+
+### GUI.7g: Adopt engine `0.2.0a15`
+
+- **Problem:** engine `0.2.0a15` changes parts of `/v1` that are not additive, before the 1.0 freeze ([issue 115](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/115)). The desktop must take them before it pins that release.
+- **Decision:** re-vendor the engine's API description at the release commit and pin `0.2.0a15` (D576). The desktop reads every page of a paged list, removes an entry by its ID, and reads the entries again after a removal (D577).
+- **Scope:** the API types, the watchlist, watchlists, add-entries, schedule, refreshes and saved-runs readers, the engine pin, the test fixtures and their tests. No screen changes what it shows.
+- **Branch:** `feat/adopt-engine-a15-115`.
+- **Detail:** [Appendix H](#appendix-h--gui7g-decisions-2026-12-19).
 
 ## Scope limits
 
@@ -410,3 +419,19 @@ These choices carry out D547 to D555 and change none of them, except the correct
 - **Open installer:** the shell starts the program that `suite-installer.json` names, with `open` on macOS. When the record or the program is missing, or the start fails, the webview opens `https://peterpontbriand.github.io/investment-analysis-suite/` (suite decisions SR9 and SR14).
 - **The old folder and the old installs:** the shell no longer deletes `<app local data>/engine/` or the other installs in the runtime folder. The suite installer deletes old installs after an update.
 - **Windows setup texts:** `src-tauri/windows/English.nsh` is the same file as the suite installer's, made for `tauri-cli` 2.12.4.
+
+## Appendix H — GUI.7g decisions 2026-12-19
+
+The project owner filed issue 115, which names what the desktop does. These decisions record how.
+
+#### D576. Re-vendor and pin
+
+- `vendor/ian/` is re-vendored at engine commit `ffad61f`, the commit of tag `v0.2.0a15`, with `pnpm vendor-ian`. `src-tauri/engine-pin.json` pins `0.2.0a15`, so the desktop refuses an older engine.
+
+#### D577. Paged lists and entry IDs
+
+- The watchlist screen reads the watchlist's entries from `GET /v1/watchlists/{watchlist_id}/entries`, every page, 500 entries at a time, and takes the watchlist's name and dates from the document that each page holds. The screen still shows every entry at once, as before.
+- The watchlists list, the watchlist name lookup and the schedules list read every page of `GET /v1/watchlists` and `GET /v1/schedules` the same way.
+- An entry is removed by its `entry_id`. The screen still names an entry by its number.
+- A rename keeps the shown entries and takes the new name from the answer. After a removal the engine answers only the watchlist's summary, so the screen reads the entries again, with no loading state in between. An entry that the engine cannot read then shows its remedy, as when the screen opens (D234).
+- `limit`, `offset` and `after` are sent as numbers. The Add entries screen counts entries from `entry_count`.
