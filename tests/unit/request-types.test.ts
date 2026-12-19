@@ -17,7 +17,7 @@ it('accepts a refresh request that names only a watchlist, or only entries', () 
 it('keeps a response field with a default required', () => {
   expectTypeOf<
     Schemas['WatchlistListDocument']['schema_version']
-  >().toEqualTypeOf<2>();
+  >().toEqualTypeOf<3>();
   expectTypeOf<{ items: [] }>().not.toExtend<
     Schemas['WatchlistListDocument']
   >();

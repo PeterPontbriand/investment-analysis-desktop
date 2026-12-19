@@ -4,8 +4,9 @@
 // titles, descriptions, defaults and `x-term`s. The last two strategies are
 // made up: no GUI code names them.
 import type { components } from '../../../src/api/schema.ts';
+import type { WatchlistWithEntries } from '../../../src/api/watchlists.ts';
 import * as data from './data.ts';
-import { coreId } from './data.ts';
+import { coreId, entryId } from './data.ts';
 import { failure, ok, type Reply } from './server.ts';
 
 type Schemas = components['schemas'];
@@ -505,20 +506,23 @@ export function withOptionTerms(
 }
 
 const watchlistFor = (
-  entries: Schemas['WatchlistDocument']['entries'],
-): Schemas['WatchlistDocument'] => ({
-  schema_version: 2,
+  entries: WatchlistWithEntries['entries'],
+): WatchlistWithEntries => ({
+  schema_version: 3,
   watchlist_id: coreId,
   display_name: 'Core',
+  entry_count: entries.length,
   created_at: '2026-10-30T17:00:00+00:00',
   updated_at: null,
+  latest_refresh: null,
   entries,
 });
 
 // The watchlist after `count` entries were added to an empty one.
-export const watchlistWith = (count: number): Schemas['WatchlistDocument'] =>
+export const watchlistWith = (count: number): WatchlistWithEntries =>
   watchlistFor(
     Array.from({ length: count }, (_unused, i) => ({
+      entry_id: entryId(9, i + 1),
       index: i + 1,
       ticker: 'KO',
       selection: {
@@ -677,6 +681,7 @@ export function unreadableFailure(): Reply {
     'Entry 2 was saved by a different version and cannot be read.',
   );
   (reply.body as Schemas['FailureEnvelope']).unreadable = {
+    entry_id: entryId(1, 2),
     entry_number: 2,
     ticker: 'ACME',
     method_id: 'retired_method',

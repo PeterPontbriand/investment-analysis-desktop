@@ -120,11 +120,14 @@ const documents: [string, string, unknown][] = [
   ['helpIndex', 'HelpIndexDocument', data.helpIndex],
   ['references', 'HelpReferencesDocument', data.references],
   ['watchlists', 'WatchlistListDocument', data.watchlists],
-  ...Object.entries(data.watchlistDocuments).map(
-    ([id, document]): [string, string, unknown] => [
-      `watchlist ${id}`,
-      'WatchlistDocument',
-      document,
+  ...Object.entries(data.watchlistDocuments).flatMap(
+    ([id, document]): [string, string, unknown][] => [
+      [`watchlist ${id}`, 'WatchlistDocument', data.summaryOf(document)],
+      [
+        `watchlist ${id} entries`,
+        'WatchlistEntriesDocument',
+        data.entriesPage(document),
+      ],
     ],
   ),
   ...data.refreshes.map((item, index): [string, string, unknown] => [

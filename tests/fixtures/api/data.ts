@@ -1,6 +1,7 @@
 // Typed API documents shared by Vitest and Playwright. The types come from the
 // vendored API description, so a shape change fails the type check.
 import type { components } from '../../../src/api/schema.ts';
+import type { WatchlistWithEntries } from '../../../src/api/watchlists.ts';
 
 type Schemas = components['schemas'];
 
@@ -648,7 +649,8 @@ export const references: Schemas['HelpReferencesDocument'] = {
 };
 
 export const watchlists: Schemas['WatchlistListDocument'] = {
-  schema_version: 2,
+  schema_version: 3,
+  has_more: false,
   items: [
     {
       watchlist_id: coreId,
@@ -683,58 +685,109 @@ const momentum = {
   use_cache: true,
 } as const;
 
-export const watchlistDocuments: Record<string, Schemas['WatchlistDocument']> =
-  {
-    [coreId]: {
-      schema_version: 2,
-      watchlist_id: coreId,
-      display_name: 'Core',
-      created_at: '2026-10-30T17:00:00+00:00',
-      updated_at: '2026-11-02T15:00:00+00:00',
-      entries: [
-        { index: 1, ticker: 'ACME', selection: momentum },
-        {
-          index: 2,
-          ticker: 'ACME',
-          selection: {
-            method_id: 'graham_number',
-            as_of: '2025-12-31',
-            bvps_override: null,
-            eps_override: null,
-            quote_override: null,
-            use_cache: true,
-          },
+// An entry's stable ID (engine 0.2.0a15): the watchlist's number and the
+// entry's own, so each fixture entry has its own.
+export const entryId = (watchlist: number, entry: number): string =>
+  `e${watchlist}${'0'.repeat(7)}-0000-4000-8000-${String(entry).padStart(12, '0')}`;
+
+// Each watchlist's document with all of its entries. The fake engine serves
+// the document alone and the entries a page at a time.
+export const watchlistDocuments: Record<string, WatchlistWithEntries> = {
+  [coreId]: {
+    schema_version: 3,
+    watchlist_id: coreId,
+    display_name: 'Core',
+    entry_count: 3,
+    created_at: '2026-10-30T17:00:00+00:00',
+    updated_at: '2026-11-02T15:00:00+00:00',
+    latest_refresh: null,
+    entries: [
+      {
+        entry_id: entryId(1, 1),
+        index: 1,
+        ticker: 'ACME',
+        selection: momentum,
+      },
+      {
+        entry_id: entryId(1, 2),
+        index: 2,
+        ticker: 'ACME',
+        selection: {
+          method_id: 'graham_number',
+          as_of: '2025-12-31',
+          bvps_override: null,
+          eps_override: null,
+          quote_override: null,
+          use_cache: true,
         },
-        {
-          index: 3,
-          ticker: 'ZED',
-          // A strategy with no GUI code: the type allows only the five known
-          // methods, so the made-up one is cast.
-          selection: {
-            method_id: 'quality_screen',
-            as_of: '2026-10-30T18:02:00+00:00',
-            use_cache: true,
-          } as unknown as Schemas['PiotroskiSelection'],
-        },
-      ],
-    },
-    [dividendsId]: {
-      schema_version: 2,
-      watchlist_id: dividendsId,
-      display_name: 'Dividends',
-      created_at: '2026-11-01T16:00:00+00:00',
-      updated_at: null,
-      entries: [{ index: 1, ticker: 'DIVI', selection: momentum }],
-    },
-    [emptyId]: {
-      schema_version: 2,
-      watchlist_id: emptyId,
-      display_name: 'Empty',
-      created_at: '2026-11-03T16:00:00+00:00',
-      updated_at: null,
-      entries: [],
-    },
+      },
+      {
+        entry_id: entryId(1, 3),
+        index: 3,
+        ticker: 'ZED',
+        // A strategy with no GUI code: the type allows only the five known
+        // methods, so the made-up one is cast.
+        selection: {
+          method_id: 'quality_screen',
+          as_of: '2026-10-30T18:02:00+00:00',
+          use_cache: true,
+        } as unknown as Schemas['PiotroskiSelection'],
+      },
+    ],
+  },
+  [dividendsId]: {
+    schema_version: 3,
+    watchlist_id: dividendsId,
+    display_name: 'Dividends',
+    entry_count: 1,
+    created_at: '2026-11-01T16:00:00+00:00',
+    updated_at: null,
+    latest_refresh: null,
+    entries: [
+      {
+        entry_id: entryId(2, 1),
+        index: 1,
+        ticker: 'DIVI',
+        selection: momentum,
+      },
+    ],
+  },
+  [emptyId]: {
+    schema_version: 3,
+    watchlist_id: emptyId,
+    display_name: 'Empty',
+    entry_count: 0,
+    created_at: '2026-11-03T16:00:00+00:00',
+    updated_at: null,
+    latest_refresh: null,
+    entries: [],
+  },
+};
+
+// A watchlist's document as the engine serves it, without the entries.
+export function summaryOf(
+  watchlist: WatchlistWithEntries,
+): Schemas['WatchlistDocument'] {
+  const document: Partial<WatchlistWithEntries> = { ...watchlist };
+  delete document.entries;
+  return document as Schemas['WatchlistDocument'];
+}
+
+// One page of a watchlist's entries, as GET /v1/watchlists/{id}/entries
+// serves it (default 100 rows).
+export function entriesPage(
+  watchlist: WatchlistWithEntries,
+  parameters: URLSearchParams = new URLSearchParams(),
+): Schemas['WatchlistEntriesDocument'] {
+  const limit = Number(parameters.get('limit') ?? 100);
+  const offset = Number(parameters.get('offset') ?? 0);
+  return {
+    schema_version: 1,
+    watchlist: summaryOf(watchlist),
+    items: watchlist.entries.slice(offset, offset + limit),
+    has_more: offset + limit < watchlist.entries.length,
   };
+}
 
 const counts = (
   completed: number,
@@ -758,6 +811,7 @@ export const refreshes: Schemas['RefreshSummaryItemDocument'][] = [
     run_count: 12,
     outcome_counts: counts(9, 2, 0, 1),
     origin: null,
+    origin_kind: null,
     started_at: null,
     ended_at: null,
     end_state: null,
@@ -774,6 +828,7 @@ export const refreshes: Schemas['RefreshSummaryItemDocument'][] = [
     run_count: 3,
     outcome_counts: counts(3, 0, 0, 0),
     origin: null,
+    origin_kind: null,
     started_at: null,
     ended_at: null,
     end_state: null,
@@ -853,7 +908,7 @@ export function backupDocument(
     id: `bk-${createdAt.replace(/[-:]/g, '')}`,
     created_at: createdAt,
     kind,
-    engine_version: '0.2.0a14',
+    engine_version: '0.2.0a15',
     revision: '0010',
     size_bytes: sizeBytes,
   };

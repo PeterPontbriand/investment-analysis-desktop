@@ -2,24 +2,31 @@
 // on the watchlist screen.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
-import { coreId, watchlistDocuments } from '../fixtures/api/data.ts';
+import {
+  engineUrl,
+  mockEngine,
+  readsWatchlist,
+  watchlistReply,
+  type Handler,
+} from './engine-mock.ts';
+import { coreId, entryId, watchlistDocuments } from '../fixtures/api/data.ts';
 import * as actions from '../fixtures/api/actions.ts';
 import * as selection from '../fixtures/api/selection.ts';
 import { failure, ok } from '../fixtures/api/server.ts';
-import type { components } from '../../src/api/schema.ts';
+import type {
+  WatchlistEntry as Entry,
+  WatchlistWithEntries as Watchlist,
+} from '../../src/api/watchlists.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
 test.use({ allowedHttpStatuses: [404, 409, 503] });
-
-type Watchlist = components['schemas']['WatchlistDocument'];
-type Entry = Watchlist['entries'][number];
 
 const stored = (
   index: number,
   ticker: string,
   selectionFields: Record<string, unknown>,
 ): Entry => ({
+  entry_id: entryId(1, index),
   index,
   ticker,
   selection: selectionFields as unknown as Entry['selection'],
@@ -97,9 +104,7 @@ async function openCore(page: Page, extra?: Handler) {
   const engine = await mockEngine(page, async (url, request) => {
     const answer = await extra?.(url, request);
     if (answer !== undefined) return answer;
-    if (url.pathname === `/v1/watchlists/${coreId}` && request.method === 'GET')
-      return ok(withStored);
-    return served(url);
+    return watchlistReply(url, request.method, withStored) ?? served(url);
   });
   await page.goto(engineUrl);
   await page.getByRole('link', { name: 'Core' }).click();
@@ -305,6 +310,7 @@ test.describe('stored options', () => {
 test.describe('an unreadable entry', () => {
   const unreadable = selection.unreadableFailure;
   const dialog = (page: Page) => page.getByRole('dialog');
+  const unreadablePath = `/v1/watchlists/${coreId}/entries/${entryId(1, 2)}`;
   const removeLabel = en.watchlist.removeUnreadable
     .replace('{index}', '2')
     .replace('{ticker}', 'ACME');
@@ -313,7 +319,7 @@ test.describe('an unreadable entry', () => {
     page,
   }) => {
     await mockEngine(page, (url) =>
-      url.pathname === `/v1/watchlists/${coreId}` ? unreadable() : undefined,
+      readsWatchlist(url, coreId) ? unreadable() : undefined,
     );
     await page.goto(engineUrl);
     await page.getByRole('link', { name: 'Core' }).click();
@@ -333,7 +339,7 @@ test.describe('an unreadable entry', () => {
     page,
   }) => {
     await mockEngine(page, (url) =>
-      url.pathname === `/v1/watchlists/${coreId}`
+      readsWatchlist(url, coreId)
         ? failure(
             409,
             'stored_selection_unreadable',
@@ -352,15 +358,22 @@ test.describe('an unreadable entry', () => {
     ).toHaveCount(0);
   });
 
-  async function openUnreadable(page: Page, handler: Handler) {
+  // The entry's removal goes to `handler`; the reads after it are answered by
+  // `afterwards`, or by the stored watchlist.
+  async function openUnreadable(
+    page: Page,
+    handler: Handler,
+    afterwards: () => ReturnType<typeof unreadable> | undefined = () =>
+      undefined,
+  ) {
     let removed = false;
     const engine = await mockEngine(page, (url, request) => {
-      if (url.pathname === `/v1/watchlists/${coreId}/entries/2`) {
+      if (url.pathname === unreadablePath) {
         removed = true;
         return handler(url, request);
       }
-      if (url.pathname === `/v1/watchlists/${coreId}` && !removed)
-        return unreadable();
+      if (readsWatchlist(url, coreId))
+        return removed ? afterwards() : unreadable();
       return undefined;
     });
     await page.goto(engineUrl);
@@ -392,10 +405,7 @@ test.describe('an unreadable entry', () => {
       }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Core');
-    const request = engine.actions(
-      'DELETE',
-      `/v1/watchlists/${coreId}/entries/2`,
-    )[0];
+    const request = engine.actions('DELETE', unreadablePath)[0];
     expect(request?.body).toBeUndefined();
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   });
@@ -403,17 +413,18 @@ test.describe('an unreadable entry', () => {
   test("shows the next unreadable entry's remedy when the removal finds another", async ({
     page,
   }) => {
-    await openUnreadable(page, () =>
-      ok({
-        ...actions.removalUnreadable,
-        unreadable: {
+    await openUnreadable(
+      page,
+      () => ok(actions.removal(1)),
+      () =>
+        actions.unreadableFailure({
+          entry_id: entryId(1, 3),
           entry_number: 3,
           ticker: 'ZED',
           method_id: 'retired_again',
           reason:
             'Entry 3 was saved by a different version and cannot be read.',
-        },
-      }),
+        }),
     );
     await dialog(page)
       .getByRole('button', { name: en.watchlist.removeAction })

@@ -1,26 +1,40 @@
 // Typed answers to the watchlist actions, shared by Vitest and Playwright.
 import type { components } from '../../../src/api/schema.ts';
-import { coreId, watchlistDocuments } from './data.ts';
+import type { WatchlistWithEntries } from '../../../src/api/watchlists.ts';
+import { coreId, entryId, summaryOf, watchlistDocuments } from './data.ts';
 import { failure, type Reply } from './server.ts';
 
 type Schemas = components['schemas'];
 
 export const unreadableEntry: Schemas['UnreadableEntryDocument'] = {
+  entry_id: entryId(1, 2),
   entry_number: 2,
   method_id: 'retired_method',
   reason: 'Entry 2 was saved by a different version and cannot be read.',
   ticker: 'ACME',
 };
 
+// The failure of an entries page that holds an entry the engine cannot read
+// (engine 0.2.0a15): the only place that names the entry.
+export function unreadableFailure(
+  entry: Schemas['UnreadableEntryDocument'] = unreadableEntry,
+): Reply {
+  const reply = failure(409, 'stored_selection_unreadable', entry.reason);
+  return {
+    ...reply,
+    body: { ...(reply.body as Schemas['FailureEnvelope']), unreadable: entry },
+  };
+}
+
 const core = watchlistDocuments[coreId]!;
 
-// The answer to adding entries: the watchlist and a warning for each ticker the
-// engine could not confirm (API.16, D282).
+// The answer to adding entries: the watchlist's document and a warning for
+// each ticker the engine could not confirm (API.16, D282).
 export const entriesAdded = (
   watchlist: Schemas['WatchlistDocument'],
   warnings: Schemas['EntryWarningDocument'][] = [],
 ): Schemas['EntriesAddedDocument'] => ({
-  schema_version: 1,
+  schema_version: 2,
   watchlist,
   warnings,
 });
@@ -64,34 +78,30 @@ export const notInSecList = (
 export const newWatchlistId = '44444444-4444-4444-8444-444444444444';
 
 export const createdWatchlist: Schemas['WatchlistDocument'] = {
-  schema_version: 2,
+  schema_version: 3,
   watchlist_id: newWatchlistId,
   display_name: 'Growth',
+  entry_count: 0,
   created_at: '2026-11-16T17:00:00+00:00',
   updated_at: null,
-  entries: [],
+  latest_refresh: null,
 };
 
 export const renamedWatchlist: Schemas['WatchlistDocument'] = {
-  ...core,
+  ...summaryOf(core),
   display_name: 'Core renamed',
 };
 
 export const renamed: Schemas['WatchlistRenameDocument'] = {
-  schema_version: 2,
+  schema_version: 3,
   watchlist: renamedWatchlist,
-  unreadable: null,
 };
 
-export const renamedUnreadable: Schemas['WatchlistRenameDocument'] = {
-  schema_version: 2,
-  watchlist: null,
-  unreadable: unreadableEntry,
-};
-
-// The watchlist after its entry 1 was removed, numbered again.
-export const afterRemoval: Schemas['WatchlistDocument'] = {
+// The watchlist after its entry 1 was removed, numbered again. The entries
+// keep their IDs.
+export const afterRemoval: WatchlistWithEntries = {
   ...core,
+  entry_count: core.entries.length - 1,
   entries: core.entries
     .slice(1)
     .map((entry, i) => ({ ...entry, index: i + 1 })),
@@ -99,33 +109,17 @@ export const afterRemoval: Schemas['WatchlistDocument'] = {
 
 export const removal = (
   removed: number,
-  watchlist: Schemas['WatchlistDocument'] = afterRemoval,
+  watchlist: Schemas['WatchlistDocument'] = summaryOf(afterRemoval),
 ): Schemas['WatchlistRemovalDocument'] => ({
-  schema_version: 2,
+  schema_version: 3,
   removed,
   watchlist,
-  unreadable: null,
 });
 
-export const removalUnreadable: Schemas['WatchlistRemovalDocument'] = {
-  schema_version: 2,
-  removed: 1,
-  watchlist: null,
-  unreadable: unreadableEntry,
-};
-
 export const deleted: Schemas['WatchlistDeleteDocument'] = {
-  schema_version: 2,
+  schema_version: 3,
   deleted: true,
-  watchlist: core,
-  unreadable: null,
-};
-
-export const deletedUnreadable: Schemas['WatchlistDeleteDocument'] = {
-  schema_version: 2,
-  deleted: true,
-  watchlist: null,
-  unreadable: unreadableEntry,
+  watchlist: summaryOf(core),
 };
 
 export const created = (

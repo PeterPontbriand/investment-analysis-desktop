@@ -12,7 +12,7 @@ import {
   type JobDocument,
 } from '../fixtures/api/refresh.ts';
 
-type Call = { method: string; path: string; after: string | undefined };
+type Call = { method: string; path: string; after: number | undefined };
 
 // A client whose answers the test supplies, one call at a time. A function may
 // return a promise, so a test can hold a request open.
@@ -27,7 +27,7 @@ function fakeClient(
   async function send(
     method: string,
     path: string,
-    options?: { query?: { after?: string } },
+    options?: { query?: { after?: number } },
   ) {
     const call = { method, path, after: options?.query?.after };
     calls.push(call);
@@ -108,12 +108,12 @@ describe('refresh follower', () => {
     expect(fake.calls).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(1);
     // The first poll said "more", so the second went at once.
-    expect(fake.calls.map((call) => call.after)).toEqual(['0', '2']);
+    expect(fake.calls.map((call) => call.after)).toEqual([0, 2]);
     // The third waits a second.
     await vi.advanceTimersByTimeAsync(999);
     expect(fake.calls).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(1);
-    expect(fake.calls.map((call) => call.after)).toEqual(['0', '2', '3']);
+    expect(fake.calls.map((call) => call.after)).toEqual([0, 2, 3]);
     expect(follower.current.value?.rows).toHaveLength(2);
   });
 
@@ -170,7 +170,7 @@ describe('refresh follower', () => {
     expect(fake.calls[1]).toMatchObject({
       method: 'post',
       path: '/v1/refreshes/{refresh_id}/job/stop',
-      after: '1',
+      after: 1,
     });
     expect(fake.mostInFlight()).toBe(1);
     // Every event once: the started one, then the finished one, in one row.
@@ -182,7 +182,7 @@ describe('refresh follower', () => {
     ]);
     // The next poll names the stop answer's sequence.
     await vi.advanceTimersByTimeAsync(1000);
-    expect(fake.calls.at(-1)).toMatchObject({ method: 'get', after: '2' });
+    expect(fake.calls.at(-1)).toMatchObject({ method: 'get', after: 2 });
   });
 
   it('shows an event once even when a poll repeats it', async () => {
@@ -310,14 +310,14 @@ describe('refresh follower', () => {
       await follower.discover();
       expect(fake.calls[0]).toMatchObject({
         path: '/v1/refreshes/job',
-        after: '0',
+        after: 0,
       });
       expect(follower.running.value).toBe(true);
       expect(follower.current.value?.rows).toHaveLength(1);
       await vi.advanceTimersByTimeAsync(1000);
       expect(fake.calls[1]).toMatchObject({
         path: '/v1/refreshes/{refresh_id}/job',
-        after: '1',
+        after: 1,
       });
     });
 
@@ -367,7 +367,7 @@ describe('refresh follower', () => {
       follower.open(refreshId);
       expect(follower.viewOf(refreshId).kind).toBe('loading');
       await vi.advanceTimersByTimeAsync(0);
-      expect(fake.calls[0]).toMatchObject({ after: '0' });
+      expect(fake.calls[0]).toMatchObject({ after: 0 });
       const view = follower.viewOf(refreshId);
       expect(view.kind).toBe('job');
       expect(view.kind === 'job' && view.record.rows).toHaveLength(1);

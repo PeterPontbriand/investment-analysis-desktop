@@ -108,8 +108,8 @@ const list = usePagedList(
           ticker: ticker.value === '' ? undefined : ticker.value,
           method_id: method.value === '' ? undefined : method.value,
           outcome: outcome.value === '' ? undefined : outcome.value,
-          limit: String(pageSize),
-          offset: String(offset),
+          limit: pageSize,
+          offset,
         },
       })
     ).data;

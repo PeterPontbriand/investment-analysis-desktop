@@ -89,10 +89,11 @@ export const summary = (
 });
 
 export const job = (fields: Partial<JobDocument> = {}): JobDocument => ({
-  schema_version: 4,
+  schema_version: 5,
   refresh_id: refreshId,
   watchlist_id: coreId,
   origin: 'api',
+  origin_kind: 'api',
   state: 'running',
   totals: totals(4, 0, 0),
   events: [],

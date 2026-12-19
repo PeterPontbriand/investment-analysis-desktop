@@ -8,6 +8,7 @@ import {
 } from 'vue';
 import { ApiError, type ApiClient } from './client.ts';
 import type { components } from './schema.ts';
+import { readWatchlists } from './watchlists.ts';
 
 type Schemas = components['schemas'];
 
@@ -264,7 +265,7 @@ export function createFollower(
       const api = await client();
       const result = await api.get('/v1/refreshes/{refresh_id}/job', {
         path: { refresh_id: held.refreshId },
-        query: { after: String(held.after) },
+        query: { after: held.after },
       });
       if (gen !== generation) return;
       failures = 0;
@@ -295,7 +296,7 @@ export function createFollower(
       try {
         const api = await client();
         const result = await api.get('/v1/refreshes/job', {
-          query: { after: '0' },
+          query: { after: 0 },
         });
         const state = normalizeState(result.data.state);
         // A job that has already ended is ignored (D245).
@@ -332,7 +333,7 @@ export function createFollower(
         const api = await client();
         const result = await api.get('/v1/refreshes/{refresh_id}/job', {
           path: { refresh_id: refreshId },
-          query: { after: '0' },
+          query: { after: 0 },
         });
         if (visited.value?.refreshId !== refreshId) return;
         const document = result.data;
@@ -379,7 +380,7 @@ export function createFollower(
           const api = await client();
           const result = await api.post('/v1/refreshes/{refresh_id}/job/stop', {
             path: { refresh_id: held.refreshId },
-            query: { after: String(held.after) },
+            query: { after: held.after },
           });
           if (gen !== generation) return;
           const next = recordAfter(current.value, result.data);
@@ -428,9 +429,8 @@ export async function lookUpWatchlistName(
   client: () => Promise<ApiClient>,
   watchlistId: string,
 ): Promise<string | null> {
-  const list = (await (await client()).get('/v1/watchlists')).data;
+  const list = await readWatchlists(await client());
   return (
-    list.items.find((item) => item.watchlist_id === watchlistId)
-      ?.display_name ?? null
+    list.find((item) => item.watchlist_id === watchlistId)?.display_name ?? null
   );
 }

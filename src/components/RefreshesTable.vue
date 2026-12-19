@@ -29,8 +29,8 @@ const list = usePagedList(
       await client.get('/v1/refreshes', {
         query: {
           watchlist_id: props.watchlistId,
-          limit: String(pageSize),
-          offset: String(offset),
+          limit: pageSize,
+          offset,
         },
       })
     ).data;

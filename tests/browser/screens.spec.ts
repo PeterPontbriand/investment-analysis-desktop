@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, readsWatchlist } from './engine-mock.ts';
 import { coreId } from '../fixtures/api/data.ts';
 import { failure, ok } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
@@ -514,7 +514,7 @@ test.describe('errors', () => {
     page,
   }) => {
     await open(page, (url) =>
-      url.pathname === `/v1/watchlists/${coreId}`
+      readsWatchlist(url, coreId)
         ? failure(
             409,
             'stored_selection_unreadable',
