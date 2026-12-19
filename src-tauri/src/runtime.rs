@@ -1,19 +1,104 @@
-//! Where the engine runtime lives, and how engine versions compare.
+//! Where the installed engine is, and how engine versions compare.
 //!
-//! The runtime is the engine's own Python environment. It lives in a folder of its own in the user's local application
-//! data, not in the application's folder, so that every application on the computer uses the same engine and
-//! uninstalling one of them leaves it in place. The layout inside it is the one `install` writes: `installs/<id>/` and
-//! the marker `current.json`.
+//! The runtime folder holds the engine that the suite installer installs (EI11, D549). It is a folder of its own in
+//! the user's local application data, so that every application on the computer uses the same engine. The engine's
+//! installation guide documents its layout: `installs/<version>-<n>/` holds one install with its Python environment
+//! in `venv`, and the marker `current.json` names the live install. The application only reads it: it never
+//! downloads, installs or updates the engine.
 
 use std::cmp::Ordering;
+use std::ffi::OsString;
+use std::fs;
 use std::path::{Path, PathBuf};
+
+use crate::engine::{JsonValue, parse_json};
 
 /// The name of the runtime folder in the user's local application data.
 pub const RUNTIME_FOLDER_NAME: &str = "investment-analysis-engine-runtime";
 
-/// The runtime folder under a local application data folder.
-pub fn runtime_dir(local_data_dir: &Path) -> PathBuf {
-    local_data_dir.join(RUNTIME_FOLDER_NAME)
+/// The engine setting that moves the runtime folder, for tests and sandboxes. It counts only as an absolute path, as
+/// the engine requires.
+pub const RUNTIME_VARIABLE: &str = "IAN_RUNTIME_DIR";
+
+/// The runtime folder: `IAN_RUNTIME_DIR` when it holds an absolute path, otherwise the folder under the local
+/// application data folder.
+pub fn runtime_dir(local_data_dir: &Path, variable: Option<OsString>) -> PathBuf {
+    variable
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .unwrap_or_else(|| local_data_dir.join(RUNTIME_FOLDER_NAME))
+}
+
+/// What `current.json` says about the live install. The engine writes more fields; only these are read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Marker {
+    /// The name of the folder under `installs/`.
+    pub install: String,
+    pub engine_version: String,
+}
+
+/// True when the name is one plain folder name, which is safe to join onto a path.
+fn is_install_name(name: &str) -> bool {
+    !name.is_empty() && !name.contains(['/', '\\']) && name != "." && name != ".."
+}
+
+fn parse_marker(document: &str) -> Option<Marker> {
+    let Some(JsonValue::Object(fields)) = parse_json(document.trim()) else {
+        return None;
+    };
+    let text = |key: &str| match fields.get(key) {
+        Some(JsonValue::String(value)) if !value.is_empty() => Some(value.clone()),
+        _ => None,
+    };
+    let install = text("install").filter(|name| is_install_name(name))?;
+    Some(Marker {
+        install,
+        engine_version: text("engine_version")?,
+    })
+}
+
+/// The marker of the runtime folder, when it is there and readable.
+pub fn read_marker(runtime: &Path) -> Option<Marker> {
+    parse_marker(&fs::read_to_string(runtime.join("current.json")).ok()?)
+}
+
+/// The `ian` command of one install: `venv/Scripts/ian.exe` on Windows, `venv/bin/ian` elsewhere. The application
+/// runs it directly, not the `bin` shim, which on Windows is a command script.
+pub fn install_ian(runtime: &Path, install: &str) -> PathBuf {
+    let venv = runtime.join("installs").join(install).join("venv");
+    if cfg!(windows) {
+        venv.join("Scripts").join("ian.exe")
+    } else {
+        venv.join("bin").join("ian")
+    }
+}
+
+/// The engine the runtime folder holds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Installed {
+    /// No readable marker, or the install it names has no `ian`.
+    Missing,
+    /// The live install's version and its `ian`.
+    Found {
+        engine_version: String,
+        ian: PathBuf,
+    },
+}
+
+/// Reads the runtime folder.
+pub fn installed(runtime: &Path) -> Installed {
+    let Some(marker) = read_marker(runtime) else {
+        return Installed::Missing;
+    };
+    let ian = install_ian(runtime, &marker.install);
+    if ian.is_file() {
+        Installed::Found {
+            engine_version: marker.engine_version,
+            ian,
+        }
+    } else {
+        Installed::Missing
+    }
 }
 
 /// The parts of an engine version that order it: the release numbers, then the pre-release stage and number. A
@@ -124,8 +209,69 @@ mod tests {
     #[test]
     fn the_runtime_folder_is_beside_other_applications_data() {
         assert_eq!(
-            runtime_dir(Path::new("local")),
+            runtime_dir(Path::new("local"), None),
             Path::new("local").join("investment-analysis-engine-runtime")
         );
+    }
+
+    #[test]
+    fn an_absolute_runtime_variable_moves_the_folder_and_a_relative_one_does_not() {
+        let absolute = std::env::temp_dir().join("iad-runtime-moved");
+        assert_eq!(
+            runtime_dir(Path::new("local"), Some(absolute.clone().into_os_string())),
+            absolute
+        );
+        assert_eq!(
+            runtime_dir(Path::new("local"), Some(OsString::from("relative"))),
+            Path::new("local").join(RUNTIME_FOLDER_NAME)
+        );
+    }
+
+    fn runtime(name: &str) -> PathBuf {
+        let folder = std::env::temp_dir().join(name);
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(&folder).unwrap();
+        folder
+    }
+
+    #[test]
+    fn the_marker_names_the_live_install_and_its_ian() {
+        let folder = runtime("iad-runtime-found");
+        fs::write(
+            folder.join("current.json"),
+            r#"{"install": "0.2.0a14-1", "engine_version": "0.2.0a14", "wheel_sha256": "x", "requirements_sha256": "y"}"#,
+        )
+        .unwrap();
+        assert_eq!(installed(&folder), Installed::Missing);
+
+        let ian = install_ian(&folder, "0.2.0a14-1");
+        fs::create_dir_all(ian.parent().unwrap()).unwrap();
+        fs::write(&ian, "").unwrap();
+        assert_eq!(
+            installed(&folder),
+            Installed::Found {
+                engine_version: "0.2.0a14".to_string(),
+                ian,
+            }
+        );
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_missing_or_unsafe_marker_finds_no_engine() {
+        let folder = runtime("iad-runtime-missing");
+        assert_eq!(installed(&folder), Installed::Missing);
+
+        for document in [
+            "not json",
+            r#"{"engine_version": "0.2.0a14"}"#,
+            r#"{"install": "0.2.0a14-1"}"#,
+            r#"{"install": "../elsewhere", "engine_version": "0.2.0a14"}"#,
+            r#"{"install": "..", "engine_version": "0.2.0a14"}"#,
+        ] {
+            fs::write(folder.join("current.json"), document).unwrap();
+            assert_eq!(read_marker(&folder), None, "{document}");
+        }
+        fs::remove_dir_all(folder).unwrap();
     }
 }

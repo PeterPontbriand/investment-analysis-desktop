@@ -96,8 +96,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf xdg-utils
       - run: pnpm install --frozen-lockfile
-      - name: Fetch the pinned uv for this target
-        run: pnpm uv:fetch --target ${{ matrix.target }}
       - name: Say whether this build is signed
         id: signing
         shell: bash

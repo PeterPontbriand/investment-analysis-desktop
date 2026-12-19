@@ -1,11 +1,6 @@
 import { inject, shallowRef, type InjectionKey, type Ref } from 'vue';
 import type { MessageKey } from '../i18n/index.ts';
-import type {
-  EngineSetup,
-  Platform,
-  SetupFailure,
-  SetupStep,
-} from '../platform/index.ts';
+import type { EngineSetup, Platform, SetupFailure } from '../platform/index.ts';
 import { appVersion } from '../appVersion.ts';
 import { ApiError, createApiClient, type ApiClient } from './client.ts';
 import { createCompanyAbout, type CompanyAboutCache } from './companyAbout.ts';
@@ -32,13 +27,16 @@ export type EngineState =
   // The engine is not usable: an engine state, or no engine in a browser build.
   | { kind: 'not_ready'; key: MessageKey };
 
-// What the setup screen shows, if anything: the managed engine installing, an
-// update that waits for a refresh to end (D530), or a failure.
+// What the setup screen shows, if anything: why the installed engine cannot be
+// used (D550), with the minimum version and the version found.
 export type SetupView =
   | { kind: 'none' }
-  | { kind: 'installing'; step: SetupStep }
-  | { kind: 'waiting' }
-  | { kind: 'failed'; failure: SetupFailure; repair: boolean };
+  | {
+      kind: 'failed';
+      failure: SetupFailure;
+      minimum: string | null;
+      installed: string | null;
+    };
 
 // How often the setup state is read while the engine is not connected.
 export const setupPollInterval = 500;
@@ -48,10 +46,9 @@ export type Engine = {
   setup: Ref<SetupView>;
   // Starts the launch again after a failed setup.
   retry(): Promise<void>;
-  // Reinstalls the managed engine from the pin.
-  repair(): Promise<void>;
-  // Lets a waiting update stop the running refresh (D530).
-  updateNow(): Promise<void>;
+  // Starts the suite installer, or opens its download page when it cannot be
+  // found or started (D551).
+  openInstaller(): Promise<void>;
   // True when the engine is the shared service, which goes on running after
   // the application closes (D534).
   keepsRunning: Ref<boolean>;
@@ -80,13 +77,20 @@ export const engineKey: InjectionKey<Engine> = Symbol('engine');
 // The engine connection and API client are made once, when the application
 // starts, and shared by every screen.
 export function viewOf(setup: EngineSetup): SetupView {
-  if (setup.state === 'installing')
-    return { kind: 'installing', step: setup.step };
-  if (setup.state === 'waiting') return { kind: 'waiting' };
   if (setup.state === 'failed')
-    return { kind: 'failed', failure: setup.failure, repair: setup.repair };
+    return {
+      kind: 'failed',
+      failure: setup.failure,
+      minimum: setup.pinVersion,
+      installed: setup.installedVersion,
+    };
   return { kind: 'none' };
 }
+
+// The suite's download page, opened when the suite installer cannot be found
+// or started (D551).
+export const suiteDownloadPage =
+  'https://peterpontbriand.github.io/investment-analysis-suite/';
 
 // The workspace the application worked in before it closed, and the way to
 // keep a new choice (D514).
@@ -234,8 +238,10 @@ export function createEngine(
     state,
     setup,
     retry: () => platform.retryEngine(),
-    repair: () => platform.repairEngine(),
-    updateNow: () => platform.updateEngineNow(),
+    openInstaller: async () => {
+      if (!(await platform.openInstaller()))
+        await platform.openExternal(suiteDownloadPage);
+    },
     keepsRunning,
     client,
     terms: createTerms(client, locale),

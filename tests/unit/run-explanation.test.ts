@@ -30,8 +30,7 @@ const host: Platform = {
       pinVersion: null,
     }),
   retryEngine: () => Promise.resolve(),
-  repairEngine: () => Promise.resolve(),
-  updateEngineNow: () => Promise.resolve(),
+  openInstaller: () => Promise.resolve(false),
   reconnectEngine: () => Promise.resolve({ state: 'not_found' as const }),
 };
 

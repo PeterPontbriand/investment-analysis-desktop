@@ -1,6 +1,11 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEngine, engineKey, type Engine } from '../../src/api/engine.ts';
+import {
+  createEngine,
+  engineKey,
+  suiteDownloadPage,
+  type Engine,
+} from '../../src/api/engine.ts';
 import EngineSetup from '../../src/components/EngineSetup.vue';
 import { createAppI18n } from '../../src/i18n/index.ts';
 import { applyLocale } from '../../src/i18n/locale.ts';
@@ -21,47 +26,46 @@ afterEach(() => {
   invoke.mockReset();
 });
 
-const base = { pin_version: '0.1.0' };
+const base = { pin_version: '0.2.0a14' };
 
 describe('setup state parsing', () => {
   it('reads each state of the setup document', () => {
     expect(parseEngineSetup({ ...base, state: 'idle' })).toEqual({
       state: 'idle',
-      pinVersion: '0.1.0',
-    });
-    expect(
-      parseEngineSetup({ ...base, state: 'installing', step: 'python' }),
-    ).toEqual({
-      state: 'installing',
-      step: 'python',
-      pinVersion: '0.1.0',
+      pinVersion: '0.2.0a14',
     });
     expect(
       parseEngineSetup({
         ...base,
         state: 'failed',
-        case: 'check_failed',
-        repair: true,
+        case: 'too_old',
+        installed_version: '0.2.0a13',
       }),
     ).toEqual({
       state: 'failed',
-      failure: 'check_failed',
-      repair: true,
-      pinVersion: '0.1.0',
+      failure: 'too_old',
+      installedVersion: '0.2.0a13',
+      pinVersion: '0.2.0a14',
     });
-    expect(parseEngineSetup({ ...base, state: 'waiting' })).toEqual({
-      state: 'waiting',
-      pinVersion: '0.1.0',
+    expect(
+      parseEngineSetup({
+        ...base,
+        state: 'failed',
+        case: 'not_installed',
+        installed_version: null,
+      }),
+    ).toEqual({
+      state: 'failed',
+      failure: 'not_installed',
+      installedVersion: null,
+      pinVersion: '0.2.0a14',
     });
   });
 
-  it('treats an unknown step or case with care', () => {
-    expect(
-      parseEngineSetup({ ...base, state: 'installing', step: 'x' }),
-    ).toMatchObject({ step: 'connection' });
+  it('treats an unknown case as an engine that did not start', () => {
     expect(
       parseEngineSetup({ ...base, state: 'failed', case: 'x' }),
-    ).toMatchObject({ failure: 'would_not_start', repair: false });
+    ).toMatchObject({ failure: 'would_not_start', installedVersion: null });
     expect(parseEngineSetup({ state: 'idle', pin_version: '' })).toMatchObject({
       pinVersion: null,
     });
@@ -73,14 +77,12 @@ describe('setup state parsing', () => {
 
     await platform.engineSetup();
     await platform.retryEngine();
-    await platform.repairEngine();
-    await platform.updateEngineNow();
+    await platform.openInstaller();
 
     expect(invoke.mock.calls.map((call) => call[0])).toEqual([
       'engine_setup',
       'engine_retry',
-      'engine_repair',
-      'engine_update_now',
+      'engine_open_installer',
     ]);
   });
 
@@ -111,26 +113,27 @@ type FakeConnection =
 function fakePlatform(
   readSetup: () => SetupState,
   connection: Promise<FakeConnection>,
+  installerStarts = false,
 ) {
   return {
     engineConnection: () => connection,
     reconnectEngine: () => connection,
-    updateEngineNow: vi.fn(() => Promise.resolve()),
     engineStatus: () => Promise.resolve('running' as const),
     engineSetup: vi.fn(() => Promise.resolve(readSetup())),
     retryEngine: vi.fn(() => Promise.resolve()),
-    repairEngine: vi.fn(() => Promise.resolve()),
+    openInstaller: vi.fn(() => Promise.resolve(installerStarts)),
     setWindowTitle: () => Promise.resolve(),
     onCloseRequested: () => {},
     closeWindow: () => Promise.resolve(),
-    openExternal: () => Promise.resolve(),
+    openExternal: vi.fn((url: string) => Promise.resolve(void url)),
   };
 }
 
-const installing: SetupState = {
-  state: 'installing',
-  step: 'engine',
-  pinVersion: '0.1.0',
+const notInstalled: SetupState = {
+  state: 'failed',
+  failure: 'not_installed',
+  installedVersion: null,
+  pinVersion: '0.2.0a14',
 };
 const ready = {
   state: 'ready' as const,
@@ -144,7 +147,7 @@ describe('the setup poll', () => {
     vi.useFakeTimers();
     let release: (value: typeof ready) => void = () => {};
     const platform = fakePlatform(
-      () => installing,
+      () => notInstalled,
       new Promise((resolve) => (release = resolve)),
     );
     vi.stubGlobal(
@@ -155,7 +158,12 @@ describe('the setup poll', () => {
 
     await vi.advanceTimersByTimeAsync(1600);
     expect(platform.engineSetup.mock.calls.length).toBeGreaterThanOrEqual(3);
-    expect(engine.setup.value).toEqual({ kind: 'installing', step: 'engine' });
+    expect(engine.setup.value).toEqual({
+      kind: 'failed',
+      failure: 'not_installed',
+      minimum: '0.2.0a14',
+      installed: null,
+    });
 
     release(ready);
     await vi.advanceTimersByTimeAsync(0);
@@ -167,19 +175,20 @@ describe('the setup poll', () => {
     expect(engine.keepsRunning.value).toBe(true);
   });
 
-  it('shows an update that waits for a refresh, and passes Update now to the shell', async () => {
-    vi.useFakeTimers();
-    const platform = fakePlatform(
-      () => ({ state: 'waiting', pinVersion: '0.1.0' }),
+  it('opens the download page only when the suite installer does not start', async () => {
+    const missing = fakePlatform(() => notInstalled, new Promise(() => {}));
+    await createEngine(missing, () => 'en').openInstaller();
+    expect(missing.openInstaller).toHaveBeenCalledOnce();
+    expect(missing.openExternal).toHaveBeenCalledWith(suiteDownloadPage);
+
+    const started = fakePlatform(
+      () => notInstalled,
       new Promise(() => {}),
+      true,
     );
-    const engine = createEngine(platform, () => 'en');
-
-    await vi.advanceTimersByTimeAsync(600);
-    expect(engine.setup.value).toEqual({ kind: 'waiting' });
-
-    await engine.updateNow();
-    expect(platform.updateEngineNow).toHaveBeenCalledOnce();
+    await createEngine(started, () => 'en').openInstaller();
+    expect(started.openInstaller).toHaveBeenCalledOnce();
+    expect(started.openExternal).not.toHaveBeenCalled();
   });
 });
 
@@ -190,8 +199,7 @@ describe('the setup screen', () => {
     const engine = {
       setup: shallowRef(view),
       retry: vi.fn(() => Promise.resolve()),
-      repair: vi.fn(() => Promise.resolve()),
-      updateNow: vi.fn(() => Promise.resolve()),
+      openInstaller: vi.fn(() => Promise.resolve()),
     };
     const wrapper = mount(EngineSetup, {
       global: {
@@ -202,65 +210,86 @@ describe('the setup screen', () => {
     return { wrapper, engine };
   }
 
-  it('says the first start needs the internet and marks the current step in words', () => {
-    const { wrapper } = mountScreen({ kind: 'installing', step: 'python' });
-
-    expect(wrapper.text()).toContain(en.engineSetup.internetNotice);
-    const items = wrapper.findAll('li').map((item) => item.text());
-    expect(items).toEqual([
-      `${en.engineSetup.steps.connection}: ${en.engineSetup.status.done}`,
-      `${en.engineSetup.steps.python}: ${en.engineSetup.status.current}`,
-      `${en.engineSetup.steps.engine}: ${en.engineSetup.status.waiting}`,
-      `${en.engineSetup.steps.verify}: ${en.engineSetup.status.waiting}`,
-    ]);
-  });
-
   it.each([
-    ['offline', en.engineSetup.failure.offline],
-    ['check_failed', en.engineSetup.failure.checkFailed],
-    ['would_not_start', en.engineSetup.failure.wouldNotStart],
-  ] as const)('shows the message for %s', (failure, text) => {
-    const { wrapper } = mountScreen({ kind: 'failed', failure, repair: false });
+    [
+      'not_installed',
+      null,
+      en.engineSetup.heading.notInstalled,
+      en.engineSetup.message.notInstalled,
+    ],
+    [
+      'too_old',
+      '0.2.0a13',
+      en.engineSetup.heading.tooOld,
+      en.engineSetup.message.tooOld
+        .replace('{minimum}', '0.2.0a14')
+        .replace('{installed}', '0.2.0a13'),
+    ],
+    [
+      'too_old',
+      null,
+      en.engineSetup.heading.tooOld,
+      en.engineSetup.message.tooOldUnknown.replace('{minimum}', '0.2.0a14'),
+    ],
+    [
+      'would_not_start',
+      null,
+      en.engineSetup.heading.wouldNotStart,
+      en.engineSetup.message.wouldNotStart,
+    ],
+  ] as const)(
+    'shows the heading and message for %s (version found: %s)',
+    (failure, installed, heading, text) => {
+      const { wrapper } = mountScreen({
+        kind: 'failed',
+        failure,
+        minimum: '0.2.0a14',
+        installed,
+      });
 
-    expect(wrapper.text()).toContain(text);
-    expect(wrapper.text()).not.toMatch(/\buv\b|\bian\b|IAD_|command/i);
-  });
+      expect(wrapper.find('h1').text()).toBe(heading);
+      expect(wrapper.find('.message').text()).toBe(text);
+      expect(wrapper.text()).not.toMatch(/\buv\b|\bian\b|IAD_|command/i);
+    },
+  );
 
-  it('offers Repair only where it applies, and Try again always', async () => {
-    const without = mountScreen({
+  it('offers Open installer and Check again', async () => {
+    const { wrapper, engine } = mountScreen({
       kind: 'failed',
-      failure: 'offline',
-      repair: false,
-    });
-    const withRepair = mountScreen({
-      kind: 'failed',
-      failure: 'check_failed',
-      repair: true,
+      failure: 'not_installed',
+      minimum: '0.2.0a14',
+      installed: null,
     });
 
-    const names = (wrapper: ReturnType<typeof mountScreen>['wrapper']) =>
-      wrapper.findAll('button').map((button) => button.text());
-    expect(names(without.wrapper)).toEqual([en.common.tryAgain]);
-    expect(names(withRepair.wrapper)).toEqual([
-      en.common.tryAgain,
-      en.engineSetup.repair,
-    ]);
-    await withRepair.wrapper.findAll('button')[1]!.trigger('click');
-    expect(withRepair.engine.repair).toHaveBeenCalledOnce();
-    await withRepair.wrapper.findAll('button')[0]!.trigger('click');
-    expect(withRepair.engine.retry).toHaveBeenCalledOnce();
-  });
-
-  it('says that an update waits for the refresh, and offers Update now', async () => {
-    const { wrapper, engine } = mountScreen({ kind: 'waiting' });
-
-    expect(wrapper.find('h1').text()).toBe(en.engineSetup.waitingHeading);
-    expect(wrapper.text()).toContain(en.engineSetup.waitingMessage);
     const buttons = wrapper.findAll('button');
     expect(buttons.map((button) => button.text())).toEqual([
-      en.engineSetup.updateNow,
+      en.engineSetup.openInstaller,
+      en.engineSetup.checkAgain,
     ]);
     await buttons[0]!.trigger('click');
-    expect(engine.updateNow).toHaveBeenCalledOnce();
+    expect(engine.openInstaller).toHaveBeenCalledOnce();
+    await buttons[1]!.trigger('click');
+    expect(engine.retry).toHaveBeenCalledOnce();
+  });
+
+  it('checks again by itself every 5 seconds while it shows', async () => {
+    vi.useFakeTimers();
+    const { wrapper, engine } = mountScreen({
+      kind: 'failed',
+      failure: 'too_old',
+      minimum: '0.2.0a14',
+      installed: '0.2.0a13',
+    });
+
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(engine.retry).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(engine.retry).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(engine.retry).toHaveBeenCalledTimes(2);
+
+    wrapper.unmount();
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(engine.retry).toHaveBeenCalledTimes(2);
   });
 });

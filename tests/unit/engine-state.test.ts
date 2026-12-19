@@ -29,21 +29,22 @@ describe('engine state messages', () => {
 });
 
 describe('the setup view', () => {
-  it('shows only an installation or a failure', () => {
+  it('shows only a failure, with the minimum and the version found', () => {
     const common = { pinVersion: '1' };
     expect(viewOf({ ...common, state: 'idle' })).toEqual({ kind: 'none' });
-    expect(viewOf({ ...common, state: 'installing', step: 'verify' })).toEqual({
-      kind: 'installing',
-      step: 'verify',
-    });
     expect(
       viewOf({
         ...common,
         state: 'failed',
-        failure: 'offline',
-        repair: false,
+        failure: 'too_old',
+        installedVersion: '0.9',
       }),
-    ).toEqual({ kind: 'failed', failure: 'offline', repair: false });
+    ).toEqual({
+      kind: 'failed',
+      failure: 'too_old',
+      minimum: '1',
+      installed: '0.9',
+    });
   });
 });
 

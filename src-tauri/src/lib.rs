@@ -1,11 +1,11 @@
-mod download;
 mod engine;
-mod install;
 mod menu;
 mod pin;
+mod runner;
 mod runtime;
 mod service;
 mod setup;
+mod suite;
 
 use std::thread;
 use std::time::Duration;
@@ -43,8 +43,7 @@ pub fn run() {
             engine::engine_status,
             setup::engine_setup,
             setup::engine_retry,
-            setup::engine_repair,
-            setup::engine_update_now,
+            setup::engine_open_installer,
             setup::engine_reconnect
         ])
         .setup(|app| {

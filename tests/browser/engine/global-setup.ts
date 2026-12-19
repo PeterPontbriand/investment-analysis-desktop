@@ -38,7 +38,7 @@ export default async function globalSetup(): Promise<void> {
     throw error;
   }
   if (found.about.commit === '') {
-    // An engine installed as a package, such as the one the application manages, has no commit to compare: it must
+    // An engine installed as a package, such as the one the suite installer installs, has no commit to compare: it must
     // be the exact release the application pins.
     const pinned = readPinnedEngineVersion(
       readFileSync(join(root, 'src-tauri', 'engine-pin.json'), 'utf8'),

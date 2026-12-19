@@ -13,7 +13,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use crate::engine::{JsonValue, json_string, parse_json};
-use crate::install::{Outcome, Runner};
+use crate::runner::{Outcome, Runner};
 use crate::runtime::at_least;
 
 /// The name this application registers under. The engine records it as the origin of the refreshes it starts.
@@ -41,9 +41,6 @@ pub struct Status {
     pub running: bool,
     pub port: Option<u16>,
     pub engine_version: Option<String>,
-    pub login_start: bool,
-    /// True while a refresh runs or waits.
-    pub busy: bool,
 }
 
 fn field<'a>(
@@ -81,18 +78,10 @@ pub fn parse_status(document: &str) -> Option<Status> {
         })
         .filter(|port| *port != 0);
     let engine_version = service.and_then(|service| text(field(service, "engine_version")));
-    let login_start = matches!(field(&fields, "login_start"), Some(JsonValue::Bool(true)));
-    let busy = object(field(&fields, "engine")).is_some_and(|engine| {
-        let running_refresh = text(field(engine, "running_refresh_id")).is_some();
-        let queued = matches!(field(engine, "queued_refresh_ids"), Some(JsonValue::Array(items)) if !items.is_empty());
-        running_refresh || queued
-    });
     Some(Status {
         running,
         port,
         engine_version,
-        login_start,
-        busy,
     })
 }
 
@@ -299,15 +288,11 @@ impl Service<'_> {
             .filter(|status| status.running)
     }
 
-    /// Stops the service and waits until its process has ended.
+    /// Stops the service and waits until its process has ended. Only the real-engine test stops it: the application
+    /// leaves the service alone (D546).
+    #[cfg(test)]
     pub fn stop(&self) -> bool {
         self.succeeded(&["service", "stop", "--json"]).is_some()
-    }
-
-    /// Sets or removes the start at login. A system that refuses it is logged and is not a failure of the launch.
-    pub fn set_login_start(&self, on: bool) -> bool {
-        let action = if on { "enable" } else { "disable" };
-        self.succeeded(&["service", action, "--json"]).is_some()
     }
 
     fn register(&self) -> Option<ClientRecord> {
@@ -417,8 +402,6 @@ mod tests {
                 running: true,
                 port: Some(37749),
                 engine_version: Some("0.2.0a13".to_string()),
-                login_start: false,
-                busy: false,
             })
         );
         assert_eq!(
@@ -427,20 +410,8 @@ mod tests {
                 running: false,
                 port: None,
                 engine_version: None,
-                login_start: true,
-                busy: false,
             })
         );
-        let queued = RUNNING.replace(
-            r#""queued_refresh_ids": []"#,
-            r#""queued_refresh_ids": ["r2"]"#,
-        );
-        assert!(parse_status(&queued).unwrap().busy);
-        let running = RUNNING.replace(
-            r#""running_refresh_id": null"#,
-            r#""running_refresh_id": "r1""#,
-        );
-        assert!(parse_status(&running).unwrap().busy);
         assert_eq!(parse_status("not json"), None);
     }
 
@@ -717,7 +688,7 @@ mod tests {
         }
         let client_file = std::env::temp_dir().join("iad-real-service-client.json");
         let _ = std::fs::remove_file(&client_file);
-        let runner = crate::install::SystemRunner;
+        let runner = crate::runner::SystemRunner;
         let service = Service {
             ian: &ian,
             runner: &runner,
