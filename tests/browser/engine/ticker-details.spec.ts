@@ -18,6 +18,7 @@ import {
   watchlistName,
   type Profile,
   type RealEngine,
+  showWatchlists,
 } from './real-engine.ts';
 
 // The failures these tests provoke (no stored profile, a lookup no provider can
@@ -87,6 +88,7 @@ const tickerButton = (page: Page, ticker: string) =>
 
 async function openWatchlist(page: Page, engine: RealEngine, name: string) {
   await openApp(page, engine);
+  await showWatchlists(page);
   await page.getByRole('link', { name, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 }
