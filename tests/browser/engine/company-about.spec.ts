@@ -13,6 +13,7 @@ import {
   test,
   watchlistName,
   type RealEngine,
+  showWatchlists,
 } from './real-engine.ts';
 
 // A ticker with no stored details is a 404 that the page logs.
@@ -39,6 +40,7 @@ async function openPanel(
   ticker: string = knownTicker,
 ) {
   await openApp(page, engine);
+  await showWatchlists(page);
   await page.getByRole('link', { name: watchlistName, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     watchlistName,

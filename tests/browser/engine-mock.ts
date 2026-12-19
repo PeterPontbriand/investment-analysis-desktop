@@ -1,6 +1,8 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import { companyAboutReply } from '../fixtures/api/companyAbout.ts';
 import { failure, respond, type Reply } from '../fixtures/api/server.ts';
+import ar from '../fixtures/locales/ar-XB.json' with { type: 'json' };
+import en from '../../src/locales/en.json' with { type: 'json' };
 
 export const engineOrigin = 'http://127.0.0.1:4999';
 export const appOrigin = 'http://127.0.0.1:4173';
@@ -18,13 +20,17 @@ const corsHeaders = {
 
 // The application opens on the Overview (D569). A test about another screen
 // starts from Watchlists, reached through the sidebar, in either direction.
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export async function showWatchlists(page: Page): Promise<void> {
+  const either = (a: string, b: string) =>
+    new RegExp(`^(${literal(a)}|${literal(b)})$`);
   await page
-    .getByRole('navigation', { name: /^(\[ar-XB\] )?Main$/ })
-    .getByRole('link', { name: /^(\[ar-XB\] )?Watchlists$/ })
+    .getByRole('navigation', { name: either(en.nav.label, ar.nav.label) })
+    .getByRole('link', { name: either(en.nav.watchlists, ar.nav.watchlists) })
     .click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    /^(\[ar-XB\] )?Watchlists$/,
+    either(en.nav.watchlists, ar.nav.watchlists),
   );
 }
 

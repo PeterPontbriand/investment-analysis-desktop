@@ -6,7 +6,13 @@ import type { Page } from '@playwright/test';
 import type { components } from '../../../src/api/schema.ts';
 import { labelTerms } from '../../../src/api/labelTerms.ts';
 import en from '../../../src/locales/en.json' with { type: 'json' };
-import { expect, openApp, test, type RealEngine } from './real-engine.ts';
+import {
+  expect,
+  openApp,
+  test,
+  type RealEngine,
+  showWatchlists,
+} from './real-engine.ts';
 
 type Index = components['schemas']['HelpIndexDocument'];
 type References = components['schemas']['HelpReferencesDocument'];
@@ -71,6 +77,7 @@ test('the "As of" column header on a watchlist explains itself with the engine\'
 }) => {
   const term = (await helpTerm(engine, labelTerms.asOf))!;
   await openApp(page, engine);
+  await showWatchlists(page);
   await page.getByRole('link', { name: 'Engine Tests', exact: true }).click();
   const header = page
     .getByRole('columnheader')

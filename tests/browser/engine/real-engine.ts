@@ -10,6 +10,7 @@ import { run } from '../../../tools/engine/process.ts';
 import type { components } from '../../../src/api/schema.ts';
 import { test as base, expect } from '../fixtures.ts';
 import { appPort } from './port.ts';
+import en from '../../../src/locales/en.json' with { type: 'json' };
 
 export const appOrigin = `http://127.0.0.1:${appPort}`;
 
@@ -276,3 +277,15 @@ export async function openApp(
 }
 
 export { expect };
+
+// The application opens on the Overview (D569). A test about a watchlist
+// reaches the Watchlists screen through the sidebar.
+export async function showWatchlists(page: Page): Promise<void> {
+  await page
+    .getByRole('navigation', { name: en.nav.label })
+    .getByRole('link', { name: en.nav.watchlists })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    en.nav.watchlists,
+  );
+}
