@@ -1,8 +1,8 @@
-// Claude Code Stop hook: run the slice check when an agent ends a turn with unchecked changes.
+// Claude Code Stop hook: run the fast check when an agent ends a turn with unchecked changes.
 //
 // Claude Code runs this script when the implementer finishes responding and passes a JSON
 // event on standard input. The script checks only when files changed since its last passing
-// run: it runs the documentation checks for a documentation-only change and the slice check
+// run: it runs the documentation checks for a documentation-only change and the fast check
 // otherwise. A failure is written to standard error and the script exits with status 2, which
 // makes Claude Code send it back to the agent. The script never loops: it exits at once when
 // `stop_hook_active` is set. Standard library only.
@@ -57,15 +57,15 @@ export function fingerprint(
 }
 
 // Chooses the pnpm checks for the changed paths: the documentation checks for a
-// documentation-only change, the slice check otherwise and when the paths are unknown.
+// documentation-only change, the fast check otherwise and when the paths are unknown.
 export function chooseChecks(paths: readonly string[] | null): Check[] {
   if (paths !== null && isDocsOnly(paths))
     return [['docs:check'], ['format:check']];
-  return [['gate:slice']];
+  return [['gate:fast']];
 }
 
 // Returns the message sent back to the agent for a failed check, given its complete output
-// and, when the slice check ran, the path of its complete output file.
+// and, when the fast check ran, the path of its complete output file.
 export function summarizeFailure(
   output: string,
   gateOutputPath?: string,
@@ -197,7 +197,7 @@ function main(): number {
     writeLastPass(root, now);
     return EXIT_PASSED;
   }
-  const ranGate = checks.some((check) => check[0] === 'gate:slice');
+  const ranGate = checks.some((check) => check[0] === 'gate:fast');
   process.stderr.write(
     `${summarizeFailure(output, ranGate ? join(root, 'gate-output.txt') : undefined)}\n`,
   );

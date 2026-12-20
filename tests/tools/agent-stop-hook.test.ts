@@ -65,14 +65,12 @@ describe('chooseChecks', () => {
     ]);
   });
 
-  it('chooses the slice check for any other change', () => {
-    expect(chooseChecks(['README.md', 'src/App.vue'])).toEqual([
-      ['gate:slice'],
-    ]);
+  it('chooses the fast check for any other change', () => {
+    expect(chooseChecks(['README.md', 'src/App.vue'])).toEqual([['gate:fast']]);
   });
 
-  it('chooses the slice check when the paths are unknown', () => {
-    expect(chooseChecks(null)).toEqual([['gate:slice']]);
+  it('chooses the fast check when the paths are unknown', () => {
+    expect(chooseChecks(null)).toEqual([['gate:fast']]);
   });
 });
 
