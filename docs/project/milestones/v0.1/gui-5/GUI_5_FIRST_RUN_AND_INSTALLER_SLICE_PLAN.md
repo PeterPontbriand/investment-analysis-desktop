@@ -19,8 +19,8 @@
 | GUI.5h | [Show the exchange rate of a converted quote](#gui5h-show-the-exchange-rate-of-a-converted-quote) | Complete | 2026-12-07 |
 | GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | Complete | 2026-12-08 |
 | GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | Complete | 2026-12-10 |
-| GUI.5j | [Overview screen](#gui5j-overview-screen) | In progress | |
-| GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Planned | |
+| GUI.5j | [Overview screen](#gui5j-overview-screen) | Complete | 2026-12-20 |
+| GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Next | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
 
@@ -100,7 +100,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Problem:** A person must open each watchlist or refresh to learn whether anything went wrong. Refreshes now also run on a schedule while the application is closed ([issue 45](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/45)).
 - **Decision:** A new Overview screen, the start screen after the first start, shows the recent refreshes and the watchlists to check, with the facts of each refresh's record. The comparison and Refreshes screens show how a refresh ended. The decisions are D562 to D575 and D590 to D593 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
 - **Scope:** The Overview screen, the sidebar and start screen, the end-state line on the comparison and Refreshes screens, Getting started, the test fixtures and tests, and this plan. It builds on GUI.7g, the unit of [issue 115](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/115), which pins engine 0.2.0a15. That release serves `origin_kind` (IAN issue 424) and the result of each schedule's latest due time (IAN issue 445).
-- **Branch:** `feat/gui-5j-overview-45`.
+- **Branch:** `feat/gui-5j-overview-45`, then `feat/gui-5j-overview-a15-45` (pull request 119) and `feat/gui-5j-overview-why-45` (D590 to D593).
 - **Detail:** The decisions are D562 to D575 and D590 to D593 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
 
 ### GUI.5e: Release automation and acceptance
