@@ -4,7 +4,7 @@
 
 - **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, the data terms of engine `0.2.0a14`, and the adoption of engine `0.2.0a15`.
 - **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; installing and updating the engine, which the [suite installer](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) owns; and the Overview screen, which GUI.5j owns.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19), and D578 to D588 and D594 in [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19), and D578 to D588 and D604 in [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
 
 ## Sequence and status
 
@@ -441,7 +441,7 @@ The project owner filed issue 115, which names what the desktop does. These deci
 
 ## Appendix I — GUI.7c decisions (approved 2026-12-20)
 
-The project owner approved D578 to D588 and the check on the project owner's PC on 2026-12-20, each as recommended, and asked for no repeated information and no extra panels. The list is recorded word for word, with its heading levels changed. The check on the project owner's PC was listed as D589, a number that the Overview unit had already used, so it is D594 here.
+The project owner approved D578 to D588 and the check on the project owner's PC on 2026-12-20, each as recommended, and asked for no repeated information and no extra panels. The list is recorded word for word, with its heading levels changed. The check on the project owner's PC was listed as D589, a number that the Overview unit had already used, so it is D604 here.
 
 **What is settled already.** The design of the panel is approved: D536 (what the panel shows), D537 (the diagnostic report), D538 (Restart and Stop), D539 (connected applications) and D556 (idle-only stop), all in the [GUI.7 slice plan](https://github.com/PeterPontbriand/investment-analysis-desktop/blob/main/docs/project/milestones/v0.1/gui-7/GUI_7_SHARED_ENGINE_SLICE_PLAN.md). This list does not reopen them. It settles only what the build still leaves open.
 
@@ -509,7 +509,7 @@ The project owner approved D578 to D588 and the check on the project owner's PC 
 
 #### D587. Interface texts
 
-- **Recommended:** the texts follow the interface text rules of `AGENTS.md`: sentences that read naturally, the active voice, button labels that start with a verb and a capital on the first word only ("Restart the engine", "Stop the engine", "Start the engine", "Make a diagnostic report", "Show the file", "Remove", "Change permissions"), and "the engine" in lowercase in running text, as D538 already writes it. The build may adjust the wording within those rules. The PC check (D594) shows the final texts and the project owner approves them there.
+- **Recommended:** the texts follow the interface text rules of `AGENTS.md`: sentences that read naturally, the active voice, button labels that start with a verb and a capital on the first word only ("Restart the engine", "Stop the engine", "Start the engine", "Make a diagnostic report", "Show the file", "Remove", "Change permissions"), and "the engine" in lowercase in running text, as D538 already writes it. The build may adjust the wording within those rules. The PC check (D604) shows the final texts and the project owner approves them there.
 
 #### D588. Tests
 
@@ -519,7 +519,7 @@ The project owner approved D578 to D588 and the check on the project owner's PC 
   - Rust unit tests with the fake runner: the six commands, `idle_stop` in the required features, and the client ID report.
   - A real-engine browser test for the read-only parts only (status and client list). No automated test stops the real shared service, because it would stop an engine that other applications use.
 
-#### D594. The check on the project owner's PC
+#### D604. The check on the project owner's PC
 
 - **Recommended:** one short Windows check list in `/mnt/project-files/gui-7c/windows-check.md`, with the real commands, ready when the pull request is. It covers: the panel shows the version and times; the start at login switch changes `ian service status`; **Make a diagnostic report** shows a path and **Show the file** selects the file; Restart with no refresh restarts at once; Restart and Stop during a refresh show the dialog and **Cancel** changes nothing; **Stop** shows the stopped screen and **Start the engine** returns; another application's row can be changed and removed; this application's row has no buttons. The Mac checks go into issue #85.
 
@@ -531,7 +531,7 @@ The project owner approved D578 to D588 and the check on the project owner's PC 
 
 ### Build choices of GUI.7c 2026-12-20
 
-These choices carry out D578 to D588 and D594 and change none of them, except where the item says so.
+These choices carry out D578 to D588 and D604 and change none of them, except where the item says so.
 
 - **One panel, no repeated text:** the Engine panel has one heading and three sub-headings, with no introduction. It reuses the existing **Check again** label, the existing confirmation dialog and the existing action failure text.
 - **Names (amends D587):** the panel heading is "Investment Analysis Engine" and running text says "the Engine", because the interface text rules of `AGENTS.md` require the full name in headings and the capitalized short name in running text.
