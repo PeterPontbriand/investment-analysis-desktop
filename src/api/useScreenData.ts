@@ -44,7 +44,7 @@ export function useScreenData<T>(
   async function reload(): Promise<void> {
     const current = ++latest;
     const engineState = engine.state.value;
-    if (engineState.kind === 'pending') {
+    if (engineState.kind === 'pending' || engineState.kind === 'stopped') {
       state.value = { kind: 'connecting' };
       return;
     }

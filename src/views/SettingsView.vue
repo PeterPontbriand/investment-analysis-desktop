@@ -4,13 +4,15 @@ import { computed, onMounted, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import ActionFailure from '../components/ActionFailure.vue';
 import DataSettings from '../components/DataSettings.vue';
+import EngineSettings from '../components/EngineSettings.vue';
 import IdentityForm from '../components/IdentityForm.vue';
 import SampleSettings from '../components/SampleSettings.vue';
 import { registerScreen } from '../composables/useTrail.ts';
 import { useMessages } from '../i18n/index.ts';
 
-// Settings (D336, D453): the SEC identity here, and the sample workspace's
-// controls in a later part. The identity is the name and the email of the
+// Settings (D336, D453): the SEC identity, the sample workspace's controls,
+// the care of the user's data, and the Engine panel (D580) when the engine is
+// the shared service. The identity is the name and the email of the
 // engine's user (D516). It is read from the engine each time the screen opens,
 // so a change made elsewhere shows.
 const { t } = useMessages();
@@ -53,4 +55,5 @@ registerScreen({ label: () => t('nav.settings'), parents: () => [] });
   </PanelSection>
   <SampleSettings v-if="supported === true" />
   <DataSettings />
+  <EngineSettings v-if="engine.care !== null && engine.keepsRunning.value" />
 </template>

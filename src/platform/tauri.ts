@@ -1,7 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { openUrl } from '@tauri-apps/plugin-opener';
+import { openUrl, revealItemInDir } from '@tauri-apps/plugin-opener';
 import type {
+  EngineCare,
   EngineConnection,
   EngineSetup,
   EngineStatus,
@@ -20,6 +21,13 @@ type RawSetup = {
   installed_version?: string | null;
   pin_version: string;
 };
+
+type RawCare = { login_start: boolean; client_id: string | null };
+
+// Reads the care document of the shell.
+export function parseEngineCare(raw: RawCare): EngineCare {
+  return { loginStart: raw.login_start, clientId: raw.client_id };
+}
 
 const failures: readonly SetupFailure[] = [
   'not_installed',
@@ -85,5 +93,16 @@ export function createTauriPlatform(): Platform {
     },
     closeWindow: () => getCurrentWindow().destroy(),
     openExternal: (url) => openUrl(url),
+    care: {
+      read: async () => parseEngineCare(await invoke<RawCare>('engine_care')),
+      setLoginStart: async (enabled) =>
+        parseEngineCare(
+          await invoke<RawCare>('engine_set_login_start', { enabled }),
+        ),
+      makeReport: () => invoke<string>('engine_diagnostics'),
+      reveal: (path) => revealItemInDir(path),
+      start: async () =>
+        parseEngineConnection(await invoke<RawConnection>('engine_start')),
+    },
   };
 }

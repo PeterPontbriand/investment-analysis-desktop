@@ -218,6 +218,65 @@
     "openInstaller": "[ar-XB] Open installer",
     "checkAgain": "[ar-XB] Check again"
   },
+  "engineCare": {
+    "heading": "[ar-XB] Investment Analysis Engine",
+    "version": "[ar-XB] Version",
+    "since": "[ar-XB] Running since",
+    "refresh": "[ar-XB] Refresh",
+    "refreshNone": "[ar-XB] No refresh is running.",
+    "refreshRunning": "[ar-XB] A refresh is running.",
+    "refreshWaiting": "[ar-XB] {count} refresh is waiting. | {count} refreshes are waiting.",
+    "next": "[ar-XB] Next scheduled refresh",
+    "nextNone": "[ar-XB] None",
+    "error": "[ar-XB] Latest error",
+    "errorNone": "[ar-XB] None",
+    "requestId": "[ar-XB] Request ID: {id}",
+    "copy": "[ar-XB] Copy request ID",
+    "copied": "[ar-XB] Copied",
+    "loginStart": "[ar-XB] Start the Engine when I log in",
+    "restart": "[ar-XB] Restart the Engine",
+    "stop": "[ar-XB] Stop the Engine",
+    "working": "[ar-XB] Working…",
+    "reportHeading": "[ar-XB] Diagnostic report",
+    "report": "[ar-XB] Make a diagnostic report",
+    "reporting": "[ar-XB] Making the report…",
+    "reportSaved": "[ar-XB] The report is saved in {path}. It is not sent anywhere. Attach it to a problem report.",
+    "reveal": "[ar-XB] Show the file",
+    "clientsHeading": "[ar-XB] Connected applications",
+    "added": "[ar-XB] Added {date}",
+    "thisApp": "[ar-XB] This is the Desktop app",
+    "restartBusy": {
+      "title": "[ar-XB] Restart the Engine while a refresh is running?",
+      "body": "[ar-XB] A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",
+      "confirm": "[ar-XB] Restart anyway"
+    },
+    "stopBusy": {
+      "title": "[ar-XB] Stop the Engine while a refresh is running?",
+      "body": "[ar-XB] A refresh is running or waiting. Stopping records the running refresh as interrupted, and the waiting refreshes do not start.",
+      "scheduled": "[ar-XB] Scheduled refreshes do not run while the Engine is stopped.",
+      "confirm": "[ar-XB] Stop anyway"
+    },
+    "permissions": {
+      "button": "[ar-XB] Change permissions",
+      "title": "[ar-XB] Change the permissions of {name}",
+      "kept": "[ar-XB] The permissions that stay as they are:",
+      "confirm": "[ar-XB] Save permissions",
+      "pending": "[ar-XB] Saving…"
+    },
+    "remove": {
+      "button": "[ar-XB] Remove",
+      "title": "[ar-XB] Remove {name}?",
+      "body": "[ar-XB] {name} stops working with the Engine at once. To use it again, connect it again.",
+      "confirm": "[ar-XB] Remove",
+      "pending": "[ar-XB] Removing…"
+    },
+    "stopped": {
+      "heading": "[ar-XB] The Engine is stopped",
+      "body": "[ar-XB] Nothing can be shown or refreshed until you start it. Scheduled refreshes do not run while it is stopped.",
+      "start": "[ar-XB] Start the Engine",
+      "starting": "[ar-XB] Starting…"
+    }
+  },
   "about": {
     "app": {
       "heading": "[ar-XB] Investment Analysis Desktop (IAD)",

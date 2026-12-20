@@ -312,6 +312,65 @@ pub fn engine_reconnect(handle: tauri::AppHandle) -> tauri::ipc::Response {
     tauri::ipc::Response::new(engine.wait_for_connection().to_json())
 }
 
+/// Runs `action` with the installed engine's service commands; `None` when no engine is installed yet or the
+/// launch has not recorded where things are.
+fn with_service<T>(handle: &tauri::AppHandle, action: impl FnOnce(&Service) -> T) -> Option<T> {
+    let setup = handle.state::<Setup>();
+    let context = locked(&setup.context).clone()?;
+    let pin = pin::embedded().ok()?;
+    let Installed::Found { ian, .. } = runtime::installed(&context.runtime_dir) else {
+        return None;
+    };
+    Some(action(&service_of(&ian, &context, &pin)))
+}
+
+/// How the Engine panel reads the start at login and this application's client ID: `{"login_start":…,
+/// "client_id":…}`.
+#[tauri::command(async)]
+pub fn engine_care(handle: tauri::AppHandle) -> Result<tauri::ipc::Response, String> {
+    with_service(&handle, Service::care)
+        .flatten()
+        .map(|care| tauri::ipc::Response::new(care.to_json()))
+        .ok_or_else(|| "The engine did not say whether it starts at login.".to_string())
+}
+
+/// Turns the start at login on or off, and answers the same document as `engine_care`.
+#[tauri::command(async)]
+pub fn engine_set_login_start(
+    handle: tauri::AppHandle,
+    enabled: bool,
+) -> Result<tauri::ipc::Response, String> {
+    with_service(&handle, |service| service.set_login_start(enabled))
+        .flatten()
+        .map(|care| tauri::ipc::Response::new(care.to_json()))
+        .ok_or_else(|| "The start at login was not changed.".to_string())
+}
+
+/// Makes the diagnostic report, and answers the path of the file.
+#[tauri::command(async)]
+pub fn engine_diagnostics(handle: tauri::AppHandle) -> Result<String, String> {
+    with_service(&handle, Service::diagnostics)
+        .flatten()
+        .ok_or_else(|| "The diagnostic report was not made.".to_string())
+}
+
+/// How many times a start waits for a service that is ending, and the pause between the checks.
+const STOP_WAIT_ATTEMPTS: u32 = 40;
+const STOP_WAIT_PAUSE: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// Starts the engine service again after the person stopped it, and answers the new connection. It first waits for a
+/// service that is still ending, so the start does not meet it.
+#[tauri::command(async)]
+pub fn engine_start(handle: tauri::AppHandle) -> tauri::ipc::Response {
+    let engine = handle.state::<Engine>();
+    let setup = handle.state::<Setup>();
+    let _ = with_service(&handle, |service| {
+        service.wait_until_stopped(STOP_WAIT_ATTEMPTS, STOP_WAIT_PAUSE)
+    });
+    run_launch(&engine, &setup);
+    tauri::ipc::Response::new(engine.wait_for_connection().to_json())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

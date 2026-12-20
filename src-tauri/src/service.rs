@@ -23,9 +23,10 @@ pub const CLIENT_NAME: &str = "Desktop";
 pub const SCOPES: [&str; 5] = ["read", "analyze", "edit", "admin", "engine_admin"];
 
 /// The features of `GET /v1/info` this application uses. An engine that lacks one is treated as too old.
-pub const REQUIRED_FEATURES: [&str; 6] = [
+pub const REQUIRED_FEATURES: [&str; 7] = [
     "client_tokens",
     "diagnostics",
+    "idle_stop",
     "schedules",
     "service",
     "users",
@@ -83,6 +84,49 @@ pub fn parse_status(document: &str) -> Option<Status> {
         port,
         engine_version,
     })
+}
+
+/// Reads whether the engine starts at login from the service status document; `None` when the document is not
+/// one.
+pub fn parse_login_start(document: &str) -> Option<bool> {
+    let JsonValue::Object(fields) = parse_json(document.trim())? else {
+        return None;
+    };
+    match field(&fields, "login_start") {
+        Some(JsonValue::Bool(enabled)) => Some(*enabled),
+        _ => None,
+    }
+}
+
+/// The path of the diagnostic report, read from what `ian service diagnostics` prints: "The diagnostic report is in
+/// <path>. Nothing was sent. ...". `None` when the text has another shape.
+pub fn parse_report_path(text: &str) -> Option<String> {
+    const BEFORE: &str = "The diagnostic report is in ";
+    const AFTER: &str = ". Nothing was sent.";
+    let rest = &text[text.find(BEFORE)? + BEFORE.len()..];
+    let path = &rest[..rest.find(AFTER)?];
+    (!path.is_empty()).then(|| path.to_string())
+}
+
+/// What the Engine panel reads through the shell: whether the engine starts at login, and the ID that this
+/// application registered under, so the panel can mark its own row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Care {
+    pub login_start: bool,
+    pub client_id: Option<String>,
+}
+
+impl Care {
+    pub fn to_json(&self) -> String {
+        let client_id = self
+            .client_id
+            .as_deref()
+            .map_or_else(|| "null".to_string(), json_string);
+        format!(
+            r#"{{"login_start":{},"client_id":{client_id}}}"#,
+            self.login_start
+        )
+    }
 }
 
 /// The application's own registration: its client ID and its token.
@@ -295,6 +339,46 @@ impl Service<'_> {
         self.succeeded(&["service", "stop", "--json"]).is_some()
     }
 
+    /// What the Engine panel shows beside the service's own status document.
+    pub fn care(&self) -> Option<Care> {
+        let login_start = parse_login_start(&self.succeeded(&["service", "status", "--json"])?)?;
+        Some(Care {
+            login_start,
+            client_id: read_client(self.client_file).map(|record| record.client_id),
+        })
+    }
+
+    /// Turns the start at login on or off, and answers the state afterwards. A service that runs keeps running.
+    pub fn set_login_start(&self, enabled: bool) -> Option<Care> {
+        let command = if enabled { "enable" } else { "disable" };
+        let login_start = parse_login_start(&self.succeeded(&["service", command, "--json"])?)?;
+        Some(Care {
+            login_start,
+            client_id: read_client(self.client_file).map(|record| record.client_id),
+        })
+    }
+
+    /// Makes the diagnostic report and answers the path of the file. The engine sends it nowhere.
+    pub fn diagnostics(&self) -> Option<String> {
+        parse_report_path(&self.succeeded(&["service", "diagnostics"])?)
+    }
+
+    /// Waits until no service answers, so a start that follows a stop does not meet the service that is ending.
+    /// `true` when it stopped within the attempts.
+    pub fn wait_until_stopped(&self, attempts: u32, pause: Duration) -> bool {
+        for attempt in 0..attempts {
+            match self.status() {
+                Some(status) if status.running => {
+                    if attempt + 1 < attempts {
+                        std::thread::sleep(pause);
+                    }
+                }
+                _ => return true,
+            }
+        }
+        false
+    }
+
     fn register(&self) -> Option<ClientRecord> {
         let mut parts = vec!["client", "add", CLIENT_NAME];
         for scope in SCOPES {
@@ -413,6 +497,102 @@ mod tests {
             })
         );
         assert_eq!(parse_status("not json"), None);
+    }
+
+    #[test]
+    fn the_login_start_and_the_report_path_are_read() {
+        assert_eq!(parse_login_start(RUNNING), Some(false));
+        assert_eq!(parse_login_start(STOPPED), Some(true));
+        assert_eq!(parse_login_start("{}"), None);
+        assert_eq!(
+            parse_report_path(
+                "The diagnostic report is in C:\\logs\\diagnostics-1.json. Nothing was sent. Attach the file to your problem report.\n"
+            ),
+            Some("C:\\logs\\diagnostics-1.json".to_string())
+        );
+        assert_eq!(parse_report_path("Something else"), None);
+        assert_eq!(
+            Care {
+                login_start: true,
+                client_id: Some("id-1".to_string())
+            }
+            .to_json(),
+            r#"{"login_start":true,"client_id":"id-1"}"#
+        );
+        assert_eq!(
+            Care {
+                login_start: false,
+                client_id: None
+            }
+            .to_json(),
+            r#"{"login_start":false,"client_id":null}"#
+        );
+    }
+
+    #[test]
+    fn the_care_commands_run_the_engines_own_commands() {
+        let probe = prober("0.2.0a15");
+        let fake = ian(vec![RUNNING], RUNNING);
+        let file = folder("care").join("engine-client.json");
+        write_client(
+            &file,
+            &ClientRecord {
+                client_id: "id-old".to_string(),
+                token: "ian_old".to_string(),
+            },
+        )
+        .unwrap();
+        let service = Service {
+            ian: Path::new("ian"),
+            runner: &fake,
+            prober: &probe,
+            client_file: &file,
+            origin: "tauri://localhost",
+            minimum: "0.2.0a15",
+        };
+
+        assert_eq!(
+            service.care(),
+            Some(Care {
+                login_start: false,
+                client_id: Some("id-old".to_string())
+            })
+        );
+        service.set_login_start(true);
+        service.set_login_start(false);
+        assert_eq!(
+            fake.calls.borrow().as_slice(),
+            [
+                "service status --json",
+                "service enable --json",
+                "service disable --json"
+            ]
+        );
+    }
+
+    #[test]
+    fn waiting_for_a_stop_ends_when_no_service_runs() {
+        let probe = prober("0.2.0a15");
+        let fake = ian(vec![RUNNING, RUNNING, STOPPED], RUNNING);
+        let file = folder("wait").join("engine-client.json");
+        let service = Service {
+            ian: Path::new("ian"),
+            runner: &fake,
+            prober: &probe,
+            client_file: &file,
+            origin: "tauri://localhost",
+            minimum: "0.2.0a15",
+        };
+
+        assert!(service.wait_until_stopped(5, Duration::from_millis(1)));
+        assert_eq!(fake.calls.borrow().len(), 3);
+
+        let running = ian(vec![RUNNING], RUNNING);
+        let service = Service {
+            runner: &running,
+            ..service
+        };
+        assert!(!service.wait_until_stopped(2, Duration::from_millis(1)));
     }
 
     #[test]
