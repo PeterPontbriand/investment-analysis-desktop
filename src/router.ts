@@ -11,6 +11,7 @@ import AboutView from './views/AboutView.vue';
 import GettingStartedView from './views/GettingStartedView.vue';
 import HelpDocumentView from './views/HelpDocumentView.vue';
 import HelpView from './views/HelpView.vue';
+import OverviewView from './views/OverviewView.vue';
 import RefreshesView from './views/RefreshesView.vue';
 import RefreshProgressView from './views/RefreshProgressView.vue';
 import RefreshCompareView from './views/RefreshCompareView.vue';
@@ -25,7 +26,9 @@ export function createAppRouter() {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', redirect: { name: 'watchlists' } },
+      // The application opens on the Overview (D569).
+      { path: '/', redirect: { name: 'overview' } },
+      { path: '/overview', name: 'overview', component: OverviewView },
       {
         path: '/getting-started',
         name: 'getting-started',

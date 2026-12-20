@@ -2,7 +2,7 @@
 // scripted job across polls. The clock is moved by the test, a poll at a time.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { mockEngine, engineUrl } from './engine-mock.ts';
+import { mockEngine, engineUrl, showWatchlists } from './engine-mock.ts';
 import {
   advance,
   failedRunId,
@@ -168,6 +168,7 @@ test.describe('starting', () => {
       return jobHandler(script)(url, request);
     });
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await openCore(page);
     startRefused = false;
     await refreshNow(page).click();

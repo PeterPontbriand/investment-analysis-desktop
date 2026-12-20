@@ -9,6 +9,8 @@ describe('the application labels that name an engine concept', () => {
       adHocEntries: 'refresh',
       warnings: 'analysis-warning',
       limitations: 'analysis-limitation',
+      unexpectedProblem: 'entry-unexpected-problem',
+      notStarted: 'entry-not-started',
     });
   });
 

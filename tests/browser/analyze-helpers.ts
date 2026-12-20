@@ -8,6 +8,7 @@ import {
   mockEngine,
   type Handler,
   type RecordedRequest,
+  showWatchlists,
 } from './engine-mock.ts';
 import {
   jobHandler,
@@ -122,6 +123,7 @@ export async function openAnalyze(
   if (options.clock === false) {
     engine = await mockEngine(page, jobHandler(script, handler));
     await page.goto(engineUrl);
+    await showWatchlists(page);
   } else {
     engine = await openApp(page, script, handler, options.discovered);
   }

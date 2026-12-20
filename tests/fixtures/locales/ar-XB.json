@@ -10,6 +10,7 @@
   "nav": {
     "label": "[ar-XB] Main",
     "gettingStarted": "[ar-XB] Getting started",
+    "overview": "[ar-XB] Overview",
     "analyze": "[ar-XB] Analyze a ticker",
     "watchlists": "[ar-XB] Watchlists",
     "refreshes": "[ar-XB] Refreshes",
@@ -133,6 +134,28 @@
     "adHoc": "[ar-XB] Ad hoc entries",
     "empty": "[ar-XB] There are no refreshes yet.",
     "noTime": "[ar-XB] No time recorded"
+  },
+  "overview": {
+    "recent": {
+      "heading": "[ar-XB] Recent refreshes",
+      "empty": "[ar-XB] No refreshes yet.",
+      "all": "[ar-XB] Show all refreshes",
+      "openWatchlists": "[ar-XB] Open Watchlists"
+    },
+    "check": {
+      "heading": "[ar-XB] Watchlists to check",
+      "empty": "[ar-XB] The latest refresh of each watchlist completed every entry.",
+      "noRefresh": "[ar-XB] No refresh yet",
+      "missed": "[ar-XB] The scheduled refresh due {time} did not run:"
+    },
+    "columns": {
+      "completed": "[ar-XB] Completed",
+      "watchlist": "[ar-XB] Watchlist",
+      "latestRefresh": "[ar-XB] Latest refresh",
+      "outcomes": "[ar-XB] Outcomes",
+      "startedBy": "[ar-XB] Started by"
+    },
+    "notStarted": "[ar-XB] Not started"
   },
   "runs": {
     "filters": {
@@ -302,6 +325,7 @@
     "advice": "[ar-XB] It explains; it does not recommend buying or selling anything.",
     "listHeading": "[ar-XB] What you can do here",
     "analyze": "[ar-XB] {screen}: run one or more strategies on a single {ticker} and read the results.",
+    "overview": "[ar-XB] {screen}: see your latest {refreshes} and which {watchlists} to check.",
     "watchlists": "[ar-XB] {screen}: build {watchlists} of {entries} and run them again whenever you like.",
     "refreshes": "[ar-XB] {screen}: see each {refresh}, follow one while it runs, and compare its results.",
     "runs": "[ar-XB] {screen}: find any saved {run}, filter the list and open its details.",
@@ -313,6 +337,7 @@
       "tickers": "[ar-XB] tickers",
       "ticker": "[ar-XB] ticker",
       "watchlists": "[ar-XB] watchlists",
+      "refreshes": "[ar-XB] refreshes",
       "entries": "[ar-XB] entries",
       "refresh": "[ar-XB] refresh",
       "run": "[ar-XB] analysis run"

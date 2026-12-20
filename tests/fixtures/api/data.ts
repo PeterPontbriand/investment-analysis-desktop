@@ -489,6 +489,79 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           name: 'Refresh',
           definition: 'A pass that analyzes every entry again.',
         },
+        // The terms of a refresh's record (GUI.5j): its end states and the
+        // entries that saved no run.
+        {
+          id: 'refresh-queued',
+          name: 'Refresh Queued',
+          definition: 'A refresh that waits for the one before it.',
+        },
+        {
+          id: 'refresh-completed',
+          name: 'Refresh Completed',
+          definition: 'A refresh in which every entry began and ended.',
+        },
+        {
+          id: 'refresh-stopped',
+          name: 'Refresh Stopped',
+          definition: 'A refresh that ended before every entry began.',
+        },
+        {
+          id: 'refresh-failed',
+          name: 'Refresh Failed',
+          definition: 'A refresh that ended on a problem of its own.',
+        },
+        {
+          id: 'refresh-interrupted',
+          name: 'Refresh Interrupted',
+          definition: 'A refresh that the engine stopped running.',
+        },
+        {
+          id: 'refresh-origin-schedule',
+          name: 'Started by a Schedule',
+          definition: 'A refresh that a watchlist schedule started.',
+        },
+        {
+          id: 'refresh-origin-client',
+          name: 'Started by an Application',
+          definition: 'A refresh that a registered application started.',
+        },
+        {
+          id: 'refresh-origin-api',
+          name: 'Started Through the API',
+          definition:
+            'A refresh that a caller started with no application name.',
+        },
+        {
+          id: 'refresh-origin-command-line',
+          name: 'Started from the Command Line',
+          definition: 'A refresh started with the ian command.',
+        },
+        {
+          id: 'schedule-due-started',
+          name: 'Scheduled Refresh Started',
+          definition: 'A due time at which the refresh started.',
+        },
+        {
+          id: 'schedule-due-skipped-late',
+          name: 'Scheduled Refresh Skipped',
+          definition: 'A due time reached 24 hours or more late.',
+        },
+        {
+          id: 'schedule-due-not-started',
+          name: 'Scheduled Refresh Not Started',
+          definition: 'A due time at which the refresh could not start.',
+        },
+        {
+          id: 'entry-not-started',
+          name: 'Entry Not Started',
+          definition: 'An entry that never began.',
+        },
+        {
+          id: 'entry-unexpected-problem',
+          name: 'Entry Stopped on an Unexpected Problem',
+          definition: 'An entry that stopped before it had an outcome.',
+        },
         {
           id: 'analysis-warning',
           name: 'Analysis Warning',
@@ -538,6 +611,24 @@ export const references: Schemas['HelpReferencesDocument'] = {
       unavailable: 'outcome-unavailable',
       not_applicable: 'outcome-not-applicable',
       failed: 'outcome-failed',
+    },
+    RefreshOriginKind: {
+      schedule: 'refresh-origin-schedule',
+      client: 'refresh-origin-client',
+      api: 'refresh-origin-api',
+      command_line: 'refresh-origin-command-line',
+    },
+    DueResultName: {
+      started: 'schedule-due-started',
+      skipped_late: 'schedule-due-skipped-late',
+      not_started: 'schedule-due-not-started',
+    },
+    RefreshEndState: {
+      queued: 'refresh-queued',
+      completed: 'refresh-completed',
+      stopped: 'refresh-stopped',
+      failed: 'refresh-failed',
+      interrupted: 'refresh-interrupted',
     },
     CellStatusValue: {
       ok: 'status-ok',

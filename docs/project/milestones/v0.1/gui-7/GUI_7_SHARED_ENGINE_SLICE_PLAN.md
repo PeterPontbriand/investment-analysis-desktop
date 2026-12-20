@@ -108,7 +108,7 @@ The engine issues that GUI.7 found (D544):
 | G1: a documented shared runtime folder and `ian service uninstall` | [IAN issue 421](https://github.com/PeterPontbriand/investment-analysis-engine/issues/421) | Removing the runtime at uninstall (D542) |
 | G2: a stop that waits for no refresh | [IAN issue 422](https://github.com/PeterPontbriand/investment-analysis-engine/issues/422) | A safer update (D530) and Restart and Stop (D538) |
 | G3: a help term for each permission | [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423) | GUI.7c (D539) |
-| G4: help terms for a refresh's origin | [IAN issue 424](https://github.com/PeterPontbriand/investment-analysis-engine/issues/424) | The Overview (GUI.5j) |
+| G4: help terms for a refresh's origin (closed by engine `0.2.0a15`, which GUI.7g pins) | [IAN issue 424](https://github.com/PeterPontbriand/investment-analysis-engine/issues/424) | The Overview (GUI.5j) |
 
 ## Background
 

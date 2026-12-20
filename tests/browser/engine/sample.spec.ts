@@ -71,7 +71,8 @@ test.describe('the sample workspace against the engine', () => {
         .getByRole('dialog')
         .getByRole('button', { name: en.workspace.back })
         .click();
-      await expect(h1(page)).toHaveText(en.nav.watchlists);
+      // Going back lands on the Overview (D569), once the copy is discarded.
+      await expect(h1(page)).toHaveText(en.nav.overview);
       // The copy is discarded, and the engine is as it was found.
       expect(
         (

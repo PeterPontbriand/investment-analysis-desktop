@@ -3,7 +3,7 @@
 // keeps the data and its backups; the mock stands in for both.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import {
   engineWorld,
   newWorld,
@@ -52,6 +52,12 @@ async function start(
     (url, request) => served(url, request) ?? forms(url),
   );
   await page.goto(engineUrl);
+  // The update screen and the first-run screen stand in front of the screens.
+  if (
+    world.database?.state !== 'upgrade_required' &&
+    options.firstRunSeen !== false
+  )
+    await showWatchlists(page);
   return { engine, state };
 }
 
@@ -85,7 +91,8 @@ test.describe('the one-time update of the saved data', () => {
     await page
       .getByRole('button', { name: en.dataCare.upgrade.continue })
       .click();
-    await expect(h1(page)).toHaveText(en.nav.watchlists);
+    // The application goes on to the Overview, its home screen (D569).
+    await expect(h1(page)).toHaveText(en.nav.overview);
     expect(engine.rejected).toEqual([]);
   });
 

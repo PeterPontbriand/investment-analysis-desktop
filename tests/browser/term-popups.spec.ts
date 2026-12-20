@@ -5,7 +5,12 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { openAdd } from './add-entries-helpers.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { focusByKeyboard } from './keyboard.ts';
 import { advance, frames, openApp, openCore } from './refresh-helpers.ts';
 import { helpIndex, refreshes } from '../fixtures/api/data.ts';
@@ -52,6 +57,7 @@ async function start(page: Page, direction: Direction, handler?: Handler) {
   await useDirection(page, direction);
   const engine = await mockEngine(page, handler);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await expect(page.locator('html')).toHaveAttribute('dir', direction.dir);
   return engine;
 }

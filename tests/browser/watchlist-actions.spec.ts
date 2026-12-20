@@ -5,6 +5,7 @@ import {
   engineUrl,
   mockEngine,
   readsWatchlist,
+  showWatchlists,
   watchlistReply,
   type Handler,
 } from './engine-mock.ts';
@@ -70,6 +71,7 @@ async function expectInert(
 async function open(page: Page, handler?: Handler) {
   const engine = await mockEngine(page, handler);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   return engine;
 }
 

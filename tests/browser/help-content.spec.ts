@@ -4,7 +4,12 @@
 // catalog and from the fixtures of what the engine serves.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { focusByKeyboard } from './keyboard.ts';
 import { helpIndex } from '../fixtures/api/data.ts';
 import {
@@ -59,6 +64,7 @@ async function start(page: Page, direction: Direction, handler?: Handler) {
     });
   const engine = await mockEngine(page, handler);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await expect(page.locator('html')).toHaveAttribute('dir', direction.dir);
   return engine;
 }

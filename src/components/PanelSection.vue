@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // A titled block of a screen: the title sits just above the panel, not inside
 // it (SCREEN_LAYOUT). The section is named by its title. `focusable` lets a
-// link to the title move focus to it.
-defineProps<{ headingId: string; focusable?: boolean }>();
+// link to the title move focus to it. `bare` leaves out the panel, for content
+// that draws its own: a table is its own panel, never a panel inside a panel.
+defineProps<{ headingId: string; focusable?: boolean; bare?: boolean }>();
 </script>
 
 <template>
@@ -14,7 +15,8 @@ defineProps<{ headingId: string; focusable?: boolean }>();
     >
       <slot name="title" />
     </h2>
-    <div class="panel">
+    <slot v-if="bare" />
+    <div v-else class="panel">
       <slot />
     </div>
   </section>

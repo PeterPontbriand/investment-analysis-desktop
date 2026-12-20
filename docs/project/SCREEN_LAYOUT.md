@@ -37,9 +37,10 @@ A state that is a notification while it lasts becomes a summary when it ends. Th
 
 ## Rules
 
+- A button, not a link, takes the person to another screen from below a panel, for example "Show all refreshes". Links stay for the names and times inside a table or text.
 - Do not show a notification as plain text, and do not show a summary in the notification block. The two look different so they are never confused.
 - A screen shows no notification block when it has no notification.
-- A panel's title sits just above the panel, not inside it. `PanelSection` draws the title, the panel and the section's name together. A heading inside a panel is only a subheading of that panel's content, and a panel with a second heading is better split into two panels.
+- A panel's title sits just above the panel, not inside it. `PanelSection` draws the title, the panel and the section's name together. A table is its own panel (`TableScroll`), so a titled table uses `PanelSection` with `bare`, which leaves out the outer panel. A panel never sits inside another panel. A heading inside a panel is only a subheading of that panel's content, and a panel with a second heading is better split into two panels.
 - A screen shows at most one notification block. Progress, results and warnings that are on screen together go in the same block, one after another.
 - Progress that the engine cannot report (a request in flight) uses a moving bar, never a percentage. A count of steps the application itself knows, such as the strategy being added, may be shown exactly.
 - Keep every piece of text in the message catalog, and keep animations off for people who ask for reduced motion.

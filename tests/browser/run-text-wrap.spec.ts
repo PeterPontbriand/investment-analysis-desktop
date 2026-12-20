@@ -4,7 +4,7 @@
 // engine's original lines. Each test runs left to right and right to left.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import { textFor } from '../fixtures/api/compare.ts';
 import { runDetails } from '../fixtures/api/compare.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
@@ -32,6 +32,7 @@ async function openRun(page: Page, direction: (typeof directions)[number]) {
     });
   await mockEngine(page);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await page
     .getByRole('navigation', { name: direction.words.nav.label })
     .getByRole('link', { name: direction.words.nav.runs })

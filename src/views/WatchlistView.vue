@@ -665,7 +665,7 @@ registerScreen({
         </tbody>
       </table>
     </TableScroll>
-    <PanelSection heading-id="watchlist-refreshes-heading">
+    <PanelSection heading-id="watchlist-refreshes-heading" bare>
       <template #title>{{ t('watchlist.refreshesHeading') }}</template>
       <RefreshesTable
         :watchlist-id="state.data.watchlist_id"

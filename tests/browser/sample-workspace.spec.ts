@@ -3,7 +3,7 @@
 // mock that keeps the active workspace between requests.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import {
   engineWorld,
   newWorld,
@@ -55,6 +55,8 @@ async function start(
     (url, request) => served(url, request) ?? forms(url),
   );
   await page.goto(engineUrl);
+  // The first-run screen stands in front of the screens until it is left.
+  if (options.firstRun !== true) await showWatchlists(page);
   return { engine, state };
 }
 
@@ -148,7 +150,7 @@ test.describe('opening and leaving', () => {
       .getByRole('dialog')
       .getByRole('button', { name: en.workspace.back })
       .click();
-    await expect(h1(page)).toHaveText(en.nav.watchlists);
+    await expect(h1(page)).toHaveText(en.nav.overview);
     expect(state.samples).toEqual([]);
   });
 
@@ -217,6 +219,7 @@ test.describe('Getting started and Try it', () => {
   test('says the sample is not open, when it is not', async ({ page }) => {
     await start(page);
     await page.goto(`${engineUrl}`);
+    await showWatchlists(page);
     await expect(navLink(page, en.nav.tryIt)).toHaveCount(0);
   });
 });

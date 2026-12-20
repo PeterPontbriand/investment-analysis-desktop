@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine } from './engine-mock.ts';
+import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
 const arXB = JSON.parse(
@@ -48,6 +48,7 @@ test.describe('right-to-left pseudo-locale', () => {
     });
     await mockEngine(page);
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar-XB');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page).toHaveTitle(arXB.app.name);

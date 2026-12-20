@@ -4,7 +4,12 @@
 // to right and right to left, against the engine mock.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
+import {
+  engineUrl,
+  mockEngine,
+  type Handler,
+  showWatchlists,
+} from './engine-mock.ts';
 import { instantText } from './expected-text.ts';
 import {
   aboutDocument,
@@ -45,6 +50,7 @@ async function start(page: Page, direction: Direction, handler?: Handler) {
     });
   const engine = await mockEngine(page, handler);
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await expect(page.locator('html')).toHaveAttribute('dir', direction.dir);
   return engine;
 }

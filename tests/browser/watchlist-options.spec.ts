@@ -6,6 +6,7 @@ import {
   engineUrl,
   mockEngine,
   readsWatchlist,
+  showWatchlists,
   watchlistReply,
   type Handler,
 } from './engine-mock.ts';
@@ -107,6 +108,7 @@ async function openCore(page: Page, extra?: Handler) {
     return watchlistReply(url, request.method, withStored) ?? served(url);
   });
   await page.goto(engineUrl);
+  await showWatchlists(page);
   await page.getByRole('link', { name: 'Core' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Core');
   return engine;
@@ -322,6 +324,7 @@ test.describe('an unreadable entry', () => {
       readsWatchlist(url, coreId) ? unreadable() : undefined,
     );
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await page.getByRole('link', { name: 'Core' }).click();
     await expect(
       page.getByText(
@@ -348,6 +351,7 @@ test.describe('an unreadable entry', () => {
         : undefined,
     );
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await page.getByRole('link', { name: 'Core' }).click();
     await expect(page.getByText('An entry cannot be read.')).toBeVisible();
     await expect(
@@ -377,6 +381,7 @@ test.describe('an unreadable entry', () => {
       return undefined;
     });
     await page.goto(engineUrl);
+    await showWatchlists(page);
     await page.getByRole('link', { name: 'Core' }).click();
     await page.getByRole('button', { name: removeLabel }).focus();
     await page.keyboard.press('Enter');
