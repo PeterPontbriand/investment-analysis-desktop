@@ -59,6 +59,19 @@ const sidebar = (page: Page, direction: Direction) =>
 
 const termName = (id: string) => termDocument(id)!.name;
 
+// The "Why" sentence (D591) of a row: its first reason and the number of
+// other reasons, filled in as the catalog's forms say.
+function whySentence(
+  words: Direction['words'],
+  reason: string,
+  others: number,
+): string {
+  const why = words.overview.check.why;
+  if (others === 0) return why.one.replace('{reason}', reason);
+  const form = why.more.split(' | ')[others === 1 ? 0 : 1]!;
+  return form.replace('{reason}', reason).replace('{count}', String(others));
+}
+
 // The Core refresh of the fixtures, stopped with three entries not started,
 // and a newer refresh of Dividends in which every entry completed.
 const stoppedCore: RefreshItem = {
@@ -214,8 +227,16 @@ for (const direction of directions) {
       const panel = toCheck(page, direction);
       const rows = panel.locator('tbody tr');
       await expect(rows).toHaveCount(1);
+      await expect(panel).toContainText(words.overview.check.intro);
       await expect(rows.nth(0)).toContainText('Core');
       await expect(rows.nth(0)).toContainText(termName('refresh-stopped'));
+      // Why it is listed: stopped first, then its failed result and its
+      // entries not started (D591).
+      const sentence = whySentence(words, words.overview.check.why.stopped, 2);
+      await expect(rows.nth(0)).toContainText(sentence);
+      await expect(
+        rows.nth(0).getByRole('link', { name: sentence }),
+      ).toHaveAttribute('href', new RegExp(coreRefreshId));
       await rows.nth(0).getByRole('link').nth(1).click();
       await expect(h1(page)).toContainText('Core (as it was)');
       // The comparison names how the refresh ended and its entries not started.
@@ -248,8 +269,19 @@ for (const direction of directions) {
         termName('schedule-due-skipped-late'),
       );
       await expect(rows.nth(0)).toContainText(
-        words.overview.check.missed.split('{time}')[0]!.trim(),
+        words.overview.check.why.missed.split('{time}')[0]!.trim(),
       );
+      // A missed scheduled refresh has no refresh to link to (D591).
+      await expect(
+        rows.nth(0).getByRole('link', {
+          name: new RegExp(
+            words.overview.check.why.missed
+              .split('{time}')[0]!
+              .trim()
+              .replace(/[[\]]/g, '\\$&'),
+          ),
+        }),
+      ).toHaveCount(0);
       await expect(rows.nth(1)).toContainText('Core');
     });
 
@@ -325,6 +357,29 @@ for (const direction of directions) {
       ).toHaveCount(0);
     });
 
+    test('leaves out a watchlist whose only results are unavailable or not applicable (D590)', async ({
+      page,
+    }) => {
+      const unavailableDividends: RefreshItem = {
+        ...completedDividends,
+        outcome_counts: {
+          completed: 1,
+          unavailable: 80,
+          not_applicable: 13,
+          failed: 0,
+        },
+      };
+      await start(
+        page,
+        direction,
+        panels([unavailableDividends], { [dividendsId]: unavailableDividends }),
+      );
+      const panel = toCheck(page, direction);
+      await expect(panel).toContainText(words.overview.check.empty);
+      await expect(panel).not.toContainText(words.overview.check.intro);
+      await expect(panel.locator('table')).toHaveCount(0);
+    });
+
     test('says when every latest refresh completed every entry (D567)', async ({
       page,
     }) => {
@@ -382,6 +437,30 @@ test.describe('the Overview, failure state', () => {
 });
 
 test.describe('the Overview, a refresh that runs', () => {
+  test('starts a refresh of a watchlist to check and opens its progress (D592)', async ({
+    page,
+  }) => {
+    const script = scriptedJob([{ totals: totals(4, 1, 0) }]);
+    const engine = await openApp(
+      page,
+      script,
+      panels(filled.items, filled.latest),
+    );
+    await sidebar(page, directions[0])
+      .getByRole('link', { name: en.nav.overview })
+      .click();
+    await toCheck(page, directions[0])
+      .locator('tbody tr')
+      .nth(0)
+      .getByRole('button', { name: en.refresh.now })
+      .click();
+    await expect(h1(page)).not.toHaveText(en.nav.overview);
+    expect(
+      (await engine.recordedActions('POST', '/v1/refreshes'))[0]?.body,
+    ).toEqual({ watchlist_id: coreId });
+    expect(engine.rejected).toEqual([]);
+  });
+
   test('links a running refresh to its progress and loads again when it ends (D570)', async ({
     page,
   }) => {

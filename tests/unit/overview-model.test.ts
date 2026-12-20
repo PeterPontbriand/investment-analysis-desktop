@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  checkReasons,
   entriesWithoutRun,
   latestActivity,
   missedSchedule,
@@ -71,21 +72,20 @@ describe('the watchlists to check (D565)', () => {
     expect(needsCheck(refresh())).toBe(false);
   });
 
-  it('lists a run whose outcome is not completed, whatever the outcome', () => {
-    for (const code of ['unavailable', 'not_applicable', 'failed'] as const)
-      expect(
-        needsCheck(
-          refresh({
-            outcome_counts: {
-              completed: 2,
-              unavailable: 0,
-              not_applicable: 0,
-              failed: 0,
-              [code]: 1,
-            },
-          }),
-        ),
-      ).toBe(true);
+  it('lists a failed result, but not an unavailable or not applicable one (D590)', () => {
+    const withOne = (code: 'unavailable' | 'not_applicable' | 'failed') =>
+      refresh({
+        outcome_counts: {
+          completed: 2,
+          unavailable: 0,
+          not_applicable: 0,
+          failed: 0,
+          [code]: 1,
+        },
+      });
+    expect(needsCheck(withOne('failed'))).toBe(true);
+    expect(needsCheck(withOne('unavailable'))).toBe(false);
+    expect(needsCheck(withOne('not_applicable'))).toBe(false);
   });
 
   it('lists an entry with an unexpected problem or an entry not started', () => {
@@ -206,5 +206,64 @@ describe('a missed scheduled refresh (D565 (d))', () => {
     expect(listed[0]?.refresh).toBeNull();
     expect(listed[1]?.missed).toBeNull();
     expect(listed[2]?.missed?.result).toBe('not_started');
+  });
+});
+
+describe('why a watchlist is listed (D591)', () => {
+  const missed = {
+    dueAt: '2026-12-04T23:30:00Z',
+    result: 'skipped_late' as const,
+  };
+
+  it('gives every reason, most serious first', () => {
+    const all = refresh({
+      end_state: 'stopped',
+      outcome_counts: {
+        completed: 1,
+        unavailable: 4,
+        not_applicable: 2,
+        failed: 3,
+      },
+      unexpected_problem_count: 2,
+      not_started_count: 5,
+    });
+    expect(checkReasons(all, missed)).toEqual([
+      { kind: 'ended', state: 'stopped' },
+      { kind: 'missed', missed },
+      { kind: 'failedResults', count: 3 },
+      { kind: 'unexpected', count: 2 },
+      { kind: 'notStarted', count: 5 },
+    ]);
+  });
+
+  it('gives no reason for a refresh that completed, with or without unavailable results', () => {
+    expect(checkReasons(refresh(), null)).toEqual([]);
+    expect(
+      checkReasons(
+        refresh({
+          outcome_counts: {
+            completed: 1,
+            unavailable: 80,
+            not_applicable: 13,
+            failed: 0,
+          },
+        }),
+        null,
+      ),
+    ).toEqual([]);
+  });
+
+  it('gives a missed scheduled refresh as the reason for a watchlist with no refresh', () => {
+    expect(checkReasons(null, missed)).toEqual([{ kind: 'missed', missed }]);
+    expect(checkReasons(null, null)).toEqual([]);
+  });
+
+  it('keeps the reasons with each listed watchlist', () => {
+    const listed = watchlistsToCheck([
+      watchlist('a', refresh({ end_state: 'interrupted' })),
+    ]);
+    expect(listed[0]?.reasons).toEqual([
+      { kind: 'ended', state: 'interrupted' },
+    ]);
   });
 });

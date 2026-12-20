@@ -144,16 +144,29 @@
     },
     "check": {
       "heading": "Watchlists to check",
-      "empty": "The latest refresh of each watchlist completed every entry.",
+      "intro": "The latest refreshes of these watchlists should be reviewed, since they did not go as planned.",
+      "empty": "All recent watchlist refreshes completed successfully.",
       "noRefresh": "No refresh yet",
-      "missed": "The scheduled refresh due {time} did not run:"
+      "why": {
+        "one": "{reason}.",
+        "more": "{reason}, and {count} other reason. | {reason}, and {count} other reasons.",
+        "stopped": "The refresh was stopped before it finished",
+        "failed": "The refresh failed before it finished",
+        "interrupted": "The refresh was interrupted before it finished",
+        "missed": "The scheduled refresh due {time} did not run",
+        "failedResults": "{count} result failed | {count} results failed",
+        "unexpected": "{count} entry had an unexpected problem | {count} entries had an unexpected problem",
+        "notStarted": "{count} entry was not started | {count} entries were not started"
+      }
     },
     "columns": {
       "completed": "Completed",
       "watchlist": "Watchlist",
       "latestRefresh": "Latest refresh",
       "outcomes": "Outcomes",
-      "startedBy": "Started by"
+      "startedBy": "Started by",
+      "why": "Why",
+      "actions": "Actions"
     },
     "notStarted": "Not started"
   },

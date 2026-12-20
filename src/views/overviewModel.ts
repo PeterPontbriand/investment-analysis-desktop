@@ -12,8 +12,7 @@ export type RecordFacts = Pick<
   'end_state' | 'unexpected_problem_count' | 'not_started_count'
 >;
 
-// The end states that say a refresh did not end as planned (D565 (c)). The
-// rule names the engine's codes only; the application judges no outcome.
+// The end states that say a refresh did not end as planned (D565 (c)).
 const unplannedEnds: readonly string[] = ['stopped', 'failed', 'interrupted'];
 
 // The end state a refresh shows beside its outcomes: any served end state but
@@ -36,21 +35,45 @@ export function entriesWithoutRun(refresh: RecordFacts): {
   };
 }
 
-// Whether a watchlist's latest refresh puts it on the list of watchlists to
-// check (D565): a run whose outcome is not `completed`, an entry that saved no
-// run, or an end state of `stopped`, `failed` or `interrupted`.
+// Why a watchlist is on the list of watchlists to check (D590, D591), most
+// serious first: how the refresh ended, a missed scheduled refresh, failed
+// results, entries with an unexpected problem, entries not started. Only
+// what a person can act on counts: an unavailable or not applicable result is
+// "not a fault" and "a valid outcome" in the glossary, so it lists nothing.
+export type CheckReason =
+  | { kind: 'ended'; state: 'stopped' | 'failed' | 'interrupted' }
+  | { kind: 'missed'; missed: MissedSchedule }
+  | { kind: 'failedResults'; count: number }
+  | { kind: 'unexpected'; count: number }
+  | { kind: 'notStarted'; count: number };
+
+const isUnplannedEnd = (
+  state: string | null,
+): state is 'stopped' | 'failed' | 'interrupted' =>
+  state !== null && unplannedEnds.includes(state);
+
+export function checkReasons(
+  refresh: RefreshItem | null,
+  missed: MissedSchedule | null,
+): CheckReason[] {
+  const reasons: CheckReason[] = [];
+  if (refresh !== null && isUnplannedEnd(refresh.end_state))
+    reasons.push({ kind: 'ended', state: refresh.end_state });
+  if (missed !== null) reasons.push({ kind: 'missed', missed });
+  if (refresh !== null) {
+    const counts: Record<string, number> = refresh.outcome_counts;
+    const failed = counts['failed'] ?? 0;
+    if (failed > 0) reasons.push({ kind: 'failedResults', count: failed });
+    const { unexpected, notStarted } = entriesWithoutRun(refresh);
+    if (unexpected > 0) reasons.push({ kind: 'unexpected', count: unexpected });
+    if (notStarted > 0) reasons.push({ kind: 'notStarted', count: notStarted });
+  }
+  return reasons;
+}
+
+// Whether a watchlist's latest refresh alone puts it on the list (D590).
 export function needsCheck(refresh: RefreshItem): boolean {
-  const counts: Record<string, number> = refresh.outcome_counts;
-  const notCompleted = Object.entries(counts).some(
-    ([code, count]) => code !== 'completed' && count > 0,
-  );
-  const { unexpected, notStarted } = entriesWithoutRun(refresh);
-  return (
-    notCompleted ||
-    unexpected > 0 ||
-    notStarted > 0 ||
-    (refresh.end_state !== null && unplannedEnds.includes(refresh.end_state))
-  );
+  return checkReasons(refresh, null).length > 0;
 }
 
 // When a refresh last did something, as the engine orders its list: the end,
@@ -86,9 +109,11 @@ export type WatchlistToCheck = {
   // The latest refresh; null when the watchlist has none.
   refresh: RefreshItem | null;
   missed: MissedSchedule | null;
+  // Never empty: a watchlist with no reason is not listed.
+  reasons: CheckReason[];
 };
 
-// The watchlists to check (D565, D567), newest first: by the later of the
+// The watchlists to check (D565, D567, D590), newest first: by the later of the
 // latest refresh's activity and a missed due time. A watchlist with no refresh
 // and no missed scheduled refresh is never listed.
 export function watchlistsToCheck(
@@ -102,8 +127,9 @@ export function watchlistsToCheck(
   for (const watchlist of items) {
     const refresh = watchlist.latest_refresh;
     const missed = missedSchedule(byWatchlist.get(watchlist.watchlist_id));
-    if ((refresh !== null && needsCheck(refresh)) || missed !== null)
-      listed.push({ watchlist, refresh, missed });
+    const reasons = checkReasons(refresh, missed);
+    if (reasons.length > 0)
+      listed.push({ watchlist, refresh, missed, reasons });
   }
   const newest = (item: WatchlistToCheck): number =>
     Math.max(

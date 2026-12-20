@@ -98,10 +98,10 @@ The units run in the table's order, and keep their letters so that existing link
 ### GUI.5j: Overview screen
 
 - **Problem:** A person must open each watchlist or refresh to learn whether anything went wrong. Refreshes now also run on a schedule while the application is closed ([issue 45](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/45)).
-- **Decision:** A new Overview screen, the start screen after the first start, shows the recent refreshes and the watchlists to check, with the facts of each refresh's record. The comparison and Refreshes screens show how a refresh ended. The decisions are D562 to D575 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
+- **Decision:** A new Overview screen, the start screen after the first start, shows the recent refreshes and the watchlists to check, with the facts of each refresh's record. The comparison and Refreshes screens show how a refresh ended. The decisions are D562 to D575 and D590 to D593 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
 - **Scope:** The Overview screen, the sidebar and start screen, the end-state line on the comparison and Refreshes screens, Getting started, the test fixtures and tests, and this plan. It builds on GUI.7g, the unit of [issue 115](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/115), which pins engine 0.2.0a15. That release serves `origin_kind` (IAN issue 424) and the result of each schedule's latest due time (IAN issue 445).
 - **Branch:** `feat/gui-5j-overview-45`.
-- **Detail:** The decisions are D562 to D575 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
+- **Detail:** The decisions are D562 to D575 and D590 to D593 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
 
 ### GUI.5e: Release automation and acceptance
 
@@ -702,6 +702,15 @@ An Overview row that says "stopped" links to a comparison that does not say it t
 - Holdings, value, performance or any portfolio view.
 - A change to the Watchlists screen.
 - `pnpm sandbox` still makes no refresh (D507), so the sandbox Overview starts empty until a refresh runs.
+
+#### D590 to D593: what the watchlists to check say (2026-12-20)
+
+The project owner approved these on 2026-12-20, after a check on a Windows PC. A watchlist was listed only for unavailable and not applicable results, and the list did not say why it was there or what to do. Numbers continue after D589 (GUI.7c).
+
+- **D590. List only what a person can act on (amends D565).** A watchlist is listed for a refresh that ended `stopped`, `failed` or `interrupted`, a missed scheduled refresh, a failed result, an entry with an unexpected problem, or an entry not started. An unavailable or a not applicable result no longer lists a watchlist: the glossary calls them "not a fault" and "a valid outcome", and the same counts come back on every refresh. They still show on the comparison and the Refreshes screen.
+- **D591. A "Why" column.** Each row has one sentence that names its most serious reason, then "and N other reasons" when it has more. The order is: how the refresh ended, the missed scheduled refresh, failed results, entries with an unexpected problem, entries not started. The sentence links to the latest refresh's comparison, except for a missed scheduled refresh, which has no refresh to show; that sentence keeps the help term of `last_due_result`. The outcomes stay in their own column.
+- **D592. "Refresh now" on each row.** Each row has the app's existing "Refresh now" button, as on the watchlist screen: it starts a refresh of that watchlist and opens its progress. A refused start shows the same note as on the watchlist screen, under the table.
+- **D593. A line under the panel title.** Above the table: "The latest refreshes of these watchlists should be reviewed, since they did not go as planned." It draws attention and gives no command. With no watchlist to check, the panel says "All recent watchlist refreshes completed successfully." in its place (amends D567's empty line).
 
 #### Build choices
 
