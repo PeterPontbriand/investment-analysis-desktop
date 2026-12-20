@@ -44,11 +44,18 @@ export function listChangedPaths(): { paths: string[] } | { error: string } {
   }
 }
 
-export type GateMode = 'full' | 'slice' | 'web' | 'shell';
+export type GateMode = 'full' | 'fast' | 'slice' | 'web' | 'shell';
 
 // Which kinds of step a mode runs: the dependency install, the web steps (everything
-// that is not a shell step), and the Rust and Tauri shell steps.
-export type StepSelection = { install: boolean; web: boolean; shell: boolean };
+// that is not a shell step), the browser steps (the Playwright install and the Chromium and
+// WebKit tests, which are web steps that the fast mode leaves out), and the Rust and Tauri
+// shell steps.
+export type StepSelection = {
+  install: boolean;
+  web: boolean;
+  browser: boolean;
+  shell: boolean;
+};
 
 export function selectSteps(
   mode: GateMode,
@@ -56,12 +63,14 @@ export function selectSteps(
 ): StepSelection {
   switch (mode) {
     case 'full':
-      return { install: true, web: true, shell: true };
+      return { install: true, web: true, browser: true, shell: true };
+    case 'fast':
+      return { install: true, web: true, browser: false, shell: false };
     case 'slice':
-      return { install: true, web: true, shell: shellChanged };
+      return { install: true, web: true, browser: true, shell: shellChanged };
     case 'web':
-      return { install: true, web: true, shell: false };
+      return { install: true, web: true, browser: true, shell: false };
     case 'shell':
-      return { install: true, web: false, shell: true };
+      return { install: true, web: false, browser: false, shell: true };
   }
 }

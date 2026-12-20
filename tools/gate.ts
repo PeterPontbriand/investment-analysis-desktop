@@ -14,6 +14,8 @@ type Step = {
   args: string[];
   forbidOutput?: string;
   shell?: true;
+  // A Playwright step: the fast mode leaves it out, and CI runs it.
+  browser?: true;
   // Not a shell step, but the shell part on its own needs its result.
   neededByShell?: true;
 };
@@ -35,6 +37,7 @@ const steps: Step[] = [
   },
   {
     name: 'Install Playwright Chromium and WebKit',
+    browser: true,
     command: packageManager,
     args: ['exec', 'playwright', 'install', 'chromium', 'webkit'],
   },
@@ -85,6 +88,7 @@ const steps: Step[] = [
   },
   {
     name: 'Playwright Chromium and WebKit',
+    browser: true,
     command: packageManager,
     args: ['test:browser'],
   },
@@ -138,10 +142,11 @@ const steps: Step[] = [
 ];
 
 const usage =
-  'Usage: pnpm gate | pnpm gate:slice | pnpm gate --part web|shell\n';
+  'Usage: pnpm gate | pnpm gate:fast | pnpm gate:slice | pnpm gate --part web|shell\n';
 function parseMode(args: string[]): GateMode | undefined {
   if (args.length === 0) return 'full';
   if (args.length === 1 && args[0] === '--slice') return 'slice';
+  if (args.length === 1 && args[0] === '--fast') return 'fast';
   if (args.length === 2 && args[0] === '--part') {
     if (args[1] === 'web') return 'web';
     if (args[1] === 'shell') return 'shell';
@@ -220,6 +225,11 @@ function describeScope(gateMode: GateMode): {
 } {
   if (gateMode === 'full')
     return { runShell: true, line: 'Full gate: every step runs.' };
+  if (gateMode === 'fast')
+    return {
+      runShell: false,
+      line: 'Fast check: the Playwright browser steps and the shell steps are skipped; CI runs them.',
+    };
   if (gateMode === 'web')
     return { runShell: false, line: 'Part web: shell steps skipped.' };
   if (gateMode === 'shell')
@@ -255,7 +265,9 @@ async function main(): Promise<void> {
       ? selection.install
       : step.shell
         ? selection.shell
-        : selection.web || (mode === 'shell' && step.neededByShell === true);
+        : step.browser === true
+          ? selection.browser && selection.web
+          : selection.web || (mode === 'shell' && step.neededByShell === true);
   log(`${scope.line}\n`);
   const results: Result[] = [];
   const totalStarted = Date.now();
@@ -264,7 +276,7 @@ async function main(): Promise<void> {
     const header = `\n[${index + 1}/${steps.length}] ${step.name}\n`;
     if (!runs(step, index)) {
       log(
-        `${header}SKIP: ${step.shell ? (mode === 'slice' ? 'shell paths unchanged' : 'shell steps not part of this run') : 'not part of this run'}\n`,
+        `${header}SKIP: ${step.shell ? (mode === 'slice' ? 'shell paths unchanged' : 'shell steps not part of this run') : step.browser === true && mode === 'fast' ? 'browser steps are left to CI' : 'not part of this run'}\n`,
       );
       results.push({
         name: step.name,

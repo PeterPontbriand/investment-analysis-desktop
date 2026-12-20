@@ -22,6 +22,7 @@
     "test:engine": "playwright test --config playwright.engine.config.ts",
     "docs:check": "node tools/docs/check-doc-links.ts && node tools/docs/check-sequence-tables.ts",
     "gate": "node tools/gate.ts",
+    "gate:fast": "node tools/gate.ts --fast",
     "gate:slice": "node tools/gate.ts --slice",
     "sandbox": "node tools/sandbox/sandbox.ts",
     "vendor-ian": "node tools/vendor-ian/vendor-ian.ts",
