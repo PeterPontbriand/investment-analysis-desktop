@@ -328,7 +328,7 @@ fn with_service<T>(handle: &tauri::AppHandle, action: impl FnOnce(&Service) -> T
 /// "client_id":…}`.
 #[tauri::command(async)]
 pub fn engine_care(handle: tauri::AppHandle) -> Result<tauri::ipc::Response, String> {
-    with_service(&handle, Service::care)
+    with_service(&handle, |service| service.care())
         .flatten()
         .map(|care| tauri::ipc::Response::new(care.to_json()))
         .ok_or_else(|| "The engine did not say whether it starts at login.".to_string())
@@ -349,7 +349,7 @@ pub fn engine_set_login_start(
 /// Makes the diagnostic report, and answers the path of the file.
 #[tauri::command(async)]
 pub fn engine_diagnostics(handle: tauri::AppHandle) -> Result<String, String> {
-    with_service(&handle, Service::diagnostics)
+    with_service(&handle, |service| service.diagnostics())
         .flatten()
         .ok_or_else(|| "The diagnostic report was not made.".to_string())
 }
