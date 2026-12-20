@@ -198,7 +198,7 @@ for (const direction of directions) {
           .every((url) => url.searchParams.get('limit') === '5'),
       ).toBe(true);
       await panel
-        .getByRole('link', { name: words.overview.recent.all })
+        .getByRole('button', { name: words.overview.recent.all })
         .click();
       await expect(h1(page)).toHaveText(words.nav.refreshes);
       // The Refreshes screen shows the end state beside the time (D571).
@@ -274,6 +274,21 @@ for (const direction of directions) {
       );
     });
 
+    test('draws each table as one panel, never inside another panel, as the watchlist screen does', async ({
+      page,
+    }) => {
+      await start(page, direction, panels(filled.items, filled.latest));
+      await expect(recent(page, direction).locator('table')).toBeVisible();
+      await expect(main(page).locator('.panel .panel')).toHaveCount(0);
+      await expect(main(page).locator('.panel table')).toHaveCount(2);
+      await toCheck(page, direction)
+        .getByRole('link', { name: 'Core', exact: true })
+        .click();
+      await expect(h1(page)).toHaveText('Core');
+      await expect(main(page).locator('table').nth(1)).toBeVisible();
+      await expect(main(page).locator('.panel .panel')).toHaveCount(0);
+    });
+
     test('says when every latest refresh completed every entry (D567)', async ({
       page,
     }) => {
@@ -293,7 +308,9 @@ for (const direction of directions) {
       await start(page, direction, panels([], {}));
       const panel = recent(page, direction);
       await expect(panel).toContainText(words.overview.recent.empty);
-      await panel.getByRole('link', { name: words.nav.watchlists }).click();
+      await panel
+        .getByRole('button', { name: words.overview.recent.openWatchlists })
+        .click();
       await expect(h1(page)).toHaveText(words.nav.watchlists);
       await sidebar(page, direction)
         .getByRole('link', { name: words.nav.overview })

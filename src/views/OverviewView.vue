@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
 import { labelTerms } from '../api/labelTerms.ts';
 import { isEnded } from '../api/refreshes.ts';
@@ -28,6 +29,7 @@ import {
 // loading state and one failure state for both panels (D568).
 const { t, locale } = useMessages();
 const engine = useEngine();
+const router = useRouter();
 
 // A sample workspace's schedules never run (D541), so only the user's own
 // workspace reads them.
@@ -90,14 +92,14 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
   <h1>{{ t('nav.overview') }}</h1>
   <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="reload()" />
   <template v-else>
-    <PanelSection heading-id="recent-refreshes">
+    <PanelSection heading-id="recent-refreshes" bare>
       <template #title>{{ t('overview.recent.heading') }}</template>
       <template v-if="state.data.refreshes.length === 0">
         <EmptyMessage>{{ t('overview.recent.empty') }}</EmptyMessage>
         <p>
-          <RouterLink :to="{ name: 'watchlists' }">{{
-            t('nav.watchlists')
-          }}</RouterLink>
+          <button type="button" @click="router.push({ name: 'watchlists' })">
+            {{ t('overview.recent.openWatchlists') }}
+          </button>
         </p>
       </template>
       <template v-else>
@@ -150,13 +152,17 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
           </table>
         </TableScroll>
         <p>
-          <RouterLink :to="{ name: 'refreshes' }">{{
-            t('overview.recent.all')
-          }}</RouterLink>
+          <button type="button" @click="router.push({ name: 'refreshes' })">
+            {{ t('overview.recent.all') }}
+          </button>
         </p>
       </template>
     </PanelSection>
-    <PanelSection v-if="state.data.showChecks" heading-id="watchlists-to-check">
+    <PanelSection
+      v-if="state.data.showChecks"
+      heading-id="watchlists-to-check"
+      bare
+    >
       <template #title>{{ t('overview.check.heading') }}</template>
       <EmptyMessage v-if="state.data.toCheck.length === 0">{{
         t('overview.check.empty')

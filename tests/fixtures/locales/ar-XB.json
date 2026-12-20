@@ -139,7 +139,8 @@
     "recent": {
       "heading": "[ar-XB] Recent refreshes",
       "empty": "[ar-XB] No refreshes yet.",
-      "all": "[ar-XB] All refreshes"
+      "all": "[ar-XB] Show all refreshes",
+      "openWatchlists": "[ar-XB] Open Watchlists"
     },
     "check": {
       "heading": "[ar-XB] Watchlists to check",

@@ -139,7 +139,8 @@
     "recent": {
       "heading": "Recent refreshes",
       "empty": "No refreshes yet.",
-      "all": "All refreshes"
+      "all": "Show all refreshes",
+      "openWatchlists": "Open Watchlists"
     },
     "check": {
       "heading": "Watchlists to check",
