@@ -115,7 +115,7 @@ Q4's answer informs the approved signing and trust direction; the product-delive
 
 - **Problem:** The engine is now a service that several applications share. The desktop still starts its own engine and keeps it in its own folder, so a refresh stops when the application closes and other applications cannot use that engine.
 - **Decision:** The desktop connects to the engine service with a client token of its own, keeps the engine runtime in a shared folder, accepts the pinned engine version or newer, and adds schedules and an Engine section in Settings (D525 to D544, approved 2026-12-12). After the suite installer took over installing the engine, the desktop uses the installed engine and shows the data terms (D547 to D561, approved 2026-12-18).
-- **Scope:** Five parts: connect to the service (GUI.7a), schedules (GUI.7b), use an installed engine (GUI.7e), show the data terms (GUI.7f) and the Engine section in Settings (GUI.7c). GUI.7d (the MCP adapter's token) was dropped. GUI.7c waits for [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423).
+- **Scope:** Five parts: connect to the service (GUI.7a), schedules (GUI.7b), use an installed engine (GUI.7e), show the data terms (GUI.7f) and the Engine section in Settings (GUI.7c). GUI.7d (the MCP adapter's token) was dropped.
 - **Branch:** The branches are in the slice plan.
 - **Detail:** [GUI.7 shared engine slice plan](gui-7/GUI_7_SHARED_ENGINE_SLICE_PLAN.md).
 
