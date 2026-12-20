@@ -8,6 +8,8 @@ import { readSchedules } from '../api/schedules.ts';
 import { pageSize, useScreenData } from '../api/useScreenData.ts';
 import { readWatchlists } from '../api/watchlists.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
+import OutcomePill from '../components/OutcomePill.vue';
+import { dueResultTone } from '../components/outcomeTone.ts';
 import PanelSection from '../components/PanelSection.vue';
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
@@ -126,6 +128,15 @@ function whyLink(item: WatchlistToCheck) {
     : null;
 }
 
+// Who started what the row is listed for: the schedule when its leading
+// reason is a missed scheduled refresh, else whoever started the latest
+// refresh.
+function startedBy(item: WatchlistToCheck) {
+  return item.reasons[0]?.kind === 'missed'
+    ? 'schedule'
+    : (item.refresh?.origin_kind ?? null);
+}
+
 // Every watchlist to check can be reached from here, a page at a time as in
 // the app's other long lists; the recent panel keeps its fixed row count.
 const checksShown = ref(pageSize);
@@ -155,6 +166,7 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
               <tr>
                 <th scope="col">{{ t('overview.columns.watchlist') }}</th>
                 <th scope="col">{{ t('overview.columns.latestRefresh') }}</th>
+                <th scope="col">{{ t('overview.columns.startedBy') }}</th>
                 <th scope="col">{{ t('overview.columns.why') }}</th>
                 <th scope="col">{{ t('overview.columns.outcomes') }}</th>
                 <th scope="col">
@@ -188,6 +200,14 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
                     t('overview.check.noRefresh')
                   }}</template>
                 </td>
+                <td>
+                  <TermName
+                    v-if="startedBy(item) !== null"
+                    code-set="RefreshOriginKind"
+                    :code="startedBy(item)!"
+                    :label="t(`overview.origin.${startedBy(item)!}`)"
+                  />
+                </td>
                 <td class="why">
                   <RouterLink
                     v-if="whyLink(item) !== null"
@@ -195,20 +215,21 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
                     >{{ why(item) }}</RouterLink
                   >
                   <template v-else>{{ why(item) }}</template>
-                  <template v-if="item.reasons[0]?.kind === 'missed'">
-                    {{ ' ' }}
-                    <TermName
-                      code-set="DueResultName"
-                      :code="item.reasons[0].missed.result"
-                    />
-                  </template>
                 </td>
                 <td>
                   <RefreshFacts
-                    v-if="item.refresh !== null"
                     :refresh="item.refresh"
                     :outcome-order="state.data.outcomeOrder"
-                  />
+                  >
+                    <li v-if="item.missed !== null">
+                      <OutcomePill
+                        code-set="DueResultName"
+                        :code="item.missed.result"
+                        :label="t(`overview.due.${item.missed.result}`)"
+                        :tone="dueResultTone(item.missed.result)"
+                      />
+                    </li>
+                  </RefreshFacts>
                 </td>
                 <td>
                   <RefreshNowButton
@@ -278,6 +299,7 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
                     v-if="refresh.origin_kind !== null"
                     code-set="RefreshOriginKind"
                     :code="refresh.origin_kind"
+                    :label="t(`overview.origin.${refresh.origin_kind}`)"
                   />
                 </td>
                 <td>

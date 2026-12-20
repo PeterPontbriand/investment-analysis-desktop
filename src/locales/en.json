@@ -168,7 +168,17 @@
       "why": "Why",
       "actions": "Actions"
     },
-    "notStarted": "Not started"
+    "notStarted": "Not started",
+    "origin": {
+      "schedule": "Schedule",
+      "client": "Application",
+      "api": "Unnamed program",
+      "command_line": "Command line"
+    },
+    "due": {
+      "skipped_late": "Skipped",
+      "not_started": "Did not start"
+    }
   },
   "runs": {
     "filters": {

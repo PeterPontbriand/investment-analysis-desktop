@@ -4,7 +4,7 @@ import { useResolvedName } from '../composables/useResolvedName.ts';
 import { formatCount } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import TermTrigger from './TermTrigger.vue';
-import { toneOf } from './outcomeTone.ts';
+import { toneOf, type Tone } from './outcomeTone.ts';
 
 // A run outcome as its term name (D43), coloured by tone; with a count, the
 // count follows the name inside the pill (D176). The pill is a term trigger
@@ -12,18 +12,23 @@ import { toneOf } from './outcomeTone.ts';
 // With a label, the label is shown in place of the term name (a count the
 // engine keeps outside the outcomes, D248), and the pill explains nothing,
 // unless `termId` names the glossary entry that explains the label (D564).
+// `codeSet` and `tone` show a code of another code set, such as a refresh's
+// end state, as the same pill; with `codeSet`, a label replaces the term's
+// name and the pill still opens the term.
 const props = defineProps<{
   code: string;
   count?: number;
   label?: string;
   termId?: string;
+  codeSet?: string;
+  tone?: Tone;
 }>();
 
 const { locale } = useMessages();
 const engine = useEngine();
 const name = useResolvedName(
-  () => engine.terms.term('RunOutcome', props.code),
-  [() => props.code],
+  () => engine.terms.term(props.codeSet ?? 'RunOutcome', props.code),
+  [() => props.code, () => props.codeSet],
 );
 </script>
 
@@ -34,7 +39,7 @@ const name = useResolvedName(
     :name="label"
     kind="pill"
   >
-    <span class="pill" :class="`tone-${toneOf(code)}`">
+    <span class="pill" :class="`tone-${tone ?? toneOf(code)}`">
       <span :data-term-id="termId">{{ label }}</span>
       <template v-if="count !== undefined"
         >{{ ' ' }}{{ formatCount(locale, count) }}</template
@@ -42,9 +47,9 @@ const name = useResolvedName(
     </span>
   </TermTrigger>
   <span
-    v-else-if="label !== undefined"
+    v-else-if="label !== undefined && codeSet === undefined"
     class="pill"
-    :class="`tone-${toneOf(code)}`"
+    :class="`tone-${tone ?? toneOf(code)}`"
   >
     {{ label }}
     <template v-if="count !== undefined"
@@ -54,14 +59,14 @@ const name = useResolvedName(
   <TermTrigger
     v-else-if="name"
     :term-id="name.termId"
-    :name="name.text"
+    :name="label ?? name.text"
     kind="pill"
   >
-    <span class="pill" :class="`tone-${toneOf(code)}`">
+    <span class="pill" :class="`tone-${tone ?? toneOf(code)}`">
       <span
         :data-term-id="name.termId ?? undefined"
-        :lang="name.lang ?? undefined"
-        >{{ name.text }}</span
+        :lang="label === undefined ? (name.lang ?? undefined) : undefined"
+        >{{ label ?? name.text }}</span
       >
       <template v-if="count !== undefined"
         >{{ ' ' }}{{ formatCount(locale, count) }}</template

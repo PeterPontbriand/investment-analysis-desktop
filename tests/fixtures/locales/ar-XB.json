@@ -168,7 +168,17 @@
       "why": "[ar-XB] Why",
       "actions": "[ar-XB] Actions"
     },
-    "notStarted": "[ar-XB] Not started"
+    "notStarted": "[ar-XB] Not started",
+    "origin": {
+      "schedule": "[ar-XB] Schedule",
+      "client": "[ar-XB] Application",
+      "api": "[ar-XB] Unnamed program",
+      "command_line": "[ar-XB] Command line"
+    },
+    "due": {
+      "skipped_late": "[ar-XB] Skipped",
+      "not_started": "[ar-XB] Did not start"
+    }
   },
   "runs": {
     "filters": {

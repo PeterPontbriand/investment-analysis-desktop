@@ -189,22 +189,27 @@ for (const direction of directions) {
       // The stopped refresh shows its entries not started and its end state.
       await expect(rows.nth(1)).toContainText(words.overview.notStarted);
       await expect(rows.nth(1)).toContainText(termName('refresh-stopped'));
+      // The end state is a pill, as the outcomes are.
+      await expect(
+        rows.nth(1).locator('.pill', { hasText: termName('refresh-stopped') }),
+      ).toHaveCount(1);
       // The completed one shows no end state.
       await expect(rows.nth(0)).not.toContainText(
         termName('refresh-completed'),
       );
-      // Who started each refresh, by the engine's term (D566).
+      // Who started each refresh, in short words that open the engine's term
+      // (D566).
       await expect(
         panel.getByRole('columnheader', {
           name: words.overview.columns.startedBy,
         }),
       ).toBeVisible();
-      await expect(rows.nth(0)).toContainText(
-        termName('refresh-origin-client'),
-      );
-      await expect(rows.nth(1)).toContainText(
-        termName('refresh-origin-schedule'),
-      );
+      await expect(
+        rows.nth(0).locator('[data-term-id="refresh-origin-client"]'),
+      ).toHaveText(words.overview.origin.client);
+      await expect(
+        rows.nth(1).locator('[data-term-id="refresh-origin-schedule"]'),
+      ).toHaveText(words.overview.origin.schedule);
       expect(
         engine
           .paths('/v1/refreshes')
@@ -265,9 +270,19 @@ for (const direction of directions) {
       await expect(rows).toHaveCount(2);
       // Its due time is newer than the Core refresh, so it comes first.
       await expect(rows.nth(0)).toContainText('Dividends');
-      await expect(rows.nth(0)).toContainText(
-        termName('schedule-due-skipped-late'),
-      );
+      // The missed refresh is a pill among the outcomes, and the schedule
+      // started it.
+      await expect(
+        rows
+          .nth(0)
+          .locator('.pill', { hasText: words.overview.due.skipped_late }),
+      ).toHaveCount(1);
+      await expect(
+        rows.nth(0).locator('[data-term-id="schedule-due-skipped-late"]'),
+      ).toHaveCount(1);
+      await expect(
+        rows.nth(0).locator('[data-term-id="refresh-origin-schedule"]'),
+      ).toHaveText(words.overview.origin.schedule);
       await expect(rows.nth(0)).toContainText(
         words.overview.check.why.missed.split('{time}')[0]!.trim(),
       );
@@ -301,9 +316,11 @@ for (const direction of directions) {
       const rows = toCheck(page, direction).locator('tbody tr');
       await expect(rows).toHaveCount(1);
       await expect(rows.nth(0)).toContainText(words.overview.check.noRefresh);
-      await expect(rows.nth(0)).toContainText(
-        termName('schedule-due-not-started'),
-      );
+      await expect(
+        rows
+          .nth(0)
+          .locator('.pill', { hasText: words.overview.due.not_started }),
+      ).toHaveCount(1);
     });
 
     test('draws each table as one panel, never inside another panel, as the watchlist screen does', async ({
