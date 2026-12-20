@@ -52,7 +52,18 @@ describe('selectSteps', () => {
       expect(selectSteps('full', changed)).toEqual({
         install: true,
         web: true,
+        browser: true,
         shell: true,
+      });
+  });
+
+  it('runs the fast mode without the browser and shell steps', () => {
+    for (const changed of [true, false])
+      expect(selectSteps('fast', changed)).toEqual({
+        install: true,
+        web: true,
+        browser: false,
+        shell: false,
       });
   });
 
@@ -60,11 +71,13 @@ describe('selectSteps', () => {
     expect(selectSteps('slice', true)).toEqual({
       install: true,
       web: true,
+      browser: true,
       shell: true,
     });
     expect(selectSteps('slice', false)).toEqual({
       install: true,
       web: true,
+      browser: true,
       shell: false,
     });
   });
@@ -74,6 +87,7 @@ describe('selectSteps', () => {
       expect(selectSteps('web', changed)).toEqual({
         install: true,
         web: true,
+        browser: true,
         shell: false,
       });
   });
@@ -83,6 +97,7 @@ describe('selectSteps', () => {
       expect(selectSteps('shell', changed)).toEqual({
         install: true,
         web: false,
+        browser: false,
         shell: true,
       });
   });
