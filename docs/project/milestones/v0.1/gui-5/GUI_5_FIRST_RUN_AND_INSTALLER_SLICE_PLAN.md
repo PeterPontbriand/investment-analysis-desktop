@@ -714,3 +714,4 @@ An Overview row that says "stopped" links to a comparison that does not say it t
 - The "Watchlists to check" panel also shows when no watchlist has a refresh but a scheduled refresh was missed.
 - "Started by" is empty for a refresh from before the engine kept records, which has no `origin_kind`.
 - After the project owner's PC check (2026-12-20): the Overview's tables are no longer panels inside panels. `PanelSection` gains `bare`, and the watchlist screen's refreshes table uses it too. "Show all refreshes" and "Open Watchlists" are buttons, not links. `SCREEN_LAYOUT.md` states both rules.
+- After the project owner's review (2026-12-20), amending D568: "Watchlists to check" comes first and "Recent refreshes" below it, because the watchlists that need a look matter most on this screen. Recent refreshes keeps its 5 rows (D566). "Watchlists to check" has no row limit: it shows 50 rows, and "Show more" adds 50 more, as the app's other long lists do.

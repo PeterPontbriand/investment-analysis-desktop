@@ -289,6 +289,42 @@ for (const direction of directions) {
       await expect(main(page).locator('.panel .panel')).toHaveCount(0);
     });
 
+    test('shows the watchlists to check above the recent refreshes', async ({
+      page,
+    }) => {
+      await start(page, direction, panels(filled.items, filled.latest));
+      await expect(recent(page, direction).locator('table')).toBeVisible();
+      const headings = main(page).getByRole('heading', { level: 2 });
+      await expect(headings).toHaveText([
+        words.overview.check.heading,
+        words.overview.recent.heading,
+      ]);
+    });
+
+    test('shows every watchlist to check, a page at a time', async ({
+      page,
+    }) => {
+      const many = Array.from({ length: 51 }, (_, index) => ({
+        ...watchlists.items[0]!,
+        watchlist_id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+        display_name: `List ${index + 1}`,
+        latest_refresh: stoppedCore,
+      }));
+      await start(page, direction, (url, request) => {
+        if (request.method === 'GET' && url.pathname === '/v1/watchlists')
+          return ok({ ...watchlists, items: many });
+        return panels([stoppedCore], {})(url, request);
+      });
+      const panel = toCheck(page, direction);
+      const rows = panel.locator('tbody tr');
+      await expect(rows).toHaveCount(50);
+      await panel.getByRole('button', { name: words.common.showMore }).click();
+      await expect(rows).toHaveCount(51);
+      await expect(
+        panel.getByRole('button', { name: words.common.showMore }),
+      ).toHaveCount(0);
+    });
+
     test('says when every latest refresh completed every entry (D567)', async ({
       page,
     }) => {

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
 import { labelTerms } from '../api/labelTerms.ts';
 import { isEnded } from '../api/refreshes.ts';
 import { readSchedules } from '../api/schedules.ts';
-import { useScreenData } from '../api/useScreenData.ts';
+import { pageSize, useScreenData } from '../api/useScreenData.ts';
 import { readWatchlists } from '../api/watchlists.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
 import PanelSection from '../components/PanelSection.vue';
@@ -24,8 +24,8 @@ import {
   type RefreshItem,
 } from './overviewModel.ts';
 
-// "Is everything fine?" in one look (D562 to D575): the latest refreshes and
-// the watchlists whose latest refresh did not fully complete. One load, one
+// "Is everything fine?" in one look (D562 to D575): the watchlists whose
+// latest refresh did not fully complete, then the latest refreshes. One load, one
 // loading state and one failure state for both panels (D568).
 const { t, locale } = useMessages();
 const engine = useEngine();
@@ -84,6 +84,10 @@ const timeOf = (refresh: RefreshItem): string =>
     refresh.started_at,
   ) ?? t('refreshes.noTime');
 
+// Every watchlist to check can be reached from here, a page at a time as in
+// the app's other long lists; the recent panel keeps its fixed row count.
+const checksShown = ref(pageSize);
+
 // The trail's label for this screen (D382); it has no screen above it.
 registerScreen({ label: () => t('nav.overview'), parents: () => [] });
 </script>
@@ -92,6 +96,74 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
   <h1>{{ t('nav.overview') }}</h1>
   <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="reload()" />
   <template v-else>
+    <PanelSection
+      v-if="state.data.showChecks"
+      heading-id="watchlists-to-check"
+      bare
+    >
+      <template #title>{{ t('overview.check.heading') }}</template>
+      <EmptyMessage v-if="state.data.toCheck.length === 0">{{
+        t('overview.check.empty')
+      }}</EmptyMessage>
+      <TableScroll v-else>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('overview.columns.watchlist') }}</th>
+              <th scope="col">{{ t('overview.columns.latestRefresh') }}</th>
+              <th scope="col">{{ t('overview.columns.outcomes') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="item in state.data.toCheck.slice(0, checksShown)"
+              :key="item.watchlist.watchlist_id"
+            >
+              <th scope="row">
+                <RouterLink
+                  :to="{
+                    name: 'watchlist',
+                    params: { watchlistId: item.watchlist.watchlist_id },
+                  }"
+                  >{{ item.watchlist.display_name }}</RouterLink
+                >
+              </th>
+              <td>
+                <RouterLink
+                  v-if="item.refresh !== null"
+                  :to="compareLocation(item.refresh.refresh_id)"
+                  >{{ timeOf(item.refresh) }}</RouterLink
+                >
+                <template v-else>{{ t('overview.check.noRefresh') }}</template>
+              </td>
+              <td>
+                <RefreshFacts
+                  v-if="item.refresh !== null"
+                  :refresh="item.refresh"
+                  :outcome-order="state.data.outcomeOrder"
+                />
+                <p v-if="item.missed !== null" class="missed">
+                  {{
+                    t('overview.check.missed', {
+                      time: formatInstant(locale, item.missed.dueAt),
+                    })
+                  }}
+                  <TermName
+                    code-set="DueResultName"
+                    :code="item.missed.result"
+                  />
+                </p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </TableScroll>
+      <p v-if="state.data.toCheck.length > checksShown">
+        <button type="button" @click="checksShown += pageSize">
+          {{ t('common.showMore') }}
+        </button>
+      </p>
+    </PanelSection>
     <PanelSection heading-id="recent-refreshes" bare>
       <template #title>{{ t('overview.recent.heading') }}</template>
       <template v-if="state.data.refreshes.length === 0">
@@ -157,69 +229,6 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
           </button>
         </p>
       </template>
-    </PanelSection>
-    <PanelSection
-      v-if="state.data.showChecks"
-      heading-id="watchlists-to-check"
-      bare
-    >
-      <template #title>{{ t('overview.check.heading') }}</template>
-      <EmptyMessage v-if="state.data.toCheck.length === 0">{{
-        t('overview.check.empty')
-      }}</EmptyMessage>
-      <TableScroll v-else>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{{ t('overview.columns.watchlist') }}</th>
-              <th scope="col">{{ t('overview.columns.latestRefresh') }}</th>
-              <th scope="col">{{ t('overview.columns.outcomes') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="item in state.data.toCheck"
-              :key="item.watchlist.watchlist_id"
-            >
-              <th scope="row">
-                <RouterLink
-                  :to="{
-                    name: 'watchlist',
-                    params: { watchlistId: item.watchlist.watchlist_id },
-                  }"
-                  >{{ item.watchlist.display_name }}</RouterLink
-                >
-              </th>
-              <td>
-                <RouterLink
-                  v-if="item.refresh !== null"
-                  :to="compareLocation(item.refresh.refresh_id)"
-                  >{{ timeOf(item.refresh) }}</RouterLink
-                >
-                <template v-else>{{ t('overview.check.noRefresh') }}</template>
-              </td>
-              <td>
-                <RefreshFacts
-                  v-if="item.refresh !== null"
-                  :refresh="item.refresh"
-                  :outcome-order="state.data.outcomeOrder"
-                />
-                <p v-if="item.missed !== null" class="missed">
-                  {{
-                    t('overview.check.missed', {
-                      time: formatInstant(locale, item.missed.dueAt),
-                    })
-                  }}
-                  <TermName
-                    code-set="DueResultName"
-                    :code="item.missed.result"
-                  />
-                </p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </TableScroll>
     </PanelSection>
   </template>
 </template>
