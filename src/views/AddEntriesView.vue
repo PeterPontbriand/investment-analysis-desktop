@@ -98,7 +98,7 @@ watch(
     if (current.kind !== 'ready') return;
     if (loadedFor !== watchlistId.value) {
       loadedFor = watchlistId.value;
-      loadedCount = lastCount = current.data.watchlist.entries.length;
+      loadedCount = lastCount = current.data.watchlist.entry_count;
     }
   },
   { immediate: true },
@@ -175,7 +175,7 @@ async function submit(): Promise<void> {
       // profiles the engine stored while checking are new (D294).
       engine.identities.clearProfiles();
       warnings.value = withWarnings(warnings.value, result.value.data.warnings);
-      const count = result.value.data.watchlist.entries.length;
+      const count = result.value.data.watchlist.entry_count;
       added += count - lastCount;
       lastCount = count;
       addedNames.push(strategy.name);

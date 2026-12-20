@@ -122,8 +122,8 @@ describe('API adapter', () => {
       query: {
         ticker: 'MSFT',
         method_id: undefined,
-        limit: '50',
-        offset: '0',
+        limit: 50,
+        offset: 0,
       },
     });
 
@@ -269,12 +269,12 @@ describe('API adapter', () => {
     const fetchStub = vi.fn().mockResolvedValue(json({}));
 
     await client(fetchStub).delete(
-      '/v1/watchlists/{watchlist_id}/entries/{entry_number}',
-      { path: { watchlist_id: 'w', entry_number: '3' } },
+      '/v1/watchlists/{watchlist_id}/entries/{entry_id}',
+      { path: { watchlist_id: 'w', entry_id: 'e3' } },
     );
 
     const [url, init] = fetchStub.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('http://127.0.0.1:5000/v1/watchlists/w/entries/3');
+    expect(url).toBe('http://127.0.0.1:5000/v1/watchlists/w/entries/e3');
     expect(init.method).toBe('DELETE');
     expect(init.body).toBeUndefined();
     expect(init.headers).toEqual({
@@ -311,6 +311,7 @@ describe('API adapter', () => {
 
   it('keeps the unreadable entry of a stored_selection_unreadable failure', async () => {
     const unreadable = {
+      entry_id: 'e1000000-0000-4000-8000-000000000002',
       entry_number: 2,
       ticker: 'ACME',
       method_id: 'retired_method',

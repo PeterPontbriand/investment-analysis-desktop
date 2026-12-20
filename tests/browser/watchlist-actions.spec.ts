@@ -1,8 +1,14 @@
 // The watchlist actions of GUI.3a, driven by keyboard against the engine mock.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { engineUrl, mockEngine, type Handler } from './engine-mock.ts';
-import { coreId, watchlistDocuments } from '../fixtures/api/data.ts';
+import {
+  engineUrl,
+  mockEngine,
+  readsWatchlist,
+  watchlistReply,
+  type Handler,
+} from './engine-mock.ts';
+import { coreId, entryId, watchlistDocuments } from '../fixtures/api/data.ts';
 import * as actions from '../fixtures/api/actions.ts';
 import { failure, ok } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
@@ -13,9 +19,9 @@ test.use({ allowedHttpStatuses: [404, 409, 503] });
 
 const watchlistPath = `/v1/watchlists/${coreId}`;
 
-// How many times the watchlist document was read (the PATCH shares its path).
+// How many times the watchlist's entries were read.
 const loadsOf = (engine: Awaited<ReturnType<typeof mockEngine>>) =>
-  engine.actions('GET', watchlistPath).length;
+  engine.actions('GET', `${watchlistPath}/entries`).length;
 
 // With a dialog open: it is modal, the page behind it cannot take focus or
 // clicks, and Escape still closes it. The caller checks where focus returns.
@@ -92,9 +98,10 @@ test.describe('create', () => {
     const engine = await open(page, (url, { method }) =>
       method === 'POST' && url.pathname === '/v1/watchlists'
         ? actions.created(actions.createdWatchlist)
-        : url.pathname === `/v1/watchlists/${actions.newWatchlistId}`
-          ? ok(actions.createdWatchlist)
-          : undefined,
+        : watchlistReply(url, method, {
+            ...actions.createdWatchlist,
+            entries: [],
+          }),
     );
     await press(page, en.watchlists.newWatchlist);
     const field = page.getByLabel(en.actions.nameLabel, { exact: true });
@@ -188,31 +195,6 @@ test.describe('rename', () => {
     expect(engine.rejected).toEqual([]);
   });
 
-  test('loads the screen again when the answer holds an unreadable entry', async ({
-    page,
-  }) => {
-    let renamed = false;
-    const engine = await openCore(page, (url, { method }) => {
-      if (method === 'PATCH') {
-        renamed = true;
-        return ok(actions.renamedUnreadable);
-      }
-      return renamed && url.pathname === watchlistPath
-        ? failure(
-            409,
-            'stored_selection_unreadable',
-            actions.unreadableEntry.reason,
-          )
-        : undefined;
-    });
-    const loads = loadsOf(engine);
-    await press(page, en.watchlist.rename);
-    await page.getByLabel(en.actions.nameLabel, { exact: true }).fill('X');
-    await page.keyboard.press('Enter');
-    await expect(page.getByText(actions.unreadableEntry.reason)).toBeVisible();
-    expect(loadsOf(engine)).toBe(loads + 1);
-  });
-
   test('Escape cancels and returns focus to Rename', async ({ page }) => {
     await openCore(page);
     await press(page, en.watchlist.rename);
@@ -261,10 +243,40 @@ test.describe('remove entries', () => {
       page.getByRole('status').filter({ hasText: 'Removed 1 entry.' }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
-    expect(engine.actions('DELETE', `${watchlistPath}/entries/1`)).toHaveLength(
-      1,
-    );
+    expect(
+      engine.actions('DELETE', `${watchlistPath}/entries/${entryId(1, 1)}`),
+    ).toHaveLength(1);
     expect(engine.rejected).toEqual([]);
+  });
+
+  test('reads the entries again after a removal, a page of the largest size', async ({
+    page,
+  }) => {
+    let removed = false;
+    const engine = await openCore(page, (url, { method }) => {
+      if (method === 'DELETE') {
+        removed = true;
+        return ok(actions.removal(1));
+      }
+      return removed
+        ? watchlistReply(url, method, actions.afterRemoval)
+        : undefined;
+    });
+    const rows = page.getByRole('table').first().locator('tbody tr');
+    await expect(rows).toHaveCount(3);
+    await press(page, removeButton(1, 'ACME', 'Momentum'));
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: en.watchlist.removeAction })
+      .click();
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first().getByRole('rowheader')).toHaveText('1');
+    expect(loadsOf(engine)).toBe(2);
+    expect(
+      engine
+        .paths(`${watchlistPath}/entries`)
+        .map((url) => url.searchParams.get('limit')),
+    ).toEqual(['500', '500']);
   });
 
   test('removes every entry for a ticker', async ({ page }) => {
@@ -287,15 +299,18 @@ test.describe('remove entries', () => {
       ...core,
       entries: [
         core.entries[0]!,
-        { ...core.entries[0]!, index: 2, ticker: 'BOLT' },
+        {
+          ...core.entries[0]!,
+          entry_id: entryId(1, 4),
+          index: 2,
+          ticker: 'BOLT',
+        },
         { ...core.entries[2]!, index: 3 },
       ],
     };
     const engine = await openCore(page, (url, { method }) =>
       method === 'GET'
-        ? url.pathname === watchlistPath
-          ? ok(twoMomentum)
-          : undefined
+        ? watchlistReply(url, method, twoMomentum)
         : ok(actions.removal(2)),
     );
     await press(page, removeButton(1, 'ACME', 'Momentum'));
@@ -475,7 +490,7 @@ test.describe('remove entries', () => {
         gone = true;
         return actions.failures.notFound;
       }
-      return gone && url.pathname === watchlistPath
+      return gone && readsWatchlist(url, coreId)
         ? actions.failures.notFound
         : undefined;
     });
@@ -543,8 +558,8 @@ test.describe('delete', () => {
     page,
   }) => {
     await open(page, (url, { method }) => {
-      if (method === 'DELETE') return ok(actions.deletedUnreadable);
-      return url.pathname === watchlistPath
+      if (method === 'DELETE') return ok(actions.deleted);
+      return readsWatchlist(url, coreId)
         ? failure(
             409,
             'stored_selection_unreadable',
@@ -569,7 +584,7 @@ test.describe('delete', () => {
     page,
   }) => {
     await open(page, (url) =>
-      url.pathname === watchlistPath
+      readsWatchlist(url, coreId)
         ? failure(
             409,
             'stored_selection_unreadable',
@@ -579,15 +594,21 @@ test.describe('delete', () => {
     );
     await page.getByRole('link', { name: 'Core' }).click();
     // The list no longer holds it by the time the dialog asks.
-    await page.route('**/v1/watchlists', (route) =>
-      route.fulfill({
-        status: 200,
-        headers: {
-          'Access-Control-Allow-Origin': 'http://127.0.0.1:4173',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ schema_version: 1, items: [] }),
-      }),
+    await page.route(
+      (url) => url.pathname === '/v1/watchlists',
+      (route) =>
+        route.fulfill({
+          status: 200,
+          headers: {
+            'Access-Control-Allow-Origin': 'http://127.0.0.1:4173',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            schema_version: 3,
+            items: [],
+            has_more: false,
+          }),
+        }),
     );
     await press(page, en.watchlist.deleteThis);
     await expect(

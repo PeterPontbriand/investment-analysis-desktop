@@ -2,6 +2,7 @@
 // as last shown. A count is null when the option is not offered, because the
 // entry is the only one for its ticker or for its strategy.
 export type RemovableEntry = {
+  entry_id: string;
   index: number;
   ticker: string;
   selection: { method_id: string };

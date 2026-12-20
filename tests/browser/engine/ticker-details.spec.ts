@@ -586,8 +586,8 @@ test.describe('a duplicate entry', () => {
     await expect
       .poll(
         async () =>
-          (await engine.get<{ entries: unknown[] }>(`/v1/watchlists/${id}`))
-            .body.entries.length,
+          (await engine.get<{ entry_count: number }>(`/v1/watchlists/${id}`))
+            .body.entry_count,
       )
       .toBe(1);
 

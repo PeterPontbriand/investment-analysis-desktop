@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { ApiError, type UnreadableEntry } from '../api/client.ts';
 import { useEngine } from '../api/engine.ts';
 import { useScreenData } from '../api/useScreenData.ts';
+import { readWatchlist, readWatchlists } from '../api/watchlists.ts';
 import { watchlistCrumbs } from './navigation.ts';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EntryWarningLines from '../components/EntryWarningLines.vue';
@@ -80,15 +81,21 @@ const sort = ref<TableSort<SortKey> | null>(null);
 const collator = computed(() => new Intl.Collator(locale.value));
 
 const { state, reload, replace } = useScreenData(
-  async (client) =>
-    (
-      await client.get('/v1/watchlists/{watchlist_id}', {
-        path: { watchlist_id: watchlistId.value },
-      })
-    ).data,
+  (client) => readWatchlist(client, watchlistId.value),
   ['strategies'],
   [watchlistId],
 );
+
+// After a removal the engine answers only the watchlist's summary, so the
+// screen reads the entries again, with no loading state in between. An entry
+// that cannot be read shows its remedy, as when the screen opens (D234).
+async function showLatest(): Promise<void> {
+  try {
+    replace(await readWatchlist(await engine.client(), watchlistId.value));
+  } catch (error) {
+    state.value = { kind: 'error', error };
+  }
+}
 
 const crumbs = watchlistCrumbs(t('nav.watchlists'));
 const refreshStart = useRefreshStart();
@@ -161,10 +168,10 @@ async function confirmRemoveUnreadable(): Promise<void> {
   const entry = removingUnreadable.value;
   if (entry === null) return;
   const result = await removeUnreadable.run((client) =>
-    client.delete('/v1/watchlists/{watchlist_id}/entries/{entry_number}', {
+    client.delete('/v1/watchlists/{watchlist_id}/entries/{entry_id}', {
       path: {
         watchlist_id: watchlistId.value,
-        entry_number: String(entry.entry_number),
+        entry_id: entry.entry_id,
       },
     }),
   );
@@ -179,20 +186,7 @@ async function confirmRemoveUnreadable(): Promise<void> {
     document.removed === 0
       ? { key: 'watchlist.removedNone' }
       : { key: 'watchlist.removed', count: document.removed };
-  if (document.watchlist) replace(document.watchlist);
-  else if (document.unreadable)
-    // Another entry cannot be read: its remedy, the same way.
-    state.value = {
-      kind: 'error',
-      error: new ApiError('failure', {
-        status: 409,
-        reasonCode: 'stored_selection_unreadable',
-        reason: document.unreadable.reason,
-        contentLanguage: result.value.contentLanguage,
-        unreadable: document.unreadable,
-      }),
-    };
-  else void reload();
+  await showLatest();
   focusHeading();
 }
 
@@ -223,8 +217,9 @@ async function submitRename(name: string): Promise<void> {
   );
   if (!result?.ok) return;
   renaming.value = false;
-  const document = result.value.data;
-  if (document.watchlist) replace(document.watchlist);
+  const renamed = result.value.data.watchlist;
+  if (state.value.kind === 'ready')
+    replace({ ...state.value.data, ...renamed });
   else void reload();
   focusHeading();
 }
@@ -265,10 +260,9 @@ async function confirmRemove(choice: RemoveChoice): Promise<void> {
         path,
         body: { method_id: entry.selection.method_id },
       });
-    return client.delete(
-      '/v1/watchlists/{watchlist_id}/entries/{entry_number}',
-      { path: { ...path, entry_number: String(entry.index) } },
-    );
+    return client.delete('/v1/watchlists/{watchlist_id}/entries/{entry_id}', {
+      path: { ...path, entry_id: entry.entry_id },
+    });
   });
   if (result === null) return;
   if (!result.ok) {
@@ -282,8 +276,7 @@ async function confirmRemove(choice: RemoveChoice): Promise<void> {
     document.removed === 0
       ? { key: 'watchlist.removedNone' }
       : { key: 'watchlist.removed', count: document.removed };
-  if (document.watchlist) replace(document.watchlist);
-  else void reload();
+  await showLatest();
   focusHeading();
 }
 
@@ -300,16 +293,16 @@ async function openDelete(opener: HTMLElement): Promise<void> {
   if (state.value.kind === 'ready') {
     deleting.value = {
       name: state.value.data.display_name,
-      entries: state.value.data.entries.length,
+      entries: state.value.data.entry_count,
     };
     return;
   }
   // The watchlist cannot be read: take its name from the list (D215).
   let name: string | null;
   try {
-    const list = (await (await engine.client()).get('/v1/watchlists')).data;
+    const list = await readWatchlists(await engine.client());
     name =
-      list.items.find((item) => item.watchlist_id === watchlistId.value)
+      list.find((item) => item.watchlist_id === watchlistId.value)
         ?.display_name ?? null;
   } catch {
     name = null;

@@ -19,13 +19,16 @@ const nextRun = '2026-12-14T23:30:00Z';
 const changedRun = '2026-12-16T14:00:00Z';
 
 const coreSchedule: ScheduleDocument = {
-  schema_version: 1,
+  schema_version: 2,
   watchlist_id: coreId,
   watchlist_name: 'Core',
   days: ['mon', 'fri'],
   local_time: '18:30',
   time_zone: computerZone,
   next_run_at: nextRun,
+  last_due_at: null,
+  last_due_result: null,
+  last_refresh_id: null,
 };
 
 // The engine's schedules, by watchlist; a PUT answers with `next_run_at` set to
@@ -33,7 +36,11 @@ const coreSchedule: ScheduleDocument = {
 function schedulesHandler(stored: Map<string, ScheduleDocument>): Handler {
   return (url, { method, body }) => {
     if (url.pathname === '/v1/schedules' && method === 'GET')
-      return ok({ schema_version: 1, schedules: [...stored.values()] });
+      return ok({
+        schema_version: 3,
+        items: [...stored.values()],
+        has_more: false,
+      });
     const one = /^\/v1\/watchlists\/([^/]+)\/schedule$/.exec(url.pathname);
     if (one === null) return undefined;
     const id = one[1] ?? '';
@@ -67,11 +74,14 @@ function schedulesHandler(stored: Map<string, ScheduleDocument>): Handler {
         };
       }
       const document: ScheduleDocument = {
-        schema_version: 1,
+        schema_version: 2,
         watchlist_id: id,
         watchlist_name: 'Core',
         ...request,
         next_run_at: changedRun,
+        last_due_at: null,
+        last_due_result: null,
+        last_refresh_id: null,
       };
       stored.set(id, document);
       return ok(document);

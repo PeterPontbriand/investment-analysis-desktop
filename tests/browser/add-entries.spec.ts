@@ -54,7 +54,7 @@ test.describe('the screen', () => {
 
   test('is not offered when the watchlist cannot be read', async ({ page }) => {
     await mockEngine(page, (url) =>
-      url.pathname === `/v1/watchlists/${coreId}`
+      url.pathname === `/v1/watchlists/${coreId}/entries`
         ? selection.unreadableFailure()
         : undefined,
     );

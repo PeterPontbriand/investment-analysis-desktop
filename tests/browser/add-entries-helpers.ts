@@ -8,7 +8,12 @@ import {
   type Handler,
   type RecordedRequest,
 } from './engine-mock.ts';
-import { coreId, watchlistDocuments } from '../fixtures/api/data.ts';
+import {
+  coreId,
+  entriesPage,
+  summaryOf,
+  watchlistDocuments,
+} from '../fixtures/api/data.ts';
 import { entriesAdded } from '../fixtures/api/actions.ts';
 import { ok, type Reply } from '../fixtures/api/server.ts';
 import * as selection from '../fixtures/api/selection.ts';
@@ -18,18 +23,23 @@ export const core = watchlistDocuments[coreId]!;
 export const addPath = `/v1/watchlists/${coreId}/entries`;
 
 // Core after `count` entries: its three, then more of one strategy.
-export const coreWith = (count: number) => ({
-  ...core,
-  entries: [
-    ...core.entries,
-    ...selection
-      .watchlistWith(Math.max(count - core.entries.length, 0))
-      .entries.map((entry) => ({
-        ...entry,
-        index: entry.index + core.entries.length,
-      })),
-  ],
-});
+export const coreWith = (count: number) =>
+  withCount({
+    ...core,
+    entries: [
+      ...core.entries,
+      ...selection
+        .watchlistWith(Math.max(count - core.entries.length, 0))
+        .entries.map((entry) => ({
+          ...entry,
+          index: entry.index + core.entries.length,
+        })),
+    ],
+  });
+
+function withCount(watchlist: typeof core): typeof core {
+  return { ...watchlist, entry_count: watchlist.entries.length };
+}
 
 export type Options = {
   strategies?: Parameters<typeof selection.selectionHandler>[0];
@@ -61,11 +71,16 @@ export async function openAdd(page: Page, options: Options = {}) {
       await options.hold;
       count += body.tickers.length;
       return ok(
-        entriesAdded(coreWith(count), options.warnings?.(body.tickers)),
+        entriesAdded(
+          summaryOf(coreWith(count)),
+          options.warnings?.(body.tickers),
+        ),
       );
     }
     if (request.method === 'GET' && url.pathname === `/v1/watchlists/${coreId}`)
-      return ok(coreWith(count));
+      return ok(summaryOf(coreWith(count)));
+    if (request.method === 'GET' && url.pathname === addPath)
+      return ok(entriesPage(coreWith(count), url.searchParams));
     return served(url);
   });
   await page.goto(engineUrl);

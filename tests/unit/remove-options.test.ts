@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { removeOptions } from '../../src/views/removeOptions.ts';
 
 const entry = (index: number, ticker: string, method: string) => ({
+  entry_id: `e${index}`,
   index,
   ticker,
   selection: { method_id: method },

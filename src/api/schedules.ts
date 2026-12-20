@@ -3,6 +3,7 @@
 // stores and runs them; the application only shows and sends them.
 import type { ApiClient } from './client.ts';
 import type { components } from './schema.ts';
+import { largestPage, readAllPages } from './watchlists.ts';
 
 export type ScheduleDocument = components['schemas']['ScheduleDocument'];
 
@@ -64,7 +65,14 @@ export function timeZoneChoices(
 export async function readSchedules(
   client: ApiClient,
 ): Promise<ScheduleDocument[]> {
-  return (await client.get('/v1/schedules')).data.schedules;
+  return readAllPages(
+    async (offset) =>
+      (
+        await client.get('/v1/schedules', {
+          query: { limit: largestPage, offset },
+        })
+      ).data,
+  );
 }
 
 // The schedule of one watchlist, from the list; null when it has none. The

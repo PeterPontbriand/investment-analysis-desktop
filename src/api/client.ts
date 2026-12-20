@@ -159,6 +159,7 @@ function isUnreadable(value: unknown): value is UnreadableEntry {
   if (typeof value !== 'object' || value === null) return false;
   const entry = value as Record<string, unknown>;
   return (
+    typeof entry.entry_id === 'string' &&
     typeof entry.entry_number === 'number' &&
     typeof entry.ticker === 'string' &&
     typeof entry.method_id === 'string' &&

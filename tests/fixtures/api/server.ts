@@ -42,18 +42,23 @@ export function failure(
     provider_failure: null,
     request_id: null,
     result: null,
-    schema_version: 17,
+    schema_version: 18,
     ticker: null,
     unreadable: null,
   };
   return { status, body: envelope, language };
 }
 
-function page<T>(items: T[], parameters: URLSearchParams) {
-  const limit = Number(parameters.get('limit') ?? 20);
+function page<T>(
+  items: T[],
+  parameters: URLSearchParams,
+  schemaVersion = 1,
+  defaultLimit = 20,
+) {
+  const limit = Number(parameters.get('limit') ?? defaultLimit);
   const offset = Number(parameters.get('offset') ?? 0);
   return {
-    schema_version: 1,
+    schema_version: schemaVersion,
     items: items.slice(offset, offset + limit),
     has_more: offset + limit < items.length,
   };
@@ -102,9 +107,9 @@ export function respond(url: URL, method = 'GET'): Reply {
     case '/v1/help/references':
       return ok(data.references);
     case '/v1/watchlists':
-      return ok(data.watchlists);
+      return ok(page(data.watchlists.items, parameters, 3, 100));
     case '/v1/schedules':
-      return ok({ schema_version: 1, schedules: [] });
+      return ok(page([], parameters, 3, 100));
     case '/v1/refreshes/job':
       return failure(404, 'refresh_job_not_found', 'No refresh job.');
     case '/v1/refreshes': {
@@ -150,12 +155,16 @@ export function respond(url: URL, method = 'GET'): Reply {
       ? ok(document)
       : failure(404, 'help_document_not_found', 'No such guide.');
   }
-  const watchlist = /^\/v1\/watchlists\/([^/]+)$/.exec(path);
+  const watchlist = /^\/v1\/watchlists\/([^/]+)(\/entries)?$/.exec(path);
   if (watchlist) {
     const document = data.watchlistDocuments[watchlist[1] ?? ''];
-    return document
-      ? ok(document)
-      : failure(404, 'watchlist_not_found', 'No such watchlist.');
+    if (!document)
+      return failure(404, 'watchlist_not_found', 'No such watchlist.');
+    return ok(
+      watchlist[2] === undefined
+        ? data.summaryOf(document)
+        : data.entriesPage(document, parameters),
+    );
   }
   const comparison = /^\/v1\/refreshes\/([^/]+)\/compare$/.exec(path);
   if (comparison) {

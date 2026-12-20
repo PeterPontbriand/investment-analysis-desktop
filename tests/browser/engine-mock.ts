@@ -1,10 +1,33 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import { companyAboutReply } from '../fixtures/api/companyAbout.ts';
-import { failure, respond, type Reply } from '../fixtures/api/server.ts';
+import { entriesPage, summaryOf } from '../fixtures/api/data.ts';
+import { failure, ok, respond, type Reply } from '../fixtures/api/server.ts';
+import type { WatchlistWithEntries } from '../../src/api/watchlists.ts';
 
 export const engineOrigin = 'http://127.0.0.1:4999';
 export const appOrigin = 'http://127.0.0.1:4173';
 export const engineUrl = `/#engine=${engineOrigin}&token=test-token`;
+
+// Whether a request reads a watchlist: its document or a page of its entries.
+export const readsWatchlist = (url: URL, watchlistId: string): boolean =>
+  url.pathname === `/v1/watchlists/${watchlistId}` ||
+  url.pathname === `/v1/watchlists/${watchlistId}/entries`;
+
+// The answer to a read of a watchlist, from one watchlist with all of its
+// entries: the document alone, or a page of the entries (engine 0.2.0a15).
+export function watchlistReply(
+  url: URL,
+  method: string,
+  watchlist: WatchlistWithEntries,
+): Reply | undefined {
+  if (method !== 'GET' || !readsWatchlist(url, watchlist.watchlist_id))
+    return undefined;
+  return ok(
+    url.pathname.endsWith('/entries')
+      ? entriesPage(watchlist, url.searchParams)
+      : summaryOf(watchlist),
+  );
+}
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': appOrigin,

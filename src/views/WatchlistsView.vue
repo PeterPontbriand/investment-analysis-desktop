@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
 import { readSchedules } from '../api/schedules.ts';
+import { readWatchlists } from '../api/watchlists.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
 import NameForm from '../components/NameForm.vue';
@@ -44,14 +45,14 @@ async function ownWorkspace(): Promise<boolean> {
 const { state, reload } = useScreenData(
   async (client) => {
     const [list, schedules] = await Promise.all([
-      client.get('/v1/watchlists').then((result) => result.data),
+      readWatchlists(client),
       ownWorkspace().then((own) => (own ? readSchedules(client) : [])),
     ]);
     const next = new Map(
       schedules.map((one) => [one.watchlist_id, one.next_run_at]),
     );
     return {
-      items: list.items.map((item) => ({
+      items: list.map((item) => ({
         ...item,
         next_run_at: next.get(item.watchlist_id) ?? null,
       })),
