@@ -144,18 +144,41 @@
     },
     "check": {
       "heading": "[ar-XB] Watchlists to check",
-      "empty": "[ar-XB] The latest refresh of each watchlist completed every entry.",
+      "intro": "[ar-XB] The latest refreshes of these watchlists should be reviewed, since they did not go as planned.",
+      "empty": "[ar-XB] All recent watchlist refreshes completed successfully.",
       "noRefresh": "[ar-XB] No refresh yet",
-      "missed": "[ar-XB] The scheduled refresh due {time} did not run:"
+      "why": {
+        "one": "[ar-XB] {reason}.",
+        "more": "[ar-XB] {reason}, and {count} other reason. | {reason}, and {count} other reasons.",
+        "stopped": "[ar-XB] The refresh was stopped before it finished",
+        "failed": "[ar-XB] The refresh failed before it finished",
+        "interrupted": "[ar-XB] The refresh was interrupted before it finished",
+        "missed": "[ar-XB] The scheduled refresh due {time} did not run",
+        "failedResults": "[ar-XB] {count} result failed | {count} results failed",
+        "unexpected": "[ar-XB] {count} entry had an unexpected problem | {count} entries had an unexpected problem",
+        "notStarted": "[ar-XB] {count} entry was not started | {count} entries were not started"
+      }
     },
     "columns": {
       "completed": "[ar-XB] Completed",
       "watchlist": "[ar-XB] Watchlist",
       "latestRefresh": "[ar-XB] Latest refresh",
       "outcomes": "[ar-XB] Outcomes",
-      "startedBy": "[ar-XB] Started by"
+      "startedBy": "[ar-XB] Started by",
+      "why": "[ar-XB] Why",
+      "actions": "[ar-XB] Actions"
     },
-    "notStarted": "[ar-XB] Not started"
+    "notStarted": "[ar-XB] Not started",
+    "origin": {
+      "schedule": "[ar-XB] Schedule",
+      "client": "[ar-XB] Application",
+      "api": "[ar-XB] Unnamed program",
+      "command_line": "[ar-XB] Command line"
+    },
+    "due": {
+      "skipped_late": "[ar-XB] Skipped",
+      "not_started": "[ar-XB] Did not start"
+    }
   },
   "runs": {
     "filters": {
