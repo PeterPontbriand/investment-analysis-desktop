@@ -11,7 +11,8 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-weight: var(--font-weight-medium);
   margin-block: var(--space-4) var(--space-2);
 }
@@ -43,7 +44,8 @@ h2 {
   font-size: var(--font-size-large);
 }
 
-h3 {
+h3,
+h4 {
   font-size: var(--font-size-body);
 }
 
@@ -155,6 +157,13 @@ button:disabled {
 button[aria-disabled='true'] {
   cursor: progress;
   opacity: 0.7;
+}
+
+/* A pressed button shows it: it darkens and moves down a little, in every
+   theme, so a press that changes nothing else is still seen. */
+button:not(:disabled):active {
+  filter: brightness(0.82);
+  transform: translateY(1px);
 }
 
 /* The button of the main action of a form (D222). */

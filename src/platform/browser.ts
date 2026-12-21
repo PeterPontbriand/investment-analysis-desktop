@@ -1,4 +1,5 @@
 import type {
+  EngineCarePlatform,
   EngineConnection,
   EngineSetup,
   EngineStatus,
@@ -24,6 +25,9 @@ type Host = {
   // application starts: the connection then keeps running after the window
   // closes (D534).
   engineKeepsRunning?: boolean;
+  // A test stands in for the desktop shell's care of the engine service by
+  // setting this before the application starts; a browser has none of its own.
+  engineCareScript?: EngineCarePlatform;
 };
 
 // The fragment is #engine=<base URL>&token=<token> (D58).
@@ -100,5 +104,6 @@ export function createBrowserPlatform(host: Host = window): Platform {
       openedExternalUrls.push(url);
       return Promise.resolve();
     },
+    care: host.engineCareScript,
   };
 }

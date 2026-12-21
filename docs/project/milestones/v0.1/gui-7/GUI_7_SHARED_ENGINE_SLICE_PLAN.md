@@ -4,7 +4,7 @@
 
 - **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, the data terms of engine `0.2.0a14`, and the adoption of engine `0.2.0a15`.
 - **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; installing and updating the engine, which the [suite installer](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) owns; and the Overview screen, which GUI.5j owns.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19), D578 to D588, D604 and D605 in [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20), and D624 to D633 in [Appendix J](#appendix-j--gui7f-decisions-approved-2026-12-21).
 
 ## Sequence and status
 
@@ -13,11 +13,11 @@
 | GUI.7a | [Connect to the engine service](#gui7a-connect-to-the-engine-service) | Complete | 2026-12-13 |
 | GUI.7b | [Schedules](#gui7b-schedules) | Complete | 2026-12-14 |
 | GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | Complete | 2026-12-19 |
-| GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | In progress | |
-| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Planned | |
-| GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Planned | |
+| GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Complete | 2026-12-20 |
+| GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | Complete | 2026-12-20 |
+| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | In progress | |
 
-The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d was dropped and keeps its section below.
+The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c builds on `0.2.0a15` (D578). GUI.7d was dropped and keeps its section below.
 
 ## Units of work
 
@@ -41,9 +41,9 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 
 - **Problem:** the person cannot see the engine's state, start at login, a diagnostic report or the connected applications.
 - **Decision:** a Settings panel "Engine" with the status, the start at login switch, the diagnostic report, Restart and Stop, and the connected applications (D536 to D539). Restart and Stop first ask for a stop that waits for no refresh (`when_idle`), and GUI.7c adds `idle_stop` to the required features (D556).
-- **Scope:** the panel and its tests. It needs the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423).
-- **Branch:** set when the unit starts.
-- **Detail:** ⚠ no slice plan yet.
+- **Scope:** the panel, the stopped screen, the shell's care commands, a Desktop group with a Theme choice that separates the Desktop's own settings from the Engine's (D605), and their tests. It builds on engine `0.2.0a15`, which closed [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423) and carries the idle-only stop.
+- **Branch:** `feat/gui-7c-engine-settings`.
+- **Detail:** [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
 
 ### GUI.7d: The MCP adapter's token (dropped)
 
@@ -66,8 +66,8 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - **Problem:** engine `0.2.0a14` marks the license class of the provider data in each document, and the desktop does not show it.
 - **Decision:** one line "Data terms:" on each screen that shows provider data, with each class linked to its help term (D557, D558).
 - **Scope:** run details, the ticker's details, the refresh comparison and the run overview, and their tests. It also checks that a Bank of Canada rate and SEC data name their source.
-- **Branch:** set when the unit starts.
-- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
+- **Branch:** `feat/gui-7f-data-terms`.
+- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18) (D557, D558); the open choices are in [Appendix J](#appendix-j--gui7f-decisions-approved-2026-12-21) (D624 to D633).
 
 ### GUI.7g: Adopt engine `0.2.0a15`
 
@@ -98,6 +98,9 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - A sample workspace shows no schedule button and no list column, only the line that schedules run only in the person's own data (D541).
 - A scheduled refresh runs while the application is closed (D543, checked on the project owner's PC).
 - The Windows setup program says "stop", not "kill", when the application is running (D554).
+- In Settings, the Engine panel shows the engine's version, start time, refresh, next scheduled refresh and latest error, a switch for the start at login, a diagnostic report that is never sent, **Restart the Engine** and **Stop the Engine**, and the connected applications. It shows only when the engine is the shared service (D580, D581, D586).
+- **Restart** and **Stop** ask the engine for a stop that waits for no refresh, and ask the person only when a refresh runs or waits (D556, D583). After **Stop**, every screen shows "The Engine is stopped" with **Start the Engine** until the person starts it (D582).
+- Another application's row has **Change permissions**, limited to read, analyze and edit with read always on, and **Remove** after a question that names it. This application's row has no buttons (D584).
 
 ## Engine gaps
 
@@ -435,3 +438,233 @@ The project owner filed issue 115, which names what the desktop does. These deci
 - An entry is removed by its `entry_id`. The screen still names an entry by its number.
 - A rename keeps the shown entries and takes the new name from the answer. After a removal the engine answers only the watchlist's summary, so the screen reads the entries again, with no loading state in between. An entry that the engine cannot read then shows its remedy, as when the screen opens (D234).
 - `limit`, `offset` and `after` are sent as numbers. The Add entries screen counts entries from `entry_count`.
+
+## Appendix I — GUI.7c decisions (approved 2026-12-20)
+
+The project owner approved D578 to D588 and the check on the project owner's PC on 2026-12-20, each as recommended, and asked for no repeated information and no extra panels. The list is recorded word for word, with its heading levels changed. The check on the project owner's PC was listed as D589, a number that the Overview unit had already used, so it is D604 here.
+
+**What is settled already.** The design of the panel is approved: D536 (what the panel shows), D537 (the diagnostic report), D538 (Restart and Stop), D539 (connected applications) and D556 (idle-only stop), all in the [GUI.7 slice plan](https://github.com/PeterPontbriand/investment-analysis-desktop/blob/main/docs/project/milestones/v0.1/gui-7/GUI_7_SHARED_ENGINE_SLICE_PLAN.md). This list does not reopen them. It settles only what the build still leaves open.
+
+**What changed since those decisions.** The two engine gaps that GUI.7c waited for are closed and released in engine `0.2.0a15`. Engine pull request #430 added the idle-only stop (`POST /v1/service/stop` with `{"when_idle": true}`, feature `idle_stop`). Engine pull request #444 closed engine issue #423: `GET /v1/help/references` now names each permission (`scope-read`, `scope-analyze`, `scope-edit`, `scope-admin`, `scope-engine-admin`). The panel does not exist yet; Settings holds only the SEC identity, the sample workspace and the data care panels.
+
+**Terms.** The *service mode* is the case where the desktop connects to the shared engine service. A *permission* is what the engine calls a scope.
+
+### A. Shape and order
+
+#### D578. One pull request, built after desktop pull request #117
+
+- **Recommended:** GUI.7c is one pull request on branch `feat/gui-7c-engine-settings`, started from `main` after #117 has merged. #117 moves the pin to `0.2.0a15`, and the permission terms exist only from that release, so the build needs #117.
+- GUI.7c does not need #119 (the Overview screen). The two pull requests change different screens. They both touch `src/locales/en.json`, `tests/browser/engine-mock.ts` and the GUI.7 plan, so whichever merges second rebases and fixes the small conflicts.
+- Alternative: build on the #117 branch before it merges. Rejected: it ties GUI.7c to a pull request that may change in review.
+
+#### D579. Plan records in the first commit
+
+- **Recommended:** the first commit changes only plan documents: the GUI.7 slice plan row for GUI.7c becomes In progress with its branch and a link to this list, and the list is recorded as Appendix G with its decisions word for word. The last commit sets the row to Complete with the merge date, as the sequence-table rules require.
+
+### B. What the panel does
+
+#### D580. Where the panel is, and when it shows
+
+- **Recommended:** the panel "Engine" is the last panel in Settings, after the data care panel, because it is the most technical one. It shows only in service mode. In a development build with its own engine (no service) the panel is not on the screen, because the service commands do not apply.
+- Alternative: show the panel in every build with a note in development builds. Rejected: it adds a state that no person meets.
+
+#### D581. Who talks to the engine
+
+- **Recommended:**
+  - The webview reads `GET /v1/service`, `GET /v1/clients` and `GET /v1/help/references` with the shared client, and sends `PATCH` and `DELETE` for clients and `POST /v1/service/stop`. The stop request is sent from the webview, because the 409 `operation_in_progress` answer is a typed error that D556 reacts to.
+  - The Rust shell gets six new commands, each a thin call of `ian`: read the start at login (`ian service status --json`), turn it on or off (`ian service enable`, `ian service disable`), make the diagnostic report (`ian service diagnostics`), start the service (`ian service start`), reconnect (the existing `engine_reconnect`), and report the client ID that this application registered (so the panel can mark its own row). Each uses the existing runner with a fake in tests.
+  - No new dependency. The opener plugin is already in the project.
+
+#### D582. The "The engine is stopped" screen
+
+- **Recommended:** a new engine state `stopped` in the engine state module (`src/api/engineState.ts`). While it is set, every screen shows "The engine is stopped" with the button **Start the engine**, as D538 says. **Start the engine** runs `ian service start`, then reconnects. If the start fails, the screen shows the same failure text as the setup screen for a service that would not start. **Restart** does not show this screen: it shows a short "Restarting the engine" line in the panel and returns to the panel.
+- The state is set only by the person's own **Stop**. A service that stopped for another reason (logout, the suite installer's update) still shows the existing "not ready" screen with **Check again**.
+
+#### D583. Restart and Stop, step by step
+
+- **Recommended:** both buttons send `{"when_idle": true}` first (D556).
+  1. The engine answers 200: the service stops. Restart then starts it and reconnects. Stop shows the stopped screen.
+  2. The engine answers 409 `operation_in_progress`: a dialog names what happens. Restart: "A refresh is running. Restarting the engine records it as interrupted, and waiting refreshes do not start." Stop adds: "Scheduled refreshes do not run while the engine is stopped." The buttons are **Restart anyway** or **Stop anyway** and **Cancel**. **Restart anyway** and **Stop anyway** send the stop with no `when_idle`.
+  3. Any other failure shows the engine's own error text with its request ID (the existing action failure component).
+- Both buttons are disabled while the call runs, so one press makes one request.
+
+#### D584. Connected applications
+
+- **Recommended:**
+  - The list shows each application's name, the date added and its permissions, as D539 says. The permission names and their explanations come from the engine's help references (`scope-*` terms), through the existing term popup. The panel falls back to the plain scope word only if the engine does not serve the term (an engine older than `0.2.0a15`, which the pin already refuses).
+  - This application's own row is marked "This application" and has no buttons (D539). The row is found by the client ID in D581.
+  - **Change permissions** opens a dialog with three checkboxes: read, analyze, edit. **Read** is checked and cannot be cleared, because every other permission needs it. An application that already holds `admin` or `engine_admin` shows them as fixed text in the dialog, and the saved list keeps them, so a change never silently removes them and the desktop never grants them (SC8).
+  - **Remove** asks first and names the application: "Remove [name]? It stops working with the engine at once, and you must connect it again to use it." The list refreshes after each change.
+- Alternative: let the person change every permission. Rejected: D539 already limits the desktop to the three permissions.
+
+#### D585. Required features and engine version
+
+- **Recommended:** `idle_stop` joins `REQUIRED_FEATURES` in `src-tauri/src/service.rs`, with its test. The minimum engine stays what the pin file says; after #117 it is `0.2.0a15`, and an engine without `idle_stop` was already refused because `a14` has the feature.
+
+#### D586. The diagnostic report and the Tauri capability
+
+- **Recommended:** as D537. **Make a diagnostic report** runs `ian service diagnostics`, shows the path, and **Show the file** reveals it with the opener plugin. The only capability change is the permission `opener:allow-reveal-item-in-dir` in the default capability, which D537 already asked the project owner to approve; approving this list approves it. The report is never sent.
+
+### C. Texts and checks
+
+#### D587. Interface texts
+
+- **Recommended:** the texts follow the interface text rules of `AGENTS.md`: sentences that read naturally, the active voice, button labels that start with a verb and a capital on the first word only ("Restart the engine", "Stop the engine", "Start the engine", "Make a diagnostic report", "Show the file", "Remove", "Change permissions"), and "the engine" in lowercase in running text, as D538 already writes it. The build may adjust the wording within those rules. The PC check (D604) shows the final texts and the project owner approves them there.
+
+#### D588. Tests
+
+- **Recommended:**
+  - Unit tests (vitest): the panel's model (status text, local times, the latest error), the permission dialog's rules (read fixed, admin kept), and the 409 flow of D583.
+  - Browser tests with the engine mock: the panel in each state (running, refresh running, error present), Restart and Stop with and without a running refresh, the stopped screen and **Start the engine**, the client list with remove and change, and the diagnostic report path.
+  - Rust unit tests with the fake runner: the six commands, `idle_stop` in the required features, and the client ID report.
+  - A real-engine browser test for the read-only parts only (status and client list). No automated test stops the real shared service, because it would stop an engine that other applications use.
+
+#### D604. The check on the project owner's PC
+
+- **Recommended:** one short Windows check list in `/mnt/project-files/gui-7c/windows-check.md`, with the real commands, ready when the pull request is. It covers: the panel shows the version and times; the start at login switch changes `ian service status`; **Make a diagnostic report** shows a path and **Show the file** selects the file; Restart with no refresh restarts at once; Restart and Stop during a refresh show the dialog and **Cancel** changes nothing; **Stop** shows the stopped screen and **Start the engine** returns; another application's row can be changed and removed; this application's row has no buttons. The Mac checks go into issue #85.
+
+### What each decision needs from the project owner
+
+- Approve all items as recommended, or name the item to change.
+- D586 approves the capability permission `opener:allow-reveal-item-in-dir` (no new dependency).
+- Nothing is built before approval. After approval the build starts as soon as desktop pull request #117 has merged.
+
+### Build choices of GUI.7c 2026-12-20
+
+These choices carry out D578 to D588 and D604 and change none of them, except where the item says so.
+
+- **One panel, no repeated text:** the Engine panel has one heading and three sub-headings, with no introduction. It reuses the existing **Check again** label, the existing confirmation dialog and the existing action failure text.
+- **Names (amends D587):** running text says "the Engine" with a capital, because the interface text rules of `AGENTS.md` require the capitalized short name in running text. The panel heading is "Engine status and controls", not the full product name: the project owner found a heading that repeats the product name out of place among the other Settings panels, and asked for a heading that says what the panel holds (2026-12-21).
+- **Who stops the service (D581):** the webview sends `POST /v1/service/stop` with `when_idle`, so it can read the 409 answer. The shell's `engine_start` waits until no service answers, then runs the launch again, so the start never meets a service that is still ending.
+- **Reconnection while the engine is away:** a request that cannot reach the engine starts it again by itself (D531). While the person has stopped or restarts the engine, the application holds that reconnection, so nothing starts the engine except **Start the Engine** or the end of **Restart**.
+- **The report path (D586):** `ian service diagnostics` prints the path in a fixed sentence, "The diagnostic report is in <path>. Nothing was sent.", and the shell reads the path from it.
+- **Permissions that stay (D584):** **Change permissions** sends the chosen permissions, `read`, and any `admin` or `engine_admin` that the application already holds, so a change never removes one silently and the desktop never grants one.
+- **Visible presses and checks (2026-12-21):** every button darkens and moves down a little while it is pressed, in every theme (`button:active` in `src/styles/base.css`). **Check again** reads "Checking…" for at least 0.4 seconds and then a line says when the check ended.
+- **Connected applications as a table:** the list is a table with the columns Application, Added, Permissions and Actions. Each permission is a pill that opens its help term. This application's row has an empty Actions column.
+- **Dialogs show plain names:** a dialog is modal, so the help panel behind it cannot be used. The permissions that stay as they are show as plain names inside the dialog, and their pills with the explanations are in the table.
+
+#### D605. Desktop settings and Engine settings in Settings
+
+- **Problem:** every panel of the Settings screen is stored in or run by the Engine, so a person who opens "Settings" in the Desktop app finds no Desktop setting.
+- **Decision (project owner, 2026-12-21):** Settings has two groups, "Desktop settings" and "Engine settings". The Desktop group holds one panel, "Appearance", with a Theme choice: "Use the system setting", "Light" or "Dark". The Engine group holds the identity, sample, data and Engine panels.
+- **Build:** the choice is kept in the webview's local storage under `iad.theme` and applied to the document before the first screen shows. "Use the system setting" is the default and follows the operating system. Group titles are level-2 headings, panel titles in a group are level 3, and the sub-headings inside a panel are level 4. `tokens.css` repeats the light and the dark colours for a fixed theme, and a unit test checks that the copies match.
+- **Not changed:** the switch for previews stays in the sidebar, where D330 put it.
+
+## Appendix J — GUI.7f decisions (approved 2026-12-21)
+
+The project owner approved D624 to D633 on 2026-12-21, each as recommended. The list is recorded word for word, with its heading levels changed. Where the build found a fact that differs from the list, the correction follows the list in Appendix K.
+
+**What is settled already.** D557 and D558 (approved 2026-12-18, GUI.7 slice plan Appendix F) decide that GUI.7f exists, that it is its own pull request, that each screen with provider data shows one line "Data terms:", that each class links to its help term, and that PT9 (name the source next to a Bank of Canada rate or SEC data) is checked in the same unit. This list settles only what those two items leave open.
+
+**Terms.** A *license class* is one of `open`, `attribution_required`, `personal_use_only` and `user_supplied`. Each has a help term: `license-open`, `license-attribution-required`, `license-personal-use-only`, `license-user-supplied`. The engine derives a document's classes from the providers that supplied its data, serves them in `license_classes`, and puts them in a fixed order.
+
+### What the engine serves today
+
+- Every document that holds provider data has `license_classes` with `document` (every class in the document, in the engine's fixed order, empty when there is no provider data) and `parts` (the classes of each top-level part). The engine's API guide says so under "License marks".
+- The strategy documents, the analysis texts and the replayed texts carry it for the whole document. The instrument profile and the company details carry it for the whole document, and `parts` is empty. A cell of the refresh comparison carries its own list of classes.
+- The engine's `license_classes` feature is already in the pin's `0.2.0a14`. GUI.7f needs no engine change and no new pin.
+- The desktop reads none of this yet. `src/api/schema.ts` has the types, and no screen uses them.
+- Engine `0.2.0a15` adds `providers` (the data sources a run used, with the name to show for each) to the comparison and to the run overview. `/v1/info` already lists the providers with their names, and the desktop reads them through `providerName`.
+
+### A. Scope
+
+#### D624. Which screens get the line
+
+- **Recommended:** four places, each reading what its screen already loads:
+  - run details: the document's `license_classes.document` (a saved run's strategy document or analysis text);
+  - ticker details: the classes of the instrument profile and of the company details together;
+  - the refresh comparison: the classes of every cell on the screen;
+  - the Overview screen of GUI.5j (#119), only if it shows provider data when #119 merges. The build decides by reading the merged screen, and the pull request says which.
+  The run overview document has no screen in the desktop, so it needs no line.
+- Why: D557 names these screens. Each already holds the document, so no new request is needed.
+- Alternative: run details and ticker details only. The comparison then shows prices, with terms that apply, and no line.
+
+#### D625. Where the line sits
+
+- **Recommended:** directly under the screen's title block, beside the "as of" fact where the screen has one, as plain text in the same place on every screen. It is not a banner, a table column or a notice, and it does not move when the content loads. The build follows `docs/project/SCREEN_LAYOUT.md`.
+- Alternative: at the bottom of the screen. The person on a long comparison would never see it.
+
+### B. What the line says
+
+#### D626. Wording and links
+
+- **Recommended:** "Data terms: Personal use only, Open data." Each class name is the glossary title and opens its help term in the existing help popup. The names are: "Open data", "Attribution required", "Personal use only", "User-supplied data". The classes appear in the engine's order. The desktop does not sort or merge them.
+- Why: the line tells the person which values they may not pass on, for example in a screenshot. It changes no value (D557).
+- Alternative: a longer sentence, such as "These figures are for your own use." That states a legal reading in the desktop's words, and the engine's help term owns that reading.
+
+#### D627. When the line is absent
+
+- **Recommended:** no line when `document` is empty, when the document has not loaded, when a lookup failed, and on a screen with no provider data. An older stored document that has no `license_classes` shows no line. The desktop never guesses a class from a provider's name.
+- Why: a missing line must not say "Open data" by default. D557 already says that a screen with no provider data shows no line.
+
+#### D628. Several documents on one screen
+
+- **Recommended:** the line shows the union of the classes on the screen, in the engine's order. For the comparison, the union covers every cell. The desktop ignores `parts`.
+- Why: D557 asks for one line per screen. A per-part mark would put a mark on almost every price cell (D557, alternative b).
+
+### C. Sources (PT9)
+
+#### D629. Name the source of a rate or of SEC data
+
+- **Recommended:** the comparison shows the names of the data sources that the engine serves in `providers`, as a second sentence of the same line: "Sources: Bank of Canada, SEC EDGAR." The names come from the engine, never from desktop text (project rule: derive from `provider_id`). The desktop checks run details and ticker details for a converted price or a filing figure with no source named next to it, and adds the name there only where the engine's own text leaves it out. The pull request lists each screen that the check covered and what it found.
+- Why: the Bank of Canada's terms require the source to be named, and the desktop's own texts do not name it today. `providers` is new in `0.2.0a15`, so the comparison's `Sources` sentence depends on #117 (see D633).
+- Alternative: no `Sources` sentence, and only a check. Then the person sees the terms and not the source that the terms belong to.
+
+### D. Tests, versions and order
+
+#### D630. Tests
+
+- **Recommended:**
+  - Vitest unit tests for the function that merges classes into the line: empty, one class, several classes in the engine's order, a cell union, a missing field.
+  - Mocked browser tests (Chromium and WebKit) for each screen in D624: the line shows with the expected text, each class opens its help term, the line is absent for a screen with no provider data, and the line stays in place while the content loads.
+  - One real-engine test against the pinned engine's sample: run details for a saved run show "Personal use only" for the engine's default price source. It asserts the class names and never a value.
+  - Fixtures use synthetic numbers only (AGENTS.md section 3 on provider values).
+- Alternative: mocked tests only. A change of the engine's class names would then pass the tests.
+
+#### D631. The check on the project owner's PC
+
+- **Recommended:** no PC check. The change has no Rust, installer or service part. The Package run's artifact is not needed. The pull request text lists the screens and the expected line for a reviewer to open in the browser sandbox (`pnpm sandbox`). The Mac checks stay in issue #85 only if the build adds a macOS-specific behaviour, which it does not.
+- Alternative: one short Windows check. It costs the project owner a manual step for a text line that CI covers.
+
+#### D632. Plan records in the first commit
+
+- **Recommended:** the first commit of GUI.7f changes only plan documents:
+  - GUI.7 slice plan: GUI.7e becomes Complete 2026-12-19 (desktop PR #116, merged on that date); GUI.7f becomes In progress with its branch `feat/gui-7f-data-terms` (the table's rule keeps at most one `Next` row, and GUI.7c stays Planned); the GUI.7f section gets its branch name and a link to Appendix J, which records this list; and the intro line "The approved decisions ... in Appendix F" gains Appendix J for D624 to D633.
+  - The v0.1 implementation plan changes only if its GUI.7 scope line stops being true.
+- Why: GUI.7e's row still says "In progress" on `main`. The sequence-table check orders rows by status and dates.
+- Note on the status word: the owner's instruction was "7e Complete, 7f Next". The unit starts at once after the first commit, so the build marks 7f "In progress" in the same change. If the owner wants the list approved first and the build later, the first commit marks 7f "Next" instead. The recommendation is "Next" at approval and "In progress" when the code starts, in two commits of the same pull request.
+
+#### D633. Order and what the build depends on
+
+- **Recommended:** GUI.7f is built after pull request #119 merges (#117 has merged), and it starts from `main` after it.
+  - **#117** (adopt engine `0.2.0a15`) changes `src-tauri/engine-pin.json`, `src/api/schema.ts`, the clients, and the test fixtures. GUI.7f reads types from `schema.ts` and needs `providers` (D629). Building on the old schema would conflict on every shared file.
+  - **#119** (Overview screen) is stacked on #117. It changes `RefreshCompareView.vue`, `src/locales/en.json`, `src/api/labelTerms.ts` and one line of the same slice plan. GUI.7f changes the same compare view, the same locale file and the same plan. A parallel build means a merge conflict in each.
+  - The pin moves to `0.2.0a15` through #117. GUI.7f adds `license_classes` to the required features and does not move the pin.
+  - GUI.7c (Settings Engine panel) does not depend on GUI.7f and does not wait for it. It needs only the engine release that carries issue #423, which `0.2.0a15` has, so the two units can run in either order after #117 and #119.
+- Alternative: build now on `main` and rebase later. The rebase conflicts in `schema.ts` (a generated file), the locale file and the plan, and the first commit's plan edit would collide with #119's.
+
+### If all recommendations are approved
+
+One pull request on `feat/gui-7f-data-terms`, started after #117 and #119 merge. Two plan commits first (D632), then the code, the tests (D630) and CI on all three systems. No engine change, no new dependency, no pin change.
+
+## Appendix K — Build choices of GUI.7f 2026-12-21
+
+The build checked the approved list against `main` at `265bca1` and corrects it here. Appendix J stays as approved.
+
+#### Corrections to the approved list
+
+- **The run details screen reads the run overview.** D624 says that no screen reads the run overview document. The run details screen reads it, with the full document, from `GET /v1/runs/{analysis_run_id}/overview`. The line on that screen shows the classes of both documents together (D628).
+- **A Rust change exists.** D557 adds `license_classes` to the features that the desktop requires, and that list is `REQUIRED_FEATURES` in `src-tauri/src/service.rs`. D631 says the change has no Rust part. The change is one entry in that list, with a Rust unit test, and the engine `0.2.0a15` already has the feature. D631's decision stands: no check on the project owner's PC, because CI runs the Rust steps on all three systems and the line itself is text.
+- **Order and dependencies.** Pull requests #117, #119 and #121 have merged. Pull request #123 (GUI.7c) merged first and added `idle_stop` to the same `REQUIRED_FEATURES` list. This unit's branch merged `main` and keeps both entries.
+- **The status words.** GUI.7g is Complete 2026-12-20 (desktop PR #117), which the first commit records, because its row was left at In progress.
+
+#### Build choices
+
+- **One line component.** `DataTermsLine.vue` takes the classes already merged by `mergeLicenseClasses` (`src/composables/dataTerms.ts`), which keeps the engine's order and drops a class it does not know (D627). The label "Data terms:" opens the engine term `license-class`, and each class opens its own term (D626).
+- **Ticker details.** The line sits in the body of the details panel, under the profile lines. It shows the profile's classes and the company details' classes together (D628). The company details section tells the body its classes when they load. A run's identity serves no classes, so the section for a run's identity shows none; the run details screen shows that run's classes.
+- **Comparison.** The line sits under the title row. It shows the classes of every cell and, after them, "Sources:" with the name of each provider that its runs used (D629). The names come from `GET /v1/info`; an id with no name shows as the id.
+- **The Overview screen.** D624 leaves the Overview screen to the build. The screen shows watchlists, refresh outcomes and counts, and no value that a provider supplied, so it shows no line.
+- **Required feature.** `license_classes` joins `REQUIRED_FEATURES` in `src-tauri/src/service.rs`. The pin stays at `0.2.0a15`.
+- **PT9 check.** The desktop's own texts name no rate or filing figure. A converted price shows the engine's text, which names its source. The comparison now names its sources through the engine's `providers`, and no other screen shows a rate or an SEC figure of its own.
+- **Real-engine test.** D630 recommends a real-engine test of a saved run's line. The engine's shipped sample holds no Yahoo data since the sample change (engine PT11), so a run in it has no personal-use class to assert, and no engine is installed where the build runs. The mocked browser tests cover each screen. A real-engine test is left to the first sample that holds provider data.
+- **Fixtures.** The help fixture gains the five license terms. The run document fixture gains `license_classes`, which the engine always serves. The tests use no provider values.

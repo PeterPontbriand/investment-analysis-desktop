@@ -218,6 +218,71 @@
     "openInstaller": "Open installer",
     "checkAgain": "Check again"
   },
+  "engineCare": {
+    "heading": "Engine status and controls",
+    "version": "Version",
+    "since": "Running since",
+    "refresh": "Refresh",
+    "refreshNone": "No refresh is running.",
+    "refreshRunning": "A refresh is running.",
+    "refreshWaiting": "{count} refresh is waiting. | {count} refreshes are waiting.",
+    "next": "Next scheduled refresh",
+    "nextNone": "None",
+    "error": "Latest error",
+    "errorNone": "None",
+    "requestId": "Request ID: {id}",
+    "copy": "Copy request ID",
+    "copied": "Copied",
+    "checking": "Checking…",
+    "checkedAt": "Checked at {time}.",
+    "loginStart": "Start the Engine when I log in",
+    "restart": "Restart the Engine",
+    "stop": "Stop the Engine",
+    "working": "Working…",
+    "reportHeading": "Diagnostic report",
+    "report": "Make a diagnostic report",
+    "reporting": "Making the report…",
+    "reportSaved": "The report is saved in {path}. It is not sent anywhere. Attach it to a problem report.",
+    "reveal": "Show the file",
+    "clientsHeading": "Connected applications",
+    "columns": {
+      "name": "Application",
+      "added": "Added",
+      "permissions": "Permissions",
+      "actions": "Actions"
+    },
+    "restartBusy": {
+      "title": "Restart the Engine while a refresh is running?",
+      "body": "A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",
+      "confirm": "Restart anyway"
+    },
+    "stopBusy": {
+      "title": "Stop the Engine while a refresh is running?",
+      "body": "A refresh is running or waiting. Stopping records the running refresh as interrupted, and the waiting refreshes do not start.",
+      "scheduled": "Scheduled refreshes do not run while the Engine is stopped.",
+      "confirm": "Stop anyway"
+    },
+    "permissions": {
+      "button": "Change permissions",
+      "title": "Change the permissions of {name}",
+      "kept": "The permissions that stay as they are:",
+      "confirm": "Save permissions",
+      "pending": "Saving…"
+    },
+    "remove": {
+      "button": "Remove",
+      "title": "Remove {name}?",
+      "body": "{name} stops working with the Engine at once. To use it again, connect it again.",
+      "confirm": "Remove",
+      "pending": "Removing…"
+    },
+    "stopped": {
+      "heading": "The Engine is stopped",
+      "body": "Nothing can be shown or refreshed until you start it. Scheduled refreshes do not run while it is stopped.",
+      "start": "Start the Engine",
+      "starting": "Starting…"
+    }
+  },
   "about": {
     "app": {
       "heading": "Investment Analysis Desktop (IAD)",
@@ -315,6 +380,17 @@
       "differentBody": "These details describe what {ticker} names today. They do not describe the company that this run analyzed.",
       "unknown": "From today's profile of {ticker}. The application could not check if it is still the company that this run analyzed."
     }
+  },
+  "dataTerms": {
+    "label": "Data terms:",
+    "labelName": "Data terms",
+    "open": "Open data",
+    "attributionRequired": "Attribution required",
+    "personalUseOnly": "Personal use only",
+    "userSupplied": "User-supplied data",
+    "separator": ", ",
+    "end": ".",
+    "sources": "Sources:"
   },
   "companyAbout": {
     "heading": "About the company",
@@ -541,7 +617,16 @@
     "skip": "Skip for now"
   },
   "settings": {
-    "heading": "Settings"
+    "heading": "Settings",
+    "desktop": "Desktop settings",
+    "engine": "Engine settings"
+  },
+  "appearance": {
+    "heading": "Appearance",
+    "theme": "Theme",
+    "system": "Use the system setting",
+    "light": "Light",
+    "dark": "Dark"
   },
   "sample": {
     "heading": "Sample workspace",

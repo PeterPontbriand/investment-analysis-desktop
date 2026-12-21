@@ -30,6 +30,24 @@ export type EngineSetup = { pinVersion: string | null } & (
     }
 );
 
+// What the Engine panel reads through the shell: whether the engine starts at
+// login, and the ID this application registered under (D581).
+export type EngineCare = { loginStart: boolean; clientId: string | null };
+
+// The care of the engine service that only the desktop shell can give: the
+// service's own commands (D581). A browser build has none.
+export interface EngineCarePlatform {
+  read(): Promise<EngineCare>;
+  setLoginStart(enabled: boolean): Promise<EngineCare>;
+  // Makes the diagnostic report and answers the path of the file (D537).
+  makeReport(): Promise<string>;
+  // Shows a file in the folder that holds it, with the file selected.
+  reveal(path: string): Promise<void>;
+  // Starts the service again after the person stopped it, and answers the
+  // new connection (D582).
+  start(): Promise<EngineConnection>;
+}
+
 export interface Platform {
   engineConnection(): Promise<EngineConnection>;
   engineStatus(): Promise<EngineStatus>;
@@ -51,4 +69,6 @@ export interface Platform {
   closeWindow(): Promise<void>;
   // Opens an https: address in the user's browser (D368).
   openExternal(url: string): Promise<void>;
+  // Present in the desktop shell only.
+  care?: EngineCarePlatform;
 }

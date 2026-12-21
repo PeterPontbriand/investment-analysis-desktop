@@ -3,6 +3,7 @@ import type { MessageKey } from '../i18n/index.ts';
 import type { EngineSetup, Platform, SetupFailure } from '../platform/index.ts';
 import { appVersion } from '../appVersion.ts';
 import { ApiError, createApiClient, type ApiClient } from './client.ts';
+import { createEngineCare, type EngineCareState } from './engineCare.ts';
 import { createCompanyAbout, type CompanyAboutCache } from './companyAbout.ts';
 import { connectionMessage } from './engineState.ts';
 import { createDatabase, type Database } from './database.ts';
@@ -24,6 +25,9 @@ import {
 export type EngineState =
   | { kind: 'pending' }
   | { kind: 'ready' }
+  // The person stopped the engine from the Engine panel (D582): no screen
+  // reads it until the person starts it again.
+  | { kind: 'stopped' }
   // The engine is not usable: an engine state, or no engine in a browser build.
   | { kind: 'not_ready'; key: MessageKey };
 
@@ -70,6 +74,9 @@ export type Engine = {
   workspace: Workspace;
   // The user's data: its status, backups, upgrade, restore and removal (D475).
   database: Database;
+  // The care of the engine service (D536 to D539); null in a build without the
+  // shell's commands, and when the engine is not the shared service.
+  care: EngineCareState | null;
 };
 
 export const engineKey: InjectionKey<Engine> = Symbol('engine');
@@ -110,6 +117,9 @@ export function createEngine(
   const state = shallowRef<EngineState>({ kind: 'pending' });
   const setup = shallowRef<SetupView>({ kind: 'none' });
   const keepsRunning = shallowRef(false);
+  // True while the person has stopped or restarts the engine: a request that
+  // cannot reach it must not start it again (D582).
+  let holdReconnect = false;
   // The setup state is read while the connection is pending: the engine's
   // installation, and then its start, take a while.
   let connecting = true;
@@ -151,6 +161,7 @@ export function createEngine(
       locale,
       client: appVersion === '' ? undefined : `desktop/${appVersion}`,
       reconnect: async () => {
+        if (holdReconnect) return null;
         const renewed = await platform.reconnectEngine();
         return renewed.state === 'ready'
           ? { baseUrl: renewed.baseUrl, token: renewed.token }
@@ -234,6 +245,27 @@ export function createEngine(
     },
     () => {},
   );
+  // The care of the engine service, where the shell offers it and the engine
+  // is the shared service. The connection decides which; the panel reads it
+  // when the engine is ready.
+  const care =
+    platform.care === undefined
+      ? null
+      : createEngineCare({
+          client,
+          platform: platform.care,
+          hold: (held) => {
+            holdReconnect = held;
+          },
+          setState: (next) => {
+            state.value = { kind: next };
+          },
+          ready: () => {
+            state.value = { kind: 'ready' };
+            void info.reload().catch(() => {});
+            void follower.discover();
+          },
+        });
   return {
     state,
     setup,
@@ -253,6 +285,7 @@ export function createEngine(
     secIdentity,
     workspace,
     database,
+    care,
   };
 }
 

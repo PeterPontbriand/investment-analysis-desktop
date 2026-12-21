@@ -25,6 +25,7 @@ import { formatCompletion, formatCount } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
 import {
+  compareDataTerms,
   groupsOf,
   outcomeCountsOf,
   sameSortKey,
@@ -38,6 +39,7 @@ import { directionOf as directionIn, nextSort } from './tableSort.ts';
 import { compareCrumbs, progressLocation } from './navigation.ts';
 import { sharedTicker } from './refreshModel.ts';
 import { entriesWithoutRun, shownEndState } from './overviewModel.ts';
+import DataTermsLine from '../components/DataTermsLine.vue';
 
 const { t, plural, locale } = useMessages();
 const engine = useEngine();
@@ -119,6 +121,12 @@ const time = computed(() =>
         loaded.value.document.last_completed_at,
         loaded.value.document.started_at,
       ) ?? t('refreshes.noTime')),
+);
+
+const dataTerms = computed(() =>
+  loaded.value === null
+    ? { classes: [], providers: [] }
+    : compareDataTerms(loaded.value.document),
 );
 
 const crumbs = compareCrumbs(t('nav.refreshes'));
@@ -213,6 +221,10 @@ registerScreen({
         :watchlist-id="state.data.document.watchlist_id"
       />
     </div>
+    <DataTermsLine
+      :classes="dataTerms.classes"
+      :sources="dataTerms.providers"
+    />
     <RefreshNowNote
       v-if="state.data.document.watchlist_id !== null"
       :refresh="refreshStart"

@@ -465,6 +465,32 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           definition: 'The short symbol that identifies a security.',
         },
         {
+          id: 'license-class',
+          name: 'License Class',
+          definition:
+            'What the terms of a data source allow you to do with its data.',
+        },
+        {
+          id: 'license-open',
+          name: 'Open Data',
+          definition: 'Data you are free to copy and pass on.',
+        },
+        {
+          id: 'license-attribution-required',
+          name: 'Attribution Required',
+          definition: 'Data you may pass on when you name its source.',
+        },
+        {
+          id: 'license-personal-use-only',
+          name: 'Personal Use Only',
+          definition: 'Data for you alone, on your own devices.',
+        },
+        {
+          id: 'license-user-supplied',
+          name: 'User-Supplied Data',
+          definition: 'A value that you entered yourself.',
+        },
+        {
           id: 'analysis-strategy',
           name: 'Analysis Strategy',
           definition: 'A rule-based way of analyzing a security.',
