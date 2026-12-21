@@ -20,7 +20,9 @@
 | GUI.5i | [Name the problem of a refresh entry that stopped](#gui5i-name-the-problem-of-a-refresh-entry-that-stopped) | Complete | 2026-12-08 |
 | GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | Complete | 2026-12-10 |
 | GUI.5j | [Overview screen](#gui5j-overview-screen) | Complete | 2026-12-20 |
+| GUI.5l | [Say what an empty As of date means](#gui5l-say-what-an-empty-as-of-date-means) | Complete | 2026-12-21 |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Next | |
+| GUI.5m | [Note when a comparison mixes data dates](#gui5m-note-when-a-comparison-mixes-data-dates) | Planned | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
 
@@ -103,6 +105,14 @@ The units run in the table's order, and keep their letters so that existing link
 - **Branch:** `feat/gui-5j-overview-45`, then `feat/gui-5j-overview-a15-45` (pull request 119) and `feat/gui-5j-overview-why-45` (D590 to D593).
 - **Detail:** The decisions are D562 to D575 and D590 to D593 in [Appendix N](#appendix-n-2026-12-19-decisions-for-gui5j).
 
+### GUI.5l: Say what an empty As of date means
+
+- **Problem:** An entry without an As of date uses the latest data when its own analysis runs. A person can read the empty field as "today" and not see that every refresh moves forward, or that a typed date stays fixed ([issue 87](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/87)).
+- **Decision:** An empty As of date stays empty and keeps meaning "the latest data". The hint on the Add entries and Analyze a ticker screens says what an empty date and a typed date do. The decisions are D634 to D638 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m).
+- **Scope:** The As of hint on both screens, its test fixture, and this plan. No engine change.
+- **Branch:** `feat/gui-5l-as-of-hint-87`.
+- **Detail:** The decisions are D634 to D638 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m).
+
 ### GUI.5e: Release automation and acceptance
 
 - **Problem:** A successful developer build does not demonstrate that a nontechnical user can install and use the released product.
@@ -149,6 +159,14 @@ Future specs must validate whether a pinned bundled `uv` can establish and recov
 ## Background and origin
 
 GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D343 are recorded in the [v0.1 implementation plan, GUI.5 section](../IMPLEMENTATION_PLAN.md#gui5-first-run-and-installer). They remain in force and are not repeated here. This plan records the approved 2026-11-27 product-delivery direction for managed engine installation, platform distribution, updates, data safety, release production and acceptance, plus the preview-access direction assigned to GUI.6. A review on 2026-11-28 found that the direction needed an installable engine release, engine-side data care and a different order; the fix-up decisions D385–D395 in Appendix B record the answers, with the engine's side in [IAN API plan A.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#a25-engine-releases-for-the-desktop-2026-11-28).
+
+### GUI.5m: Note when a comparison mixes data dates
+
+- **Problem:** The comparison shows when the runs completed, but not which data date each run used. Runs of entries without an As of date can differ in data date when new data arrives during a long refresh.
+- **Decision:** The comparison shows a short note when its runs have more than one effective date. The engine must first add the effective date to each run of the comparison data (D636).
+- **Scope:** The note, its tests and its wording. It waits for an engine pull request, an engine pre-release and the Desktop pin of that release.
+- **Branch:** Not yet named.
+- **Detail:** The decision is D636 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m). ⚠ no slice plan yet
 
 ## Appendix A — approved decisions (2026-11-27)
 
@@ -726,3 +744,22 @@ The project owner approved these on 2026-12-20, after a check on a Windows PC. A
 - After the project owner's review (2026-12-20), amending D568: "Watchlists to check" comes first and "Recent refreshes" below it, because the watchlists that need a look matter most on this screen. Recent refreshes keeps its 5 rows (D566). "Watchlists to check" has no row limit: it shows 50 rows, and "Show more" adds 50 more, as the app's other long lists do.
 - After the project owner's review (2026-12-20): a refresh's end state (D564) shows as a pill beside the outcome pills, on the Overview and on the comparison. A failed refresh is red, and a stopped or interrupted one has the caution colour.
 - After the same review: a missed scheduled refresh shows as a pill among the outcomes, "Skipped" or "Did not start", in place of the term after the Why sentence. "Watchlists to check" gains a "Started by" column: "Schedule" when the row's leading reason is a missed scheduled refresh, else who started the latest refresh. Both "Started by" columns show the application's short words ("Schedule", "Application", "Unnamed program", "Command line") in place of the engine's term names, which repeat "Started by". Each short word and pill still opens the engine's term.
+
+## Appendix O: 2026-12-21 decisions for GUI.5l and GUI.5m
+
+Numbers continue after D633. D594 to D633 belong to other open pull requests. **Status:** the project owner approved every recommendation of the issue 87 decision list (AS1 to AS6) on 2026-12-20. AS1 to AS6 are D634 to D638 below.
+
+#### D634 (AS1). Do not fill in an empty As of date
+An empty As of date stays empty and means "the latest data". The Add entries and Analyze a ticker screens do not fill in today's date. A stored date is a time boundary: the engine reuses it in every refresh, so a filled-in date would freeze the entry on its first day. The person would then have to edit each entry by hand to move forward.
+
+#### D635 (AS2). Existing entries stay as they are
+Entries without a date keep meaning "the latest data". No migration is written.
+
+#### D636 (AS3). The comparison note needs the engine
+The comparison shows a short note above the table when its runs have more than one effective date, and no note when they agree. The engine adds `effective_as_of` to each run of the comparison data. The Desktop app adds the note in GUI.5m, after it pins the engine release that carries the field. The completion times that the comparison already shows stay as they are. Rejected: guessing the data date from the completion range (a new filing can arrive within one day), and no change.
+
+#### D637 (AS4 and AS5). Hint and glossary wording
+Only D636 needs an engine change. The hint on both screens reads "Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date." The term "As-of Date" belongs to the engine's glossary and reaches the Desktop app in the help bundle. The engine glossary gains one sentence: an empty as-of date means the latest data at the time of each analysis, and a refresh keeps a stored date. It ships with the engine release of D636, and the Desktop app then re-vendors the help bundle.
+
+#### D638 (AS6). Where the decision lives and when the issue closes
+The decisions are recorded here. This unit's pull request refers to issue 87 without closing it. Issue 87 closes with the pull request of GUI.5m, which builds the note. The engine issue for D636 and D637 is linked in issue 87.

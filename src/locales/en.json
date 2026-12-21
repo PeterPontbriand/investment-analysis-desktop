@@ -499,7 +499,7 @@
     "tickers": "Tickers",
     "tickersHint": "Separate tickers with commas or spaces.",
     "asOf": "As of",
-    "asOfHint": "Leave empty for the latest data.",
+    "asOfHint": "Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "* Required",
     "add": "Add",
     "adding": "Adding…",
@@ -524,7 +524,7 @@
     },
     "ticker": "Ticker",
     "asOf": "As of",
-    "asOfHint": "Leave empty for the latest data.",
+    "asOfHint": "Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "* Required",
     "analyze": "Analyze",
     "errors": {
