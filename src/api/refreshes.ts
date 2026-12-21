@@ -284,6 +284,11 @@ export function createFollower(
         setCurrent(null);
         return;
       }
+      if (problem instanceof ApiError && problem.kind === 'engine_exited') {
+        // The engine ended on its own: what was known of its job is stale.
+        forget();
+        return;
+      }
       failures += 1;
       if (failures >= failuresShown) error.value = problem;
       cancelTimer();

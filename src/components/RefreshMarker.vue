@@ -21,6 +21,8 @@ const record = computed(() => engine.follower.current.value);
 const text = computed(() => {
   const held = record.value;
   if (held === null) return null;
+  // While the engine cannot be reached, what it last said of a job is stale.
+  if (engine.follower.error.value !== null && !isEnded(held.state)) return null;
   if (held.state === 'queued') return t('nav.refreshQueued');
   if (!isEnded(held.state))
     return t('nav.refreshRunning', {
