@@ -436,9 +436,10 @@ for (const direction of directions) {
     }) => {
       const engine = await start(page, direction);
       await openHelp(page, direction);
-      await expect(main(page).getByRole('link')).toHaveText(
-        helpIndex.documents.map((item) => item.title),
-      );
+      await expect(main(page).getByRole('link')).toHaveText([
+        'Using the Desktop app',
+        ...helpIndex.documents.map((item) => item.title),
+      ]);
       await expect(main(page).getByRole('heading', { level: 2 })).toHaveText([
         words.help.guides,
         ...helpIndex.groups.map((group) => group.title),

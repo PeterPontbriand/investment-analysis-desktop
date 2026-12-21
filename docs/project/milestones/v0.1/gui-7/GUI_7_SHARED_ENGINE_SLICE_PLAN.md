@@ -15,7 +15,7 @@
 | GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | Complete | 2026-12-19 |
 | GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Complete | 2026-12-20 |
 | GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | Complete | 2026-12-20 |
-| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | In progress | |
+| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Complete | 2026-12-21 |
 
 The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c builds on `0.2.0a15` (D578). GUI.7d was dropped and keeps its section below.
 

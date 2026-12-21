@@ -14,6 +14,7 @@ import AppBreadcrumb from './components/AppBreadcrumb.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import DataUpgrade from './components/DataUpgrade.vue';
 import FirstRun from './components/FirstRun.vue';
+import LearnMoreLink from './components/LearnMoreLink.vue';
 import WorkspaceBanner from './components/WorkspaceBanner.vue';
 import DetailsPanel from './components/DetailsPanel.vue';
 import EngineSetup from './components/EngineSetup.vue';
@@ -257,7 +258,12 @@ const main = ref<HTMLElement | null>(null);
 watch(
   () => route.path,
   () => {
-    if (!takeCrumbNavigation() || route.name === 'help-document') return;
+    if (
+      !takeCrumbNavigation() ||
+      route.name === 'help-document' ||
+      route.name === 'help-desktop-guide'
+    )
+      return;
     if (main.value !== null) focusMainHeading(main.value);
   },
   { flush: 'post' },
@@ -379,10 +385,13 @@ onBeforeUnmount(() => headingWatch?.disconnect());
       >
         {{ t('common.loading') }}
       </p>
-      <RouterView v-else v-slot="{ Component, route: shown }">
-        <!-- A screen opened with another parameter is a new screen. -->
-        <component :is="Component" :key="shown.path" />
-      </RouterView>
+      <template v-else>
+        <LearnMoreLink />
+        <RouterView v-slot="{ Component, route: shown }">
+          <!-- A screen opened with another parameter is a new screen. -->
+          <component :is="Component" :key="shown.path" />
+        </RouterView>
+      </template>
     </main>
     <DetailsPanel />
     <ConfirmDialog
