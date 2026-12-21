@@ -308,7 +308,7 @@ const pendingLabel = computed(() =>
         v-if="stopping.failure.value !== null"
         :error="stopping.failure.value"
       />
-      <h3>{{ t('engineCare.reportHeading') }}</h3>
+      <h4>{{ t('engineCare.reportHeading') }}</h4>
       <p v-if="reportPath !== null">
         {{ t('engineCare.reportSaved', { path: reportPath }) }}
       </p>
@@ -334,7 +334,7 @@ const pendingLabel = computed(() =>
         @retry="makeReport()"
       />
       <ActionFailure v-if="revealFailure !== null" :error="revealFailure" />
-      <h3>{{ t('engineCare.clientsHeading') }}</h3>
+      <h4>{{ t('engineCare.clientsHeading') }}</h4>
       <TableScroll>
         <table>
           <thead>

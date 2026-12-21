@@ -606,7 +606,16 @@
     "skip": "Skip for now"
   },
   "settings": {
-    "heading": "Settings"
+    "heading": "Settings",
+    "desktop": "Desktop settings",
+    "engine": "Engine settings"
+  },
+  "appearance": {
+    "heading": "Appearance",
+    "theme": "Theme",
+    "system": "Use the system setting",
+    "light": "Light",
+    "dark": "Dark"
   },
   "sample": {
     "heading": "Sample workspace",

@@ -351,3 +351,40 @@ test('the Engine panel is not shown when the engine is not the shared service', 
     0,
   );
 });
+
+test('Settings has a Desktop group with a theme choice, then an Engine group', async ({
+  page,
+}) => {
+  await mockEngine(page, engineHandler({ busy: false, clients: [ownClient] }));
+  await page.goto(engineUrl);
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: en.nav.settings })
+    .click();
+  const groups = page.getByRole('heading', { level: 2 });
+  await expect(groups).toHaveText([en.settings.desktop, en.settings.engine]);
+  const desktop = page.getByRole('region', { name: en.settings.desktop });
+  await expect(
+    desktop.getByRole('heading', { level: 3, name: en.appearance.heading }),
+  ).toBeVisible();
+  const root = page.locator('html');
+  await expect(root).not.toHaveAttribute('data-theme', /.*/);
+  await desktop.getByRole('radio', { name: en.appearance.dark }).check();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(28, 28, 26)',
+  );
+  // The choice stays after a reload.
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: en.nav.settings })
+    .click();
+  await expect(
+    page.getByRole('radio', { name: en.appearance.dark }),
+  ).toBeChecked();
+  await page.getByRole('radio', { name: en.appearance.system }).check();
+  await expect(root).not.toHaveAttribute('data-theme', /.*/);
+});

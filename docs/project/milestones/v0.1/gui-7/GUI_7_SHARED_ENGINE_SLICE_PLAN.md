@@ -4,7 +4,7 @@
 
 - **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, the data terms of engine `0.2.0a14`, and the adoption of engine `0.2.0a15`.
 - **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; installing and updating the engine, which the [suite installer](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) owns; and the Overview screen, which GUI.5j owns.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19), and D578 to D588 and D604 in [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19), and D578 to D588, D604 and D605 in [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
 
 ## Sequence and status
 
@@ -41,7 +41,7 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 
 - **Problem:** the person cannot see the engine's state, start at login, a diagnostic report or the connected applications.
 - **Decision:** a Settings panel "Engine" with the status, the start at login switch, the diagnostic report, Restart and Stop, and the connected applications (D536 to D539). Restart and Stop first ask for a stop that waits for no refresh (`when_idle`), and GUI.7c adds `idle_stop` to the required features (D556).
-- **Scope:** the panel, the stopped screen, the shell's care commands and their tests. It builds on engine `0.2.0a15`, which closed [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423) and carries the idle-only stop.
+- **Scope:** the panel, the stopped screen, the shell's care commands, a Desktop group with a Theme choice that separates the Desktop's own settings from the Engine's (D605), and their tests. It builds on engine `0.2.0a15`, which closed [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423) and carries the idle-only stop.
 - **Branch:** `feat/gui-7c-engine-settings`.
 - **Detail:** [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
 
@@ -542,3 +542,10 @@ These choices carry out D578 to D588 and D604 and change none of them, except wh
 - **Visible presses and checks (2026-12-21):** every button darkens and moves down a little while it is pressed, in every theme (`button:active` in `src/styles/base.css`). **Check again** reads "Checking…" for at least 0.4 seconds and then a line says when the check ended.
 - **Connected applications as a table:** the list is a table with the columns Application, Added, Permissions and Actions. Each permission is a pill that opens its help term. This application's row has an empty Actions column.
 - **Dialogs show plain names:** a dialog is modal, so the help panel behind it cannot be used. The permissions that stay as they are show as plain names inside the dialog, and their pills with the explanations are in the table.
+
+#### D605. Desktop settings and Engine settings in Settings
+
+- **Problem:** every panel of the Settings screen is stored in or run by the Engine, so a person who opens "Settings" in the Desktop app finds no Desktop setting.
+- **Decision (project owner, 2026-12-21):** Settings has two groups, "Desktop settings" and "Engine settings". The Desktop group holds one panel, "Appearance", with a Theme choice: "Use the system setting", "Light" or "Dark". The Engine group holds the identity, sample, data and Engine panels.
+- **Build:** the choice is kept in the webview's local storage under `iad.theme` and applied to the document before the first screen shows. "Use the system setting" is the default and follows the operating system. Group titles are level-2 headings, panel titles in a group are level 3, and the sub-headings inside a panel are level 4. `tokens.css` repeats the light and the dark colours for a fixed theme, and a unit test checks that the copies match.
+- **Not changed:** the switch for previews stays in the sidebar, where D330 put it.

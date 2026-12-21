@@ -606,7 +606,16 @@
     "skip": "[ar-XB] Skip for now"
   },
   "settings": {
-    "heading": "[ar-XB] Settings"
+    "heading": "[ar-XB] Settings",
+    "desktop": "[ar-XB] Desktop settings",
+    "engine": "[ar-XB] Engine settings"
+  },
+  "appearance": {
+    "heading": "[ar-XB] Appearance",
+    "theme": "[ar-XB] Theme",
+    "system": "[ar-XB] Use the system setting",
+    "light": "[ar-XB] Light",
+    "dark": "[ar-XB] Dark"
   },
   "sample": {
     "heading": "[ar-XB] Sample workspace",
