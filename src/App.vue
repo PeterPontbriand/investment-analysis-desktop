@@ -21,6 +21,7 @@ import EngineSetup from './components/EngineSetup.vue';
 import EngineStopped from './components/EngineStopped.vue';
 import PreviewSwitch from './components/PreviewSwitch.vue';
 import RefreshMarker from './components/RefreshMarker.vue';
+import TryItPane from './components/TryItPane.vue';
 import { closePanel } from './composables/useDetailsPanel.ts';
 import {
   currentScreen,
@@ -28,6 +29,7 @@ import {
   takeCrumbNavigation,
   trail,
 } from './composables/useTrail.ts';
+import { scrollToTop, setTrailBarMeasure } from './composables/useTrailBar.ts';
 import { useMessages } from './i18n/index.ts';
 import { firstRunDismissed, setFirstRunDismissed } from './preferences.ts';
 
@@ -200,6 +202,7 @@ function fromSidebar(to: RouteLocationRaw): void {
 // The bar stays at the top while the screen scrolls, unless it would take more
 // than a quarter of the window (D383). Its height is the page's scroll padding,
 // so whatever a link or focus scrolls into view stops clear of it (D384).
+const main = ref<HTMLElement | null>(null);
 const bar = ref<HTMLElement | null>(null);
 const sticky = ref(true);
 let barObserver: ResizeObserver | null = null;
@@ -215,12 +218,19 @@ if (barSheet !== null)
 
 function measureBar(): void {
   const height = bar.value?.getBoundingClientRect().height ?? 0;
-  sticky.value = height <= window.innerHeight / 4;
+  // Beside the Try it steps of a narrow window the screen scrolls by itself and
+  // is lower than the window; anywhere else it is at least as high.
+  const room = Math.min(
+    window.innerHeight,
+    main.value?.clientHeight || window.innerHeight,
+  );
+  sticky.value = height <= room / 4;
   barSheet?.replaceSync(
     `:root { --trail-block-size: ${sticky.value ? height : 0}px; }`,
   );
 }
 onMounted(() => {
+  setTrailBarMeasure(measureBar);
   measureBar();
   window.addEventListener('resize', measureBar);
   if (bar.value !== null && typeof ResizeObserver !== 'undefined') {
@@ -229,6 +239,7 @@ onMounted(() => {
   }
 });
 onBeforeUnmount(() => {
+  setTrailBarMeasure(() => {});
   window.removeEventListener('resize', measureBar);
   barObserver?.disconnect();
 });
@@ -243,7 +254,8 @@ function focusMainHeading(main: HTMLElement): void {
     if (heading === null) return false;
     if (!heading.hasAttribute('tabindex'))
       heading.setAttribute('tabindex', '-1');
-    heading.focus();
+    // The screen is at its top already (D646).
+    heading.focus({ preventScroll: true });
     return true;
   };
   if (focus() || typeof MutationObserver === 'undefined') return;
@@ -254,10 +266,12 @@ function focusMainHeading(main: HTMLElement): void {
   headingWatch = watcher;
   window.setTimeout(() => watcher.disconnect(), 10_000);
 }
-const main = ref<HTMLElement | null>(null);
+// A screen opens at its top, wherever the screen before it was scrolled to; a
+// guide then goes to the section its address names (D646).
 watch(
   () => route.path,
   () => {
+    scrollToTop();
     if (
       !takeCrumbNavigation() ||
       route.name === 'help-document' ||
@@ -365,6 +379,9 @@ onBeforeUnmount(() => headingWatch?.disconnect());
         <PreviewSwitch />
       </div>
     </header>
+    <TryItPane
+      v-if="engine.setup.value.kind === 'none' && !upgradeOpen && !firstRunOpen"
+    />
     <main ref="main" class="content">
       <div ref="bar" class="trail-bar" :class="{ sticky }">
         <WorkspaceBanner />
@@ -491,6 +508,16 @@ onBeforeUnmount(() => headingWatch?.disconnect());
   padding: var(--space-4) var(--space-6);
 }
 
+/* With the Try it steps below it (TryItPane), the screen ends above them and
+   scrolls by itself, so the two scroll bars are one above the other (D648). */
+@media (max-width: 60rem) {
+  .try-it-pane + .content {
+    block-size: 65vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+}
+
 /* Above the comparison's sticky column (1), below the details panel (10) and
    the preview popup (20). */
 .trail-bar {
@@ -510,7 +537,8 @@ onBeforeUnmount(() => headingWatch?.disconnect());
 
 <style>
 /* What a link or focus scrolls into view stops below the sticky trail (D384). */
-html {
+html,
+main {
   scroll-padding-block-start: var(--trail-block-size, 0);
 }
 </style>

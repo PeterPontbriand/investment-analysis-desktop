@@ -25,6 +25,7 @@ watch(
 onMounted(() => focusHelpTarget(route.hash));
 
 registerScreen({
+  keepsHash: true,
   label: () => [{ text: desktopGuide.title, lang: 'en' }],
   parents: () => [{ label: t('nav.help'), to: { name: 'help' } }],
 });
@@ -32,23 +33,27 @@ registerScreen({
 
 <template>
   <h1 tabindex="-1" lang="en">{{ desktopGuide.title }}</h1>
-  <div class="guide">
+  <div class="guide-text">
     <HelpMarkdown :markdown="desktopGuide.introduction" lang="en" />
-    <section
+    <div
       v-for="section in desktopGuide.sections"
       :key="section.id"
-      class="panel"
+      class="place"
     >
-      <h2 :id="sectionElementId(section.id)" tabindex="-1" lang="en">
-        {{ section.heading }}
-      </h2>
-      <HelpMarkdown :markdown="section.markdown" lang="en" />
-    </section>
+      <section class="panel">
+        <h2 :id="sectionElementId(section.id)" tabindex="-1" lang="en">
+          {{ section.heading }}
+        </h2>
+        <HelpMarkdown
+          :markdown="section.markdown"
+          lang="en"
+          :section="{
+            id: section.id,
+            heading: section.heading,
+            guide: desktopGuide.title,
+          }"
+        />
+      </section>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.guide {
-  max-inline-size: 48rem;
-}
-</style>

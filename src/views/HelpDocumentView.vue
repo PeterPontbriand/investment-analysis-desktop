@@ -41,6 +41,7 @@ watch(
 // The trail's label: the guide's title, in its language, once it has loaded
 // (D382); Help is the screen above it.
 registerScreen({
+  keepsHash: true,
   label: () =>
     guide.value === null
       ? t('trail.guide')
@@ -55,28 +56,28 @@ registerScreen({
   </h1>
   <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="reload()" />
   <p v-else-if="guide === null">{{ t('help.documentNotFound') }}</p>
-  <div v-else class="guide">
+  <div v-else class="guide-text">
     <HelpMarkdown :markdown="guide.data.introduction" :lang="lang" />
-    <section
-      v-for="section in guide.data.sections"
-      :key="section.id"
-      class="panel"
-    >
-      <component
-        :is="section.level === 2 ? 'h2' : 'h3'"
-        :id="sectionElementId(section.id)"
-        tabindex="-1"
-        :lang="lang ?? undefined"
-      >
-        {{ section.heading }}
-      </component>
-      <HelpMarkdown :markdown="section.markdown" :lang="lang" />
-    </section>
+    <div v-for="section in guide.data.sections" :key="section.id" class="place">
+      <section class="panel">
+        <component
+          :is="section.level === 2 ? 'h2' : 'h3'"
+          :id="sectionElementId(section.id)"
+          tabindex="-1"
+          :lang="lang ?? undefined"
+        >
+          {{ section.heading }}
+        </component>
+        <HelpMarkdown
+          :markdown="section.markdown"
+          :lang="lang"
+          :section="{
+            id: section.id,
+            heading: section.heading,
+            guide: guide.data.title,
+          }"
+        />
+      </section>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.guide {
-  max-inline-size: 48rem;
-}
-</style>

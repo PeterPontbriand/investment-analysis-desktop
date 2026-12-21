@@ -133,6 +133,23 @@ tbody th {
   margin-block-end: 0;
 }
 
+/* A guide on the Help screens. A link to a section shows its panel from the top
+   edge, clear of the trail, also for the last section: its place is as high as
+   the window, so the page scrolls that far (D646). */
+.guide-text {
+  max-inline-size: 48rem;
+}
+
+.guide-text .panel > :first-child {
+  scroll-margin-block-start: calc(var(--space-4) + var(--space-2));
+}
+
+.guide-text > .place:last-child {
+  min-block-size: calc(
+    100vh - var(--trail-block-size, 0px) - var(--space-2) - var(--space-4)
+  );
+}
+
 button,
 input,
 select {

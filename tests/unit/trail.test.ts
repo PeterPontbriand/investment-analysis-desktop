@@ -4,6 +4,7 @@ import {
   currentScreen,
   labelParts,
   nextTrail,
+  trailAfterJump,
   registerScreen,
   type TrailCrumb,
 } from '../../src/composables/useTrail.ts';
@@ -66,6 +67,37 @@ describe('the navigation trail rules (D380, D381)', () => {
     for (let index = 0; index < 30; index += 1)
       trail = nextTrail(trail, crumb(`/s/${index}`), `/s/${index + 1}`, false);
     expect(trail).toHaveLength(30);
+  });
+});
+
+describe('links between the sections of one guide', () => {
+  const at = (hash: string): TrailCrumb => ({
+    label: hash,
+    path: '/guide',
+    to: { path: '/guide', query: {}, hash },
+  });
+  const help = crumb('/help');
+
+  it('leaves the section as a crumb, once', () => {
+    const jumped = trailAfterJump([help], at('#a'), '#b');
+    expect(jumped).toEqual([help, at('#a')]);
+    expect(trailAfterJump(jumped, at('#a'), '#b')).toEqual([help, at('#a')]);
+  });
+
+  it('cuts the trail back to a section it holds, by a link or by its crumb', () => {
+    const trail = [help, at('#a'), at('#b')];
+    expect(trailAfterJump(trail, at('#c'), '#a')).toEqual([help]);
+    expect(nextTrail(trail, at('#c'), '/guide', false, '#b')).toEqual([
+      help,
+      at('#a'),
+    ]);
+  });
+
+  it('comes back to the exact section from another screen', () => {
+    const trail = [help, at('#a'), at('#b')];
+    expect(
+      nextTrail(trail, crumb('/help/documents/x'), '/guide', false, '#b'),
+    ).toEqual([help, at('#a')]);
   });
 });
 

@@ -26,7 +26,8 @@
     "refreshQueued": "Refresh waiting"
   },
   "breadcrumb": {
-    "label": "Breadcrumb"
+    "label": "Breadcrumb",
+    "lead": "Back to:"
   },
   "trail": {
     "watchlist": "Watchlist",
@@ -455,14 +456,14 @@
     "codeBlock": "Code",
     "opensInBrowser": "(opens in your browser)",
     "externalMark": "↗",
-    "searchLabel": "Search Help",
-    "searchHint": "Search the guides and the glossary.",
+    "searchLabel": "Search the guides and the glossary",
     "searchGuides": "Guides",
     "searchTerms": "Terms",
     "searchNone": "Nothing in Help matches these words.",
     "searchMore": "{count} more matches. Use more words to narrow the search.",
     "searchGuideFailed": "Some guides could not be searched. The terms are still listed.",
-    "searchLoading": "Searching…"
+    "searchLoading": "Searching…",
+    "searchCrumb": "Search results for “{words}”"
   },
   "detailsPanel": {
     "close": "Close details",
@@ -658,7 +659,8 @@
       "run": "analysis run",
       "ticker": "ticker"
     },
-    "snapshot": "This sample is a snapshot that was prepared on {date}. Its figures are not today's. The first four steps need nothing set up. The last two read live information and need an SEC identity and the internet."
+    "snapshot": "This sample is a snapshot that was prepared on {date}. Its figures are not today's. The first four steps need nothing set up. The last two read live information and need an SEC identity and the internet.",
+    "close": "Close steps"
   },
   "dataCare": {
     "upgrade": {

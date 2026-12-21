@@ -88,9 +88,21 @@ export function createAppRouter() {
         : {
             label: screen.label(),
             path: from.path,
-            to: { path: from.path, query: { ...from.query } },
+            to: {
+              path: from.path,
+              query: { ...from.query },
+              ...(screen.keepsHash === true && from.hash !== ''
+                ? { hash: from.hash }
+                : {}),
+            },
           };
-    trail.value = nextTrail(trail.value, leaving, to.path, fromSidebar);
+    trail.value = nextTrail(
+      trail.value,
+      leaving,
+      to.path,
+      fromSidebar,
+      to.hash,
+    );
   });
   // A sidebar click that made no navigation (a modifier key, say) leaves no
   // mark behind for the next one.
