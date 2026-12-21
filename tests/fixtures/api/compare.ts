@@ -374,6 +374,7 @@ type DocumentFields = Pick<
   | 'security_identity'
   | 'status'
   | 'explanation'
+  | 'license_classes'
 >;
 
 export function documentOf(
@@ -394,6 +395,7 @@ export function documentOf(
     limitations,
     status: 'ok',
     explanation,
+    license_classes: { document: [], parts: {} },
     security_identity: {
       ticker,
       instrument_name: name,

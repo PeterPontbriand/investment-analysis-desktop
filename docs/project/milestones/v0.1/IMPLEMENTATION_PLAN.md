@@ -15,10 +15,10 @@
 | GUI.2 | [Read-only screens against IAN API.2](#gui2-read-only-screens) | Complete | 2026-11-15 |
 | GUI.3 | [Actions and refresh progress against IAN API.4](#gui3-actions-and-refresh-progress) | Complete | 2026-11-20 |
 | GUI.4 | [Help in place against IAN API.6](#gui4-help-in-place) | Complete | 2026-11-25 |
+| GUI.8 | [User guide, Help search and Learn more links](#gui8-user-guide-help-search-and-learn-more-links) | Complete | 2026-12-21 |
+| GUI.7 | [Shared engine](#gui7-shared-engine) | Complete | 2026-12-21 |
 | GUI.5 | [First-run screen and installer](#gui5-first-run-and-installer) | In progress | |
-| GUI.7 | [Shared engine](#gui7-shared-engine) | In progress | |
 | GUI.6 | [Preview release and feedback intake](#gui6-preview-release-and-feedback) | Planned | |
-| GUI.8 | [User guide, Help search and Learn more links](#gui8-user-guide-help-search-and-learn-more-links) | Planned | |
 
 GUI.2, GUI.3, and GUI.4 cannot start until IAN API.2, API.4, and API.6 respectively have merged.
 
@@ -125,8 +125,8 @@ Q4's answer informs the approved signing and trust direction; the product-delive
 - **Problem:** No guide explains the application. Its only description is the README, which a user reads on GitHub. The Help screen has about 300 terms and several guides but no search, and a screen does not link to the guide that explains it.
 - **Decision:** The project owner approved the engine's decisions DA1 to DA14 on 2026-12-21 ([engine plan, Appendix O](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/IMPLEMENTATION_PLAN.md#appendix-o-user-documentation-access-decisions)). This unit carries DA3, DA6 and DA7. It runs before 1.0.0 and may run beside the engine's concept guides (DA4).
 - **Scope:** A short guide, "Using the Desktop app", in this repository's `docs/user/`, which the application bundles and shows first on the Help screen. The README text about the first start, the sample and your data moves into it, and the README links to it. A search box on the Help screen over the cached help index and guides, with no engine call of its own. One "Learn more" link on each main screen to a section of one guide, with a test that fails when a linked section no longer exists. The Try it guide stays and links to the new guide.
-- **Branch:** To be set.
-- **Detail:** ⚠ no slice plan yet.
+- **Branch:** `feat/gui-8-user-guide`.
+- **Detail:** [GUI.8 slice plan](gui-8/GUI_8_USER_GUIDE_SLICE_PLAN.md).
 
 ## Acceptance criteria
 

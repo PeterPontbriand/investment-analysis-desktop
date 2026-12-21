@@ -5,6 +5,8 @@ export type HelpLink =
   | { kind: 'term'; termId: string }
   // Opens the guide on the Help screen, at its section when it names one.
   | { kind: 'document'; documentId: string; sectionId: string | null }
+  // Opens the Desktop app's own guide, at its section when it names one (D607).
+  | { kind: 'guide'; sectionId: string | null }
   // Further reading, which opens in the browser (D368).
   | { kind: 'external'; url: string }
   // Anything else shows its text only.
@@ -45,6 +47,13 @@ export function classifyHelpLink(href: string): HelpLink {
       (sectionId === null && document[2] !== undefined)
       ? text
       : { kind: 'document', documentId, sectionId };
+  }
+  const guide = /^help:desktop-guide(?:#([^#]+))?$/.exec(href);
+  if (guide) {
+    const sectionId = guide[1] === undefined ? null : decoded(guide[1]);
+    return sectionId === null && guide[1] !== undefined
+      ? text
+      : { kind: 'guide', sectionId };
   }
   return isHttps(href) ? { kind: 'external', url: href } : text;
 }

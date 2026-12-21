@@ -381,6 +381,17 @@
       "unknown": "From today's profile of {ticker}. The application could not check if it is still the company that this run analyzed."
     }
   },
+  "dataTerms": {
+    "label": "Data terms:",
+    "labelName": "Data terms",
+    "open": "Open data",
+    "attributionRequired": "Attribution required",
+    "personalUseOnly": "Personal use only",
+    "userSupplied": "User-supplied data",
+    "separator": ", ",
+    "end": ".",
+    "sources": "Sources:"
+  },
   "companyAbout": {
     "heading": "About the company",
     "website": "Website",
@@ -443,7 +454,15 @@
     "listedUnder": "Listed under",
     "codeBlock": "Code",
     "opensInBrowser": "(opens in your browser)",
-    "externalMark": "↗"
+    "externalMark": "↗",
+    "searchLabel": "Search Help",
+    "searchHint": "Search the guides and the glossary.",
+    "searchGuides": "Guides",
+    "searchTerms": "Terms",
+    "searchNone": "Nothing in Help matches these words.",
+    "searchMore": "{count} more matches. Use more words to narrow the search.",
+    "searchGuideFailed": "Some guides could not be searched. The terms are still listed.",
+    "searchLoading": "Searching…"
   },
   "detailsPanel": {
     "close": "Close details",
@@ -488,7 +507,7 @@
     "tickers": "Tickers",
     "tickersHint": "Separate tickers with commas or spaces.",
     "asOf": "As of",
-    "asOfHint": "Leave empty for the latest data.",
+    "asOfHint": "Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "* Required",
     "add": "Add",
     "adding": "Adding…",
@@ -513,7 +532,7 @@
     },
     "ticker": "Ticker",
     "asOf": "As of",
-    "asOfHint": "Leave empty for the latest data.",
+    "asOfHint": "Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "* Required",
     "analyze": "Analyze",
     "errors": {
@@ -714,6 +733,23 @@
       "inProgress": "A refresh is running. Try again when it ends.",
       "notFound": "That backup no longer exists.",
       "incompatible": "This backup was made by a newer version of the application and cannot be used with this one."
+    }
+  },
+  "learnMore": {
+    "link": "Learn more",
+    "label": "Learn more about {screen}",
+    "screens": {
+      "overview": "Overview",
+      "gettingStarted": "Getting started",
+      "analyze": "Analyze a ticker",
+      "watchlists": "Watchlists",
+      "watchlist": "this watchlist",
+      "refreshes": "Refreshes",
+      "refresh": "this refresh",
+      "refreshProgress": "this refresh",
+      "runs": "Saved runs",
+      "run": "this saved run",
+      "settings": "Settings"
     }
   }
 }

@@ -163,6 +163,16 @@ export default defineComponent({
           };
           return [h(RouterLink, { to, onClick: () => follow(to) }, content)];
         }
+        case 'guide': {
+          const to = {
+            name: 'help-desktop-guide',
+            hash:
+              target.sectionId === null
+                ? ''
+                : `#${sectionElementId(target.sectionId)}`,
+          };
+          return [h(RouterLink, { to, onClick: () => follow(to) }, content)];
+        }
         case 'external':
           return [h(ExternalLink, { href: target.url }, content)];
         default:

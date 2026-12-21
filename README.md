@@ -6,31 +6,17 @@ This project is pre-release and is not ready for general use.
 
 **Platforms:** Windows, macOS and Linux. The project tries to keep the application usable on all three. Continuous integration runs the full quality gate on each platform after every merge. It checks pull requests on Linux only. The project does not claim that it has verified every operating system version. No installers or release binaries exist yet.
 
+## Using the app
+
+The [Using the Desktop app](docs/user/USING_THE_DESKTOP_APP.md) guide explains each screen. The application shows the same guide first on its Help screen, and each main screen has a Learn more link to the matching section.
+
 ## Try it
 
-The first time that the application starts, it asks for your SEC identity. This is a name and an email address. The SEC asks every program that reads its filings to declare one. After that, the application opens Getting started.
-
-A sample workspace comes with the application. It holds example watchlists and saved runs for well-known companies. The project prepared it in advance, so opening it needs no setup, no internet and no SEC identity.
-
-- Open the sample from Getting started or from Settings.
-- The sample is a snapshot, so its figures are not today's.
-- While the sample is open, a banner on every screen says that anything you add there is not permanent and does not change your real data.
-- The Try it guide in the sidebar walks through six steps.
-- "Back to my workspace" returns to your own data.
-
-The last two steps of the Try it guide add a Momentum entry of your own and refresh it. These steps need an SEC identity and the internet.
+The first time that the application starts, it asks for your SEC identity. This is a name and an email address. After that, the application opens Getting started, which offers a sample workspace of example watchlists and saved runs. The guide explains [the sample and the Try it guide](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
 
 ## Your data
 
-Settings has a Your data section.
-
-- A newer version of the application can need a one-time update of your saved data. A screen then says so. The application makes a backup first, then makes the update. Nothing is lost.
-- You can make a backup at any time.
-- You can restore a backup. All your data changes back to how it was when you made the backup. The application makes a backup of your current data first.
-- You can delete a backup.
-- You can remove all your data and every backup. You cannot undo this.
-
-Backups stay on the same computer as your data. They protect against mistakes and failed updates. They do not protect against a lost or damaged disk.
+Settings has a Your data section for backups and removal. The guide explains [your data and backups](docs/user/USING_THE_DESKTOP_APP.md#your-data-and-backups). Backups stay on the same computer as your data. They do not protect against a lost or damaged disk.
 
 ## Development setup
 

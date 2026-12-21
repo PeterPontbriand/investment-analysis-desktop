@@ -381,6 +381,17 @@
       "unknown": "[ar-XB] From today's profile of {ticker}. The application could not check if it is still the company that this run analyzed."
     }
   },
+  "dataTerms": {
+    "label": "[ar-XB] Data terms:",
+    "labelName": "[ar-XB] Data terms",
+    "open": "[ar-XB] Open data",
+    "attributionRequired": "[ar-XB] Attribution required",
+    "personalUseOnly": "[ar-XB] Personal use only",
+    "userSupplied": "[ar-XB] User-supplied data",
+    "separator": "[ar-XB] , ",
+    "end": "[ar-XB] .",
+    "sources": "[ar-XB] Sources:"
+  },
   "companyAbout": {
     "heading": "[ar-XB] About the company",
     "website": "[ar-XB] Website",
@@ -443,7 +454,15 @@
     "listedUnder": "[ar-XB] Listed under",
     "codeBlock": "[ar-XB] Code",
     "opensInBrowser": "[ar-XB] (opens in your browser)",
-    "externalMark": "[ar-XB] ↗"
+    "externalMark": "[ar-XB] ↗",
+    "searchLabel": "[ar-XB] Search Help",
+    "searchHint": "[ar-XB] Search the guides and the glossary.",
+    "searchGuides": "[ar-XB] Guides",
+    "searchTerms": "[ar-XB] Terms",
+    "searchNone": "[ar-XB] Nothing in Help matches these words.",
+    "searchMore": "[ar-XB] {count} more matches. Use more words to narrow the search.",
+    "searchGuideFailed": "[ar-XB] Some guides could not be searched. The terms are still listed.",
+    "searchLoading": "[ar-XB] Searching…"
   },
   "detailsPanel": {
     "close": "[ar-XB] Close details",
@@ -488,7 +507,7 @@
     "tickers": "[ar-XB] Tickers",
     "tickersHint": "[ar-XB] Separate tickers with commas or spaces.",
     "asOf": "[ar-XB] As of",
-    "asOfHint": "[ar-XB] Leave empty for the latest data.",
+    "asOfHint": "[ar-XB] Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "[ar-XB] * Required",
     "add": "[ar-XB] Add",
     "adding": "[ar-XB] Adding…",
@@ -513,7 +532,7 @@
     },
     "ticker": "[ar-XB] Ticker",
     "asOf": "[ar-XB] As of",
-    "asOfHint": "[ar-XB] Leave empty for the latest data.",
+    "asOfHint": "[ar-XB] Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "[ar-XB] * Required",
     "analyze": "[ar-XB] Analyze",
     "errors": {
@@ -714,6 +733,23 @@
       "inProgress": "[ar-XB] A refresh is running. Try again when it ends.",
       "notFound": "[ar-XB] That backup no longer exists.",
       "incompatible": "[ar-XB] This backup was made by a newer version of the application and cannot be used with this one."
+    }
+  },
+  "learnMore": {
+    "link": "[ar-XB] Learn more",
+    "label": "[ar-XB] Learn more about {screen}",
+    "screens": {
+      "overview": "[ar-XB] Overview",
+      "gettingStarted": "[ar-XB] Getting started",
+      "analyze": "[ar-XB] Analyze a ticker",
+      "watchlists": "[ar-XB] Watchlists",
+      "watchlist": "[ar-XB] this watchlist",
+      "refreshes": "[ar-XB] Refreshes",
+      "refresh": "[ar-XB] this refresh",
+      "refreshProgress": "[ar-XB] this refresh",
+      "runs": "[ar-XB] Saved runs",
+      "run": "[ar-XB] this saved run",
+      "settings": "[ar-XB] Settings"
     }
   }
 }
