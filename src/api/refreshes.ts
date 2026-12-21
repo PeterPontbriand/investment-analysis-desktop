@@ -100,6 +100,9 @@ export type Follower = {
   viewOf(refreshId: string): RefreshView;
   stop(): Promise<void>;
   markSeen(refreshId: string): void;
+  // Drops what is followed, without a request: the engine is away, so what
+  // was known of its job is no longer true.
+  forget(): void;
 };
 
 const pollDelay = 1000;
@@ -401,6 +404,15 @@ export function createFollower(
       setCurrent({ ...held, seen: true });
   }
 
+  function forget(): void {
+    cancelTimer();
+    generation += 1;
+    failures = 0;
+    error.value = null;
+    visited.value = null;
+    current.value = null;
+  }
+
   return {
     current,
     running: computed(
@@ -420,6 +432,7 @@ export function createFollower(
     viewOf,
     stop,
     markSeen,
+    forget,
   };
 }
 

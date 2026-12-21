@@ -83,6 +83,18 @@ describe('refresh follower', () => {
     expect(follower.running.value).toBe(true);
   });
 
+  it('forgets the refresh and stops polling when the engine goes away', async () => {
+    const fake = fakeClient(() => job({ totals: totals(3, 1, 0) }));
+    const follower = createFollower(fake.client, lookup);
+    follower.start(job({ totals: totals(3, 0, 0) }));
+    expect(follower.running.value).toBe(true);
+    follower.forget();
+    expect(follower.current.value).toBeNull();
+    expect(follower.running.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fake.calls).toHaveLength(0);
+  });
+
   it('polls again at once when the engine has more, and after a second otherwise', async () => {
     const answers: JobDocument[] = [
       job({
