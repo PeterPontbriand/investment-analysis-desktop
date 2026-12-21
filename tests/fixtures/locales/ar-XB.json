@@ -423,7 +423,7 @@
     "tickers": "[ar-XB] Tickers",
     "tickersHint": "[ar-XB] Separate tickers with commas or spaces.",
     "asOf": "[ar-XB] As of",
-    "asOfHint": "[ar-XB] Leave empty for the latest data.",
+    "asOfHint": "[ar-XB] Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "[ar-XB] * Required",
     "add": "[ar-XB] Add",
     "adding": "[ar-XB] Adding…",
@@ -448,7 +448,7 @@
     },
     "ticker": "[ar-XB] Ticker",
     "asOf": "[ar-XB] As of",
-    "asOfHint": "[ar-XB] Leave empty for the latest data.",
+    "asOfHint": "[ar-XB] Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date.",
     "requiredNote": "[ar-XB] * Required",
     "analyze": "[ar-XB] Analyze",
     "errors": {
