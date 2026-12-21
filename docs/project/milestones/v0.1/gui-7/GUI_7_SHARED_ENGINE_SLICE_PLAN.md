@@ -4,7 +4,7 @@
 
 - **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, the data terms of engine `0.2.0a14`, and the adoption of engine `0.2.0a15`.
 - **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; installing and updating the engine, which the [suite installer](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) owns; and the Overview screen, which GUI.5j owns.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19), and D578 to D588, D604 and D605 in [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
 
 ## Sequence and status
 
@@ -13,11 +13,11 @@
 | GUI.7a | [Connect to the engine service](#gui7a-connect-to-the-engine-service) | Complete | 2026-12-13 |
 | GUI.7b | [Schedules](#gui7b-schedules) | Complete | 2026-12-14 |
 | GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | Complete | 2026-12-19 |
+| GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Complete | 2026-12-20 |
 | GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | In progress | |
 | GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Planned | |
-| GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Planned | |
 
-The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d was dropped and keeps its section below.
+The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c builds on `0.2.0a15` (D578). GUI.7d was dropped and keeps its section below.
 
 ## Units of work
 
@@ -41,9 +41,9 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 
 - **Problem:** the person cannot see the engine's state, start at login, a diagnostic report or the connected applications.
 - **Decision:** a Settings panel "Engine" with the status, the start at login switch, the diagnostic report, Restart and Stop, and the connected applications (D536 to D539). Restart and Stop first ask for a stop that waits for no refresh (`when_idle`), and GUI.7c adds `idle_stop` to the required features (D556).
-- **Scope:** the panel and its tests. It needs the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423).
-- **Branch:** set when the unit starts.
-- **Detail:** ⚠ no slice plan yet.
+- **Scope:** the panel, the stopped screen, the shell's care commands, a Desktop group with a Theme choice that separates the Desktop's own settings from the Engine's (D605), and their tests. It builds on engine `0.2.0a15`, which closed [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423) and carries the idle-only stop.
+- **Branch:** `feat/gui-7c-engine-settings`.
+- **Detail:** [Appendix I](#appendix-i--gui7c-decisions-approved-2026-12-20).
 
 ### GUI.7d: The MCP adapter's token (dropped)
 
@@ -98,6 +98,9 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - A sample workspace shows no schedule button and no list column, only the line that schedules run only in the person's own data (D541).
 - A scheduled refresh runs while the application is closed (D543, checked on the project owner's PC).
 - The Windows setup program says "stop", not "kill", when the application is running (D554).
+- In Settings, the Engine panel shows the engine's version, start time, refresh, next scheduled refresh and latest error, a switch for the start at login, a diagnostic report that is never sent, **Restart the Engine** and **Stop the Engine**, and the connected applications. It shows only when the engine is the shared service (D580, D581, D586).
+- **Restart** and **Stop** ask the engine for a stop that waits for no refresh, and ask the person only when a refresh runs or waits (D556, D583). After **Stop**, every screen shows "The Engine is stopped" with **Start the Engine** until the person starts it (D582).
+- Another application's row has **Change permissions**, limited to read, analyze and edit with read always on, and **Remove** after a question that names it. This application's row has no buttons (D584).
 
 ## Engine gaps
 
@@ -435,3 +438,114 @@ The project owner filed issue 115, which names what the desktop does. These deci
 - An entry is removed by its `entry_id`. The screen still names an entry by its number.
 - A rename keeps the shown entries and takes the new name from the answer. After a removal the engine answers only the watchlist's summary, so the screen reads the entries again, with no loading state in between. An entry that the engine cannot read then shows its remedy, as when the screen opens (D234).
 - `limit`, `offset` and `after` are sent as numbers. The Add entries screen counts entries from `entry_count`.
+
+## Appendix I — GUI.7c decisions (approved 2026-12-20)
+
+The project owner approved D578 to D588 and the check on the project owner's PC on 2026-12-20, each as recommended, and asked for no repeated information and no extra panels. The list is recorded word for word, with its heading levels changed. The check on the project owner's PC was listed as D589, a number that the Overview unit had already used, so it is D604 here.
+
+**What is settled already.** The design of the panel is approved: D536 (what the panel shows), D537 (the diagnostic report), D538 (Restart and Stop), D539 (connected applications) and D556 (idle-only stop), all in the [GUI.7 slice plan](https://github.com/PeterPontbriand/investment-analysis-desktop/blob/main/docs/project/milestones/v0.1/gui-7/GUI_7_SHARED_ENGINE_SLICE_PLAN.md). This list does not reopen them. It settles only what the build still leaves open.
+
+**What changed since those decisions.** The two engine gaps that GUI.7c waited for are closed and released in engine `0.2.0a15`. Engine pull request #430 added the idle-only stop (`POST /v1/service/stop` with `{"when_idle": true}`, feature `idle_stop`). Engine pull request #444 closed engine issue #423: `GET /v1/help/references` now names each permission (`scope-read`, `scope-analyze`, `scope-edit`, `scope-admin`, `scope-engine-admin`). The panel does not exist yet; Settings holds only the SEC identity, the sample workspace and the data care panels.
+
+**Terms.** The *service mode* is the case where the desktop connects to the shared engine service. A *permission* is what the engine calls a scope.
+
+### A. Shape and order
+
+#### D578. One pull request, built after desktop pull request #117
+
+- **Recommended:** GUI.7c is one pull request on branch `feat/gui-7c-engine-settings`, started from `main` after #117 has merged. #117 moves the pin to `0.2.0a15`, and the permission terms exist only from that release, so the build needs #117.
+- GUI.7c does not need #119 (the Overview screen). The two pull requests change different screens. They both touch `src/locales/en.json`, `tests/browser/engine-mock.ts` and the GUI.7 plan, so whichever merges second rebases and fixes the small conflicts.
+- Alternative: build on the #117 branch before it merges. Rejected: it ties GUI.7c to a pull request that may change in review.
+
+#### D579. Plan records in the first commit
+
+- **Recommended:** the first commit changes only plan documents: the GUI.7 slice plan row for GUI.7c becomes In progress with its branch and a link to this list, and the list is recorded as Appendix G with its decisions word for word. The last commit sets the row to Complete with the merge date, as the sequence-table rules require.
+
+### B. What the panel does
+
+#### D580. Where the panel is, and when it shows
+
+- **Recommended:** the panel "Engine" is the last panel in Settings, after the data care panel, because it is the most technical one. It shows only in service mode. In a development build with its own engine (no service) the panel is not on the screen, because the service commands do not apply.
+- Alternative: show the panel in every build with a note in development builds. Rejected: it adds a state that no person meets.
+
+#### D581. Who talks to the engine
+
+- **Recommended:**
+  - The webview reads `GET /v1/service`, `GET /v1/clients` and `GET /v1/help/references` with the shared client, and sends `PATCH` and `DELETE` for clients and `POST /v1/service/stop`. The stop request is sent from the webview, because the 409 `operation_in_progress` answer is a typed error that D556 reacts to.
+  - The Rust shell gets six new commands, each a thin call of `ian`: read the start at login (`ian service status --json`), turn it on or off (`ian service enable`, `ian service disable`), make the diagnostic report (`ian service diagnostics`), start the service (`ian service start`), reconnect (the existing `engine_reconnect`), and report the client ID that this application registered (so the panel can mark its own row). Each uses the existing runner with a fake in tests.
+  - No new dependency. The opener plugin is already in the project.
+
+#### D582. The "The engine is stopped" screen
+
+- **Recommended:** a new engine state `stopped` in the engine state module (`src/api/engineState.ts`). While it is set, every screen shows "The engine is stopped" with the button **Start the engine**, as D538 says. **Start the engine** runs `ian service start`, then reconnects. If the start fails, the screen shows the same failure text as the setup screen for a service that would not start. **Restart** does not show this screen: it shows a short "Restarting the engine" line in the panel and returns to the panel.
+- The state is set only by the person's own **Stop**. A service that stopped for another reason (logout, the suite installer's update) still shows the existing "not ready" screen with **Check again**.
+
+#### D583. Restart and Stop, step by step
+
+- **Recommended:** both buttons send `{"when_idle": true}` first (D556).
+  1. The engine answers 200: the service stops. Restart then starts it and reconnects. Stop shows the stopped screen.
+  2. The engine answers 409 `operation_in_progress`: a dialog names what happens. Restart: "A refresh is running. Restarting the engine records it as interrupted, and waiting refreshes do not start." Stop adds: "Scheduled refreshes do not run while the engine is stopped." The buttons are **Restart anyway** or **Stop anyway** and **Cancel**. **Restart anyway** and **Stop anyway** send the stop with no `when_idle`.
+  3. Any other failure shows the engine's own error text with its request ID (the existing action failure component).
+- Both buttons are disabled while the call runs, so one press makes one request.
+
+#### D584. Connected applications
+
+- **Recommended:**
+  - The list shows each application's name, the date added and its permissions, as D539 says. The permission names and their explanations come from the engine's help references (`scope-*` terms), through the existing term popup. The panel falls back to the plain scope word only if the engine does not serve the term (an engine older than `0.2.0a15`, which the pin already refuses).
+  - This application's own row is marked "This application" and has no buttons (D539). The row is found by the client ID in D581.
+  - **Change permissions** opens a dialog with three checkboxes: read, analyze, edit. **Read** is checked and cannot be cleared, because every other permission needs it. An application that already holds `admin` or `engine_admin` shows them as fixed text in the dialog, and the saved list keeps them, so a change never silently removes them and the desktop never grants them (SC8).
+  - **Remove** asks first and names the application: "Remove [name]? It stops working with the engine at once, and you must connect it again to use it." The list refreshes after each change.
+- Alternative: let the person change every permission. Rejected: D539 already limits the desktop to the three permissions.
+
+#### D585. Required features and engine version
+
+- **Recommended:** `idle_stop` joins `REQUIRED_FEATURES` in `src-tauri/src/service.rs`, with its test. The minimum engine stays what the pin file says; after #117 it is `0.2.0a15`, and an engine without `idle_stop` was already refused because `a14` has the feature.
+
+#### D586. The diagnostic report and the Tauri capability
+
+- **Recommended:** as D537. **Make a diagnostic report** runs `ian service diagnostics`, shows the path, and **Show the file** reveals it with the opener plugin. The only capability change is the permission `opener:allow-reveal-item-in-dir` in the default capability, which D537 already asked the project owner to approve; approving this list approves it. The report is never sent.
+
+### C. Texts and checks
+
+#### D587. Interface texts
+
+- **Recommended:** the texts follow the interface text rules of `AGENTS.md`: sentences that read naturally, the active voice, button labels that start with a verb and a capital on the first word only ("Restart the engine", "Stop the engine", "Start the engine", "Make a diagnostic report", "Show the file", "Remove", "Change permissions"), and "the engine" in lowercase in running text, as D538 already writes it. The build may adjust the wording within those rules. The PC check (D604) shows the final texts and the project owner approves them there.
+
+#### D588. Tests
+
+- **Recommended:**
+  - Unit tests (vitest): the panel's model (status text, local times, the latest error), the permission dialog's rules (read fixed, admin kept), and the 409 flow of D583.
+  - Browser tests with the engine mock: the panel in each state (running, refresh running, error present), Restart and Stop with and without a running refresh, the stopped screen and **Start the engine**, the client list with remove and change, and the diagnostic report path.
+  - Rust unit tests with the fake runner: the six commands, `idle_stop` in the required features, and the client ID report.
+  - A real-engine browser test for the read-only parts only (status and client list). No automated test stops the real shared service, because it would stop an engine that other applications use.
+
+#### D604. The check on the project owner's PC
+
+- **Recommended:** one short Windows check list in `/mnt/project-files/gui-7c/windows-check.md`, with the real commands, ready when the pull request is. It covers: the panel shows the version and times; the start at login switch changes `ian service status`; **Make a diagnostic report** shows a path and **Show the file** selects the file; Restart with no refresh restarts at once; Restart and Stop during a refresh show the dialog and **Cancel** changes nothing; **Stop** shows the stopped screen and **Start the engine** returns; another application's row can be changed and removed; this application's row has no buttons. The Mac checks go into issue #85.
+
+### What each decision needs from the project owner
+
+- Approve all items as recommended, or name the item to change.
+- D586 approves the capability permission `opener:allow-reveal-item-in-dir` (no new dependency).
+- Nothing is built before approval. After approval the build starts as soon as desktop pull request #117 has merged.
+
+### Build choices of GUI.7c 2026-12-20
+
+These choices carry out D578 to D588 and D604 and change none of them, except where the item says so.
+
+- **One panel, no repeated text:** the Engine panel has one heading and three sub-headings, with no introduction. It reuses the existing **Check again** label, the existing confirmation dialog and the existing action failure text.
+- **Names (amends D587):** running text says "the Engine" with a capital, because the interface text rules of `AGENTS.md` require the capitalized short name in running text. The panel heading is "Engine status and controls", not the full product name: the project owner found a heading that repeats the product name out of place among the other Settings panels, and asked for a heading that says what the panel holds (2026-12-21).
+- **Who stops the service (D581):** the webview sends `POST /v1/service/stop` with `when_idle`, so it can read the 409 answer. The shell's `engine_start` waits until no service answers, then runs the launch again, so the start never meets a service that is still ending.
+- **Reconnection while the engine is away:** a request that cannot reach the engine starts it again by itself (D531). While the person has stopped or restarts the engine, the application holds that reconnection, so nothing starts the engine except **Start the Engine** or the end of **Restart**.
+- **The report path (D586):** `ian service diagnostics` prints the path in a fixed sentence, "The diagnostic report is in <path>. Nothing was sent.", and the shell reads the path from it.
+- **Permissions that stay (D584):** **Change permissions** sends the chosen permissions, `read`, and any `admin` or `engine_admin` that the application already holds, so a change never removes one silently and the desktop never grants one.
+- **Visible presses and checks (2026-12-21):** every button darkens and moves down a little while it is pressed, in every theme (`button:active` in `src/styles/base.css`). **Check again** reads "Checking…" for at least 0.4 seconds and then a line says when the check ended.
+- **Connected applications as a table:** the list is a table with the columns Application, Added, Permissions and Actions. Each permission is a pill that opens its help term. This application's row has an empty Actions column.
+- **Dialogs show plain names:** a dialog is modal, so the help panel behind it cannot be used. The permissions that stay as they are show as plain names inside the dialog, and their pills with the explanations are in the table.
+
+#### D605. Desktop settings and Engine settings in Settings
+
+- **Problem:** every panel of the Settings screen is stored in or run by the Engine, so a person who opens "Settings" in the Desktop app finds no Desktop setting.
+- **Decision (project owner, 2026-12-21):** Settings has two groups, "Desktop settings" and "Engine settings". The Desktop group holds one panel, "Appearance", with a Theme choice: "Use the system setting", "Light" or "Dark". The Engine group holds the identity, sample, data and Engine panels.
+- **Build:** the choice is kept in the webview's local storage under `iad.theme` and applied to the document before the first screen shows. "Use the system setting" is the default and follows the operating system. Group titles are level-2 headings, panel titles in a group are level 3, and the sub-headings inside a panel are level 4. `tokens.css` repeats the light and the dark colours for a fixed theme, and a unit test checks that the copies match.
+- **Not changed:** the switch for previews stays in the sidebar, where D330 put it.

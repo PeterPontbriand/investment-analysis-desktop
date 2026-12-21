@@ -119,6 +119,16 @@ export function bodyProblem(
       typeof body.email === 'string'
       ? null
       : 'bad user body';
+  // Stopping the engine names only whether to wait for no refresh (D556).
+  if (path === '/v1/service/stop' && method === 'POST')
+    return isObject(body) &&
+      Object.keys(body).length === 1 &&
+      typeof body.when_idle === 'boolean'
+      ? null
+      : 'bad stop body';
+  // A change of permissions names only the permissions (D584).
+  if (/^\/v1\/clients\/[^/]+$/.test(path) && method === 'PATCH')
+    return hasOnly(body, 'scopes', 'array') ? null : 'bad scopes body';
   if (path === '/v1/workspaces' && method === 'POST')
     return isObject(body) &&
       Object.keys(body).length === 2 &&
