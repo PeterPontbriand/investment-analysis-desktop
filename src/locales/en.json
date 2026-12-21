@@ -251,7 +251,6 @@
       "permissions": "Permissions",
       "actions": "Actions"
     },
-    "thisApp": "This is the Desktop app",
     "restartBusy": {
       "title": "Restart the Engine while a refresh is running?",
       "body": "A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",

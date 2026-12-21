@@ -180,7 +180,6 @@ test.describe('the Engine panel', () => {
     await expect(section).toContainText(words.refreshNone);
     await expect(section).toContainText('Request ID: request-7');
     const own = section.getByRole('row').filter({ hasText: 'Desktop' });
-    await expect(own).toContainText(words.thisApp);
     await expect(own.getByRole('button')).toHaveCount(0);
     // The permissions are pills under their own column heading.
     await expect(

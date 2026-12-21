@@ -251,7 +251,6 @@
       "permissions": "[ar-XB] Permissions",
       "actions": "[ar-XB] Actions"
     },
-    "thisApp": "[ar-XB] This is the Desktop app",
     "restartBusy": {
       "title": "[ar-XB] Restart the Engine while a refresh is running?",
       "body": "[ar-XB] A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",

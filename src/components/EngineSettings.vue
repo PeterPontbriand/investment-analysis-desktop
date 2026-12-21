@@ -361,10 +361,10 @@ const pendingLabel = computed(() =>
                 </span>
               </td>
               <td>
-                <template v-if="client.client_id === shell.clientId">{{
-                  t('engineCare.thisApp')
-                }}</template>
-                <span v-else class="actions">
+                <span
+                  v-if="client.client_id !== shell.clientId"
+                  class="actions"
+                >
                   <button
                     type="button"
                     @click="ask($event, 'permissions', client)"
