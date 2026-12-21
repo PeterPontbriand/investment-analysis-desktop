@@ -259,6 +259,8 @@ export function createEngine(
           },
           setState: (next) => {
             state.value = { kind: next };
+            // The refresh that was running is not known to run any more.
+            follower.forget();
           },
           ready: () => {
             state.value = { kind: 'ready' };
