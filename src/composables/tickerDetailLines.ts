@@ -20,6 +20,9 @@ export type DetailLines = {
   currency: string | null;
   // When and by which provider the details were taken: "Checked" for a current
   // profile, "Identified for this run" for a run's identity.
+  // The license classes of the details (D624); a run's identity serves none,
+  // because the run's own screen shows the run's classes.
+  licenseClasses: readonly string[];
   stamp: {
     source: 'profile' | 'run';
     at: string;
@@ -33,6 +36,7 @@ export function profileLines(profile: InstrumentProfile): DetailLines {
     venue: profile.listing_venue,
     kind: profile.kind,
     currency: profile.quote_currency,
+    licenseClasses: profile.license_classes.document,
     stamp: {
       source: 'profile',
       at: profile.refreshed_at,
@@ -47,6 +51,7 @@ export function runIdentityLines(identity: SecurityIdentity): DetailLines {
     venue: identity.listing_venue,
     kind: null,
     currency: null,
+    licenseClasses: [],
     stamp:
       identity.resolved_at === null
         ? null

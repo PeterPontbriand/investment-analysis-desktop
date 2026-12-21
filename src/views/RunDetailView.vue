@@ -6,6 +6,7 @@ import type { ApiResult, GetResponse } from '../api/client.ts';
 import { useEngine } from '../api/engine.ts';
 import { runIdentitySource } from '../api/identitySource.ts';
 import { useScreenData } from '../api/useScreenData.ts';
+import DataTermsLine from '../components/DataTermsLine.vue';
 import HeadlineCards from '../components/HeadlineCards.vue';
 import RunExplanation from '../components/RunExplanation.vue';
 import OutcomePill from '../components/OutcomePill.vue';
@@ -15,6 +16,7 @@ import TickerButton from '../components/TickerButton.vue';
 import TermName from '../components/TermName.vue';
 import TermTrigger from '../components/TermTrigger.vue';
 import { labelTerms } from '../api/labelTerms.ts';
+import { mergeLicenseClasses } from '../composables/dataTerms.ts';
 import { useRouteParam } from '../composables/useRouteParam.ts';
 import {
   formatDate,
@@ -95,6 +97,17 @@ const crumbs = computed(() =>
       query,
     },
   ),
+);
+
+// The classes of the overview and of the full document together (D628). The
+// full document can be missing (D163): then the overview's classes stand.
+const dataTermClasses = computed(() =>
+  loaded.value === null
+    ? []
+    : mergeLicenseClasses(
+        loaded.value.overview.data.license_classes.document,
+        fullDocument.value?.data.license_classes.document,
+      ),
 );
 
 const asOfDate = computed(() =>
@@ -201,6 +214,7 @@ registerScreen({
       </li>
       <li v-else>{{ t('runDetail.savedByDirect') }}</li>
     </ul>
+    <DataTermsLine :classes="dataTermClasses" />
     <div
       v-if="state.data.overview.data.headline_unavailable !== null"
       class="panel"

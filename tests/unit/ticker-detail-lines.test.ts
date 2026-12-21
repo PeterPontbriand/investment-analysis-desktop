@@ -21,6 +21,7 @@ describe('ticker detail lines', () => {
       venue: venues.nasdaq,
       kind: 'equity',
       currency: 'USD',
+      licenseClasses: [],
       stamp: {
         source: 'profile',
         at: '2026-11-02T15:00:00+00:00',
@@ -42,6 +43,7 @@ describe('ticker detail lines', () => {
       venue: venues.nasdaq,
       kind: null,
       currency: null,
+      licenseClasses: [],
       stamp: {
         source: 'run',
         at: '2026-10-30T18:00:00+00:00',
@@ -58,6 +60,7 @@ describe('ticker detail lines', () => {
       venue: null,
       kind: null,
       currency: null,
+      licenseClasses: [],
       stamp: null,
     });
     expect(isDescribed(lines)).toBe(false);

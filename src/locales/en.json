@@ -381,6 +381,17 @@
       "unknown": "From today's profile of {ticker}. The application could not check if it is still the company that this run analyzed."
     }
   },
+  "dataTerms": {
+    "label": "Data terms:",
+    "labelName": "Data terms",
+    "open": "Open data",
+    "attributionRequired": "Attribution required",
+    "personalUseOnly": "Personal use only",
+    "userSupplied": "User-supplied data",
+    "separator": ", ",
+    "end": ".",
+    "sources": "Sources:"
+  },
   "companyAbout": {
     "heading": "About the company",
     "website": "Website",
