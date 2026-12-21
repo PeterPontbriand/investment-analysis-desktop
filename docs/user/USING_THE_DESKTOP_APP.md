@@ -71,11 +71,18 @@ The Desktop app keeps your watchlists, saved runs and refreshed data on your com
 
 ## Settings
 
-**Settings** holds the choices that you make once and rarely change.
+**Settings** holds the choices that you make once and rarely change. It has two groups: **Desktop settings** and **Engine settings**.
+
+**Desktop settings** change only how the Desktop app looks.
+
+- **Appearance**: the **Theme** choice. Choose **Use the system setting**, **Light** or **Dark**.
+
+**Engine settings** change what the Engine does and keeps for you.
 
 - **SEC identity**: your name and email address, as described in [Getting started](help:desktop-guide#getting-started). Strategies that read company filings need it. Without it, those analyses fail.
 - **Sample workspace**: opens the sample, as described in [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
 - **Your data**: backups and removal, as described in [Your data and backups](help:desktop-guide#your-data-and-backups).
+- **Engine status and controls**: shows the Engine's version, when it started, whether a refresh is running or waiting, the next scheduled refresh and the latest error. This panel shows only when the Engine keeps running after the app closes. There you can choose **Start the Engine when I log in**, **Restart the Engine** or **Stop the Engine**. A restart or a stop while a refresh runs or waits asks you first, because the running refresh is then recorded as interrupted and the waiting refreshes do not start. Scheduled refreshes do not run while the Engine is stopped. **Make a diagnostic report** saves a file on your computer. The app does not send it anywhere. Attach it to a problem report. **Connected applications** lists the other programs that use the Engine. For each one you can **Change permissions** or **Remove** it.
 
 ## The sample and Try it
 

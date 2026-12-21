@@ -80,6 +80,26 @@ for (const direction of directions) {
       ).toBeFocused();
     });
 
+    test('opens the Settings section from the Learn more link of Settings', async ({
+      page,
+    }) => {
+      await start(page, direction);
+      await nav(page, direction)
+        .getByRole('link', { name: words.nav.settings })
+        .click();
+      await page
+        .getByRole('link', {
+          name: words.learnMore.label.replace(
+            '{screen}',
+            words.learnMore.screens.settings,
+          ),
+        })
+        .click();
+      await expect(
+        page.locator(`#${sectionElementId('settings')}`),
+      ).toBeFocused();
+    });
+
     test('opens from the Learn more link of a screen', async ({ page }) => {
       await start(page, direction);
       await nav(page, direction)

@@ -29,7 +29,7 @@
 - Each main screen in D615 has one Learn more link that opens the right section. The Learn more link sits in one place, above the screen's heading, and not below it (D616 as built): the shell draws it for every screen, so one component serves all of them.
 - The README no longer holds the first-start, sample and data text.
 - The tests of D611 and D621 pass in the gate.
-- Open after this plan: the Settings section of the guide and its Learn more link follow the Desktop and Engine groups of the Settings screen (D618). The project owner reads the guide on a PC with the sample open (D623, criterion 6).
+- The Settings section of the guide follows the Desktop and Engine groups of the Settings screen, and Settings has a Learn more link (D618, built after the Engine panel unit merged). The project owner reads the guide on a PC with the sample open (D623, criterion 6).
 
 ## Appendix A: 2026-12-21 decisions
 

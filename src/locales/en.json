@@ -748,7 +748,8 @@
       "refresh": "this refresh",
       "refreshProgress": "this refresh",
       "runs": "Saved runs",
-      "run": "this saved run"
+      "run": "this saved run",
+      "settings": "Settings"
     }
   }
 }

@@ -29,6 +29,7 @@ export const learnMoreTargets: Record<string, LearnMoreTarget> = {
     section: 'refreshes',
     screen: 'learnMore.screens.refreshProgress',
   },
+  settings: { section: 'settings', screen: 'learnMore.screens.settings' },
   runs: {
     section: 'saved-runs-and-comparisons',
     screen: 'learnMore.screens.runs',

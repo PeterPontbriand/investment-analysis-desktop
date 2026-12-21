@@ -748,7 +748,8 @@
       "refresh": "[ar-XB] this refresh",
       "refreshProgress": "[ar-XB] this refresh",
       "runs": "[ar-XB] Saved runs",
-      "run": "[ar-XB] this saved run"
+      "run": "[ar-XB] this saved run",
+      "settings": "[ar-XB] Settings"
     }
   }
 }
