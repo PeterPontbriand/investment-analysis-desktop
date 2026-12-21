@@ -4,7 +4,7 @@
 
 - **What this plan covers:** the move of the desktop onto the engine service that the engine shares with other applications: the shared engine folder, the client token, the minimum engine version, closing the application, schedules, an Engine section in Settings, the use of the engine that the suite installer installs, the data terms of engine `0.2.0a14`, and the adoption of engine `0.2.0a15`.
 - **What this plan excludes:** changes to the engine's API, which the engine's [SVC plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/service/SVC_CONTRACT_AND_SLICE_PLAN.md) owns; installing and updating the engine, which the [suite installer](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md) owns; and the Overview screen, which GUI.5j owns.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), and D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D525 to D544 are in [Appendix A](#appendix-a--approved-decisions-2026-12-12), D545 to D546 in Appendices D and E, D547 to D561 in [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18), D576 to D577 in [Appendix H](#appendix-h--gui7g-decisions-2026-12-19), and D624 to D633 in [Appendix J](#appendix-j--gui7f-decisions-approved-2026-12-21).
 
 ## Sequence and status
 
@@ -13,8 +13,8 @@
 | GUI.7a | [Connect to the engine service](#gui7a-connect-to-the-engine-service) | Complete | 2026-12-13 |
 | GUI.7b | [Schedules](#gui7b-schedules) | Complete | 2026-12-14 |
 | GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | Complete | 2026-12-19 |
-| GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | In progress | |
-| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Planned | |
+| GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | Complete | 2026-12-20 |
+| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Next | |
 | GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Planned | |
 
 The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d was dropped and keeps its section below.
@@ -66,8 +66,8 @@ The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13`
 - **Problem:** engine `0.2.0a14` marks the license class of the provider data in each document, and the desktop does not show it.
 - **Decision:** one line "Data terms:" on each screen that shows provider data, with each class linked to its help term (D557, D558).
 - **Scope:** run details, the ticker's details, the refresh comparison and the run overview, and their tests. It also checks that a Bank of Canada rate and SEC data name their source.
-- **Branch:** set when the unit starts.
-- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18).
+- **Branch:** `feat/gui-7f-data-terms`.
+- **Detail:** [Appendix F](#appendix-f--gui7e-decisions-approved-2026-12-18) (D557, D558); the open choices are in [Appendix J](#appendix-j--gui7f-decisions-approved-2026-12-21) (D624 to D633).
 
 ### GUI.7g: Adopt engine `0.2.0a15`
 
@@ -435,3 +435,111 @@ The project owner filed issue 115, which names what the desktop does. These deci
 - An entry is removed by its `entry_id`. The screen still names an entry by its number.
 - A rename keeps the shown entries and takes the new name from the answer. After a removal the engine answers only the watchlist's summary, so the screen reads the entries again, with no loading state in between. An entry that the engine cannot read then shows its remedy, as when the screen opens (D234).
 - `limit`, `offset` and `after` are sent as numbers. The Add entries screen counts entries from `entry_count`.
+
+## Appendix J — GUI.7f decisions (approved 2026-12-21)
+
+The project owner approved D624 to D633 on 2026-12-21, each as recommended. The list is recorded word for word, with its heading levels changed. Where the build found a fact that differs from the list, the correction follows the list in Appendix K.
+
+**What is settled already.** D557 and D558 (approved 2026-12-18, GUI.7 slice plan Appendix F) decide that GUI.7f exists, that it is its own pull request, that each screen with provider data shows one line "Data terms:", that each class links to its help term, and that PT9 (name the source next to a Bank of Canada rate or SEC data) is checked in the same unit. This list settles only what those two items leave open.
+
+**Terms.** A *license class* is one of `open`, `attribution_required`, `personal_use_only` and `user_supplied`. Each has a help term: `license-open`, `license-attribution-required`, `license-personal-use-only`, `license-user-supplied`. The engine derives a document's classes from the providers that supplied its data, serves them in `license_classes`, and puts them in a fixed order.
+
+### What the engine serves today
+
+- Every document that holds provider data has `license_classes` with `document` (every class in the document, in the engine's fixed order, empty when there is no provider data) and `parts` (the classes of each top-level part). The engine's API guide says so under "License marks".
+- The strategy documents, the analysis texts and the replayed texts carry it for the whole document. The instrument profile and the company details carry it for the whole document, and `parts` is empty. A cell of the refresh comparison carries its own list of classes.
+- The engine's `license_classes` feature is already in the pin's `0.2.0a14`. GUI.7f needs no engine change and no new pin.
+- The desktop reads none of this yet. `src/api/schema.ts` has the types, and no screen uses them.
+- Engine `0.2.0a15` adds `providers` (the data sources a run used, with the name to show for each) to the comparison and to the run overview. `/v1/info` already lists the providers with their names, and the desktop reads them through `providerName`.
+
+### A. Scope
+
+#### D624. Which screens get the line
+
+- **Recommended:** four places, each reading what its screen already loads:
+  - run details: the document's `license_classes.document` (a saved run's strategy document or analysis text);
+  - ticker details: the classes of the instrument profile and of the company details together;
+  - the refresh comparison: the classes of every cell on the screen;
+  - the Overview screen of GUI.5j (#119), only if it shows provider data when #119 merges. The build decides by reading the merged screen, and the pull request says which.
+  The run overview document has no screen in the desktop, so it needs no line.
+- Why: D557 names these screens. Each already holds the document, so no new request is needed.
+- Alternative: run details and ticker details only. The comparison then shows prices, with terms that apply, and no line.
+
+#### D625. Where the line sits
+
+- **Recommended:** directly under the screen's title block, beside the "as of" fact where the screen has one, as plain text in the same place on every screen. It is not a banner, a table column or a notice, and it does not move when the content loads. The build follows `docs/project/SCREEN_LAYOUT.md`.
+- Alternative: at the bottom of the screen. The person on a long comparison would never see it.
+
+### B. What the line says
+
+#### D626. Wording and links
+
+- **Recommended:** "Data terms: Personal use only, Open data." Each class name is the glossary title and opens its help term in the existing help popup. The names are: "Open data", "Attribution required", "Personal use only", "User-supplied data". The classes appear in the engine's order. The desktop does not sort or merge them.
+- Why: the line tells the person which values they may not pass on, for example in a screenshot. It changes no value (D557).
+- Alternative: a longer sentence, such as "These figures are for your own use." That states a legal reading in the desktop's words, and the engine's help term owns that reading.
+
+#### D627. When the line is absent
+
+- **Recommended:** no line when `document` is empty, when the document has not loaded, when a lookup failed, and on a screen with no provider data. An older stored document that has no `license_classes` shows no line. The desktop never guesses a class from a provider's name.
+- Why: a missing line must not say "Open data" by default. D557 already says that a screen with no provider data shows no line.
+
+#### D628. Several documents on one screen
+
+- **Recommended:** the line shows the union of the classes on the screen, in the engine's order. For the comparison, the union covers every cell. The desktop ignores `parts`.
+- Why: D557 asks for one line per screen. A per-part mark would put a mark on almost every price cell (D557, alternative b).
+
+### C. Sources (PT9)
+
+#### D629. Name the source of a rate or of SEC data
+
+- **Recommended:** the comparison shows the names of the data sources that the engine serves in `providers`, as a second sentence of the same line: "Sources: Bank of Canada, SEC EDGAR." The names come from the engine, never from desktop text (project rule: derive from `provider_id`). The desktop checks run details and ticker details for a converted price or a filing figure with no source named next to it, and adds the name there only where the engine's own text leaves it out. The pull request lists each screen that the check covered and what it found.
+- Why: the Bank of Canada's terms require the source to be named, and the desktop's own texts do not name it today. `providers` is new in `0.2.0a15`, so the comparison's `Sources` sentence depends on #117 (see D633).
+- Alternative: no `Sources` sentence, and only a check. Then the person sees the terms and not the source that the terms belong to.
+
+### D. Tests, versions and order
+
+#### D630. Tests
+
+- **Recommended:**
+  - Vitest unit tests for the function that merges classes into the line: empty, one class, several classes in the engine's order, a cell union, a missing field.
+  - Mocked browser tests (Chromium and WebKit) for each screen in D624: the line shows with the expected text, each class opens its help term, the line is absent for a screen with no provider data, and the line stays in place while the content loads.
+  - One real-engine test against the pinned engine's sample: run details for a saved run show "Personal use only" for the engine's default price source. It asserts the class names and never a value.
+  - Fixtures use synthetic numbers only (AGENTS.md section 3 on provider values).
+- Alternative: mocked tests only. A change of the engine's class names would then pass the tests.
+
+#### D631. The check on the project owner's PC
+
+- **Recommended:** no PC check. The change has no Rust, installer or service part. The Package run's artifact is not needed. The pull request text lists the screens and the expected line for a reviewer to open in the browser sandbox (`pnpm sandbox`). The Mac checks stay in issue #85 only if the build adds a macOS-specific behaviour, which it does not.
+- Alternative: one short Windows check. It costs the project owner a manual step for a text line that CI covers.
+
+#### D632. Plan records in the first commit
+
+- **Recommended:** the first commit of GUI.7f changes only plan documents:
+  - GUI.7 slice plan: GUI.7e becomes Complete 2026-12-19 (desktop PR #116, merged on that date); GUI.7f becomes In progress with its branch `feat/gui-7f-data-terms` (the table's rule keeps at most one `Next` row, and GUI.7c stays Planned); the GUI.7f section gets its branch name and a link to Appendix J, which records this list; and the intro line "The approved decisions ... in Appendix F" gains Appendix J for D624 to D633.
+  - The v0.1 implementation plan changes only if its GUI.7 scope line stops being true.
+- Why: GUI.7e's row still says "In progress" on `main`. The sequence-table check orders rows by status and dates.
+- Note on the status word: the owner's instruction was "7e Complete, 7f Next". The unit starts at once after the first commit, so the build marks 7f "In progress" in the same change. If the owner wants the list approved first and the build later, the first commit marks 7f "Next" instead. The recommendation is "Next" at approval and "In progress" when the code starts, in two commits of the same pull request.
+
+#### D633. Order and what the build depends on
+
+- **Recommended:** GUI.7f is built after pull request #119 merges (#117 has merged), and it starts from `main` after it.
+  - **#117** (adopt engine `0.2.0a15`) changes `src-tauri/engine-pin.json`, `src/api/schema.ts`, the clients, and the test fixtures. GUI.7f reads types from `schema.ts` and needs `providers` (D629). Building on the old schema would conflict on every shared file.
+  - **#119** (Overview screen) is stacked on #117. It changes `RefreshCompareView.vue`, `src/locales/en.json`, `src/api/labelTerms.ts` and one line of the same slice plan. GUI.7f changes the same compare view, the same locale file and the same plan. A parallel build means a merge conflict in each.
+  - The pin moves to `0.2.0a15` through #117. GUI.7f adds `license_classes` to the required features and does not move the pin.
+  - GUI.7c (Settings Engine panel) does not depend on GUI.7f and does not wait for it. It needs only the engine release that carries issue #423, which `0.2.0a15` has, so the two units can run in either order after #117 and #119.
+- Alternative: build now on `main` and rebase later. The rebase conflicts in `schema.ts` (a generated file), the locale file and the plan, and the first commit's plan edit would collide with #119's.
+
+### If all recommendations are approved
+
+One pull request on `feat/gui-7f-data-terms`, started after #117 and #119 merge. Two plan commits first (D632), then the code, the tests (D630) and CI on all three systems. No engine change, no new dependency, no pin change.
+
+## Appendix K — Build choices of GUI.7f 2026-12-21
+
+The build checked the approved list against `main` at `265bca1` and corrects it here. Appendix J stays as approved.
+
+#### Corrections to the approved list
+
+- **The run details screen reads the run overview.** D624 says that no screen reads the run overview document. The run details screen reads it, with the full document, from `GET /v1/runs/{analysis_run_id}/overview`. The line on that screen shows the classes of both documents together (D628).
+- **A Rust change exists.** D557 adds `license_classes` to the features that the desktop requires, and that list is `REQUIRED_FEATURES` in `src-tauri/src/service.rs`. D631 says the change has no Rust part. The change is one entry in that list, with a Rust unit test, and the engine `0.2.0a15` already has the feature. D631's decision stands: no check on the project owner's PC, because CI runs the Rust steps on all three systems and the line itself is text.
+- **Order and dependencies.** Pull requests #117, #119 and #121 have merged. Open pull request #123 (GUI.7c) edits the same `REQUIRED_FEATURES` list, `en.json`, the Settings screen and this plan. Whichever of the two merges second rebases onto the other.
+- **The status words.** GUI.7g is Complete 2026-12-20 (desktop PR #117), which the first commit records, because its row was left at In progress.
