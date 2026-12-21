@@ -7,7 +7,15 @@ const timezoneId = 'America/Toronto';
 // test passing on retry is reported as flaky, and writes a JSON report for CI.
 const onMain = process.env.CI_MAIN === '1';
 
+// CI splits the run into shards, each in its own job, as PLAYWRIGHT_SHARD=<current>/<total>. A shard takes
+// individual tests, not whole files, so the large files do not unbalance the shards.
+const shardMatch = /^(\d+)\/(\d+)$/.exec(process.env.PLAYWRIGHT_SHARD ?? '');
+const shard = shardMatch
+  ? { current: Number(shardMatch[1]), total: Number(shardMatch[2]) }
+  : undefined;
+
 export default defineConfig({
+  ...(shard ? { shard, fullyParallel: true } : {}),
   testDir: './tests/browser',
   // The real-engine suite has its own config (playwright.engine.config.ts).
   testIgnore: ['**/engine/**'],
