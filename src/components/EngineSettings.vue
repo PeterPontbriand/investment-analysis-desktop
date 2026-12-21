@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* global Event, HTMLElement, HTMLInputElement, navigator -- DOM types and the clipboard; src/ configures no browser globals */
+/* global Event, HTMLElement, HTMLInputElement, navigator, setTimeout -- DOM types and the clipboard; src/ configures no browser globals */
 import { computed, onMounted, ref } from 'vue';
 import {
   grantableScopes,
@@ -14,7 +14,9 @@ import { formatInstant } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import ActionFailure from './ActionFailure.vue';
 import ConfirmDialog from './ConfirmDialog.vue';
+import OutcomePill from './OutcomePill.vue';
 import PanelSection from './PanelSection.vue';
+import TableScroll from './TableScroll.vue';
 import TermName from './TermName.vue';
 
 // The Engine panel in Settings (D536 to D539, D556, D578 to D589): the
@@ -46,14 +48,30 @@ const opener = ref<HTMLElement | null>(null);
 const chosen = ref<GrantableScope[]>([]);
 const names = ref<Record<string, string>>({});
 const copied = ref(false);
+const checking = ref(false);
+const checkedAt = ref<string | null>(null);
+// A check shows at least this long, so the person sees that it happened.
+const minimumCheck = 400;
 
 async function load(): Promise<void> {
   loadFailure.value = null;
   try {
     await care.load();
+    checkedAt.value = new Date().toISOString();
   } catch (error) {
     loadFailure.value = error;
   }
+}
+
+// Check again: reads everything again and says when it did (D536).
+async function check(): Promise<void> {
+  if (checking.value) return;
+  checking.value = true;
+  await Promise.all([
+    load(),
+    new Promise((resolve) => setTimeout(resolve, minimumCheck)),
+  ]);
+  checking.value = false;
 }
 onMounted(() => {
   void load();
@@ -235,9 +253,20 @@ const pendingLabel = computed(() =>
           </button>
         </dd>
       </dl>
-      <button type="button" @click="load()">
-        {{ t('engineSetup.checkAgain') }}
-      </button>
+      <div class="actions">
+        <button
+          type="button"
+          :aria-disabled="checking ? 'true' : 'false'"
+          @click="check()"
+        >
+          {{
+            checking ? t('engineCare.checking') : t('engineSetup.checkAgain')
+          }}
+        </button>
+        <span v-if="checkedAt !== null" class="note">{{
+          t('engineCare.checkedAt', { time: instant(checkedAt) })
+        }}</span>
+      </div>
       <label class="check">
         <input
           type="checkbox"
@@ -306,33 +335,51 @@ const pendingLabel = computed(() =>
       />
       <ActionFailure v-if="revealFailure !== null" :error="revealFailure" />
       <h3>{{ t('engineCare.clientsHeading') }}</h3>
-      <ul class="clients">
-        <li v-for="client in clients" :key="client.client_id">
-          <span class="name">{{ client.name }}</span>
-          <span>{{
-            t('engineCare.added', { date: instant(client.created_at) })
-          }}</span>
-          <span class="scopes">
-            <TermName
-              v-for="scope in client.scopes"
-              :key="scope"
-              code-set="Scope"
-              :code="scope"
-            />
-          </span>
-          <span v-if="client.client_id === shell.clientId">{{
-            t('engineCare.thisApp')
-          }}</span>
-          <template v-else>
-            <button type="button" @click="ask($event, 'permissions', client)">
-              {{ t('engineCare.permissions.button') }}
-            </button>
-            <button type="button" @click="ask($event, 'remove', client)">
-              {{ t('engineCare.remove.button') }}
-            </button>
-          </template>
-        </li>
-      </ul>
+      <TableScroll>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('engineCare.columns.name') }}</th>
+              <th scope="col">{{ t('engineCare.columns.added') }}</th>
+              <th scope="col">{{ t('engineCare.columns.permissions') }}</th>
+              <th scope="col">{{ t('engineCare.columns.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="client in clients" :key="client.client_id">
+              <th scope="row">{{ client.name }}</th>
+              <td>{{ instant(client.created_at) }}</td>
+              <td>
+                <span class="scopes">
+                  <OutcomePill
+                    v-for="scope in client.scopes"
+                    :key="scope"
+                    code-set="Scope"
+                    :code="scope"
+                    tone="neutral"
+                  />
+                </span>
+              </td>
+              <td>
+                <template v-if="client.client_id === shell.clientId">{{
+                  t('engineCare.thisApp')
+                }}</template>
+                <span v-else class="actions">
+                  <button
+                    type="button"
+                    @click="ask($event, 'permissions', client)"
+                  >
+                    {{ t('engineCare.permissions.button') }}
+                  </button>
+                  <button type="button" @click="ask($event, 'remove', client)">
+                    {{ t('engineCare.remove.button') }}
+                  </button>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </TableScroll>
     </template>
     <ConfirmDialog
       v-if="mode !== null"
@@ -369,11 +416,13 @@ const pendingLabel = computed(() =>
         </label>
         <p v-if="heldHidden.length > 0">
           {{ t('engineCare.permissions.kept') }}
+          <!-- Plain names: a dialog is modal, so a term's panel behind it could not be used. -->
           <TermName
             v-for="scope in heldHidden"
             :key="scope"
             code-set="Scope"
             :code="scope"
+            plain
           />
         </p>
       </template>
@@ -411,22 +460,8 @@ const pendingLabel = computed(() =>
   margin-block: var(--space-2);
 }
 
-.clients {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.clients li {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  margin-block-end: var(--space-2);
-}
-
-.name {
-  font-weight: var(--font-weight-medium);
+.note {
+  color: var(--color-text-secondary);
 }
 
 .scopes {

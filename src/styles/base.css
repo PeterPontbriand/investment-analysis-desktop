@@ -157,6 +157,13 @@ button[aria-disabled='true'] {
   opacity: 0.7;
 }
 
+/* A pressed button shows it: it darkens and moves down a little, in every
+   theme, so a press that changes nothing else is still seen. */
+button:not(:disabled):active {
+  filter: brightness(0.82);
+  transform: translateY(1px);
+}
+
 /* The button of the main action of a form (D222). */
 button.primary {
   background: var(--color-accent);

@@ -219,7 +219,7 @@
     "checkAgain": "[ar-XB] Check again"
   },
   "engineCare": {
-    "heading": "[ar-XB] Investment Analysis Engine",
+    "heading": "[ar-XB] Engine status and controls",
     "version": "[ar-XB] Version",
     "since": "[ar-XB] Running since",
     "refresh": "[ar-XB] Refresh",
@@ -233,6 +233,8 @@
     "requestId": "[ar-XB] Request ID: {id}",
     "copy": "[ar-XB] Copy request ID",
     "copied": "[ar-XB] Copied",
+    "checking": "[ar-XB] Checking…",
+    "checkedAt": "[ar-XB] Checked at {time}.",
     "loginStart": "[ar-XB] Start the Engine when I log in",
     "restart": "[ar-XB] Restart the Engine",
     "stop": "[ar-XB] Stop the Engine",
@@ -243,7 +245,12 @@
     "reportSaved": "[ar-XB] The report is saved in {path}. It is not sent anywhere. Attach it to a problem report.",
     "reveal": "[ar-XB] Show the file",
     "clientsHeading": "[ar-XB] Connected applications",
-    "added": "[ar-XB] Added {date}",
+    "columns": {
+      "name": "[ar-XB] Application",
+      "added": "[ar-XB] Added",
+      "permissions": "[ar-XB] Permissions",
+      "actions": "[ar-XB] Actions"
+    },
     "thisApp": "[ar-XB] This is the Desktop app",
     "restartBusy": {
       "title": "[ar-XB] Restart the Engine while a refresh is running?",

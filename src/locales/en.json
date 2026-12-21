@@ -219,7 +219,7 @@
     "checkAgain": "Check again"
   },
   "engineCare": {
-    "heading": "Investment Analysis Engine",
+    "heading": "Engine status and controls",
     "version": "Version",
     "since": "Running since",
     "refresh": "Refresh",
@@ -233,6 +233,8 @@
     "requestId": "Request ID: {id}",
     "copy": "Copy request ID",
     "copied": "Copied",
+    "checking": "Checking…",
+    "checkedAt": "Checked at {time}.",
     "loginStart": "Start the Engine when I log in",
     "restart": "Restart the Engine",
     "stop": "Stop the Engine",
@@ -243,7 +245,12 @@
     "reportSaved": "The report is saved in {path}. It is not sent anywhere. Attach it to a problem report.",
     "reveal": "Show the file",
     "clientsHeading": "Connected applications",
-    "added": "Added {date}",
+    "columns": {
+      "name": "Application",
+      "added": "Added",
+      "permissions": "Permissions",
+      "actions": "Actions"
+    },
     "thisApp": "This is the Desktop app",
     "restartBusy": {
       "title": "Restart the Engine while a refresh is running?",

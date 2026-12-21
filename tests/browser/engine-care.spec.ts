@@ -179,16 +179,35 @@ test.describe('the Engine panel', () => {
     await expect(section).toContainText('0.2.0a15');
     await expect(section).toContainText(words.refreshNone);
     await expect(section).toContainText('Request ID: request-7');
-    const own = section.getByRole('listitem').filter({ hasText: 'Desktop' });
+    const own = section.getByRole('row').filter({ hasText: 'Desktop' });
     await expect(own).toContainText(words.thisApp);
     await expect(own.getByRole('button')).toHaveCount(0);
-    const other = section
-      .getByRole('listitem')
-      .filter({ hasText: 'Assistant' });
+    // The permissions are pills under their own column heading.
+    await expect(
+      section.getByRole('columnheader', { name: words.columns.permissions }),
+    ).toBeVisible();
+    const other = section.getByRole('row').filter({ hasText: 'Assistant' });
     await expect(
       other.getByRole('button', { name: words.permissions.button }),
     ).toBeVisible();
     expect(engine.rejected).toEqual([]);
+  });
+
+  test('shows that Check again was pressed and when it ended', async ({
+    page,
+  }) => {
+    await start(page, { busy: false, clients: [ownClient] });
+    const section = panel(page);
+    await expect(section).toContainText('Checked at');
+    await section
+      .getByRole('button', { name: en.engineSetup.checkAgain })
+      .click();
+    await expect(
+      section.getByRole('button', { name: words.checking }),
+    ).toBeVisible();
+    await expect(
+      section.getByRole('button', { name: en.engineSetup.checkAgain }),
+    ).toBeVisible();
   });
 
   test('turns the start at login on and off, and makes a report', async ({
@@ -312,7 +331,7 @@ test.describe('the Engine panel', () => {
     await dialog.getByRole('button', { name: words.remove.confirm }).click();
     await engine.recordedActions('DELETE', '/v1/clients/other-id');
     await expect(
-      panel(page).getByRole('listitem').filter({ hasText: 'Assistant' }),
+      panel(page).getByRole('row').filter({ hasText: 'Assistant' }),
     ).toHaveCount(0);
   });
 });
