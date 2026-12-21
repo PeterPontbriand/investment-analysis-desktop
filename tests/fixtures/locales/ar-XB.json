@@ -316,6 +316,17 @@
       "unknown": "[ar-XB] From today's profile of {ticker}. The application could not check if it is still the company that this run analyzed."
     }
   },
+  "dataTerms": {
+    "label": "[ar-XB] Data terms:",
+    "labelName": "[ar-XB] Data terms",
+    "open": "[ar-XB] Open data",
+    "attributionRequired": "[ar-XB] Attribution required",
+    "personalUseOnly": "[ar-XB] Personal use only",
+    "userSupplied": "[ar-XB] User-supplied data",
+    "separator": "[ar-XB] , ",
+    "end": "[ar-XB] .",
+    "sources": "[ar-XB] Sources:"
+  },
   "companyAbout": {
     "heading": "[ar-XB] About the company",
     "website": "[ar-XB] Website",

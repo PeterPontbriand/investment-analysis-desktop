@@ -23,9 +23,10 @@ pub const CLIENT_NAME: &str = "Desktop";
 pub const SCOPES: [&str; 5] = ["read", "analyze", "edit", "admin", "engine_admin"];
 
 /// The features of `GET /v1/info` this application uses. An engine that lacks one is treated as too old.
-pub const REQUIRED_FEATURES: [&str; 6] = [
+pub const REQUIRED_FEATURES: [&str; 7] = [
     "client_tokens",
     "diagnostics",
+    "license_classes",
     "schedules",
     "service",
     "users",

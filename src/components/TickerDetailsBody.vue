@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useEngine } from '../api/engine.ts';
 import type { IdentitySource } from '../api/identitySource.ts';
+import { mergeLicenseClasses } from '../composables/dataTerms.ts';
 import { isDescribed } from '../composables/tickerDetailLines.ts';
 import { useAction } from '../composables/useAction.ts';
 import { useTickerDetails } from '../composables/useTickerDetails.ts';
@@ -9,6 +10,7 @@ import { useMessages } from '../i18n/index.ts';
 import ActionFailure from './ActionFailure.vue';
 import CompanyAboutSection from './CompanyAboutSection.vue';
 import CurrentDetails from './CurrentDetails.vue';
+import DataTermsLine from './DataTermsLine.vue';
 import ScreenState from './ScreenState.vue';
 import TickerDetailLines from './TickerDetailLines.vue';
 
@@ -34,6 +36,17 @@ async function lookUp(): Promise<void> {
     emit('profileChanged');
   }
 }
+
+// One line for the profile and the company details together (D628).
+const aboutClasses = ref<readonly string[]>([]);
+const dataTermClasses = computed(() =>
+  mergeLicenseClasses(
+    details.value.kind === 'described'
+      ? details.value.lines.licenseClasses
+      : [],
+    aboutClasses.value,
+  ),
+);
 
 const canLookUp = computed(
   () => props.source.kind === 'currentProfile' && details.value.kind === 'none',
@@ -66,6 +79,7 @@ const canLookUp = computed(
       }}
     </p>
   </template>
+  <DataTermsLine :classes="dataTermClasses" />
   <p v-if="canLookUp" class="actions">
     <button
       type="button"
@@ -95,6 +109,7 @@ const canLookUp = computed(
     :source="source"
     :identity-missing="canLookUp"
     @look-up-identity="lookUp()"
+    @classes-changed="(classes) => (aboutClasses = classes)"
   />
 </template>
 

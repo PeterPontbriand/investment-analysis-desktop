@@ -14,7 +14,7 @@
 | GUI.7b | [Schedules](#gui7b-schedules) | Complete | 2026-12-14 |
 | GUI.7e | [Use an installed engine](#gui7e-use-an-installed-engine) | Complete | 2026-12-19 |
 | GUI.7g | [Adopt engine `0.2.0a15`](#gui7g-adopt-engine-020a15) | Complete | 2026-12-20 |
-| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | Next | |
+| GUI.7f | [Show the data terms](#gui7f-show-the-data-terms) | In progress | |
 | GUI.7c | [The Engine section in Settings](#gui7c-the-engine-section-in-settings) | Planned | |
 
 The units run in the table's order. GUI.7a and GUI.7b build on engine `0.2.0a13` (D544); GUI.7e builds on `0.2.0a14` (D561). GUI.7g pins `0.2.0a15` (D576), so GUI.7f and later units build on it. GUI.7c waits for the engine release that closes [IAN issue 423](https://github.com/PeterPontbriand/investment-analysis-engine/issues/423). GUI.7d was dropped and keeps its section below.
@@ -543,3 +543,13 @@ The build checked the approved list against `main` at `265bca1` and corrects it 
 - **A Rust change exists.** D557 adds `license_classes` to the features that the desktop requires, and that list is `REQUIRED_FEATURES` in `src-tauri/src/service.rs`. D631 says the change has no Rust part. The change is one entry in that list, with a Rust unit test, and the engine `0.2.0a15` already has the feature. D631's decision stands: no check on the project owner's PC, because CI runs the Rust steps on all three systems and the line itself is text.
 - **Order and dependencies.** Pull requests #117, #119 and #121 have merged. Open pull request #123 (GUI.7c) edits the same `REQUIRED_FEATURES` list, `en.json`, the Settings screen and this plan. Whichever of the two merges second rebases onto the other.
 - **The status words.** GUI.7g is Complete 2026-12-20 (desktop PR #117), which the first commit records, because its row was left at In progress.
+
+#### Build choices
+
+- **One line component.** `DataTermsLine.vue` takes the classes already merged by `mergeLicenseClasses` (`src/composables/dataTerms.ts`), which keeps the engine's order and drops a class it does not know (D627). The label "Data terms:" opens the engine term `license-class`, and each class opens its own term (D626).
+- **Ticker details.** The line sits in the body of the details panel, under the profile lines. It shows the profile's classes and the company details' classes together (D628). The company details section tells the body its classes when they load. A run's identity serves no classes, so the section for a run's identity shows none; the run details screen shows that run's classes.
+- **Comparison.** The line sits under the title row. It shows the classes of every cell and, after them, "Sources:" with the name of each provider that its runs used (D629). The names come from `GET /v1/info`; an id with no name shows as the id.
+- **Required feature.** `license_classes` joins `REQUIRED_FEATURES` in `src-tauri/src/service.rs`. The pin stays at `0.2.0a15`.
+- **PT9 check.** The desktop's own texts name no rate or filing figure. A converted price shows the engine's text, which names its source. The comparison now names its sources through the engine's `providers`, and no other screen shows a rate or an SEC figure of its own.
+- **Real-engine test.** D630 recommends a real-engine test of a saved run's line. The engine's shipped sample holds no Yahoo data since the sample change (engine PT11), so a run in it has no personal-use class to assert, and no engine is installed where the build runs. The mocked browser tests cover each screen. A real-engine test is left to the first sample that holds provider data.
+- **Fixtures.** The help fixture gains the five license terms. The run document fixture gains `license_classes`, which the engine always serves. The tests use no provider values.

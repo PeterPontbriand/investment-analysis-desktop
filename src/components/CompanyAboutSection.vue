@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, useId, watch } from 'vue';
 import type { CompanyAbout } from '../api/companyAbout.ts';
 import { useEngine } from '../api/engine.ts';
 import type { IdentitySource } from '../api/identitySource.ts';
@@ -24,7 +24,12 @@ const props = defineProps<{
   source: IdentitySource;
   identityMissing: boolean;
 }>();
-const emit = defineEmits<{ lookUpIdentity: [] }>();
+// The license classes of the stored details, for the panel's data terms line
+// (D628); empty while nothing is stored.
+const emit = defineEmits<{
+  lookUpIdentity: [];
+  classesChanged: [classes: readonly string[]];
+}>();
 
 const { t, locale } = useMessages();
 const engine = useEngine();
@@ -61,6 +66,11 @@ const isEmpty = (about: CompanyAbout): boolean =>
 // leaves the stored record as it is.
 const stored = computed(() =>
   state.value.kind === 'stored' ? state.value.about : null,
+);
+watch(
+  stored,
+  (about) => emit('classesChanged', about?.license_classes.document ?? []),
+  { immediate: true },
 );
 const showsDetails = computed(
   () => stored.value !== null && !isEmpty(stored.value),
