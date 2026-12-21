@@ -6,6 +6,7 @@ import {
   selectSteps,
   shellPathsChanged,
   type GateMode,
+  type ShellGroup,
 } from './gate-scope.ts';
 
 type Step = {
@@ -14,6 +15,8 @@ type Step = {
   args: string[];
   forbidOutput?: string;
   shell?: true;
+  // For a shell step, the group that CI runs it in.
+  group?: ShellGroup;
   // A Playwright step: the fast mode leaves it out, and CI runs it.
   browser?: true;
   // Not a shell step, but the shell part on its own needs its result.
@@ -95,12 +98,14 @@ const steps: Step[] = [
   {
     name: 'Rust formatting check',
     shell: true,
+    group: 'rust',
     command: 'cargo',
     args: ['fmt', '--check', '--manifest-path', 'src-tauri/Cargo.toml'],
   },
   {
     name: 'Rust Clippy with warnings denied',
     shell: true,
+    group: 'rust',
     command: 'cargo',
     args: [
       'clippy',
@@ -117,12 +122,14 @@ const steps: Step[] = [
   {
     name: 'Rust unit tests',
     shell: true,
+    group: 'rust',
     command: 'cargo',
     args: ['test', '--locked', '--manifest-path', 'src-tauri/Cargo.toml'],
   },
   {
     name: 'Cargo release dependency tree excludes WebDriver',
     shell: true,
+    group: 'rust',
     command: 'cargo',
     args: ['tree', '--manifest-path', 'src-tauri/Cargo.toml', '--locked'],
     forbidOutput: 'tauri-plugin-wdio-webdriver',
@@ -130,26 +137,36 @@ const steps: Step[] = [
   {
     name: 'Tauri end-to-end build with WebDriver feature',
     shell: true,
+    group: 'e2e',
     command: packageManager,
     args: ['build:shell:e2e'],
   },
   {
     name: 'Tauri shell smoke test',
     shell: true,
+    group: 'e2e',
     command: packageManager,
     args: ['test:shell'],
   },
 ];
 
 const usage =
-  'Usage: pnpm gate | pnpm gate:fast | pnpm gate:slice | pnpm gate --part web|shell\n';
+  'Usage: pnpm gate | pnpm gate:fast | pnpm gate:slice | pnpm gate --part web|shell|checks|browser|native|shell-rust|shell-e2e\n';
 function parseMode(args: string[]): GateMode | undefined {
   if (args.length === 0) return 'full';
   if (args.length === 1 && args[0] === '--slice') return 'slice';
   if (args.length === 1 && args[0] === '--fast') return 'fast';
   if (args.length === 2 && args[0] === '--part') {
-    if (args[1] === 'web') return 'web';
-    if (args[1] === 'shell') return 'shell';
+    const parts: GateMode[] = [
+      'web',
+      'shell',
+      'checks',
+      'browser',
+      'native',
+      'shell-rust',
+      'shell-e2e',
+    ];
+    return parts.find((part) => part === args[1]);
   }
   return undefined;
 }
@@ -237,6 +254,26 @@ function describeScope(gateMode: GateMode): {
       runShell: true,
       line: 'Part shell: only the dependency install, the Vite production build and the shell steps run.',
     };
+  if (gateMode === 'checks')
+    return {
+      runShell: false,
+      line: 'Part checks: the browser steps and the shell steps are skipped; CI runs them as separate jobs.',
+    };
+  if (gateMode === 'browser')
+    return {
+      runShell: false,
+      line: 'Part browser: only the dependency install and the browser steps run.',
+    };
+  if (gateMode === 'native')
+    return {
+      runShell: true,
+      line: 'Part native: every step runs except the browser steps, which Linux runs.',
+    };
+  if (gateMode === 'shell-rust' || gateMode === 'shell-e2e')
+    return {
+      runShell: true,
+      line: `Part ${gateMode}: only the dependency install, the Vite production build and the ${gateMode === 'shell-rust' ? 'Rust' : 'end-to-end'} shell steps run.`,
+    };
   const listed = listChangedPaths();
   if ('error' in listed)
     return {
@@ -264,10 +301,15 @@ async function main(): Promise<void> {
     index === 0
       ? selection.install
       : step.shell
-        ? selection.shell
+        ? selection.shell &&
+          (selection.shellGroup === undefined ||
+            selection.shellGroup === step.group)
         : step.browser === true
-          ? selection.browser && selection.web
-          : selection.web || (mode === 'shell' && step.neededByShell === true);
+          ? selection.browser
+          : selection.web ||
+            (selection.shell &&
+              !selection.browser &&
+              step.neededByShell === true);
   log(`${scope.line}\n`);
   const results: Result[] = [];
   const totalStarted = Date.now();

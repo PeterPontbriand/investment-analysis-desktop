@@ -6,6 +6,16 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run the full gate on Windows, macOS and Linux, as a push to main does
+        type: boolean
+        default: false
+
+# A newer run for the same branch replaces an older one that has not finished. A push to main is never cancelled.
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'push' && github.run_id || 'branch' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   changes:
@@ -15,6 +25,7 @@ jobs:
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       shell: ${{ steps.classify.outputs.shell }}
+      full: ${{ steps.path.outputs.full }}
     steps:
       # The history is small, and the diff needs the merge base with the target branch.
       - uses: actions/checkout@v7
@@ -61,15 +72,59 @@ jobs:
         with:
           node-version-file: .node-version
       - run: pnpm docs:check
+      # A pull request and a manual run take the pull request path: Linux checks only. A push to main, and a manual
+      # run that asks for it, take the full path: Windows, macOS and Linux.
+      - id: path
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          FULL_INPUT: ${{ inputs.full }}
+        run: |
+          if [ "$EVENT" = push ] || { [ "$EVENT" = workflow_dispatch ] && [ "$FULL_INPUT" = true ]; }; then
+            echo full=true >> "$GITHUB_OUTPUT"
+          else
+            echo full=false >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
 
-  # Pull requests are checked on Linux only; Windows and macOS run the full gate on
-  # main, after the merge.
+  # The pull request path checks on Linux only. Windows and macOS run on the full path (a push to main, or a manual
+  # run with "full"), without the browser tests, which do not depend on the operating system.
   web:
     name: Web
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.docs_only == 'false'
+    if: needs.changes.outputs.docs_only == 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm gate --part checks
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-output-web
+          path: gate-output.txt
+          if-no-files-found: warn
+
+  # The browser tests run as parallel shards, each taking a share of the individual tests.
+  browser:
+    name: Browser ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      PLAYWRIGHT_SHARD: ${{ matrix.shard }}/4
+      CI_MAIN: ${{ needs.changes.outputs.full == 'true' && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -79,24 +134,54 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: sudo apt-get update
-      - run: sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf
       - run: pnpm exec playwright install-deps chromium webkit
         timeout-minutes: 8
-      - run: pnpm gate --part web
+      - run: pnpm gate --part browser
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: gate-output-web
+          name: gate-output-browser-${{ matrix.shard }}
           path: gate-output.txt
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-results-linux-${{ matrix.shard }}
+          path: playwright-results.json
+          if-no-files-found: ignore
 
-  shell:
-    name: Shell
+  shell-rust:
+    name: Shell (Rust)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.docs_only == 'false' && needs.changes.outputs.shell == 'true'
+    if: needs.changes.outputs.docs_only == 'false' && (needs.changes.outputs.full == 'true' || needs.changes.outputs.shell == 'true')
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: sudo apt-get update
+      - run: sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm gate --part shell-rust
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-output-shell-rust
+          path: gate-output.txt
+          if-no-files-found: warn
+
+  shell-e2e:
+    name: Shell (end to end)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false' && (needs.changes.outputs.full == 'true' || needs.changes.outputs.shell == 'true')
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
@@ -109,11 +194,11 @@ jobs:
       - run: sudo apt-get update
       - run: sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf xvfb
       - run: pnpm install --frozen-lockfile
-      - run: xvfb-run --auto-servernum pnpm gate --part shell
+      - run: xvfb-run --auto-servernum pnpm gate --part shell-e2e
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: gate-output-shell
+          name: gate-output-shell-e2e
           path: gate-output.txt
           if-no-files-found: warn
 
@@ -122,7 +207,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.docs_only == 'false'
+    if: needs.changes.outputs.docs_only == 'false' && needs.changes.outputs.full == 'true'
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
@@ -132,28 +217,20 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm gate
-        env:
-          CI_MAIN: '1'
+      - run: pnpm gate --part native
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: gate-output-windows
           path: gate-output.txt
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: playwright-results-windows
-          path: playwright-results.json
-          if-no-files-found: ignore
 
   macos:
     name: macOS
     runs-on: macos-latest
     timeout-minutes: 45
     needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.docs_only == 'false'
+    if: needs.changes.outputs.docs_only == 'false' && needs.changes.outputs.full == 'true'
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
@@ -163,105 +240,59 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm gate
-        env:
-          CI_MAIN: '1'
+      - run: pnpm gate --part native
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: gate-output-macos
           path: gate-output.txt
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: playwright-results-macos
-          path: playwright-results.json
-          if-no-files-found: ignore
-
-  linux:
-    name: Linux
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.docs_only == 'false'
-    steps:
-      - uses: actions/checkout@v7
-      - uses: Swatinem/rust-cache@v2
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: sudo apt-get update
-      - run: sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf xvfb
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install-deps chromium webkit
-        timeout-minutes: 8
-      - run: xvfb-run --auto-servernum pnpm gate
-        env:
-          CI_MAIN: '1'
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: gate-output-linux
-          path: gate-output.txt
-          if-no-files-found: warn
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: playwright-results-linux
-          path: playwright-results.json
-          if-no-files-found: ignore
 
   quality:
     name: quality
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [changes, docs, web, shell, windows, macos, linux]
+    needs: [changes, docs, web, browser, shell-rust, shell-e2e, windows, macos]
     if: always()
     steps:
-      - name: Require the jobs that the change and the event call for to succeed
+      - name: Require the jobs that the change and the path call for to succeed
         env:
-          EVENT: ${{ github.event_name }}
           CHANGES_RESULT: ${{ needs.changes.result }}
           DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          FULL: ${{ needs.changes.outputs.full }}
           SHELL_CHANGED: ${{ needs.changes.outputs.shell }}
           DOCS_RESULT: ${{ needs.docs.result }}
           WEB_RESULT: ${{ needs.web.result }}
-          SHELL_RESULT: ${{ needs.shell.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          SHELL_RUST_RESULT: ${{ needs.shell-rust.result }}
+          SHELL_E2E_RESULT: ${{ needs.shell-e2e.result }}
           WINDOWS_RESULT: ${{ needs.windows.result }}
           MACOS_RESULT: ${{ needs.macos.result }}
-          LINUX_RESULT: ${{ needs.linux.result }}
         run: |
-          echo "event=$EVENT changes=$CHANGES_RESULT docs_only=$DOCS_ONLY shell=$SHELL_CHANGED docs=$DOCS_RESULT web=$WEB_RESULT shell_job=$SHELL_RESULT windows=$WINDOWS_RESULT macos=$MACOS_RESULT linux=$LINUX_RESULT"
+          echo "docs_only=$DOCS_ONLY full=$FULL shell=$SHELL_CHANGED changes=$CHANGES_RESULT docs=$DOCS_RESULT web=$WEB_RESULT browser=$BROWSER_RESULT shell_rust=$SHELL_RUST_RESULT shell_e2e=$SHELL_E2E_RESULT windows=$WINDOWS_RESULT macos=$MACOS_RESULT"
           test "$CHANGES_RESULT" = success
           if [ "$DOCS_ONLY" = true ]; then
             test "$DOCS_RESULT" = success
-            test "$WEB_RESULT" = skipped
-            test "$SHELL_RESULT" = skipped
-            test "$WINDOWS_RESULT" = skipped
-            test "$MACOS_RESULT" = skipped
-            test "$LINUX_RESULT" = skipped
+            for result in "$WEB_RESULT" "$BROWSER_RESULT" "$SHELL_RUST_RESULT" "$SHELL_E2E_RESULT" "$WINDOWS_RESULT" "$MACOS_RESULT"; do
+              test "$result" = skipped
+            done
           elif [ "$DOCS_ONLY" = false ]; then
             test "$DOCS_RESULT" = skipped
-            if [ "$EVENT" = pull_request ]; then
-              test "$WEB_RESULT" = success
-              if [ "$SHELL_CHANGED" = true ]; then
-                test "$SHELL_RESULT" = success
-              else
-                test "$SHELL_RESULT" = skipped
-              fi
-              test "$WINDOWS_RESULT" = skipped
-              test "$MACOS_RESULT" = skipped
-              test "$LINUX_RESULT" = skipped
+            test "$WEB_RESULT" = success
+            test "$BROWSER_RESULT" = success
+            if [ "$FULL" = true ] || [ "$SHELL_CHANGED" = true ]; then
+              test "$SHELL_RUST_RESULT" = success
+              test "$SHELL_E2E_RESULT" = success
             else
-              test "$WEB_RESULT" = skipped
-              test "$SHELL_RESULT" = skipped
+              test "$SHELL_RUST_RESULT" = skipped
+              test "$SHELL_E2E_RESULT" = skipped
+            fi
+            if [ "$FULL" = true ]; then
               test "$WINDOWS_RESULT" = success
               test "$MACOS_RESULT" = success
-              test "$LINUX_RESULT" = success
+            else
+              test "$WINDOWS_RESULT" = skipped
+              test "$MACOS_RESULT" = skipped
             fi
           else
             echo "docs_only is neither true nor false" >&2
@@ -272,7 +303,7 @@ jobs:
     name: Main status
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [changes, docs, web, shell, windows, macos, linux]
+    needs: [changes, docs, web, browser, shell-rust, shell-e2e, windows, macos]
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
@@ -291,7 +322,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          JOB_RESULTS: changes=${{ needs.changes.result }} docs=${{ needs.docs.result }} web=${{ needs.web.result }} shell=${{ needs.shell.result }} windows=${{ needs.windows.result }} macos=${{ needs.macos.result }} linux=${{ needs.linux.result }}
+          JOB_RESULTS: changes=${{ needs.changes.result }} docs=${{ needs.docs.result }} web=${{ needs.web.result }} browser=${{ needs.browser.result }} shell-rust=${{ needs.shell-rust.result }} shell-e2e=${{ needs.shell-e2e.result }} windows=${{ needs.windows.result }} macos=${{ needs.macos.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           COMMIT_SHA: ${{ github.sha }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}

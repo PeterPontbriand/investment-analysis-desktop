@@ -101,4 +101,27 @@ describe('selectSteps', () => {
         shell: true,
       });
   });
+
+  it('splits the browser tests and the shell groups into parts', () => {
+    expect(selectSteps('checks', true)).toEqual({
+      install: true,
+      web: true,
+      browser: false,
+      shell: false,
+    });
+    expect(selectSteps('browser', true)).toEqual({
+      install: true,
+      web: false,
+      browser: true,
+      shell: false,
+    });
+    expect(selectSteps('native', true)).toEqual({
+      install: true,
+      web: true,
+      browser: false,
+      shell: true,
+    });
+    expect(selectSteps('shell-rust', false).shellGroup).toBe('rust');
+    expect(selectSteps('shell-e2e', false).shellGroup).toBe('e2e');
+  });
 });

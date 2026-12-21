@@ -44,7 +44,20 @@ export function listChangedPaths(): { paths: string[] } | { error: string } {
   }
 }
 
-export type GateMode = 'full' | 'fast' | 'slice' | 'web' | 'shell';
+export type GateMode =
+  | 'full'
+  | 'fast'
+  | 'slice'
+  | 'web'
+  | 'shell'
+  | 'checks'
+  | 'browser'
+  | 'native'
+  | 'shell-rust'
+  | 'shell-e2e';
+
+// The two groups of shell steps that CI runs as separate jobs.
+export type ShellGroup = 'rust' | 'e2e';
 
 // Which kinds of step a mode runs: the dependency install, the web steps (everything
 // that is not a shell step), the browser steps (the Playwright install and the Chromium and
@@ -55,6 +68,8 @@ export type StepSelection = {
   web: boolean;
   browser: boolean;
   shell: boolean;
+  // When set, only the shell steps of this group run.
+  shellGroup?: ShellGroup;
 };
 
 export function selectSteps(
@@ -72,5 +87,30 @@ export function selectSteps(
       return { install: true, web: true, browser: true, shell: false };
     case 'shell':
       return { install: true, web: false, browser: false, shell: true };
+    // The web steps without the browser tests: CI runs the browser tests as separate jobs.
+    case 'checks':
+      return { install: true, web: true, browser: false, shell: false };
+    // The browser tests alone.
+    case 'browser':
+      return { install: true, web: false, browser: true, shell: false };
+    // Everything except the browser tests, which do not depend on the operating system.
+    case 'native':
+      return { install: true, web: true, browser: false, shell: true };
+    case 'shell-rust':
+      return {
+        install: true,
+        web: false,
+        browser: false,
+        shell: true,
+        shellGroup: 'rust',
+      };
+    case 'shell-e2e':
+      return {
+        install: true,
+        web: false,
+        browser: false,
+        shell: true,
+        shellGroup: 'e2e',
+      };
   }
 }
