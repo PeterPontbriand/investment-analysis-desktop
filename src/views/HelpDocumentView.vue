@@ -41,6 +41,7 @@ watch(
 // The trail's label: the guide's title, in its language, once it has loaded
 // (D382); Help is the screen above it.
 registerScreen({
+  keepsHash: true,
   label: () =>
     guide.value === null
       ? t('trail.guide')
@@ -70,7 +71,15 @@ registerScreen({
       >
         {{ section.heading }}
       </component>
-      <HelpMarkdown :markdown="section.markdown" :lang="lang" />
+      <HelpMarkdown
+        :markdown="section.markdown"
+        :lang="lang"
+        :section="{
+          id: section.id,
+          heading: section.heading,
+          guide: guide.data.title,
+        }"
+      />
     </section>
   </div>
 </template>

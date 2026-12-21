@@ -8,19 +8,22 @@ The Investment Analysis Engine (the Engine) does the analysis. It is a separate 
 
 The first time the Desktop app starts, it asks for your [SEC identity](help:terms/sec-identity). This is your name and an email address. The SEC asks every program that reads its company filings to say who is asking. After that, the app opens **Getting started**.
 
-**Getting started** lists the screens and what each one is for. It also offers the sample workspace, which lets you try the app with example data first. Read [The sample and Try it](help:desktop-guide#the-sample-and-try-it) before you start.
+**Getting started** lists the screens and what each one is for. It also offers the sample workspace, which lets you try the app with example data first. To explore the sample first, read [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
 
-The sidebar on the left holds the main screens: **Overview**, **Analyze a ticker**, **Watchlists**, **Refreshes**, **Saved runs** and **Settings**. **Help** and **About** are there too. On the screens that explain themselves, a **Learn more** link opens the matching section of this guide.
+The sidebar on the left holds the main screens: **Overview**, **Analyze a ticker**, **Watchlists**, **Refreshes**, **Saved runs** and **Settings**. **Getting started**, **Help** and **About** are there too. On each main screen, a **Learn more** link opens the matching section of this guide. When you follow a link, the line at the top of the screen shows the way back.
+
+Some buttons show only a symbol. Point at one, or move to it with the Tab key, to read its name. This guide uses those names.
 
 ## Watchlists
 
 A [watchlist](help:terms/watchlist) is a list of [entries](help:terms/entry) that you analyze together. Each entry is a [ticker](help:terms/ticker) with one analysis strategy and, if you want, an "As of" date. Use a watchlist to run the same analysis again whenever you like.
 
 - Select **New watchlist**, type a name and select **Create**.
-- Open a watchlist to see its entries, its latest data and its refreshes.
+- Select a watchlist's name to open it. The screen lists its entries, then its refreshes.
 - Select **Add entries**, type one or more tickers, choose one or more strategies and select **Add**. Each ticker is checked with its data source, so this can take a while.
-- Select **Rename** to change the name, or **Remove** next to an entry to take it out. Removing offers choices: one entry, every entry for a ticker, or every entry for a strategy.
-- Select **Delete this watchlist** to delete the watchlist and its entries. Your saved results stay.
+- Select **Rename** to change the watchlist's name.
+- Select **Remove** next to an entry to take it out. When other entries share its ticker or its strategy, you can choose to remove those entries too.
+- Select **Delete** at the top of the watchlist to delete the watchlist and its entries. Its saved runs stay.
 
 Leave "As of" empty to use the latest data. A date makes the analysis use only what was known on that date.
 
@@ -34,34 +37,34 @@ To analyze several tickers together, build a watchlist instead.
 
 A [refresh](help:terms/refresh) runs every entry of a watchlist again with the latest data. Each entry produces one saved run.
 
-- Open a watchlist and select **Refresh now** to start one.
-- Select **Show progress** to follow a refresh while it runs. It shows how many entries have finished and the result of each.
-- Stopping a refresh lets the entries being analyzed now finish and be saved. The others are not started.
-- The **Refreshes** screen lists every refresh. Select **Open comparison** to see the results of one refresh side by side.
-- Select **Schedule** on a watchlist to refresh it on chosen days and a time of day. A scheduled refresh runs while the computer is on and you are signed in to it, even when the app is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped. Select **Save schedule** to keep a schedule or **Remove schedule** to end it.
+- Open a watchlist and select **Refresh now** to start one. The progress screen then shows how many entries have finished and the result of each. Select **View run** next to a result to open its saved run.
+- Select **Stop refresh** on the progress screen to stop a refresh. This lets the entries being analyzed now finish and be saved. The others are not started.
+- When a refresh has finished, select **Open comparison** on the progress screen to see its results side by side.
+- The **Refreshes** screen lists every refresh. Select the time of a refresh to open its comparison.
+- Select **Schedule** on a watchlist in your own workspace to refresh it on chosen days and a time of day. A scheduled refresh runs while the computer is on and you are signed in to it, even when the app is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped. Select **Save schedule** to keep a schedule or **Remove schedule** to end it.
 
-Only one refresh runs at a time. Some actions, such as restoring a backup, wait until it ends.
+Only one refresh runs at a time. While one runs, **Refresh now** is off, and **Show progress** beside it opens the running refresh. You cannot restore a backup or open the sample while a refresh runs.
 
 ## Overview
 
-**Overview** is the first screen after the first start. It answers one question: did anything go wrong while I was away?
+The app opens **Overview** each time it starts, except the first time. It answers one question: did anything go wrong while I was away?
 
-- **Recent refreshes** lists the latest refreshes with their outcomes and who started each one: you, a schedule or another program. Select **Show all refreshes** for the full list.
 - **Watchlists to check** lists the watchlists whose latest refresh did not go as planned, and says why. Reasons include a refresh that was stopped, failed or interrupted, a scheduled refresh that did not run, and entries that failed, had an unexpected problem or were not started.
+- **Recent refreshes** lists the latest refreshes with their outcomes and what started each one, for example this app or a schedule. Select **Show all refreshes** for the full list.
 
-An "unavailable" or "not applicable" result is a valid outcome, not a fault. The Desktop app does not treat it as a problem.
+An "unavailable" or "not applicable" result is a valid outcome, not a fault. It does not put a watchlist on this list.
 
 ## Saved runs and comparisons
 
 **Saved runs** lists every saved analysis. Filter the list by ticker, strategy or outcome, and select **Clear filters** to start again. The "Saved by" column says whether a refresh or a direct analysis made the run.
 
-Select **View run** to open one run. It shows what the strategy found, why, and the data behind it. Terms in the result are underlined: select one to read its meaning.
+Select the time in the "Completed" column to open a run. It shows what the strategy found, why, and the data behind it. Terms in the result are underlined: select one to read its meaning.
 
-A comparison (from **Open comparison** on a refresh) shows one row for each ticker and the outcome of each run in that refresh. It helps you see which companies changed.
+A comparison shows the results of one refresh. It has one row for each ticker and a group of columns for each strategy, so you can compare the companies. Select a column's heading to sort by it. To open a comparison, select the time of a refresh on the **Refreshes** screen.
 
 ## Your data and backups
 
-The Desktop app keeps your watchlists, saved runs and refreshed data on your computer. Settings has a **Your data** section for looking after them.
+The Desktop app keeps your watchlists, saved runs and refreshed data on your computer. **Settings** has a **Your data** section for looking after them. To use it, first leave the sample if it is open.
 
 - A newer version of the Desktop app can need a one-time update of your saved data. A screen then says so. The app makes a backup first and then makes the update. Nothing is lost.
 - Select **Make a backup now** at any time. Backups stay on the same computer as your data. They protect against mistakes and failed updates. They do not protect against a lost or damaged disk.
@@ -82,7 +85,7 @@ The Desktop app keeps your watchlists, saved runs and refreshed data on your com
 - **SEC identity**: your name and email address, as described in [Getting started](help:desktop-guide#getting-started). Strategies that read company filings need it. Without it, those analyses fail.
 - **Sample workspace**: opens the sample, as described in [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
 - **Your data**: backups and removal, as described in [Your data and backups](help:desktop-guide#your-data-and-backups).
-- **Engine status and controls**: shows the Engine's version, when it started, whether a refresh is running or waiting, the next scheduled refresh and the latest error. This panel shows only when the Engine keeps running after the app closes. There you can choose **Start the Engine when I log in**, **Restart the Engine** or **Stop the Engine**. A restart or a stop while a refresh runs or waits asks you first, because the running refresh is then recorded as interrupted and the waiting refreshes do not start. Scheduled refreshes do not run while the Engine is stopped. **Make a diagnostic report** saves a file on your computer. The app does not send it anywhere. Attach it to a problem report. **Connected applications** lists the other programs that use the Engine. For each one you can **Change permissions** or **Remove** it.
+- **Engine status and controls**: shows the Engine's version, when it started, whether a refresh is running or waiting, the next scheduled refresh and the latest error. This panel shows only when the Engine keeps running after the app closes. There you can choose **Start the Engine when I log in**, **Restart the Engine** or **Stop the Engine**. A restart or a stop while a refresh runs or waits asks you first, because the running refresh is then recorded as interrupted and the waiting refreshes do not start. Scheduled refreshes do not run while the Engine is stopped. **Make a diagnostic report** saves a file on your computer. The app does not send it anywhere. Attach it to a problem report. **Connected applications** lists the programs that use the Engine, including this app. For each of the others you can select **Change permissions** or **Remove**.
 
 ## The sample and Try it
 
@@ -93,4 +96,4 @@ The sample is a workspace of example watchlists and saved runs for well-known co
 - A banner on every screen says that you are in the sample. Anything you add there is not permanent and does not change your real data.
 - Select **Back to my workspace** to return to your own data. The app discards what you added to the sample.
 
-The **Try it** guide in the sidebar walks through six steps in the sample. The first four need nothing set up. The last two add an entry and refresh it, so they need an SEC identity and the internet.
+While the sample is open, the **Try it** guide in the sidebar walks through six steps. When you follow a link in a step, the steps stay open beside the screen until you select **Close steps**. The first four need nothing set up. The last two add an entry and refresh it, so they need an SEC identity and the internet.

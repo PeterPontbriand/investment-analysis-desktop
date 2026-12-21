@@ -10,6 +10,7 @@ import {
   onMounted,
   onUpdated,
   ref,
+  type PropType,
   type VNode,
 } from 'vue';
 import { RouterLink, useRouter, type RouteLocationRaw } from 'vue-router';
@@ -19,6 +20,7 @@ import {
   sectionElementId,
 } from '../api/helpLinks.ts';
 import { closePanel } from '../composables/useDetailsPanel.ts';
+import { trail, trailAfterJump } from '../composables/useTrail.ts';
 import { useMessages } from '../i18n/index.ts';
 import ExternalLink from './ExternalLink.vue';
 import { insidePanel } from './panelScope.ts';
@@ -36,6 +38,9 @@ const parser = new MarkdownIt({
   typographer: false,
 });
 parser.validateLink = () => true;
+
+// A section of a guide, as its crumb names it.
+export type GuidePlace = { id: string; heading: string; guide: string };
 
 type Node = { token: Token; children: Node[] };
 type Content = (VNode | string)[];
@@ -125,9 +130,16 @@ export default defineComponent({
   props: {
     markdown: { type: String, required: true },
     lang: { type: [String, null], required: true },
+    // The guide's section this text belongs to, so a link to another section
+    // of the same guide leaves a way back in the trail.
+    section: {
+      type: Object as PropType<GuidePlace | null>,
+      default: null,
+    },
   },
   setup(props) {
     const router = useRouter();
+    const { t } = useMessages();
     const inPanel = inject(insidePanel, false);
 
     // A link out of the panel leaves the panel's content behind, also when only
@@ -136,6 +148,31 @@ export default defineComponent({
     function follow(to: RouteLocationRaw): void {
       const target = router.resolve(to);
       if (inPanel) closePanel({ returnFocus: false });
+      const current = router.currentRoute.value;
+      const { section } = props;
+      if (
+        !inPanel &&
+        section !== null &&
+        target.path === current.path &&
+        target.hash !== `#${sectionElementId(section.id)}`
+      )
+        trail.value = trailAfterJump(
+          trail.value,
+          {
+            label: [
+              { text: section.guide, lang: props.lang },
+              { text: ` ${t('common.separator')} `, lang: null },
+              { text: section.heading, lang: props.lang },
+            ],
+            path: current.path,
+            to: {
+              path: current.path,
+              query: { ...current.query },
+              hash: `#${sectionElementId(section.id)}`,
+            },
+          },
+          target.hash,
+        );
       if (target.fullPath === router.currentRoute.value.fullPath)
         focusHelpTarget(target.hash);
     }

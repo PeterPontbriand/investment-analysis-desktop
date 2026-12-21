@@ -3,7 +3,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
-import { helpIndex } from '../fixtures/api/data.ts';
+import { engineWorld, newWorld, workspaceKey } from './engine-world.ts';
+import { backupDocument, helpIndex } from '../fixtures/api/data.ts';
+import { selectionHandler } from '../fixtures/api/selection.ts';
 import { readFileSync } from 'node:fs';
 import { parseDesktopGuide } from '../../src/api/desktopGuideParser.ts';
 import { sectionElementId } from '../../src/api/helpLinks.ts';
@@ -42,6 +44,25 @@ const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
 const nav = (page: Page, direction: Direction) =>
   page.getByRole('navigation', { name: direction.words.nav.label });
 
+const crumb = (page: Page, direction: Direction, name: string) =>
+  page
+    .getByRole('navigation', { name: direction.words.breadcrumb.label })
+    .getByRole('link', { name, exact: true });
+const headingOf = (page: Page, id: string) =>
+  page.locator(`#${sectionElementId(id)}`);
+
+// A heading that has focus is of no use under the bar that stays at the top.
+async function expectClearOfBar(page: Page, id: string) {
+  await expect(headingOf(page, id)).toBeFocused();
+  await expect
+    .poll(async () => {
+      const bar = (await page.locator('.trail-bar').boundingBox())!;
+      const heading = (await headingOf(page, id).boundingBox())!;
+      return heading.y - (bar.y + bar.height);
+    })
+    .toBeGreaterThanOrEqual(-1);
+}
+
 for (const direction of directions) {
   const words = direction.words;
 
@@ -78,6 +99,12 @@ for (const direction of directions) {
       await expect(
         page.locator(`#${sectionElementId('the-sample-and-try-it')}`),
       ).toBeFocused();
+      // The section left is a crumb, which goes back to it.
+      const back = `${desktopGuide.title} ${words.common.separator} Getting started`;
+      await crumb(page, direction, back).click();
+      await expectClearOfBar(page, 'getting-started');
+      await expect(crumb(page, direction, back)).toHaveCount(0);
+      await expect(crumb(page, direction, words.nav.help)).toBeVisible();
     });
 
     test('opens the Settings section from the Learn more link of Settings', async ({
@@ -114,9 +141,7 @@ for (const direction of directions) {
         })
         .click();
       await expect(h1(page)).toHaveText(desktopGuide.title);
-      await expect(
-        page.locator(`#${sectionElementId('watchlists')}`),
-      ).toBeFocused();
+      await expectClearOfBar(page, 'watchlists');
     });
   });
 
@@ -143,6 +168,26 @@ for (const direction of directions) {
       await expect(
         page.getByRole('link', { name: /Using the Desktop app/ }).first(),
       ).toBeVisible();
+      // The results come back, with their words, from what they opened.
+      await page
+        .getByRole('link', { name: /Your data and backups/ })
+        .first()
+        .click();
+      await expectClearOfBar(page, 'your-data-and-backups');
+      await crumb(
+        page,
+        direction,
+        words.help.searchCrumb.replace('{words}', 'backups'),
+      ).click();
+      await expect(box).toHaveValue('backups');
+      await expect(
+        page.getByRole('link', { name: /Your data and backups/ }).first(),
+      ).toBeVisible();
+      // The sidebar's Help starts again with no words.
+      await nav(page, direction)
+        .getByRole('link', { name: words.nav.help })
+        .click();
+      await expect(box).toHaveValue('');
       await box.fill('qqqqzzzz');
       await expect(page.getByRole('status')).toHaveText(words.help.searchNone);
       await box.fill('');
@@ -152,3 +197,222 @@ for (const direction of directions) {
     });
   });
 }
+
+// Every name the guide shows in bold is on a screen that its section describes.
+// The names that need a refresh, a schedule or the shared engine service are
+// checked where those are set up: refresh-progress, overview, schedule and
+// engine-care.
+test.describe('the guide against the screens', () => {
+  const elsewhere = [
+    en.refresh.showProgress,
+    en.overview.check.heading,
+    en.refresh.viewRun,
+    en.refresh.openComparison,
+    en.actions.stop,
+    en.schedule.save,
+    en.schedule.remove,
+    en.engineCare.heading,
+    en.engineCare.loginStart,
+    en.engineCare.restart,
+    en.engineCare.stop,
+    en.engineCare.report,
+    en.engineCare.clientsHeading,
+    en.engineCare.permissions.button,
+  ];
+  const quoted = (id: string) =>
+    [
+      ...desktopGuide.sections
+        .find((section) => section.id === id)!
+        .markdown.matchAll(/\*\*([^*]+)\*\*/g),
+    ].map((match) => match[1]!);
+
+  async function open(page: Page, sample: boolean) {
+    if (sample)
+      await page.addInitScript(
+        (key) => localStorage.setItem(key, 'sample'),
+        workspaceKey,
+      );
+    const served = engineWorld(
+      newWorld({
+        identity: { name: 'Ada', email: 'ada@example.com' },
+        samples: sample ? ['sample'] : [],
+        database: {
+          state: 'ready',
+          backups: [backupDocument('manual', '2026-12-01T15:45:00Z')],
+          upgradeFails: null,
+        },
+      }),
+    );
+    const forms = selectionHandler();
+    await mockEngine(
+      page,
+      (url, request) => served(url, request) ?? forms(url),
+    );
+    await page.goto(engineUrl);
+    await showWatchlists(page);
+  }
+
+  // The names on show: of controls, headings and labels.
+  const names = (page: Page) =>
+    page
+      .locator('button, a, h1, h2, h3, h4, label, legend')
+      .evaluateAll((elements) =>
+        elements.flatMap((element) => [
+          (element.textContent ?? '').trim(),
+          element.getAttribute('aria-label') ?? '',
+        ]),
+      );
+  const go = (page: Page, name: string) =>
+    page
+      .getByRole('navigation', { name: en.nav.label })
+      .getByRole('link', { name, exact: true })
+      .click();
+
+  async function expectNames(
+    page: Page,
+    id: string,
+    visits: (() => Promise<unknown>)[],
+    // More names of this section that its screens show only in another setup.
+    also: string[] = [],
+  ) {
+    const wanted = quoted(id).filter(
+      (name) => !elsewhere.includes(name) && !also.includes(name),
+    );
+    expect(wanted.length).toBeGreaterThan(0);
+    const seen = new Set<string>();
+    for (const visit of visits) {
+      await visit();
+      await expect(
+        page.getByRole('main').getByText(en.common.loading),
+      ).toHaveCount(0);
+      for (const name of await names(page)) seen.add(name);
+    }
+    expect(
+      wanted.filter((name) => !seen.has(name)),
+      id,
+    ).toEqual([]);
+  }
+
+  test('names only what each section’s screens show', async ({ page }) => {
+    await open(page, false);
+    const main = page.getByRole('main');
+    await expectNames(page, 'getting-started', [
+      () => go(page, en.nav.gettingStarted),
+      () => go(page, en.nav.watchlists),
+    ]);
+    await expectNames(page, 'watchlists', [
+      () => go(page, en.nav.watchlists),
+      () =>
+        main.getByRole('button', { name: en.watchlists.newWatchlist }).click(),
+      async () => {
+        await go(page, en.nav.gettingStarted);
+        await go(page, en.nav.watchlists);
+        await main.getByRole('link', { name: 'Core' }).click();
+        await expect(h1(page)).toHaveText('Core');
+      },
+      async () => {
+        await main
+          .getByRole('button', { name: en.watchlist.addEntries })
+          .click();
+        await expect(
+          main.getByRole('button', { name: en.addEntries.add, exact: true }),
+        ).toBeVisible();
+      },
+    ]);
+    await expectNames(page, 'analyze-a-ticker', [
+      async () => {
+        await go(page, en.nav.analyze);
+        await expect(
+          main.getByRole('button', { name: en.analyze.analyze, exact: true }),
+        ).toBeVisible();
+      },
+    ]);
+    await expectNames(page, 'refreshes', [
+      () => go(page, en.nav.refreshes),
+      async () => {
+        await go(page, en.nav.watchlists);
+        await main.getByRole('link', { name: 'Core' }).click();
+        await expect(
+          main.getByRole('button', { name: en.schedule.open, exact: true }),
+        ).toBeVisible();
+      },
+    ]);
+    await expectNames(page, 'overview', [
+      async () => {
+        await go(page, en.nav.overview);
+        await expect(
+          main.getByRole('button', { name: en.overview.recent.all }),
+        ).toBeVisible();
+      },
+    ]);
+    await expectNames(page, 'saved-runs-and-comparisons', [
+      () => go(page, en.nav.runs),
+    ]);
+    const settings = async () => {
+      await go(page, en.nav.settings);
+      await expect(
+        main.getByRole('button', { name: en.dataCare.backups.make }),
+      ).toBeVisible();
+      await expect(
+        main
+          .getByRole('button', { name: en.identity.save, exact: true })
+          .or(
+            main.getByRole('button', { name: en.identity.edit, exact: true }),
+          ),
+      ).toBeVisible();
+    };
+    await expectNames(page, 'your-data-and-backups', [settings]);
+    await expectNames(
+      page,
+      'settings',
+      [settings],
+      [en.engineCare.remove.button],
+    );
+  });
+
+  test('names only what the sample shows, and the steps stay open beside the screens', async ({
+    page,
+  }) => {
+    await open(page, true);
+    const main = page.getByRole('main');
+    const pane = page.getByRole('complementary', { name: en.tryIt.heading });
+    await expect(pane).toHaveCount(0);
+    await expectNames(page, 'the-sample-and-try-it', [
+      () => go(page, en.nav.gettingStarted),
+      () => go(page, en.nav.settings),
+      async () => {
+        await go(page, en.nav.tryIt);
+        await main.getByRole('link', { name: en.nav.watchlists }).click();
+        await expect(h1(page)).toHaveText(en.nav.watchlists);
+        await expect(pane.getByRole('listitem')).toHaveCount(6);
+      },
+    ]);
+    // Through a step's link, the screen's own links and the sidebar.
+    await main.getByRole('link', { name: 'Core' }).click();
+    await expect(h1(page)).toHaveText('Core');
+    await expect(pane).toBeVisible();
+    await pane.getByRole('link', { name: en.nav.runs }).click();
+    await expect(h1(page)).toHaveText(en.nav.runs);
+    await expect(pane).toBeVisible();
+    // A term's details leave the steps readable.
+    await pane.getByRole('button', { name: en.tryIt.terms.run }).click();
+    const details = (await page.locator('#details-panel').boundingBox())!;
+    const steps = (await pane.boundingBox())!;
+    expect(steps.x + steps.width).toBeLessThanOrEqual(details.x);
+    await page.keyboard.press('Escape');
+    // One set of steps on the guide's own screen.
+    await go(page, en.nav.tryIt);
+    await expect(pane).toHaveCount(0);
+    await go(page, en.nav.overview);
+    await expect(pane).toBeVisible();
+    // Below the screen in a narrow window.
+    await page.setViewportSize({ width: 800, height: 700 });
+    const narrow = (await pane.boundingBox())!;
+    expect(narrow.y).toBeGreaterThan(350);
+    const sidebar = (await page.locator('.sidebar').boundingBox())!;
+    expect(narrow.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width - 1);
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await pane.getByRole('button', { name: en.tryIt.close }).click();
+    await expect(pane).toHaveCount(0);
+  });
+});

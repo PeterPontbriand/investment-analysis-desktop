@@ -4,7 +4,7 @@
 
 - **What this plan covers:** the guide "Using the Desktop app", the search box on the Help screen, and one "Learn more" link on each main screen.
 - **What this plan excludes:** the engine's concept guides ([engine unit DOC.1a](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/IMPLEMENTATION_PLAN.md#appendix-o-user-documentation-access-decisions)), the documentation website (DOC.1c) and languages other than English.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D606 to D623 are in [Appendix A](#appendix-a-2026-12-21-decisions).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D606 to D623 are in [Appendix A](#appendix-a-2026-12-21-decisions), and the changes after the check on a PC, D639 to D645, are in [Appendix B](#appendix-b-2026-12-21-changes-after-the-check-on-a-pc).
 
 ## Sequence and status
 
@@ -19,7 +19,7 @@
 - **Problem:** No guide explains the application. The Help screen has no search, and a screen does not link to the guide that explains it.
 - **Decision:** The guide is one Markdown file that the build bundles (D607, D608). The Help screen lists it first and searches the terms and the guides (D609, D613, D614). Each main screen has one Learn more link (D615 to D617).
 - **Scope:** `docs/user/USING_THE_DESKTOP_APP.md`, the guide screen and its route, the Help search, the Learn more link and its map, the README text that moved into the guide, and their tests (D622).
-- **Branch:** `feat/gui-8-user-guide`.
+- **Branch:** `feat/gui-8-user-guide`, then `fix/gui-8-guide-check`.
 - **Detail:** this plan.
 
 ## Scope limits and acceptance criteria
@@ -29,7 +29,7 @@
 - Each main screen in D615 has one Learn more link that opens the right section. The Learn more link sits in one place, above the screen's heading, and not below it (D616 as built): the shell draws it for every screen, so one component serves all of them.
 - The README no longer holds the first-start, sample and data text.
 - The tests of D611 and D621 pass in the gate.
-- The Settings section of the guide follows the Desktop and Engine groups of the Settings screen, and Settings has a Learn more link (D618, built after the Engine panel unit merged). The project owner reads the guide on a PC with the sample open (D623, criterion 6).
+- The Settings section of the guide follows the Desktop and Engine groups of the Settings screen, and Settings has a Learn more link (D618, built after the Engine panel unit merged). A browser test compares the guide with the screens (D644).
 
 ## Appendix A: 2026-12-21 decisions
 
@@ -124,3 +124,35 @@ The project owner approved D606 to D623 on 2026-12-21, every item as recommended
 
 - **Recommended and approved:** (1) The Help screen lists the Desktop guide first and it opens offline. (2) Search finds a term by a word of its definition and a guide by a word of its text. (3) Each main screen has one Learn more link that opens the right section. (4) The README no longer holds the first-start, sample and data text. (5) The tests of D611 and D621 pass in the gate. (6) The project owner reads the guide on a PC with the sample open, and finds every described button.
 - **Why:** Each criterion is a check that someone can run.
+
+## Appendix B: 2026-12-21 changes after the check on a PC
+
+The project owner checked the merged unit on a Windows PC and reported these problems. Each item states the change that answers one. The project owner reviews the choices in the pull request.
+
+#### D639. A way back inside a guide
+
+- A link from one section of a guide to another adds the section left to the trail, for example "Using the Desktop app · Getting started". The crumb goes back to that section. A crumb for a guide keeps the section its address names. This applies to the Desktop's guide and to the Engine's guides, and it extends D380 and D381.
+
+#### D640. The search keeps its words
+
+- The words of the Help search are in the screen's address. A result adds the crumb "Search results for “words”", which comes back to the same results. Help in the sidebar starts with an empty box.
+
+#### D641. One label for the search
+
+- The box has one label, "Search the guides and the glossary", and no second line. This replaces the label of D614.
+
+#### D642. Headings stop below the bar at the top
+
+- The bar with the sample's banner and the trail grows when a trail appears. A screen now measures the bar before it scrolls to a heading, so the bar never covers the heading (D384).
+
+#### D643. The Try it steps stay open
+
+- A link in a step opens its screen with the steps in a pane between the sidebar and the screen. In a narrow window the pane is below the screen. The pane stays through every navigation until the person selects "Close steps" or leaves the sample. A term's details open on the other side, so both are readable.
+
+#### D644. The guide's text is checked against the screens
+
+- A browser test opens the screens that each section describes and fails when a name in bold is not on them. This strengthens D621, which finds a name anywhere in the application. The first run found wrong names and places, and the guide's text is corrected. This replaces the comparison by hand in D623, criterion 6.
+
+#### D645. The Engine's two concept guides
+
+- "Your data and backups" and "Watchlists, runs and refreshes" are not in Engine `0.2.0a15`. The Help screen lists them without a change here when an Engine release that has them is installed. The links of D619 are added when the Desktop requires that release.

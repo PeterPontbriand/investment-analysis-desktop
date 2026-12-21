@@ -21,6 +21,7 @@ import EngineSetup from './components/EngineSetup.vue';
 import EngineStopped from './components/EngineStopped.vue';
 import PreviewSwitch from './components/PreviewSwitch.vue';
 import RefreshMarker from './components/RefreshMarker.vue';
+import TryItPane from './components/TryItPane.vue';
 import { closePanel } from './composables/useDetailsPanel.ts';
 import {
   currentScreen,
@@ -28,6 +29,7 @@ import {
   takeCrumbNavigation,
   trail,
 } from './composables/useTrail.ts';
+import { setTrailBarMeasure } from './composables/useTrailBar.ts';
 import { useMessages } from './i18n/index.ts';
 import { firstRunDismissed, setFirstRunDismissed } from './preferences.ts';
 
@@ -221,6 +223,7 @@ function measureBar(): void {
   );
 }
 onMounted(() => {
+  setTrailBarMeasure(measureBar);
   measureBar();
   window.addEventListener('resize', measureBar);
   if (bar.value !== null && typeof ResizeObserver !== 'undefined') {
@@ -229,6 +232,7 @@ onMounted(() => {
   }
 });
 onBeforeUnmount(() => {
+  setTrailBarMeasure(() => {});
   window.removeEventListener('resize', measureBar);
   barObserver?.disconnect();
 });
@@ -365,6 +369,9 @@ onBeforeUnmount(() => headingWatch?.disconnect());
         <PreviewSwitch />
       </div>
     </header>
+    <TryItPane
+      v-if="engine.setup.value.kind === 'none' && !upgradeOpen && !firstRunOpen"
+    />
     <main ref="main" class="content">
       <div ref="bar" class="trail-bar" :class="{ sticky }">
         <WorkspaceBanner />
@@ -489,6 +496,13 @@ onBeforeUnmount(() => headingWatch?.disconnect());
   flex: 1;
   min-inline-size: 0;
   padding: var(--space-4) var(--space-6);
+}
+
+/* Room to scroll the last line clear of the Try it steps below (TryItPane). */
+@media (max-width: 60rem) {
+  .try-it-pane + .content {
+    padding-block-end: 40vh;
+  }
 }
 
 /* Above the comparison's sticky column (1), below the details panel (10) and

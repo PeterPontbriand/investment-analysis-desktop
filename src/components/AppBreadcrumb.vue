@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import { markCrumbNavigation } from '../composables/useTrail.ts';
 import { useMessages } from '../i18n/index.ts';
 import type { Crumb } from './crumbs.ts';
@@ -8,6 +9,14 @@ import type { Crumb } from './crumbs.ts';
 // trail never lists the current screen; with no crumbs there is no trail. A
 // served part of a label carries its language (D382).
 defineProps<{ crumbs: Crumb[] }>();
+const router = useRouter();
+
+// A crumb for another section of the guide on show opens no screen, so the
+// section, not the next screen's heading, gets focus.
+function follow(crumb: Crumb): void {
+  if (router.resolve(crumb.to).path !== router.currentRoute.value.path)
+    markCrumbNavigation();
+}
 
 const { t } = useMessages();
 </script>
@@ -20,7 +29,7 @@ const { t } = useMessages();
   >
     <ol>
       <li v-for="(crumb, index) in crumbs" :key="index">
-        <RouterLink :to="crumb.to" @click="markCrumbNavigation()"
+        <RouterLink :to="crumb.to" @click="follow(crumb)"
           ><template v-if="typeof crumb.label === 'string'">{{
             crumb.label
           }}</template

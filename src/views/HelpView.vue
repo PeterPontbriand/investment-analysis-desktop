@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PanelSection from '../components/PanelSection.vue';
 import { computed, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
 import { desktopGuide } from '../api/desktopGuide.ts';
 import {
@@ -43,7 +43,25 @@ watch(
 // The Help search (D613, D614). The terms come from the cached help index. The
 // guides' text loads once, when the person first types, and the engine's
 // guides that fail to load leave the other results in place.
-const query = ref('');
+//
+// The words are in the screen's address, so a crumb comes back to the results.
+const router = useRouter();
+const wordsOf = (value: unknown): string =>
+  typeof value === 'string' ? value : '';
+const query = ref(wordsOf(route.query.q));
+watch(query, (text) => {
+  if (text !== wordsOf(route.query.q))
+    void router.replace({
+      name: 'help',
+      query: text === '' ? {} : { q: text },
+    });
+});
+watch(
+  () => route.query.q,
+  (value) => {
+    if (route.name === 'help') query.value = wordsOf(value);
+  },
+);
 const engineGuides = ref<SearchGuide[]>([]);
 const guidesLoad = ref<'idle' | 'loading' | 'done'>('idle');
 const guidesFailed = ref(false);
@@ -72,9 +90,13 @@ async function loadGuides(): Promise<void> {
   guidesLoad.value = 'done';
 }
 
-watch(query, (text) => {
-  if (text.trim() !== '') void loadGuides();
-});
+watch(
+  [query, state],
+  ([text]) => {
+    if (text.trim() !== '') void loadGuides();
+  },
+  { immediate: true },
+);
 
 const searching = computed(() => query.value.trim() !== '');
 const results = computed(() =>
@@ -88,7 +110,13 @@ const results = computed(() =>
 );
 
 // The trail's label for this screen (D382); it has no screen above it.
-registerScreen({ label: () => t('nav.help'), parents: () => [] });
+registerScreen({
+  label: () =>
+    searching.value
+      ? t('help.searchCrumb', { words: query.value.trim() })
+      : t('nav.help'),
+  parents: () => [],
+});
 </script>
 
 <template>
@@ -112,9 +140,7 @@ registerScreen({ label: () => t('nav.help'), parents: () => [] });
         v-model="query"
         type="search"
         autocomplete="off"
-        :aria-describedby="'help-search-hint'"
       />
-      <p id="help-search-hint" class="hint">{{ t('help.searchHint') }}</p>
     </form>
     <template v-if="searching && results !== null">
       <p role="status">

@@ -9,8 +9,10 @@ import type { Crumb, CrumbLabel, CrumbPart } from '../components/crumbs.ts';
 // screen's path, which identifies the screen, and the location to go back to.
 export type TrailCrumb = Crumb & {
   path: string;
-  to: { path: string; query: Record<string, unknown> };
+  to: { path: string; query: Record<string, unknown>; hash?: string };
 };
+
+const hashOf = (crumb: TrailCrumb): string => crumb.to.hash ?? '';
 
 // The next trail for a navigation (D380, D381). A navigation the sidebar caused
 // starts afresh; one that stays on the same path changes nothing; one that
@@ -21,12 +23,36 @@ export function nextTrail(
   leaving: TrailCrumb | null,
   toPath: string,
   fromSidebar: boolean,
+  toHash = '',
 ): TrailCrumb[] {
   if (fromSidebar) return [];
-  if (leaving === null || leaving.path === toPath) return trail;
+  if (leaving === null) return trail;
+  // The exact place first: a guide can be in the trail at several sections.
+  const place = trail.findIndex(
+    (crumb) => crumb.path === toPath && hashOf(crumb) === toHash,
+  );
+  if (place >= 0) return trail.slice(0, place);
+  if (leaving.path === toPath) return trail;
   const held = trail.findIndex((crumb) => crumb.path === toPath);
   if (held >= 0) return trail.slice(0, held);
   return [...trail, leaving];
+}
+
+// The next trail for a link from one section of a guide to another: the path
+// stays the same, so the section left is the crumb.
+export function trailAfterJump(
+  trail: TrailCrumb[],
+  leaving: TrailCrumb,
+  toHash: string,
+): TrailCrumb[] {
+  const at = (hash: string) =>
+    trail.findIndex(
+      (crumb) => crumb.path === leaving.path && hashOf(crumb) === hash,
+    );
+  const target = at(toHash);
+  if (target >= 0) return trail.slice(0, target);
+  const held = at(hashOf(leaving));
+  return [...(held >= 0 ? trail.slice(0, held) : trail), leaving];
 }
 
 export const trail = shallowRef<TrailCrumb[]>([]);
@@ -37,6 +63,8 @@ export const trail = shallowRef<TrailCrumb[]>([]);
 export type Screen = {
   label: () => CrumbLabel;
   parents: () => Crumb[];
+  // A guide is left at the section its address names, so its crumb keeps it.
+  keepsHash?: boolean;
 };
 
 export type RegisteredScreen = Screen & { release(): void };
