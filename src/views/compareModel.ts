@@ -1,4 +1,9 @@
 import type { components } from '../api/schema.ts';
+import {
+  mergeLicenseClasses,
+  mergeProviderIds,
+  type LicenseClass,
+} from '../composables/dataTerms.ts';
 import { sortItems, type TableSort } from './tableSort.ts';
 
 type Schemas = components['schemas'];
@@ -115,4 +120,23 @@ export function sortedRows(
     },
     compareText,
   );
+}
+
+// The data terms of a comparison (D624, D628, D629): the classes of every cell
+// on the screen, in the engine's order, and the providers its runs used.
+export function compareDataTerms(document: CompareDocument): {
+  classes: LicenseClass[];
+  providers: string[];
+} {
+  const runs = document.rows.flatMap((row) =>
+    row.entries.flatMap((entry) => (entry.run === null ? [] : [entry.run])),
+  );
+  return {
+    classes: mergeLicenseClasses(
+      ...runs.flatMap((run) =>
+        (run.headline?.cells ?? []).map((cell) => cell.license_classes),
+      ),
+    ),
+    providers: mergeProviderIds(...runs.map((run) => run.providers)),
+  };
 }
