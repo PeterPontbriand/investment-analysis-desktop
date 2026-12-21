@@ -17,6 +17,7 @@ import FirstRun from './components/FirstRun.vue';
 import WorkspaceBanner from './components/WorkspaceBanner.vue';
 import DetailsPanel from './components/DetailsPanel.vue';
 import EngineSetup from './components/EngineSetup.vue';
+import EngineStopped from './components/EngineStopped.vue';
 import PreviewSwitch from './components/PreviewSwitch.vue';
 import RefreshMarker from './components/RefreshMarker.vue';
 import { closePanel } from './composables/useDetailsPanel.ts';
@@ -364,6 +365,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
         <AppBreadcrumb :crumbs="crumbs" />
       </div>
       <EngineSetup v-if="engine.setup.value.kind !== 'none'" />
+      <EngineStopped v-else-if="engine.state.value.kind === 'stopped'" />
       <DataUpgrade v-else-if="upgradeOpen" @done="finishUpgrade()" />
       <FirstRun v-else-if="firstRunOpen" @done="finishFirstRun($event)" />
       <div v-else-if="renderFailed" role="alert" class="failure">

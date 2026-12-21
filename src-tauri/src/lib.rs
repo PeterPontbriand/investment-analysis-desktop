@@ -44,7 +44,11 @@ pub fn run() {
             setup::engine_setup,
             setup::engine_retry,
             setup::engine_open_installer,
-            setup::engine_reconnect
+            setup::engine_reconnect,
+            setup::engine_care,
+            setup::engine_set_login_start,
+            setup::engine_diagnostics,
+            setup::engine_start
         ])
         .setup(|app| {
             menu::install(app);

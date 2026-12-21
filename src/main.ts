@@ -8,8 +8,10 @@ import { getPlatform } from './platform/index.ts';
 import { createAppRouter } from './router.ts';
 import './styles/tokens.css';
 import './styles/base.css';
+import { applyTheme } from './theme.ts';
 
 focusControlsOnClick();
+applyTheme();
 
 const i18n = createAppI18n();
 applyLocale(i18n, chooseStartingLocale(navigator.languages));

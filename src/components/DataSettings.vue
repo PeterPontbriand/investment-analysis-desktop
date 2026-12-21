@@ -171,7 +171,7 @@ const pendingLabel = computed(() =>
       {{ t('common.loading') }}
     </p>
     <template v-else>
-      <h3>{{ t('dataCare.backups.heading') }}</h3>
+      <h4>{{ t('dataCare.backups.heading') }}</h4>
       <p>{{ t('dataCare.backups.storage') }}</p>
       <p>{{ t('dataCare.backups.pruning') }}</p>
       <p v-if="backups.length === 0">{{ t('dataCare.backups.none') }}</p>
@@ -210,7 +210,7 @@ const pendingLabel = computed(() =>
             : t('dataCare.backups.make')
         }}
       </button>
-      <h3 class="erase">{{ t('dataCare.erase.heading') }}</h3>
+      <h4 class="erase">{{ t('dataCare.erase.heading') }}</h4>
       <p>{{ t('dataCare.erase.intro') }}</p>
       <button
         type="button"

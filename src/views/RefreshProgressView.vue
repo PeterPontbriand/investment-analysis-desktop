@@ -75,7 +75,8 @@ const record = computed(() =>
 // While the engine or the first answer is pending, or a request failed.
 const state = computed<ScreenStateType<never> | null>(() => {
   const engineState = engine.state.value;
-  if (engineState.kind === 'pending') return { kind: 'connecting' };
+  if (engineState.kind === 'pending' || engineState.kind === 'stopped')
+    return { kind: 'connecting' };
   if (engineState.kind === 'not_ready')
     return { kind: 'engine', key: engineState.key };
   if (preloadError.value !== null)
