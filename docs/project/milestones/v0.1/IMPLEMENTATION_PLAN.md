@@ -16,8 +16,8 @@
 | GUI.3 | [Actions and refresh progress against IAN API.4](#gui3-actions-and-refresh-progress) | Complete | 2026-11-20 |
 | GUI.4 | [Help in place against IAN API.6](#gui4-help-in-place) | Complete | 2026-11-25 |
 | GUI.8 | [User guide, Help search and Learn more links](#gui8-user-guide-help-search-and-learn-more-links) | Complete | 2026-12-21 |
+| GUI.7 | [Shared engine](#gui7-shared-engine) | Complete | 2026-12-21 |
 | GUI.5 | [First-run screen and installer](#gui5-first-run-and-installer) | In progress | |
-| GUI.7 | [Shared engine](#gui7-shared-engine) | In progress | |
 | GUI.6 | [Preview release and feedback intake](#gui6-preview-release-and-feedback) | Planned | |
 
 GUI.2, GUI.3, and GUI.4 cannot start until IAN API.2, API.4, and API.6 respectively have merged.
