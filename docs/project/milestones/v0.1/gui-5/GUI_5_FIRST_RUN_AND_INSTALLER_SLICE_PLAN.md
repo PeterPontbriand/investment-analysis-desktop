@@ -108,10 +108,10 @@ The units run in the table's order, and keep their letters so that existing link
 ### GUI.5l: Say what an empty As of date means
 
 - **Problem:** An entry without an As of date uses the latest data when its own analysis runs. A person can read the empty field as "today" and not see that every refresh moves forward, or that a typed date stays fixed ([issue 87](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/87)).
-- **Decision:** An empty As of date stays empty and keeps meaning "the latest data". The hint on the Add entries and Analyze a ticker screens says what an empty date and a typed date do. The decisions are D624 to D628 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m).
+- **Decision:** An empty As of date stays empty and keeps meaning "the latest data". The hint on the Add entries and Analyze a ticker screens says what an empty date and a typed date do. The decisions are D634 to D638 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m).
 - **Scope:** The As of hint on both screens, its test fixture, and this plan. No engine change.
 - **Branch:** `feat/gui-5l-as-of-hint-87`.
-- **Detail:** The decisions are D624 to D628 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m).
+- **Detail:** The decisions are D634 to D638 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m).
 
 ### GUI.5e: Release automation and acceptance
 
@@ -163,10 +163,10 @@ GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D
 ### GUI.5m: Note when a comparison mixes data dates
 
 - **Problem:** The comparison shows when the runs completed, but not which data date each run used. Runs of entries without an As of date can differ in data date when new data arrives during a long refresh.
-- **Decision:** The comparison shows a short note when its runs have more than one effective date. The engine must first add the effective date to each run of the comparison data (D626).
+- **Decision:** The comparison shows a short note when its runs have more than one effective date. The engine must first add the effective date to each run of the comparison data (D636).
 - **Scope:** The note, its tests and its wording. It waits for an engine pull request, an engine pre-release and the Desktop pin of that release.
 - **Branch:** Not yet named.
-- **Detail:** The decision is D626 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m). ⚠ no slice plan yet
+- **Detail:** The decision is D636 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m). ⚠ no slice plan yet
 
 ## Appendix A — approved decisions (2026-11-27)
 
@@ -747,19 +747,19 @@ The project owner approved these on 2026-12-20, after a check on a Windows PC. A
 
 ## Appendix O: 2026-12-21 decisions for GUI.5l and GUI.5m
 
-Numbers continue after D623. D594 to D623 belong to other open pull requests. **Status:** the project owner approved every recommendation of the issue 87 decision list (AS1 to AS6) on 2026-12-20. AS1 to AS6 are D624 to D628 below.
+Numbers continue after D633. D594 to D633 belong to other open pull requests. **Status:** the project owner approved every recommendation of the issue 87 decision list (AS1 to AS6) on 2026-12-20. AS1 to AS6 are D634 to D638 below.
 
-#### D624 (AS1). Do not fill in an empty As of date
+#### D634 (AS1). Do not fill in an empty As of date
 An empty As of date stays empty and means "the latest data". The Add entries and Analyze a ticker screens do not fill in today's date. A stored date is a time boundary: the engine reuses it in every refresh, so a filled-in date would freeze the entry on its first day. The person would then have to edit each entry by hand to move forward.
 
-#### D625 (AS2). Existing entries stay as they are
+#### D635 (AS2). Existing entries stay as they are
 Entries without a date keep meaning "the latest data". No migration is written.
 
-#### D626 (AS3). The comparison note needs the engine
+#### D636 (AS3). The comparison note needs the engine
 The comparison shows a short note above the table when its runs have more than one effective date, and no note when they agree. The engine adds `effective_as_of` to each run of the comparison data. The Desktop app adds the note in GUI.5m, after it pins the engine release that carries the field. The completion times that the comparison already shows stay as they are. Rejected: guessing the data date from the completion range (a new filing can arrive within one day), and no change.
 
-#### D627 (AS4 and AS5). Hint and glossary wording
-Only D626 needs an engine change. The hint on both screens reads "Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date." The term "As-of Date" belongs to the engine's glossary and reaches the Desktop app in the help bundle. The engine glossary gains one sentence: an empty as-of date means the latest data at the time of each analysis, and a refresh keeps a stored date. It ships with the engine release of D626, and the Desktop app then re-vendors the help bundle.
+#### D637 (AS4 and AS5). Hint and glossary wording
+Only D636 needs an engine change. The hint on both screens reads "Leave empty to use the latest data each time the entry is analyzed. A date keeps every refresh at that date." The term "As-of Date" belongs to the engine's glossary and reaches the Desktop app in the help bundle. The engine glossary gains one sentence: an empty as-of date means the latest data at the time of each analysis, and a refresh keeps a stored date. It ships with the engine release of D636, and the Desktop app then re-vendors the help bundle.
 
-#### D628 (AS6). Where the decision lives and when the issue closes
-The decisions are recorded here. This unit's pull request refers to issue 87 without closing it. Issue 87 closes with the pull request of GUI.5m, which builds the note. The engine issue for D626 and D627 is linked in issue 87.
+#### D638 (AS6). Where the decision lives and when the issue closes
+The decisions are recorded here. This unit's pull request refers to issue 87 without closing it. Issue 87 closes with the pull request of GUI.5m, which builds the note. The engine issue for D636 and D637 is linked in issue 87.
