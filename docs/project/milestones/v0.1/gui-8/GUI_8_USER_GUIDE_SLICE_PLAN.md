@@ -4,7 +4,7 @@
 
 - **What this plan covers:** the guide "Using the Desktop app", the search box on the Help screen, and one "Learn more" link on each main screen.
 - **What this plan excludes:** the engine's concept guides ([engine unit DOC.1a](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/IMPLEMENTATION_PLAN.md#appendix-o-user-documentation-access-decisions)), the documentation website (DOC.1c) and languages other than English.
-- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D606 to D623 are in [Appendix A](#appendix-a-2026-12-21-decisions), and the changes after the check on a PC, D639 to D645, are in [Appendix B](#appendix-b-2026-12-21-changes-after-the-check-on-a-pc).
+- **Rules:** [AGENTS.md](../../../../../AGENTS.md) and the [v0.1 implementation plan](../IMPLEMENTATION_PLAN.md) govern this work. The approved decisions D606 to D623 are in [Appendix A](#appendix-a-2026-12-21-decisions), and the changes after the check on a PC, D639 to D648, are in [Appendix B](#appendix-b-2026-12-21-changes-after-the-check-on-a-pc).
 
 ## Sequence and status
 
@@ -156,3 +156,17 @@ The project owner checked the merged unit on a Windows PC and reported these pro
 #### D645. The Engine's two concept guides
 
 - "Your data and backups" and "Watchlists, runs and refreshes" are not in Engine `0.2.0a15`. The Help screen lists them without a change here when an Engine release that has them is installed. The links of D619 are added when the Desktop requires that release.
+
+The project owner checked the build of these changes and reported three more points, which D646 to D648 answer.
+
+#### D646. Every screen opens at its top
+
+- A screen opens at its top, wherever the screen before it was scrolled to. A link to a section of a guide shows the section's panel from its top edge, just below the bar. The last section has room below it, so that it can reach the top too. This applies with and without the sample's banner, and it replaces the rule of D642.
+
+#### D647. The trail says what it is for
+
+- The trail starts with an arrow and "Back to:", and "›" separates its links. This says that the links return, also when there is only one. This amends D380.
+
+#### D648. The scroll bars in a narrow window
+
+- With the Try it steps below it, the screen ends where the steps start and scrolls by itself. The scroll bar of the screen is above that of the steps, not beside it.

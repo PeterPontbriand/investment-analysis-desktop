@@ -10,7 +10,7 @@ The first time the Desktop app starts, it asks for your [SEC identity](help:term
 
 **Getting started** lists the screens and what each one is for. It also offers the sample workspace, which lets you try the app with example data first. To explore the sample first, read [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
 
-The sidebar on the left holds the main screens: **Overview**, **Analyze a ticker**, **Watchlists**, **Refreshes**, **Saved runs** and **Settings**. **Getting started**, **Help** and **About** are there too. On each main screen, a **Learn more** link opens the matching section of this guide. When you follow a link, the line at the top of the screen shows the way back.
+The sidebar on the left holds the main screens: **Overview**, **Analyze a ticker**, **Watchlists**, **Refreshes**, **Saved runs** and **Settings**. **Getting started**, **Help** and **About** are there too. On each main screen, a **Learn more** link opens the matching section of this guide. When you follow a link, the line that starts with **Back to:** at the top of the screen lists where you came from. Select a name in it to return there.
 
 Some buttons show only a symbol. Point at one, or move to it with the Tab key, to read its name. This guide uses those names.
 

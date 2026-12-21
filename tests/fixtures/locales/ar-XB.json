@@ -26,7 +26,8 @@
     "refreshQueued": "[ar-XB] Refresh waiting"
   },
   "breadcrumb": {
-    "label": "[ar-XB] Breadcrumb"
+    "label": "[ar-XB] Breadcrumb",
+    "lead": "[ar-XB] Back to:"
   },
   "trail": {
     "watchlist": "[ar-XB] Watchlist",

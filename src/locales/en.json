@@ -26,7 +26,8 @@
     "refreshQueued": "Refresh waiting"
   },
   "breadcrumb": {
-    "label": "Breadcrumb"
+    "label": "Breadcrumb",
+    "lead": "Back to:"
   },
   "trail": {
     "watchlist": "Watchlist",

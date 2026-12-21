@@ -63,6 +63,28 @@ async function expectClearOfBar(page: Page, id: string) {
     .toBeGreaterThanOrEqual(-1);
 }
 
+// The panel of the section on show starts just below the bar, so no part of the
+// section before it shows there.
+async function expectAtTop(page: Page, id: string) {
+  await expectClearOfBar(page, id);
+  await expect
+    .poll(async () => {
+      const bar = (await page.locator('.trail-bar').boundingBox())!;
+      const panel = (await page
+        .locator('section.panel')
+        .filter({ has: headingOf(page, id) })
+        .boundingBox())!;
+      return panel.y - (bar.y + bar.height);
+    })
+    .toBeLessThanOrEqual(24);
+  const bar = (await page.locator('.trail-bar').boundingBox())!;
+  const panel = (await page
+    .locator('section.panel')
+    .filter({ has: headingOf(page, id) })
+    .boundingBox())!;
+  expect(panel.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+}
+
 for (const direction of directions) {
   const words = direction.words;
 
@@ -204,6 +226,8 @@ for (const direction of directions) {
 // engine-care.
 test.describe('the guide against the screens', () => {
   const elsewhere = [
+    // In the trail, which shows only after a link; tested below.
+    en.breadcrumb.lead,
     en.refresh.showProgress,
     en.overview.check.heading,
     en.refresh.viewRun,
@@ -411,8 +435,90 @@ test.describe('the guide against the screens', () => {
     expect(narrow.y).toBeGreaterThan(350);
     const sidebar = (await page.locator('.sidebar').boundingBox())!;
     expect(narrow.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width - 1);
+    // The screen ends where the steps start and scrolls by itself, so the two
+    // scroll bars are one above the other (D648).
+    const screen = (await main.boundingBox())!;
+    expect(screen.y + screen.height).toBeLessThanOrEqual(narrow.y + 1);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollHeight <=
+          document.documentElement.clientHeight,
+      ),
+    ).toBe(true);
+    // A screen opens at its top there too (D646).
+    await go(page, en.nav.settings);
+    await main.evaluate((element) => element.scrollTo(0, 400));
+    expect(await main.evaluate((element) => element.scrollTop)).toBe(400);
+    await pane.getByRole('link', { name: en.nav.watchlists }).click();
+    await expect(h1(page)).toHaveText(en.nav.watchlists);
+    expect(await main.evaluate((element) => element.scrollTop)).toBe(0);
     await page.setViewportSize({ width: 1200, height: 800 });
     await pane.getByRole('button', { name: en.tryIt.close }).click();
     await expect(pane).toHaveCount(0);
+  });
+
+  test('a link opens every place at its top, clear of the sample banner', async ({
+    page,
+  }) => {
+    await open(page, true);
+    await page.setViewportSize({ width: 1200, height: 600 });
+    const main = page.getByRole('main');
+    const scrollDown = async () => {
+      await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+      );
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+    };
+    const expectScreenTop = async () => {
+      await expect
+        .poll(async () => {
+          const bar = (await page.locator('.trail-bar').boundingBox())!;
+          return (await h1(page).boundingBox())!.y - (bar.y + bar.height);
+        })
+        .toBeGreaterThanOrEqual(0);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    };
+    // Every main screen's Learn more link, and the crumb back to the screen.
+    for (const [name, id] of [
+      [en.nav.overview, 'overview'],
+      [en.nav.gettingStarted, 'getting-started'],
+      [en.nav.analyze, 'analyze-a-ticker'],
+      [en.nav.watchlists, 'watchlists'],
+      [en.nav.refreshes, 'refreshes'],
+      [en.nav.runs, 'saved-runs-and-comparisons'],
+      [en.nav.settings, 'settings'],
+    ] as const) {
+      await go(page, name);
+      await expectScreenTop();
+      await main.getByRole('link', { name: /^Learn more/ }).click();
+      await expectAtTop(page, id);
+      await expect(page.locator('.breadcrumb .lead')).toBeVisible();
+      await page
+        .getByRole('navigation', { name: en.breadcrumb.label })
+        .getByRole('link', { name, exact: true })
+        .click();
+      await expect(h1(page)).toBeFocused();
+      await expectScreenTop();
+    }
+    // Inside the guide: the last section, and the crumb back.
+    await go(page, en.nav.gettingStarted);
+    await main.getByRole('link', { name: /^Learn more/ }).click();
+    await main
+      .getByRole('link', { name: 'The sample and Try it' })
+      .first()
+      .click();
+    await expectAtTop(page, 'the-sample-and-try-it');
+    await page
+      .getByRole('navigation', { name: en.breadcrumb.label })
+      .getByRole('link', { name: /Getting started$/ })
+      .last()
+      .click();
+    await expectAtTop(page, 'getting-started');
+    // A screen opened from one that is scrolled down starts at its top.
+    await go(page, en.nav.settings);
+    await scrollDown();
+    await go(page, en.nav.gettingStarted);
+    await expectScreenTop();
   });
 });

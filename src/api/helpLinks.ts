@@ -1,5 +1,5 @@
 /* global document, HTMLElement -- DOM types; src/ configures no browser globals */
-import { measureTrailBar } from '../composables/useTrailBar.ts';
+import { measureTrailBar, scrollToTop } from '../composables/useTrailBar.ts';
 
 // The links the engine's Markdown holds, by what following one does (D367).
 export type HelpLink =
@@ -73,7 +73,11 @@ export function focusHelpTarget(hash: string): void {
   const heading =
     (hash === '' ? null : document.getElementById(hash.slice(1))) ??
     document.querySelector<HTMLElement>('main h1');
-  measureTrailBar();
   heading?.focus({ preventScroll: true });
+  if (heading?.tagName === 'H1') {
+    scrollToTop();
+    return;
+  }
+  measureTrailBar();
   heading?.scrollIntoView?.();
 }
