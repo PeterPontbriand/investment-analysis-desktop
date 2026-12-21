@@ -454,7 +454,15 @@
     "listedUnder": "[ar-XB] Listed under",
     "codeBlock": "[ar-XB] Code",
     "opensInBrowser": "[ar-XB] (opens in your browser)",
-    "externalMark": "[ar-XB] ↗"
+    "externalMark": "[ar-XB] ↗",
+    "searchLabel": "[ar-XB] Search Help",
+    "searchHint": "[ar-XB] Search the guides and the glossary.",
+    "searchGuides": "[ar-XB] Guides",
+    "searchTerms": "[ar-XB] Terms",
+    "searchNone": "[ar-XB] Nothing in Help matches these words.",
+    "searchMore": "[ar-XB] {count} more matches. Use more words to narrow the search.",
+    "searchGuideFailed": "[ar-XB] Some guides could not be searched. The terms are still listed.",
+    "searchLoading": "[ar-XB] Searching…"
   },
   "detailsPanel": {
     "close": "[ar-XB] Close details",
@@ -725,6 +733,22 @@
       "inProgress": "[ar-XB] A refresh is running. Try again when it ends.",
       "notFound": "[ar-XB] That backup no longer exists.",
       "incompatible": "[ar-XB] This backup was made by a newer version of the application and cannot be used with this one."
+    }
+  },
+  "learnMore": {
+    "link": "[ar-XB] Learn more",
+    "label": "[ar-XB] Learn more about {screen}",
+    "screens": {
+      "overview": "[ar-XB] Overview",
+      "gettingStarted": "[ar-XB] Getting started",
+      "analyze": "[ar-XB] Analyze a ticker",
+      "watchlists": "[ar-XB] Watchlists",
+      "watchlist": "[ar-XB] this watchlist",
+      "refreshes": "[ar-XB] Refreshes",
+      "refresh": "[ar-XB] this refresh",
+      "refreshProgress": "[ar-XB] this refresh",
+      "runs": "[ar-XB] Saved runs",
+      "run": "[ar-XB] this saved run"
     }
   }
 }

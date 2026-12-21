@@ -77,4 +77,16 @@ describe('help links', () => {
     expect(sectionElementId('a-section')).toBe('help-section-a-section');
     expect(groupElementId('a-group')).toBe('help-group-a-group');
   });
+
+  it('reads a link to the Desktop app guide, with and without a section', () => {
+    expect(classifyHelpLink('help:desktop-guide')).toEqual({
+      kind: 'guide',
+      sectionId: null,
+    });
+    expect(classifyHelpLink('help:desktop-guide#watchlists')).toEqual({
+      kind: 'guide',
+      sectionId: 'watchlists',
+    });
+    expect(classifyHelpLink('help:desktop-guide#')).toEqual({ kind: 'text' });
+  });
 });

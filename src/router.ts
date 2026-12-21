@@ -9,6 +9,7 @@ import AddEntriesView from './views/AddEntriesView.vue';
 import AnalyzeView from './views/AnalyzeView.vue';
 import AboutView from './views/AboutView.vue';
 import GettingStartedView from './views/GettingStartedView.vue';
+import DesktopGuideView from './views/DesktopGuideView.vue';
 import HelpDocumentView from './views/HelpDocumentView.vue';
 import HelpView from './views/HelpView.vue';
 import OverviewView from './views/OverviewView.vue';
@@ -60,6 +61,11 @@ export function createAppRouter() {
       { path: '/runs', name: 'runs', component: RunsView },
       { path: '/runs/:runId', name: 'run', component: RunDetailView },
       { path: '/help', name: 'help', component: HelpView },
+      {
+        path: '/help/desktop-guide',
+        name: 'help-desktop-guide',
+        component: DesktopGuideView,
+      },
       {
         path: '/help/documents/:documentId',
         name: 'help-document',
