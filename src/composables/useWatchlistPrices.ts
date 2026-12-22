@@ -41,11 +41,17 @@ export function useWatchlistPrices(entries: () => readonly PricedEntry[]) {
   }
 
   // Asks for the prices of the entries now. `maxAgeSeconds` is the oldest a
-  // current price reused from the engine's cache may be.
-  async function load(maxAgeSeconds?: number): Promise<void> {
+  // current price reused from the engine's cache may be. With `keepShown`
+  // (an update), each price on screen stays until the answer to its own
+  // request replaces it, so the rows keep their size and the numbers stay
+  // readable; a request that fails removes its prices.
+  async function load(
+    maxAgeSeconds?: number,
+    keepShown = false,
+  ): Promise<void> {
     const token = ++latest;
     const requests = priceRequests(priceGroups(entries()));
-    items.value = new Map();
+    if (!keepShown) items.value = new Map();
     failure.value = null;
     waiting.value = new Set(
       requests.flatMap((request) => keysOf(request.asOf, request.tickers)),
@@ -58,12 +64,18 @@ export function useWatchlistPrices(entries: () => readonly PricedEntry[]) {
           const document = await readPrices(client, request, maxAgeSeconds);
           if (token !== latest) return;
           const next = new Map(items.value);
+          for (const ticker of request.tickers)
+            next.delete(priceKey(request.asOf, ticker));
           for (const item of document.items)
             next.set(priceKey(request.asOf, item.ticker), item);
           items.value = next;
         } catch (error) {
           if (token !== latest) return;
           failure.value ??= error;
+          const rest = new Map(items.value);
+          for (const ticker of request.tickers)
+            rest.delete(priceKey(request.asOf, ticker));
+          items.value = rest;
         }
         settle(keysOf(request.asOf, request.tickers));
       }
@@ -71,6 +83,7 @@ export function useWatchlistPrices(entries: () => readonly PricedEntry[]) {
       if (token !== latest) return;
       failure.value ??= error;
       waiting.value = new Set();
+      items.value = new Map();
     } finally {
       if (token === latest) running.value = false;
     }

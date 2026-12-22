@@ -455,7 +455,7 @@ const priceFailureRetries = computed(() => {
 async function updatePrices(): Promise<void> {
   if (prices.running.value) return;
   priceAnnouncement.value = '';
-  await prices.load(updateMaxAgeSeconds);
+  await prices.load(updateMaxAgeSeconds, true);
   priceAnnouncement.value = priceSummary.value ?? '';
 }
 

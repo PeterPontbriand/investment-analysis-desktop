@@ -251,6 +251,37 @@ test.describe('prices on the watchlist screen', () => {
     await expect(rows(page).nth(0)).toContainText('48.12');
   });
 
+  test('"Update prices" keeps every price on screen until its own answer replaces it', async ({
+    page,
+  }) => {
+    const calls: Call[] = [];
+    let release: () => void = () => undefined;
+    let hold = false;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const prices = engine(calls, {
+      reply: (call) =>
+        call.asOf === null && call.age === '60'
+          ? pricesReply([priceItem('ACME', 49.99)])
+          : undefined,
+    });
+    await openCore(page, async (url, request) => {
+      if (hold && url.pathname === '/v1/prices') await held;
+      return prices(url, request);
+    });
+    await expect(rows(page).nth(2)).toContainText('1,234.50');
+    hold = true;
+    await page.getByRole('button', { name: en.prices.update }).click();
+    // While the requests wait, the old prices stay and no row changes size.
+    await expect(rows(page).nth(0)).toContainText('48.12');
+    await expect(rows(page).nth(2)).toContainText('1,234.50');
+    await expect(page.locator('.placeholder')).toHaveCount(0);
+    release();
+    await expect(rows(page).nth(0)).toContainText('49.99');
+    await expect(rows(page).nth(2)).toContainText('1,234.50');
+  });
+
   test('shows a failed request in the notification block and asks again with "Try again"', async ({
     page,
   }) => {
