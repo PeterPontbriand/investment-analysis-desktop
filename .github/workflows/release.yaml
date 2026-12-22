@@ -63,8 +63,11 @@ jobs:
             exit 1
           fi
           if [ ! -f "docs/releases/$tauri.md" ]; then
-            echo "::error::docs/releases/$tauri.md is missing. It holds the release text."
-            exit 1
+            if [ "${{ github.ref_type }}" = "tag" ]; then
+              echo "::error::docs/releases/$tauri.md is missing. It holds the release text."
+              exit 1
+            fi
+            echo "::warning::docs/releases/$tauri.md is missing. A release tag needs it, and this rehearsal publishes nothing."
           fi
           if ! gh release view "v$engine" --repo "$ENGINE_REPOSITORY" > /dev/null; then
             echo "::error::src-tauri/engine-pin.json names the engine version $engine, which is not a published release of $ENGINE_REPOSITORY."
