@@ -242,6 +242,10 @@ test.describe('the guide against the screens', () => {
     en.engineCare.report,
     en.engineCare.clientsHeading,
     en.engineCare.permissions.button,
+    // Shown only by an engine that lists the prices feature; watchlist-prices
+    // checks both.
+    en.watchlist.columns.price,
+    en.prices.update,
   ];
   const quoted = (id: string) =>
     [

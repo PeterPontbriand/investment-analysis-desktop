@@ -4,6 +4,7 @@
 export const labelTerms = {
   ticker: 'ticker',
   asOf: 'as-of-date',
+  price: 'price-lookup',
   adHocEntries: 'refresh',
   warnings: 'analysis-warning',
   limitations: 'analysis-limitation',

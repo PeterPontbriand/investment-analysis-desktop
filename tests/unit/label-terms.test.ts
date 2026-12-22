@@ -6,6 +6,7 @@ describe('the application labels that name an engine concept', () => {
     expect(labelTerms).toEqual({
       ticker: 'ticker',
       asOf: 'as-of-date',
+      price: 'price-lookup',
       adHocEntries: 'refresh',
       warnings: 'analysis-warning',
       limitations: 'analysis-limitation',

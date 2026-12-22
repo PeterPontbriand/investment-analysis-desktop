@@ -23,6 +23,7 @@ For how the Engine keeps watchlists, saved runs and refreshes, read the Engine g
 - Select **New watchlist**, type a name and select **Create**.
 - Select a watchlist's name to open it. The screen lists its entries, then its refreshes.
 - Select **Add entries**, type one or more tickers, choose one or more strategies and select **Add**. Each ticker is checked with its data source, so this can take a while.
+- When the Engine offers prices, the **Price** column shows the current price of each entry that has no "As of" date, and the closing price on or before that date for an entry that has one. A price is never converted to another currency. Select **Update prices** to ask for the current prices again.
 - Select **Rename** to change the watchlist's name.
 - Select **Remove** next to an entry to take it out. When other entries share its ticker or its strategy, you can choose to remove those entries too.
 - Select **Delete** at the top of the watchlist to delete the watchlist and its entries. Its saved runs stay.

@@ -16,6 +16,9 @@ export type InfoCache = {
   // Whether the engine has workspaces and a user who holds the SEC identity:
   // an older engine names neither (D446). null while the information is unknown.
   supportsWorkspaces: ComputedRef<boolean | null>;
+  // Whether the engine answers price requests (GET /v1/prices): an older engine
+  // does not list the `prices` feature. null while the information is unknown.
+  supportsPrices: ComputedRef<boolean | null>;
   // A provider's name for a person, by identifier; null when the engine lists none.
   providerName(providerId: string): string | null;
 };
@@ -64,6 +67,9 @@ export function createInfoCache(client: () => Promise<ApiClient>): InfoCache {
         ? null
         : info.value.features.includes('workspaces') &&
           info.value.features.includes('users'),
+    ),
+    supportsPrices: computed(() =>
+      info.value === null ? null : info.value.features.includes('prices'),
     ),
     providerName: (providerId) =>
       info.value?.providers.find((provider) => provider.id === providerId)

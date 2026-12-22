@@ -465,6 +465,37 @@ export const helpIndex: Schemas['HelpIndexDocument'] = {
           definition: 'The short symbol that identifies a security.',
         },
         {
+          id: 'price-lookup',
+          name: 'Price Lookup',
+          definition:
+            'A look at the price of a ticker, current or as of a day, with no analysis.',
+        },
+        {
+          id: 'price-unavailable',
+          name: 'Price Unavailable',
+          definition: 'The data source gave no price.',
+        },
+        {
+          id: 'price-earlier-session',
+          name: 'Earlier Session',
+          definition: 'The close is from a session before the day asked for.',
+        },
+        {
+          id: 'quote-expired',
+          name: 'Expired Quote',
+          definition: 'The price is older than the freshness limit.',
+        },
+        {
+          id: 'quote-recent',
+          name: 'Recent Quote',
+          definition: 'The price is within the freshness limit.',
+        },
+        {
+          id: 'source-kind',
+          name: 'Source of a Value',
+          definition: 'Whether a value was fetched or reused.',
+        },
+        {
           id: 'license-class',
           name: 'License Class',
           definition:
@@ -637,6 +668,21 @@ export const references: Schemas['HelpReferencesDocument'] = {
       unavailable: 'outcome-unavailable',
       not_applicable: 'outcome-not-applicable',
       failed: 'outcome-failed',
+    },
+    PriceOutcome: {
+      ok: 'price-available',
+      unavailable: 'price-unavailable',
+    },
+    PriceReasonCode: {
+      earlier_session: 'price-earlier-session',
+    },
+    QuoteFreshnessStatus: {
+      recent_retrieval: 'quote-recent',
+      expired: 'quote-expired',
+    },
+    SourceKind: {
+      cache: 'source-kind',
+      provider: 'source-kind',
     },
     RefreshOriginKind: {
       schedule: 'refresh-origin-schedule',
