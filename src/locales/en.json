@@ -75,7 +75,8 @@
       "strategy": "Strategy",
       "asOf": "As of",
       "actions": "Actions",
-      "options": "Options"
+      "options": "Options",
+      "price": "Price"
     },
     "latestData": "Latest data",
     "noEntries": "This watchlist has no entries.",
@@ -105,6 +106,26 @@
     "entryWarning": "{ticker}: {warning}",
     "removeUnreadable": "Remove entry {index} ({ticker})",
     "removeUnreadableTitle": "Remove entry {index} ({ticker})?"
+  },
+  "prices": {
+    "update": "Update prices",
+    "loading": "Loading the price",
+    "amount": "{number} {currency}",
+    "closeOf": "Close of {date}",
+    "panelTitle": "Price of {ticker}",
+    "current": "Current price",
+    "asOf": "Price as of {date}",
+    "closeOfLabel": "Close of",
+    "retrievedAt": "Received from the data source",
+    "observedAt": "Observed by the market",
+    "freshness": "Freshness",
+    "source": "Source of the price",
+    "venue": "Listing venue",
+    "dataSource": "Data source",
+    "reason": "Reason",
+    "summary": "Current prices as of {time}.",
+    "summaryDated": "Current prices as of {date}, {time}.",
+    "failed": "Prices could not be loaded."
   },
   "schedule": {
     "open": "Schedule",

@@ -178,3 +178,21 @@ export function formatSize(locale: string, bytes: number): string {
     maximumFractionDigits: 1,
   }).format(value);
 }
+
+// A price's number, in the locale's separators with 2 to 4 decimal places. The
+// currency is not part of it: the catalog writes the code after it as the
+// engine gives it, because the currency style of `Intl.NumberFormat` reads a
+// code such as `GBp` (pence) as `GBP` (pounds), which is 100 times larger.
+export function formatPriceNumber(locale: string, value: number): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  }).format(value);
+}
+
+// The time of day of an instant, in the user's time zone.
+export function formatInstantTime(locale: string, instant: string): string {
+  return new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(
+    new Date(instant),
+  );
+}

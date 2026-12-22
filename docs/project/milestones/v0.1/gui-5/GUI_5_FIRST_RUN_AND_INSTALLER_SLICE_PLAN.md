@@ -22,6 +22,7 @@
 | GUI.5j | [Overview screen](#gui5j-overview-screen) | Complete | 2026-12-20 |
 | GUI.5l | [Say what an empty As of date means](#gui5l-say-what-an-empty-as-of-date-means) | Complete | 2026-12-21 |
 | GUI.5m | [Note when a comparison mixes data dates](#gui5m-note-when-a-comparison-mixes-data-dates) | Complete | 2026-12-22 |
+| GUI.5n | [Show prices on the watchlist screen](#gui5n-show-prices-on-the-watchlist-screen) | Complete | 2026-12-22 |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | In progress | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
@@ -167,6 +168,14 @@ GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D
 - **Scope:** The note, its tests and its wording, and the pin of Engine `0.2.0a17`, which serves each run's effective date in the comparison (engine issue 461).
 - **Branch:** `feat/pin-engine-a17`.
 - **Detail:** The decisions are D636 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m) and D649 to D651 in [Appendix P](#appendix-p-2026-12-22-decisions-for-gui5m). The pull request closes issue 87. No separate slice plan is needed.
+
+### GUI.5n: Show prices on the watchlist screen
+
+- **Problem:** The watchlist screen lists entries but shows no price, so a person must analyze or look elsewhere to see what a ticker costs.
+- **Decision:** The screen shows a price for each entry, with its currency: the current price for an entry without an As of date, and the close on or before the date for an entry with one. The prices come from the Engine's price lookup and are never converted, guessed or zero (D652 to D669).
+- **Scope:** The "Price" column, its details in the details panel, the "Update prices" button, the summary line and data terms line, the failure notice, the gate on the engine's `prices` feature, the tests, and three sentences in the Desktop guide. The pin stays at `0.2.0a17`.
+- **Branch:** `feat/gui-5n-watchlist-prices`.
+- **Detail:** The decisions are D652 to D669 in [Appendix R](#appendix-r-2026-12-22-decisions-for-gui5n). The pull request closes issue 122. No separate slice plan is needed.
 
 ## Appendix A — approved decisions (2026-11-27)
 
@@ -839,3 +848,99 @@ Threads build the pull requests and stop with CI green until the coordinator's g
 6. Engine `1.0.0rc1`; the desktop pins it and releases `1.0.0-rc.1`; catalogue pull request; acceptance round on Windows, Linux and Mac; fix rounds.
 7. GUI.5e5 when SignPath accepts.
 8. The D684 decision, then `1.0.0` of the desktop and the suite installer, after the Engine's `1.0.0`.
+
+## Appendix R: 2026-12-22 decisions for GUI.5n
+
+The project owner approved D652 to D669, in their second version, on 2026-12-22. The engine side of the price lookup has its own decisions in the Engine's plan, and this unit does not wait for them (D669).
+
+#### D652. Where prices show
+- **Problem:** A price could show on the watchlist screen, the ticker details panel and preview, the Overview or the Analyze screen.
+- **Recommendation:** Show prices only on the watchlist screen in this unit, as issue #122 asks.
+- **Why:** It is the screen where a person looks at a list of tickers. The ticker panel opens from many screens, including run screens, where a current price beside a run's past data could mislead.
+- **Rejected:** A price line in the ticker details panel and preview. It can be a later unit if the project owner wants it.
+
+#### D653. A column in the entries table
+- **Recommendation:** Add a column "Price" after the Ticker column. Each row shows the price of its ticker. When two entries have the same ticker (for example two strategies), both rows show the same price, from one item of the engine's answer.
+- **Why:** The person reads the price beside the ticker. A separate table of distinct tickers would repeat the ticker list.
+- **Rejected:** A separate "Prices" panel below the table.
+
+#### D654. Entries with a stored As of date (revised in v2)
+- **Problem:** An entry can store an As of date (D634). A current price beside a row dated in the past can look like the price on that date. v1 showed the current price on every row to keep to one request group.
+- **Recommendation:** An entry with an As of date shows the price as of that date: the close of the last session on or before it. An entry without a date shows the current price. The date is the calendar day of the stored value, the first ten characters as the engine writes it (as D649). When the close is from an earlier session (reason `earlier_session`), the cell adds a short second line, "Close of Dec 19". The column title "Price" has a glossary mark that opens the engine's term "Price Lookup", which explains both kinds.
+- **Why:** The cost that v1 avoided is small. A close of a finished day never changes, so the engine reuses it from its cache however old it is, and a later request for the same ticker and date asks no data source. Only the first look at each ticker and date costs a data-source request. The price then matches what the entry analyses, which is what the person expects on that row.
+- **Rejected:** The current price on every row (v1); an empty cell for dated entries.
+- **Scope note:** Issue #122 put as-of prices out of scope. This decision changes that, and the pull request text says so.
+
+#### D655. How a price is written
+- **Recommendation:** The cell shows the number, then the currency code exactly as the engine writes it, for example "48.12 USD" or "1,234.5 GBp". The number uses the person's locale for separators, with 2 to 4 decimal places. The application does not format it as money with a currency symbol. When `quote_currency` is null, the cell shows the number alone.
+- **Why:** The currency style of `Intl.NumberFormat` reads `GBp` (pence) as `GBP` (pounds), which is 100 times larger. A dollar sign also does not tell Canadian from US dollars.
+
+#### D656. A missing price
+- **Recommendation:** An item with the outcome `unavailable` shows the engine's term name for that outcome (the `PriceOutcome` code set) as a caution pill. The pill opens the price details (D657), which give the engine's `reason` text and the term for the `reason_code`. A missing price is never "0", "-" or an empty cell.
+- **Why:** The engine's names and reasons stay the only source of the words, as for run outcomes. Issue #122 asks for "Price unavailable" with the engine's reason. The term name is the engine's wording of that.
+
+#### D657. Price details in the details panel
+- **Recommendation:** The price in each cell is a button. It opens the screen's one details panel (`useDetailsPanel`), titled "Price of KO" for the ticker KO. The panel shows, each only when the engine gives a value: the price and currency; which price it is (current, or as of the requested date); the price date, as "Close of" for an as-of price; when the data source gave the price (`retrieved_at`, local time); when the market observed it (`observed_at`); the quote freshness, as the engine's term; whether the price was reused or fetched (`source`, as the engine's term); the listing venue; the data source name (D661); the reason, for a missing price; and the data terms line of the item.
+- **Why:** SCREEN_LAYOUT.md puts details in the one details panel. A table cell has no room for six facts, and a tooltip cannot be read with a keyboard.
+
+#### D658. Quote freshness in the table
+- **Recommendation:** A current price whose `quote_freshness` is not `recent_retrieval` shows a caution pill after the number, with the engine's term name for that status (`QuoteFreshnessStatus`). A recent price shows no pill. An as-of price has the status `historical` and never shows a freshness pill: its date already says which day it is from.
+- **Why:** The person must see an old price without opening the panel. A pill on every row would hide the rows that need attention.
+
+#### D659. When the screen asks for prices (revised in v2)
+- **Recommendation:** The screen asks for prices only when it opens and when the person presses "Update prices", a new icon button in the title row. It does not ask after an entry is removed, and it never asks on a timer. After a removal the other rows keep their prices. Adding entries happens on the Add entries screen, so the person comes back to the watchlist screen, which opens and asks then. "Update prices" asks again for every row with `max_age_seconds` set to 60, a named constant, for the current prices. The default freshness limit (5 minutes in the engine) applies when the screen opens.
+- **Why:** The person edits the watchlist first and then asks for prices when they want them. A timer would fetch prices while nobody looks, and each fetch counts against the data source's limits. A button that always fetches (`max_age_seconds` 0) would send one data-source request for each ticker at every click; 60 seconds lets a person get a newer price without repeated clicks fetching again. An as-of price has no age limit to set: a finished day's close is reused from the engine's cache.
+- **Rejected:** A request after each edit (v1); an automatic update every few minutes; a separate refresh after adding entries.
+
+#### D660. How the requests are sent
+- **Recommendation:** The application groups the rows: one group for the rows without an As of date (current prices), and one group for each distinct As of date. In each group it sends the distinct tickers, in entry order, in requests of at most 50. It sends the requests one after another, the current group first and then the dates in the order of the rows. Each request fills its cells when it arrives. Until then, a cell shows a moving placeholder bar (SCREEN_LAYOUT.md: no percentage). The rest of the screen does not wait for prices.
+- **Why:** 50 is the engine's limit for one request, and one request holds one kind of price and one date (WP3). One request at a time keeps the load on the data source low, and a large watchlist still shows its first prices quickly.
+
+#### D661. Data terms and data source
+- **Recommendation:** When at least one price shows, a data terms line (`DataTermsLine`) shows below the summary line, from the items' license classes and provider ids. The data source name comes from the engine's information for each `provider_id`, never from application text. With prices from Yahoo Finance, the line says "personal use only".
+- **Why:** This follows D624 to D629 and the project rule that no data source name is hard-coded.
+
+#### D662. Summary line above the table
+- **Recommendation:** When current prices show, one summary line above the table reads "Current prices as of 10:42 PM.", with the time of the oldest `retrieved_at` among the shown current prices, in local time. As-of prices take no part: each row's As of column already gives its date. When the prices are from more than one day, the line gives the date too. After "Update prices", the line changes and screen readers hear it once (`announcer`). No notification block is shown for a successful update.
+- **Why:** The person needs to know how old the prices are without opening every panel. The oldest time is the honest one. SCREEN_LAYOUT.md says a summary is not a notification.
+
+#### D663. When the request fails
+- **Recommendation:** When a whole price request fails (the engine is stopped, refuses the request, for example an As of date that is later than today in UTC, or answers with an error), the screen's notification block shows "Prices could not be loaded." with the engine's message, as `ActionFailure` shows it, and a "Try again" button. The cells of that request stay empty, the table and its other actions stay usable, and the summary line is not shown. A failed request does not stop the requests after it.
+- **Why:** A price is extra information. Its failure must not block the watchlist. SCREEN_LAYOUT.md puts a failure in the one notification block.
+
+#### D664. An engine without prices
+- **Recommendation:** The application shows the column, the summary line and the button only when the engine's `features` list includes `prices` (a new `supportsPrices` value in `src/api/info.ts`). Without it, the screen is as it is today and gives no message.
+- **Why:** An installed or remote engine (GUI.7e) can be older than `0.2.0a17`. The feature list is the engine's own statement of what it offers.
+
+#### D665. Sorting
+- **Recommendation:** The "Price" column has no sort button.
+- **Why:** The prices are in different currencies and are not converted. Ordering 50 CAD before 40 USD would suggest a comparison that does not hold. SCREEN_LAYOUT.md sorts only where sorting means something.
+
+#### D666. The sample workspace
+- **Recommendation:** Prices show in the sample workspace as in the user's own workspace. They are looked up live, like any other price.
+- **Check for the implementer:** Confirm that the engine answers `GET /v1/prices` in the sample workspace (the route may write fetched prices to that workspace's cache). If the engine refuses there, stop and escalate. Do not hide the column without a decision.
+- **Why:** The sample watchlists hold real tickers, so a live price is a good first look at the feature. No price enters the shipped sample file, because it is looked up on the person's own computer.
+
+#### D667. Interface text
+- **Recommendation:** The message catalog gains these texts, following the interface text rules in AGENTS.md:
+  - Column title: "Price".
+  - Second line for a close from an earlier session: "Close of {date}".
+  - Title-row button: "Update prices".
+  - Panel title: "Price of {ticker}".
+  - Panel labels: "Price", "Current price", "Price as of {date}", "Close of", "Received from the data source", "Observed by the market", "Data source".
+  - Summary: "Current prices as of {time}." and "Current prices as of {date}, {time}."
+  - Failure: "Prices could not be loaded."
+  - Every outcome, reason, freshness and source name comes from the engine's terms, never from the catalog.
+- The Desktop guide (GUI.8) gains three sentences in its watchlist section: what the column shows for an entry with and without an As of date, and that "Update prices" asks again. The browser test that compares the guide with the screens (D644) covers the new names.
+
+#### D668. Tests
+- **Recommendation:**
+  - Unit tests: the price text (D655, including `GBp`, a null currency and 2 to 4 decimals); the request groups (D660: one current group and one group for each date, distinct tickers, order kept, 120 tickers give 3 requests, a stored instant gives its calendar day); the summary time (D662: the oldest time, a second day adds the date).
+  - Browser tests with the engine mock: current and as-of prices show; a close from an earlier session shows its second line; removing an entry sends no price request; a missing price shows its pill and its reason in the panel; an expired price shows its freshness pill; a failed request shows the notification and "Try again" works; an engine without `prices` shows no column; "Update prices" sends `max_age_seconds=60`; the data terms line names the source from the engine's information.
+  - Real-engine suite (`pnpm test:engine`, run by hand, not in CI): one test that a watchlist with one ticker shows a price with a currency. It asserts the shape, never a value.
+  - No committed fixture holds a real Yahoo Finance price. Mock prices are clearly synthetic, with a note that says so (engine AGENTS.md §3 rule, applied here too).
+
+#### D669. Check on a PC and where the decisions live
+- **Recommendation:** After CI is green, one short check on a PC with the Windows build: open a watchlist with a US ticker and a `.TO` ticker, one entry without an As of date and one with a past date that fell on a weekend; see the prices with USD and CAD and the "Close of" line; open a price's details; press "Update prices"; stop the engine and press it again to see the failure. The pull request waits for this check. No Mac check is needed: the screen code is the same on both systems, and later Mac checks are collected in the pending-checks issue.
+- **Order:** this unit builds on the pinned `0.2.0a17` and does not wait for the engine review list (WP15 to WP24). WP15 and WP17 change values this screen shows; the Desktop app takes them in the unit that pins the engine release that carries them, and that unit checks D655 and D657 again.
+- The decisions are recorded as GUI.5n in an appendix of the GUI.5 slice plan, with a row in its sequence table. The pull request closes #122.

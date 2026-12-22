@@ -7,8 +7,13 @@ import { ApiError, type UnreadableEntry } from '../api/client.ts';
 import { useEngine } from '../api/engine.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import { readWatchlist, readWatchlists } from '../api/watchlists.ts';
+import { updateMaxAgeSeconds } from '../api/prices.ts';
+import { failureView } from '../api/engineState.ts';
 import { watchlistCrumbs } from './navigation.ts';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
+import ActionFailure from '../components/ActionFailure.vue';
+import DataTermsLine from '../components/DataTermsLine.vue';
+import PriceCell from '../components/PriceCell.vue';
 import EntryWarningLines from '../components/EntryWarningLines.vue';
 import NameForm from '../components/NameForm.vue';
 import IconButton from '../components/IconButton.vue';
@@ -35,6 +40,11 @@ import { labelTerms } from '../api/labelTerms.ts';
 import TickerButton from '../components/TickerButton.vue';
 import TableScroll from '../components/TableScroll.vue';
 import { useAction } from '../composables/useAction.ts';
+import {
+  mergeLicenseClasses,
+  mergeProviderIds,
+} from '../composables/dataTerms.ts';
+import { useWatchlistPrices } from '../composables/useWatchlistPrices.ts';
 import { useRefreshStart } from '../composables/useRefreshStart.ts';
 import { takeEntryWarnings } from '../composables/useEntryWarnings.ts';
 import {
@@ -46,6 +56,8 @@ import { currentProfileSource } from '../api/identitySource.ts';
 import {
   formatDateOrInstant,
   formatInstant,
+  formatInstantDate,
+  formatInstantTime,
   formatList,
 } from '../i18n/format.ts';
 import {
@@ -370,6 +382,83 @@ const deleteTitle = computed(() =>
     : t('watchlist.deleteTitleNoName'),
 );
 
+// Prices (D652 to D669). The column, the summary line and the button exist only
+// when the engine lists the `prices` feature (D664). The prices are asked for
+// when the screen opens and when the person presses "Update prices", never
+// after an edit and never on a timer (D659).
+const prices = useWatchlistPrices(() =>
+  state.value.kind === 'ready' ? state.value.data.entries : [],
+);
+const pricesOn = computed(() => engine.info.supportsPrices.value === true);
+void engine.info.load().catch(() => {});
+let pricedFor: string | null = null;
+// What screen readers hear once after "Update prices" ends.
+const priceAnnouncement = ref('');
+
+watch(
+  [state, pricesOn],
+  () => {
+    if (state.value.kind !== 'ready' || !pricesOn.value) return;
+    // A document of the watchlist the person just left is not asked for.
+    if (state.value.data.watchlist_id !== watchlistId.value) return;
+    if (pricedFor === watchlistId.value) return;
+    pricedFor = watchlistId.value;
+    void prices.load();
+  },
+  { immediate: true },
+);
+
+watch(watchlistId, () => {
+  pricedFor = null;
+  prices.reset();
+  priceAnnouncement.value = '';
+});
+
+const shownPrices = computed(() =>
+  [...prices.items.value.values()].filter((item) => item.outcome === 'ok'),
+);
+const priceClasses = computed(() =>
+  mergeLicenseClasses(
+    ...shownPrices.value.map((item) => item.license_classes.document),
+  ),
+);
+const priceSources = computed(() =>
+  mergeProviderIds(shownPrices.value.map((item) => item.provider_id)),
+);
+
+// "Current prices as of 10:42 PM.", with the date when a price is not from
+// today (D662).
+const priceSummary = computed(() => {
+  const stamp = prices.stamp.value;
+  if (stamp === null || prices.failure.value !== null) return null;
+  const time = formatInstantTime(locale.value, stamp.instant);
+  return stamp.withDate
+    ? t('prices.summaryDated', {
+        date: formatInstantDate(locale.value, stamp.instant),
+        time,
+      })
+    : t('prices.summary', { time });
+});
+
+// The failure of a whole price request: the engine's own reason when it
+// refused the request (a date later than today in UTC, for example).
+const priceFailureText = computed<string | null>(() => {
+  const error = prices.failure.value;
+  if (!(error instanceof ApiError) || error.status !== 400) return null;
+  return error.reason ?? null;
+});
+const priceFailureRetries = computed(() => {
+  const view = failureView(prices.failure.value);
+  return view.kind === 'message' && view.retry;
+});
+
+async function updatePrices(): Promise<void> {
+  if (prices.running.value) return;
+  priceAnnouncement.value = '';
+  await prices.load(updateMaxAgeSeconds);
+  priceAnnouncement.value = priceSummary.value ?? '';
+}
+
 // The schedule of the watchlist (D540, D545). A sample workspace's schedule
 // never runs (D541), so only the user's own workspace reads and shows one;
 // while the kind of the workspace is unknown, nothing shows.
@@ -502,6 +591,14 @@ registerScreen({
             })
           "
         />
+        <IconButton
+          v-if="pricesOn && state.data.entries.length > 0"
+          type="button"
+          icon="prices"
+          :label="t('prices.update')"
+          :aria-disabled="prices.running.value ? 'true' : 'false'"
+          @click="updatePrices()"
+        />
         <RefreshNowButton
           v-if="state.data.entries.length > 0"
           :refresh="refreshStart"
@@ -564,6 +661,31 @@ registerScreen({
       :refresh="refreshStart"
     />
     <SecIdentityNotice />
+    <NoticeGroup v-if="pricesOn && prices.failure.value !== null">
+      <p>{{ t('prices.failed') }}</p>
+      <p v-if="priceFailureText !== null">{{ priceFailureText }}</p>
+      <ActionFailure
+        v-else
+        :error="prices.failure.value"
+        @retry="prices.load()"
+      />
+      <button
+        v-if="priceFailureText !== null || !priceFailureRetries"
+        type="button"
+        @click="prices.load()"
+      >
+        {{ t('common.tryAgain') }}
+      </button>
+    </NoticeGroup>
+    <p v-if="pricesOn && priceSummary !== null" class="summary">
+      {{ priceSummary }}
+    </p>
+    <span class="visually-hidden" role="status">{{ priceAnnouncement }}</span>
+    <DataTermsLine
+      v-if="pricesOn && shownPrices.length > 0"
+      :classes="priceClasses"
+      :sources="priceSources"
+    />
     <p v-if="scheduleLine !== null" class="summary">{{ scheduleLine }}</p>
     <p v-else-if="inSample" class="summary">{{ t('schedule.sampleOnly') }}</p>
     <ScreenState
@@ -578,19 +700,28 @@ registerScreen({
       <table>
         <thead>
           <tr>
-            <th
-              v-for="column in sortColumns"
-              :key="column.key"
-              scope="col"
-              :aria-sort="directionOf(sort, column.key) ?? undefined"
-            >
-              <SortButton
-                :direction="directionOf(sort, column.key)"
-                :column="t(column.label)"
-                :label="t(column.label)"
-                @sort="sort = nextSort(sort, column.key)"
-              />
-            </th>
+            <template v-for="column in sortColumns" :key="column.key">
+              <th
+                scope="col"
+                :aria-sort="directionOf(sort, column.key) ?? undefined"
+              >
+                <SortButton
+                  :direction="directionOf(sort, column.key)"
+                  :column="t(column.label)"
+                  :label="t(column.label)"
+                  @sort="sort = nextSort(sort, column.key)"
+                />
+              </th>
+              <!-- The prices are in different currencies and are not
+                   converted, so the column has no sort (D665). -->
+              <th v-if="pricesOn && column.key === 'ticker'" scope="col">
+                <TermTrigger
+                  :term-id="labelTerms.price"
+                  :name="t('watchlist.columns.price')"
+                  >{{ t('watchlist.columns.price') }}</TermTrigger
+                >
+              </th>
+            </template>
             <th scope="col" :aria-sort="directionOf(sort, 'asOf') ?? undefined">
               <TermTrigger
                 :term-id="labelTerms.asOf"
@@ -616,6 +747,13 @@ registerScreen({
               <th scope="row">{{ entry.index }}</th>
               <td>
                 <TickerButton :source="currentProfileSource(entry.ticker)" />
+              </td>
+              <td v-if="pricesOn">
+                <PriceCell
+                  :ticker="entry.ticker"
+                  :as-of="entry.selection.as_of ?? null"
+                  :cell="prices.cell(entry)"
+                />
               </td>
               <td><StrategyName :method-id="entry.selection.method_id" /></td>
               <td>
@@ -651,7 +789,7 @@ registerScreen({
               :id="`entry-options-${entry.index}`"
               class="options-row"
             >
-              <td :colspan="7">
+              <td :colspan="pricesOn ? 8 : 7">
                 <EntryOptions
                   :form="selectionForms.forms.value[entry.selection.method_id]"
                   :selection="

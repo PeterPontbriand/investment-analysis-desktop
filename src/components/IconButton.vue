@@ -8,7 +8,7 @@ import { ref } from 'vue';
 // focus stays (WCAG 1.4.13). Attributes (type, aria-*, class, events) fall
 // through to the button.
 export type IconName =
-  'add' | 'refresh' | 'rename' | 'delete' | 'details' | 'schedule';
+  'add' | 'refresh' | 'rename' | 'delete' | 'details' | 'schedule' | 'prices';
 
 defineProps<{ icon: IconName; label: string }>();
 
@@ -44,6 +44,8 @@ const paths: Record<IconName, string[]> = {
     'M10 11v6',
     'M14 11v6',
   ],
+  // A dollar sign: the prices of the screen.
+  prices: ['M12 2v20', 'M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
   details: [
     'M12 16v-4',
     'M12 8h.01',

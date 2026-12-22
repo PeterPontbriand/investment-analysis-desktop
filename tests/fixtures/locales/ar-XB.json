@@ -75,7 +75,8 @@
       "strategy": "[ar-XB] Strategy",
       "asOf": "[ar-XB] As of",
       "actions": "[ar-XB] Actions",
-      "options": "[ar-XB] Options"
+      "options": "[ar-XB] Options",
+      "price": "[ar-XB] Price"
     },
     "latestData": "[ar-XB] Latest data",
     "noEntries": "[ar-XB] This watchlist has no entries.",
@@ -105,6 +106,26 @@
     "entryWarning": "[ar-XB] {ticker}: {warning}",
     "removeUnreadable": "[ar-XB] Remove entry {index} ({ticker})",
     "removeUnreadableTitle": "[ar-XB] Remove entry {index} ({ticker})?"
+  },
+  "prices": {
+    "update": "[ar-XB] Update prices",
+    "loading": "[ar-XB] Loading the price",
+    "amount": "[ar-XB] {number} {currency}",
+    "closeOf": "[ar-XB] Close of {date}",
+    "panelTitle": "[ar-XB] Price of {ticker}",
+    "current": "[ar-XB] Current price",
+    "asOf": "[ar-XB] Price as of {date}",
+    "closeOfLabel": "[ar-XB] Close of",
+    "retrievedAt": "[ar-XB] Received from the data source",
+    "observedAt": "[ar-XB] Observed by the market",
+    "freshness": "[ar-XB] Freshness",
+    "source": "[ar-XB] Source of the price",
+    "venue": "[ar-XB] Listing venue",
+    "dataSource": "[ar-XB] Data source",
+    "reason": "[ar-XB] Reason",
+    "summary": "[ar-XB] Current prices as of {time}.",
+    "summaryDated": "[ar-XB] Current prices as of {date}, {time}.",
+    "failed": "[ar-XB] Prices could not be loaded."
   },
   "schedule": {
     "open": "[ar-XB] Schedule",
