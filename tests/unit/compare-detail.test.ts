@@ -13,7 +13,10 @@ import {
   runCrumbs,
   watchlistCrumbs,
 } from '../../src/views/navigation.ts';
-import { outcomeCountsOf } from '../../src/views/compareModel.ts';
+import {
+  mixesDataDates,
+  outcomeCountsOf,
+} from '../../src/views/compareModel.ts';
 import { coreComparison, coreRefreshId } from '../fixtures/api/compare.ts';
 import { respond } from '../fixtures/api/server.ts';
 import en from '../../src/locales/en.json';
@@ -41,13 +44,16 @@ const host: Platform = {
   reconnectEngine: () => Promise.resolve({ state: 'not_found' as const }),
 };
 
-async function mountAt(path: string) {
+async function mountAt(
+  path: string,
+  edit: (url: URL, body: unknown) => unknown = (_url, body) => body,
+) {
   vi.stubGlobal(
     'fetch',
     vi.fn((input: string | URL | Request) => {
       const reply = respond(new URL(String(input)));
       return Promise.resolve(
-        new Response(JSON.stringify(reply.body), {
+        new Response(JSON.stringify(edit(new URL(String(input)), reply.body)), {
           status: reply.status,
           headers: { 'Content-Language': 'en' },
         }),
@@ -166,6 +172,60 @@ describe('comparison counts line', () => {
     expect(items).toEqual(['Completed 3', 'Unavailable 1', 'Not Applicable 1']);
     // Each outcome is a pill with its count inside (D176).
     expect(wrapper.findAll('.counts li .pill')).toHaveLength(3);
+  });
+});
+
+describe('comparison note for runs from different days (D636)', () => {
+  const withDates = (dates: (string | null)[]) => {
+    let next = 0;
+    return {
+      ...coreComparison,
+      rows: coreComparison.rows.map((row) => ({
+        ...row,
+        entries: row.entries.map((entry) =>
+          entry.run === null
+            ? entry
+            : {
+                ...entry,
+                run: {
+                  ...entry.run,
+                  effective_as_of: dates[next++ % dates.length] ?? null,
+                },
+              },
+        ),
+      })),
+    };
+  };
+
+  it('gives no note when the runs have no date, or one day', () => {
+    expect(mixesDataDates(withDates([null]))).toBe(false);
+    expect(
+      mixesDataDates(
+        withDates(['2026-12-20T10:00:00+00:00', '2026-12-20T22:30:00+00:00']),
+      ),
+    ).toBe(false);
+    expect(mixesDataDates(withDates(['2026-12-20', '2026-12-20']))).toBe(false);
+  });
+
+  it('gives a note when the runs name more than one day, and skips a run with no date', () => {
+    expect(
+      mixesDataDates(
+        withDates(['2026-12-20T23:59:00+00:00', null, '2026-12-21']),
+      ),
+    ).toBe(true);
+  });
+
+  it('shows the note above the counts only for such a comparison', async () => {
+    const plain = await mountAt(`/refreshes/${coreRefreshId}`);
+    expect(plain.find('.mixed-dates').exists()).toBe(false);
+    const mixed = await mountAt(`/refreshes/${coreRefreshId}`, (url, body) =>
+      url.pathname.endsWith('/compare')
+        ? withDates(['2026-12-20', '2026-12-21'])
+        : body,
+    );
+    expect(squash(mixed.find('.mixed-dates').text())).toBe(
+      en.compare.mixedDates,
+    );
   });
 });
 

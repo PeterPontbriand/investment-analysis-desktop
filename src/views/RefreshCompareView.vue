@@ -27,6 +27,7 @@ import { registerScreen } from '../composables/useTrail.ts';
 import {
   compareDataTerms,
   groupsOf,
+  mixesDataDates,
   outcomeCountsOf,
   sameSortKey,
   sortedRows,
@@ -127,6 +128,10 @@ const dataTerms = computed(() =>
   loaded.value === null
     ? { classes: [], providers: [] }
     : compareDataTerms(loaded.value.document),
+);
+
+const mixedDates = computed(
+  () => loaded.value !== null && mixesDataDates(loaded.value.document),
 );
 
 const crumbs = compareCrumbs(t('nav.refreshes'));
@@ -238,6 +243,7 @@ registerScreen({
         }}</RouterLink>
       </p>
     </NoticeGroup>
+    <p v-if="mixedDates" class="mixed-dates">{{ t('compare.mixedDates') }}</p>
     <ul v-if="!pillsCoverRuns || counts.length > 0" class="counts">
       <li v-if="!pillsCoverRuns">
         {{
