@@ -331,6 +331,7 @@
     "heading": "{watchlist} · {time}",
     "runCount": "{runs} run | {runs} runs",
     "notRun": "Not run",
+    "mixedDates": "The runs in this comparison used data from different days. Open a run to see which day it used.",
     "refreshComparison": "Refresh comparison",
     "columns": {
       "ticker": "Ticker",

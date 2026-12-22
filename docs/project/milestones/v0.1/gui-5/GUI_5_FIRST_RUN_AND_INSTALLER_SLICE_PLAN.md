@@ -21,8 +21,8 @@
 | GUI.5k | [Work with the engine's workspaces, user and refresh queue](#gui5k-work-with-the-engines-workspaces-user-and-refresh-queue) | Complete | 2026-12-10 |
 | GUI.5j | [Overview screen](#gui5j-overview-screen) | Complete | 2026-12-20 |
 | GUI.5l | [Say what an empty As of date means](#gui5l-say-what-an-empty-as-of-date-means) | Complete | 2026-12-21 |
+| GUI.5m | [Note when a comparison mixes data dates](#gui5m-note-when-a-comparison-mixes-data-dates) | Complete | 2026-12-22 |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Next | |
-| GUI.5m | [Note when a comparison mixes data dates](#gui5m-note-when-a-comparison-mixes-data-dates) | Planned | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
 
@@ -164,9 +164,9 @@ GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D
 
 - **Problem:** The comparison shows when the runs completed, but not which data date each run used. Runs of entries without an As of date can differ in data date when new data arrives during a long refresh.
 - **Decision:** The comparison shows a short note when its runs have more than one effective date. The engine must first add the effective date to each run of the comparison data (D636).
-- **Scope:** The note, its tests and its wording. It waits for an engine pull request, an engine pre-release and the Desktop pin of that release.
-- **Branch:** Not yet named.
-- **Detail:** The decision is D636 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m). ⚠ no slice plan yet
+- **Scope:** The note, its tests and its wording, and the pin of Engine `0.2.0a17`, which serves each run's effective date in the comparison (engine issue 461).
+- **Branch:** `feat/pin-engine-a17`.
+- **Detail:** The decisions are D636 in [Appendix O](#appendix-o-2026-12-21-decisions-for-gui5l-and-gui5m) and D649 to D651 in [Appendix P](#appendix-p-2026-12-22-decisions-for-gui5m). The pull request closes issue 87. No separate slice plan is needed.
 
 ## Appendix A — approved decisions (2026-11-27)
 
@@ -763,3 +763,14 @@ Only D636 needs an engine change. The hint on both screens reads "Leave empty to
 
 #### D638 (AS6). Where the decision lives and when the issue closes
 The decisions are recorded here. This unit's pull request refers to issue 87 without closing it. Issue 87 closes with the pull request of GUI.5m, which builds the note. The engine issue for D636 and D637 is linked in issue 87.
+
+## Appendix P: 2026-12-22 decisions for GUI.5m
+
+#### D649. What counts as a different data date
+Each run of a comparison has an `effective_as_of`, which is a date when the run asked for a date and an instant when it asked for the latest data. The note compares calendar days: the first ten characters of the value, which is the day as the Engine writes it. Two runs of one day give no note. A run without the field takes no part. This keeps the note to the case that D636 names, data from different days, and does not fire because runs finished some minutes apart.
+
+#### D650. The wording of the note
+The note reads "The runs in this comparison used data from different days. Open a run to see which day it used." It does not give a reason, because a person can also give entries different dates. It sits under the data terms line and above the outcome counts.
+
+#### D651. The pin moves to `0.2.0a17`
+The pin moves from `0.2.0a15` to `0.2.0a17`, which carries the field (engine issue 461) and the "As-of Date" glossary sentence of D637. The vendored API description is replaced by the one at engine commit `2a68d87b39f2cbaf180ed5bdaf46922fe83d6e54`. The Desktop app has no copy of the help bundle: the Help screen reads the bundle from the installed Engine, so D637's re-vendor needs no file here. The two Engine concept guides of GUI.8 D645 are in `0.2.0a17`, and the Desktop guide links to them. The new price lookup (`GET /v1/prices`) is not used by any screen in this unit.
