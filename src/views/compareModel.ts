@@ -140,3 +140,17 @@ export function compareDataTerms(document: CompareDocument): {
     providers: mergeProviderIds(...runs.map((run) => run.providers)),
   };
 }
+
+// Whether the runs of a comparison answer for more than one calendar day
+// (D636). The engine gives each run's effective date as a date or an instant,
+// so the first ten characters name the day. A run with no effective date takes
+// no part, and one day or none gives no note.
+export function mixesDataDates(document: CompareDocument): boolean {
+  const days = new Set<string>();
+  for (const row of document.rows)
+    for (const entry of row.entries) {
+      const effective = entry.run?.effective_as_of ?? null;
+      if (effective !== null) days.add(effective.slice(0, 10));
+    }
+  return days.size > 1;
+}

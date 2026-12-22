@@ -155,7 +155,7 @@ The project owner checked the merged unit on a Windows PC and reported these pro
 
 #### D645. The Engine's two concept guides
 
-- "Your data and backups" and "Watchlists, runs and refreshes" are not in Engine `0.2.0a15`. The Help screen lists them without a change here when an Engine release that has them is installed. The links of D619 are added when the Desktop requires that release.
+- "Your data and backups" and "Watchlists, runs and refreshes" are not in Engine `0.2.0a15`. The Help screen lists them without a change here when an Engine release that has them is installed. The links of D619 are added when the Desktop requires that release. They were added on 2026-12-22, when the Desktop pinned Engine `0.2.0a17`, which has both guides.
 
 The project owner checked the build of these changes and reported three more points, which D646 to D648 answer.
 

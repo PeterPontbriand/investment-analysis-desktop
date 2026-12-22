@@ -18,6 +18,8 @@ Some buttons show only a symbol. Point at one, or move to it with the Tab key, t
 
 A [watchlist](help:terms/watchlist) is a list of [entries](help:terms/entry) that you analyze together. Each entry is a [ticker](help:terms/ticker) with one analysis strategy and, if you want, an "As of" date. Use a watchlist to run the same analysis again whenever you like.
 
+For how the Engine keeps watchlists, saved runs and refreshes, read the Engine guide [Watchlists, runs and refreshes](help:documents/watchlists-runs-and-refreshes).
+
 - Select **New watchlist**, type a name and select **Create**.
 - Select a watchlist's name to open it. The screen lists its entries, then its refreshes.
 - Select **Add entries**, type one or more tickers, choose one or more strategies and select **Add**. Each ticker is checked with its data source, so this can take a while.
@@ -84,7 +86,7 @@ The Desktop app keeps your watchlists, saved runs and refreshed data on your com
 
 - **SEC identity**: your name and email address, as described in [Getting started](help:desktop-guide#getting-started). Strategies that read company filings need it. Without it, those analyses fail.
 - **Sample workspace**: opens the sample, as described in [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
-- **Your data**: backups and removal, as described in [Your data and backups](help:desktop-guide#your-data-and-backups).
+- **Your data**: backups and removal, as described in [Your data and backups](help:desktop-guide#your-data-and-backups). For where the Engine stores your data and how backups work, read the Engine guide [Your data and backups](help:documents/your-data-and-backups).
 - **Engine status and controls**: shows the Engine's version, when it started, whether a refresh is running or waiting, the next scheduled refresh and the latest error. This panel shows only when the Engine keeps running after the app closes. There you can choose **Start the Engine when I log in**, **Restart the Engine** or **Stop the Engine**. A restart or a stop while a refresh runs or waits asks you first, because the running refresh is then recorded as interrupted and the waiting refreshes do not start. Scheduled refreshes do not run while the Engine is stopped. **Make a diagnostic report** saves a file on your computer. The app does not send it anywhere. Attach it to a problem report. **Connected applications** lists the programs that use the Engine, including this app. For each of the others you can select **Change permissions** or **Remove**.
 
 ## The sample and Try it

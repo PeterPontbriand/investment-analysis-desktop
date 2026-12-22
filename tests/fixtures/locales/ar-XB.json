@@ -331,6 +331,7 @@
     "heading": "[ar-XB] {watchlist} · {time}",
     "runCount": "[ar-XB] {runs} run | {runs} runs",
     "notRun": "[ar-XB] Not run",
+    "mixedDates": "[ar-XB] The runs in this comparison used data from different days. Open a run to see which day it used.",
     "refreshComparison": "[ar-XB] Refresh comparison",
     "columns": {
       "ticker": "[ar-XB] Ticker",
