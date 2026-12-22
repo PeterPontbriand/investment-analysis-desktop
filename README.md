@@ -18,6 +18,18 @@ The first time that the application starts, it asks for your SEC identity. This 
 
 Settings has a Your data section for backups and removal. The guide explains [your data and backups](docs/user/USING_THE_DESKTOP_APP.md#your-data-and-backups). Backups stay on the same computer as your data. They do not protect against a lost or damaged disk.
 
+## Code signing policy
+
+No Windows installer is signed yet. The project plans to apply for free code signing from SignPath.io before release 1.0.0. The policy below states what will apply once the project has signed builds.
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Authors, reviewers and approvers:** the project owner, [PeterPontbriand](https://github.com/PeterPontbriand). The project owner changes the source code, reviews each proposed change and approves each signing request. Each release needs a separate manual approval.
+- **What is signed:** only the Windows installer that the project's Package workflow builds from this repository's source code. The signed files carry the product name "Investment Analysis Desktop" and one product version per build. The installer includes no Engine and no other project's binaries that the project does not build. macOS and Linux builds stay unsigned.
+- **Accounts:** everyone with access to the signing service or to this repository uses multi-factor authentication.
+- **Privacy:** the desktop application sends no information to other networked systems on its own. It talks only to the Engine on the same computer. The Engine sends requests to data providers, and it sends the SEC identity that you enter (a name and an email address) to the SEC, because the SEC requires it. The Engine's documentation lists these requests.
+- **Removal:** the installer includes an uninstaller. The application's Your data section explains how to remove the application's data.
+
 ## Development setup
 
 The [developer setup guide](docs/project/DEVELOPER_SETUP.md) takes a fresh computer, Windows first, from nothing to a running development build, with the exact tools, versions and commands, and common errors. On Windows, `tools\setup\setup.ps1` does the whole setup in one run. In short, install the pinned Node and pnpm toolchains, then run `pnpm install --frozen-lockfile` and `pnpm gate`. Rust is pinned by `rust-toolchain.toml`; Rustup installs that toolchain with the required `rustfmt` and `clippy` components when Cargo runs. The steps above apply on every platform; the notes below add what each platform needs for the Rust and Tauri build.
