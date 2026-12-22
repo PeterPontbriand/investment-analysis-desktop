@@ -17,6 +17,18 @@ An artifact is named `signed-...` only when the macOS signing secrets below exis
 
 A bundle contains no engine. The suite installer installs the engine, and the application uses it when it is the version in `src-tauri/engine-pin.json` or newer.
 
+## Publishing a release
+
+Push a tag `v<version>`, for example `v0.9.0`, on `main`. The Release workflow (`.github/workflows/release.yaml`, decision D686) then:
+
+1. Checks that the tag, `tauri.conf.json`, `package.json` and `Cargo.toml` name one version, that `docs/releases/<version>.md` exists, and that `src-tauri/engine-pin.json` names a published engine release.
+2. Builds the Windows setup program, the macOS `.dmg` and `.app.tar.gz` for Apple silicon and Intel, and the Linux AppImage. The files are named `Investment-Analysis-Desktop-<platform>...`, and one `SHA256SUMS` lists them.
+3. Makes a draft release, attaches every file, and then publishes it. A version with `-rc`, `-beta` or `-alpha`, and every version that starts with `0.`, is marked as a pre-release. Any other version is the latest release.
+
+To rehearse a release without publishing, start the workflow by hand (Actions > Release > Run workflow). It builds the same files as workflow artifacts. A pull request that changes the workflow runs the rehearsal without the macOS builds. The Package workflow stays for test builds.
+
+The release builds are unsigned. When SignPath Foundation accepts the project, a signing step goes between the Windows build and the release (D685).
+
 ## Giving a tester a build
 
 Mail services refuse to carry installers, and a workflow artifact needs a GitHub login. To give a tester a plain download link, push a tag whose name starts with `test-build-`, for example `test-build-1`, on the commit to be tested:
