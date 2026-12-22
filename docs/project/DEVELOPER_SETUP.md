@@ -192,7 +192,7 @@ pnpm sandbox
 ```
 
 - `pnpm test` runs the Vitest unit tests.
-- `pnpm sandbox` creates a throwaway database with its own settings, data and log folders, switches the engine checkout to the vendored commit, starts `pnpm tauri dev` against it, and restores the checkout when you close the application. A window that opens and lists the watchlists Sandbox Empty, Sandbox Scratch and Sandbox Canada confirms Node, pnpm, Rust, the Tauri build, `uv` and the engine all work together.
+- `pnpm sandbox` creates a throwaway database with its own settings, data and log folders, switches the engine checkout to the vendored commit, starts `pnpm tauri dev` against it, and restores the checkout when you close the application. When you close the window on Windows, the terminal may print `[ELIFECYCLE] Command failed with exit code -1.` This is pnpm reporting that the development server was stopped along with the application, not a failure, so you can ignore it and do not press Ctrl+C. A window that opens and lists the watchlists Sandbox Empty, Sandbox Scratch and Sandbox Canada confirms Node, pnpm, Rust, the Tauri build, `uv` and the engine all work together.
 - `pnpm gate:slice` is the routine check before a push, and `pnpm gate` is the full quality gate that CI runs; both are described in [AGENTS.md](../../AGENTS.md#verification). The full gate also installs Playwright's browsers and runs the Rust checks, so it needs everything above.
 
 ## macOS
