@@ -235,7 +235,7 @@ Recorded as approved. Each item's **Recommended** text is the decision.
 
 #### D542. Uninstalling the desktop (SS8)
 
-- **Recommended:** (D546 removed the stop and the disable: the uninstaller leaves the service alone.) The Windows uninstaller runs `ian service stop` and `ian service disable` from the runtime, so no engine starts at login after the desktop is gone. It keeps the runtime and every piece of data. Removing the runtime waits for the engine's `ian service uninstall` (G1). The macOS and Linux packages have no uninstaller; GUI.5e documents the commands. This changes the NSIS configuration in GUI.7a.
+- **Recommended:** (D546 removed the stop and the disable: the uninstaller leaves the service alone.) The Windows uninstaller runs `ian service stop` and `ian service disable` from the runtime, so no engine starts at login after the desktop is gone. It keeps the runtime and every piece of data. Removing the runtime waits for the engine's `ian service uninstall` (G1). The macOS and Linux packages have no uninstaller; the suite installer removes the desktop (D695). This changes the NSIS configuration in GUI.7a.
 
 #### D543. Tests and checks
 

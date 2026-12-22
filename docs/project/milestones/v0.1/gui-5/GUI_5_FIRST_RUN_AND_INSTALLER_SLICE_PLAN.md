@@ -22,7 +22,7 @@
 | GUI.5j | [Overview screen](#gui5j-overview-screen) | Complete | 2026-12-20 |
 | GUI.5l | [Say what an empty As of date means](#gui5l-say-what-an-empty-as-of-date-means) | Complete | 2026-12-21 |
 | GUI.5m | [Note when a comparison mixes data dates](#gui5m-note-when-a-comparison-mixes-data-dates) | Complete | 2026-12-22 |
-| GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | Next | |
+| GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | In progress | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
 
@@ -117,9 +117,9 @@ The units run in the table's order, and keep their letters so that existing link
 
 - **Problem:** A successful developer build does not demonstrate that a nontechnical user can install and use the released product.
 - **Decision:** Make release production repeatable through GitHub Actions where practical, and require clean-machine acceptance testing of actual installed artifacts. The pinned engine comes from a release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385).
-- **Scope:** Plan platform builds and installers, signing/notarization, checksums, signed updater artifacts and metadata, exact desktop/IAN version records, release assets and notes, and protected release secrets. Test, through the suite installer (EI13), fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network/provider failures, repair, updates and recovery, uninstall/reinstall, and user-data preservation on clean machines or equivalent VMs. Identify checks requiring actual platform hardware or operating systems. Windows signing and the Mac run move here from GUI.5c (D524).
-- **Branch:** `feat/gui-5e-release-acceptance`.
-- **Detail:** No lower-level slice plan exists yet.
+- **Scope:** A release workflow, release notes, exact desktop and engine version records, checksums, and protected signing secrets. Clean-machine acceptance through the suite installer (EI13): fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network and provider failures, recovery, an update from the previous release, removal and reinstall, and user-data preservation. The suite installer owns updates and removal of the desktop (EI10), so the desktop has no updater, no signed updater metadata and no repair of its own. Windows signing and the Mac run move here from GUI.5c (D524). [Appendix Q](#appendix-q-2026-12-22-decisions-for-gui5e) holds the decisions.
+- **Branch:** one branch for each part (D694): `feat/gui-5e2-release-workflow` for GUI.5e2.
+- **Detail:** The decisions are D680 to D697 in [Appendix Q](#appendix-q-2026-12-22-decisions-for-gui5e). GUI.5e2, the release workflow and the notes file, is built. GUI.5e1 (suite), GUI.5e3, GUI.5e4 and GUI.5e5 are not built.
 
 ### GUI.5f: App updates (dropped)
 
@@ -774,3 +774,68 @@ The note reads "The runs in this comparison used data from different days. Open 
 
 #### D651. The pin moves to `0.2.0a17`
 The pin moves from `0.2.0a15` to `0.2.0a17`, which carries the field (engine issue 461) and the "As-of Date" glossary sentence of D637. The vendored API description is replaced by the one at engine commit `2a68d87b39f2cbaf180ed5bdaf46922fe83d6e54`. The Desktop app has no copy of the help bundle: the Help screen reads the bundle from the installed Engine, so D637's re-vendor needs no file here. The two Engine concept guides of GUI.8 D645 are in `0.2.0a17`, and the Desktop guide links to them. The new price lookup (`GET /v1/prices`) is not used by any screen in this unit.
+
+## Appendix Q: 2026-12-22 decisions for GUI.5e
+
+The project owner approved decisions D680 to D697 on 2026-12-22, each as recommended. Facts were checked that day against `main` of the desktop (`e8f4d6f`), the suite and the engine, and against SignPath Foundation's terms page, which calls itself a draft.
+
+#### D680. Apply to SignPath Foundation before 1.0
+The project owner applies as soon as D681 is done and the desktop has its first public release (D682), in one application that names both repositories (EI14). This keeps N22 and gives SignPath the whole release-candidate round to answer.
+
+#### D681. What is true before the application
+Issue 73 is reopened (GitHub closed it by mistake when PR #132 merged). The suite signing issue is filed. Multi-factor sign-in is on for GitHub, and for SignPath when the account exists. One suite pull request adds a "Code signing policy" section to the suite README and download page, saying plainly that no build is signed yet (this amends SR10). The application says that one maintainer holds the author, reviewer and approver roles, and that every change goes through a pull request.
+
+#### D682. The first public release is 0.9.0
+The desktop releases as `0.9.0` now, pinned to Engine `0.2.0a17`, through the release workflow, as a GitHub pre-release whose notes say it is a preview. SignPath then sees a release, and the acceptance round can test an update from it.
+
+#### D683. Release candidates are 1.0.0-rc.N
+Release candidates are `1.0.0-rc.1`, `1.0.0-rc.2` and so on, the form that Tauri requires. The suite installer learns to read that form as the same as `1.0.0rc1` (GUI.5e1). The first release workflow run of an `-rc` version checks that the Windows setup program accepts the version. If it does not, the implementer stops and reports.
+
+#### D684. The exit if SignPath refuses or does not answer
+The project owner decides at the end of the release-candidate round. Accepted: sign, then release `1.0.0`. Refused: release the desktop and suite `1.0.0` unsigned on Windows, say what Windows shows, and amend N22 to "signing as soon as a free route exists". No answer: wait up to three weeks after the round passes, then do as for refused. A paid certificate stays out while the budget is USD 0. The Engine's `1.0.0` never waits for signing.
+
+#### D685. The signing step
+When SignPath accepts, one pull request in each repository adds `signpath/github-action-submit-signing-request` between the Windows build and the release, only in the release workflow. It uses the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID` and `SIGNPATH_PROJECT_SLUG`, with the signing policy `release-signing`. The project owner approves each release in SignPath, never gives the token to a thread, and records what Windows shows on a clean machine. Issue 73 closes then.
+
+#### D686. A release workflow
+`.github/workflows/release.yaml` runs on a tag `v<version>`. It checks the version files, the notes file and the engine pin, builds the Windows setup program, the macOS `.dmg` and `.app.tar.gz` for Apple silicon and Intel, and the Linux AppImage, writes one `SHA256SUMS`, and makes a draft release that it publishes after it attaches every file. A version with `-rc`, `-beta` or `-alpha`, and `0.9.0`, is a pre-release; the workflow treats every version that starts with `0.` so. The setup program is kept as a workflow artifact before it is attached. `package.yaml` is unchanged. Built in GUI.5e2.
+
+#### D687. Each release goes into the catalogue
+After each desktop release, a catalogue pull request in the suite repository lists it, with the minimum engine set to the pinned version. Release builds read only the published catalogue (SR1), so a separate test catalogue would not test the real path.
+
+#### D688. Release notes and records
+`docs/releases/<version>.md` names the pinned engine version, whether the Windows build is signed, the macOS Open Anyway step, known issues, and a link to the code signing policy. Each release candidate re-vendors the engine's API description and pins it (D443). Built in GUI.5e2 as `docs/releases/README.md`; the first notes file belongs to GUI.5e3.
+
+#### D689. Where each platform is checked
+Windows in Windows Sandbox (a new local Windows user on Windows Home), Linux in an Ubuntu Desktop LTS virtual machine restored to a clean snapshot, macOS in a new user account on the tester's Mac (SR11). Each check starts with nothing installed and downloads the suite installer from the download page.
+
+#### D690. The acceptance checklist
+One list, run through the suite installer: download and open the suite installer; install the Engine and the desktop; enter the SEC identity and follow the Try it guide; run a representative analysis (one US ticker, one linked `.TO` ticker, a refresh, a saved run, its views, the Overview, a price lookup); turn off the network during a refresh and add an unknown ticker; stop the Engine, see the recovery and make the diagnostic report; update from the previous release; remove and reinstall the desktop with the data kept; open the Help, the user guide and the documentation website. It passes when every item passes, or when the project owner rules a failure non-blocking and it gets an issue.
+
+#### D691. The checklist's form and results
+The list is `docs/project/RELEASE_ACCEPTANCE.md` with one column per platform (GUI.5e4). The result of each round goes into one issue per release candidate. The Mac part goes into an updated fillable `MAC_TEST_GUIDE.pdf`. GUI.6 can retire `SMOKE_TESTING.md` in favour of the list (D310); GUI.5e does not delete it.
+
+#### D692. The Mac round
+One round, on `1.0.0-rc.1`: the items of issue 85, the suite installer's Mac check (SR11) and the Mac column of D690. A later release candidate gets a Mac re-check only of items that its fixes touch in macOS-specific code.
+
+#### D693. Linux check timing
+The Linux virtual machine check runs once per release candidate, with Windows. The setup steps go into `RELEASE_ACCEPTANCE.md`.
+
+#### D694. Parts and branches
+GUI.5e1 (suite, `feat/gui-5e1-signing-policy-and-versions`): the policy section and the version spelling. GUI.5e2 (desktop, `feat/gui-5e2-release-workflow`): the release workflow, the notes file and these records. GUI.5e3 (desktop, `feat/gui-5e3-release-0.9.0`): version `0.9.0`, its notes, then the catalogue pull request. GUI.5e4 (desktop, `feat/gui-5e4-acceptance-checklist`): `RELEASE_ACCEPTANCE.md` and the Mac guide. GUI.5e5 (desktop and suite, after SignPath accepts): the signing step. The acceptance rounds are records in issues.
+
+#### D695. Out-of-date scope text
+The GUI.5e scope no longer lists signed updater artifacts, updates as a desktop feature or repair, because the suite installer owns them (EI10, GUI.7e). The GUI.7 note "GUI.5e documents the commands" is replaced by "the suite installer removes the desktop".
+
+#### D696. Who does what
+Threads build the pull requests and stop with CI green until the coordinator's go. The project owner reopens issue 73, files the suite issue, sets up multi-factor sign-in, applies to SignPath, pushes the tags, and runs the Windows and Linux checks. The Mac tester runs the Mac round.
+
+#### D697. Order
+1. Project owner: reopen issue 73 (done), file the suite signing issue, check multi-factor sign-in.
+2. GUI.5e1 and GUI.5e2, in parallel, after the suite installer `0.1.2` release merges.
+3. GUI.5e3: tag `v0.9.0`, then the catalogue pull request.
+4. Project owner applies to SignPath Foundation for both repositories.
+5. GUI.5e4, while SignPath reviews.
+6. Engine `1.0.0rc1`; the desktop pins it and releases `1.0.0-rc.1`; catalogue pull request; acceptance round on Windows, Linux and Mac; fix rounds.
+7. GUI.5e5 when SignPath accepts.
+8. The D684 decision, then `1.0.0` of the desktop and the suite installer, after the Engine's `1.0.0`.
