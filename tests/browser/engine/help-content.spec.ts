@@ -2,8 +2,10 @@
 // shows, the guides and groups the Help screen lists, a guide's title and
 // sections, and the guide "Getting started" links are the ones the engine
 // serves. No engine text is written out here. See README.md in this folder.
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import MarkdownIt, { type Token } from 'markdown-it';
+import { parseDesktopGuide } from '../../../src/api/desktopGuideParser.ts';
 import type { components } from '../../../src/api/schema.ts';
 import en from '../../../src/locales/en.json' with { type: 'json' };
 import { expect, openApp, test, type RealEngine } from './real-engine.ts';
@@ -11,6 +13,10 @@ import { expect, openApp, test, type RealEngine } from './real-engine.ts';
 type Schemas = components['schemas'];
 
 const words = en;
+// The Help screen lists the application's own guide before the engine's.
+const desktopGuide = parseDesktopGuide(
+  readFileSync('docs/user/USING_THE_DESKTOP_APP.md', 'utf8'),
+);
 const beginnerGuide = 'beginner-guide';
 
 const panel = (page: Page) => page.locator('#details-panel');
@@ -79,7 +85,7 @@ test("a term's panel shows the entry and the group the engine serves", async ({
   ).toBeVisible();
 });
 
-test('the Help screen lists every guide and group the engine serves', async ({
+test('the Help screen lists the Desktop app guide and every guide and group the engine serves', async ({
   page,
   engine,
 }) => {
@@ -87,9 +93,10 @@ test('the Help screen lists every guide and group the engine serves', async ({
   await openApp(page, engine);
   await sidebar(page, words.nav.help).click();
   await expect(h1(page)).toHaveText(words.nav.help);
-  await expect(main(page).getByRole('link')).toHaveText(
-    index.documents.map((item) => item.title),
-  );
+  await expect(main(page).getByRole('link')).toHaveText([
+    desktopGuide.title,
+    ...index.documents.map((item) => item.title),
+  ]);
   await expect(main(page).getByRole('heading', { level: 2 })).toHaveText([
     words.help.guides,
     ...index.groups.map((group) => group.title),
