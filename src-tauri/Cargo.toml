@@ -1,6 +1,6 @@
 [package]
 name = "investment-analysis-desktop"
-version = "0.9.1"
+version = "1.0.0-rc.1"
 description = "Investment Analysis Desktop"
 license = "Apache-2.0"
 edition = "2024"
