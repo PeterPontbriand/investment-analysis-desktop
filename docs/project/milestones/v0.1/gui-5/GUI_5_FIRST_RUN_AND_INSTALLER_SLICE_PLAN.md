@@ -819,6 +819,8 @@ When SignPath accepts, one pull request in each repository adds `signpath/github
 #### D686. A release workflow
 `.github/workflows/release.yaml` runs on a tag `v<version>`. It checks the version files, the notes file and the engine pin, builds the Windows setup program, the macOS `.dmg` and `.app.tar.gz` for Apple silicon and Intel, and the Linux AppImage, writes one `SHA256SUMS`, and makes a draft release that it publishes after it attaches every file. A version with `-rc`, `-beta` or `-alpha`, and `0.9.0`, is a pre-release; the workflow treats every version that starts with `0.` so. The setup program is kept as a workflow artifact before it is attached. `package.yaml` is unchanged. Built in GUI.5e2.
 
+**Changed 2026-12-23:** the project owner decided that Intel macOS is not worth a delay, after the Intel job of the `v0.9.0` run found no runner twice. The release workflow builds no Intel Mac files. The first public desktop release is `0.9.1`, because the `v0.9.0` tag points to a commit with the old workflow and was never published. Release notes say that there is no Intel Mac build. `package.yaml` keeps its Intel job for test builds.
+
 #### D687. Each release goes into the catalogue
 After each desktop release, a catalogue pull request in the suite repository lists it, with the minimum engine set to the pinned version. Release builds read only the published catalogue (SR1), so a separate test catalogue would not test the real path.
 

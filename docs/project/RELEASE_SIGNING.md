@@ -10,7 +10,7 @@ Open the repository's Actions page, choose Package, and Run workflow. The workfl
 | :--- | :--- |
 | `unsigned-x86_64-pc-windows-msvc` | the Windows NSIS installer (`.exe`, per user, no administrator) |
 | `unsigned-aarch64-apple-darwin` | the macOS disk image for Apple silicon |
-| `unsigned-x86_64-apple-darwin` | the macOS disk image for Intel Macs |
+| `unsigned-x86_64-apple-darwin` | the macOS disk image for Intel Macs (the Package workflow only; releases have no Intel build) |
 | `unsigned-x86_64-unknown-linux-gnu` | the Linux AppImage |
 
 An artifact is named `signed-...` only when the macOS signing secrets below exist. Artifacts are kept by GitHub for 90 days and need a signed-in GitHub account to download. To test on a Mac without GitHub access, download the disk image and send it to the tester, with the [Mac test guide](MAC_TEST_GUIDE.pdf).
@@ -22,7 +22,7 @@ A bundle contains no engine. The suite installer installs the engine, and the ap
 Push a tag `v<version>`, for example `v0.9.0`, on `main`. The Release workflow (`.github/workflows/release.yaml`, decision D686) then:
 
 1. Checks that the tag, `tauri.conf.json`, `package.json` and `Cargo.toml` name one version, that `docs/releases/<version>.md` exists, and that `src-tauri/engine-pin.json` names a published engine release.
-2. Builds the Windows setup program, the macOS `.dmg` and `.app.tar.gz` for Apple silicon and Intel, and the Linux AppImage. The files are named `Investment-Analysis-Desktop-<platform>...`, and one `SHA256SUMS` lists them.
+2. Builds the Windows setup program, the macOS `.dmg` and `.app.tar.gz` for Apple silicon (no Intel Mac build: the project owner decided on 2026-12-23 that Intel macOS is not worth a delay), and the Linux AppImage. The files are named `Investment-Analysis-Desktop-<platform>...`, and one `SHA256SUMS` lists them.
 3. Makes a draft release, attaches every file, and then publishes it. A version with `-rc`, `-beta` or `-alpha`, and every version that starts with `0.`, is marked as a pre-release. Any other version is the latest release.
 
 To rehearse a release without publishing, start the workflow by hand (Actions > Release > Run workflow). It builds the same files as workflow artifacts. A pull request that changes the workflow runs the rehearsal without the macOS builds. The Package workflow stays for test builds.

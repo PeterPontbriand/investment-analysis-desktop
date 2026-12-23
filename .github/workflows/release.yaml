@@ -81,7 +81,7 @@ jobs:
           echo "app_name=$name" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
       - id: matrix
-        name: Choose the builds (macOS only for a tag or a manual run)
+        name: Choose the builds (macOS only for a tag or a manual run; no Intel Mac build, decided 2026-12-23)
         env:
           WITH_MACOS: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}
         run: |
@@ -90,7 +90,6 @@ jobs:
           builds = [
               {"name": "Windows", "runner": "windows-latest", "target": "x86_64-pc-windows-msvc", "platform": "windows-x86_64", "bundles": "nsis"},
               {"name": "macOS (Apple silicon)", "runner": "macos-latest", "target": "aarch64-apple-darwin", "platform": "macos-aarch64", "bundles": "app,dmg"},
-              {"name": "macOS (Intel)", "runner": "macos-latest", "target": "x86_64-apple-darwin", "platform": "macos-x86_64", "bundles": "app,dmg"},
               {"name": "Linux", "runner": "ubuntu-latest", "target": "x86_64-unknown-linux-gnu", "platform": "linux-x86_64", "bundles": "appimage"},
           ]
           if os.environ["WITH_MACOS"] != "true":
