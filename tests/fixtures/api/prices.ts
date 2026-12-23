@@ -39,7 +39,7 @@ export function priceItem(
     observed_at: null,
     outcome: price === null ? 'unavailable' : 'ok',
     price,
-    price_date: price === null ? null : '2026-12-22',
+    price_date: null,
     provider_id: 'yahoo',
     quote_currency: price === null ? null : 'USD',
     quote_freshness: price === null ? null : 'recent_retrieval',
@@ -59,7 +59,7 @@ export function pricesDocument(
   asOf: string | null = null,
 ): Schemas['PricesDocument'] {
   return {
-    schema_version: 1,
+    schema_version: 2,
     as_of: asOf,
     evaluated_at: minutesAgo(0),
     items,

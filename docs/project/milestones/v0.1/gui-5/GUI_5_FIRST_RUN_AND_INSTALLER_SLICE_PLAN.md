@@ -23,6 +23,7 @@
 | GUI.5l | [Say what an empty As of date means](#gui5l-say-what-an-empty-as-of-date-means) | Complete | 2026-12-21 |
 | GUI.5m | [Note when a comparison mixes data dates](#gui5m-note-when-a-comparison-mixes-data-dates) | Complete | 2026-12-22 |
 | GUI.5n | [Show prices on the watchlist screen](#gui5n-show-prices-on-the-watchlist-screen) | Complete | 2026-12-22 |
+| GUI.5o | [Pin Engine 1.0.0rc1](#gui5o-pin-engine-100rc1) | In progress | |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | In progress | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
@@ -176,6 +177,14 @@ GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D
 - **Scope:** The "Price" column, its details in the details panel, the "Update prices" button, the summary line and data terms line, the failure notice, the gate on the engine's `prices` feature, the tests, and three sentences in the Desktop guide. The pin stays at `0.2.0a17`.
 - **Branch:** `feat/gui-5n-watchlist-prices`.
 - **Detail:** The decisions are D652 to D669 in [Appendix R](#appendix-r-2026-12-22-decisions-for-gui5n). The pull request closes issue 122. No separate slice plan is needed.
+
+### GUI.5o: Pin Engine 1.0.0rc1
+
+- **Problem:** The Desktop app is pinned to Engine `0.2.0a17`. The Engine published its first release candidate, `1.0.0rc1`, whose price lookup changed after the Desktop app took it in GUI.5n (D670).
+- **Decision:** The Desktop app pins `1.0.0rc1` and vendors its API description (D670 to D672).
+- **Scope:** The pin, the vendored API description and its generated types, the price test data, and this record. No screen changes.
+- **Branch:** `chore/pin-engine-1.0.0rc1`.
+- **Detail:** The decisions are D670 to D672 in [Appendix S](#appendix-s-2026-12-23-decisions-for-gui5o). No separate slice plan is needed.
 
 ## Appendix A — approved decisions (2026-11-27)
 
@@ -944,3 +953,16 @@ The project owner approved D652 to D669, in their second version, on 2026-12-22.
 - **Recommendation:** After CI is green, one short check on a PC with the Windows build: open a watchlist with a US ticker and a `.TO` ticker, one entry without an As of date and one with a past date that fell on a weekend; see the prices with USD and CAD and the "Close of" line; open a price's details; press "Update prices"; stop the engine and press it again to see the failure. The pull request waits for this check. No Mac check is needed: the screen code is the same on both systems, and later Mac checks are collected in the pending-checks issue.
 - **Order:** this unit builds on the pinned `0.2.0a17` and does not wait for the engine review list (WP15 to WP24). WP15 and WP17 change values this screen shows; the Desktop app takes them in the unit that pins the engine release that carries them, and that unit checks D655 and D657 again.
 - The decisions are recorded as GUI.5n in an appendix of the GUI.5 slice plan, with a row in its sequence table. The pull request closes #122.
+
+## Appendix S: 2026-12-23 decisions for GUI.5o
+
+The project owner approved moving the Desktop app to Engine `1.0.0rc1` on 2026-12-23. Facts were checked that day against the Engine tag `v1.0.0rc1` (commit `39dd7f18b4dc6c49d34adbed63d0492d4c7c8aa2`).
+
+#### D670. The pin moves to `1.0.0rc1`
+The pin moves from `0.2.0a17` to `1.0.0rc1`. The vendored API description is replaced by the one at Engine commit `39dd7f18b4dc6c49d34adbed63d0492d4c7c8aa2`. The Desktop app's version comparison already reads release candidates (`1.0.0rc1` is newer than every `0.2.0` pre-release). The Desktop app has no copy of the help bundle: the Help screen reads the bundle from the installed Engine, so the new term names ("Value Source", "Fresh Quote" and the others) need no file here. The two Engine concept guides are linked since GUI.5m.
+
+#### D671. What the Engine changed that the Desktop app reads
+The API description changes in one operation and five schemas, with no operation added or removed. The price lookup (`GET /v1/prices`) now gives `price_date` as null for a current price, because the data source does not say when the market observed it, and the prices document is at `schema_version` 2. The price cell and the price details already show a date only for an as-of price, so no screen changes (D657 and D655 are checked again: the currency code is shown as the Engine writes it, which now keeps the case of `GBp`). The new `provider_requests` count and the higher `schema_version` of the engine status and diagnostic report are not read by any screen. The price test data now gives a current price a null `price_date`, as the Engine does.
+
+#### D672. Where the decision lives
+The decisions are recorded here. The pull request has no issue to close.
