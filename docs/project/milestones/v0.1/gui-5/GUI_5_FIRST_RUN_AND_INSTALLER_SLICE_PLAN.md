@@ -23,7 +23,7 @@
 | GUI.5l | [Say what an empty As of date means](#gui5l-say-what-an-empty-as-of-date-means) | Complete | 2026-12-21 |
 | GUI.5m | [Note when a comparison mixes data dates](#gui5m-note-when-a-comparison-mixes-data-dates) | Complete | 2026-12-22 |
 | GUI.5n | [Show prices on the watchlist screen](#gui5n-show-prices-on-the-watchlist-screen) | Complete | 2026-12-22 |
-| GUI.5o | [Pin Engine 1.0.0rc1](#gui5o-pin-engine-100rc1) | In progress | |
+| GUI.5o | [Pin Engine 1.0.0rc1](#gui5o-pin-engine-100rc1) | Complete | 2026-12-23 |
 | GUI.5e | [Release automation and acceptance](#gui5e-release-automation-and-acceptance) | In progress | |
 
 The units run in the table's order, and keep their letters so that existing links still work (D392). GUI.5a is built and tested against an IAN commit or a locally built engine package. GUI.5c depends on GUI.5a. GUI.5d depends on GUI.5c and on [IAN API.25](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api25--database-care-through-the-api). GUI.5b depends on IAN API.20 and API.21, which IAN's order places after its Canadian-listings work. GUI.5e depends on all of the others and on the first engine pre-release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385). GUI.5f was dropped: the suite installer updates the desktop (EI10). GUI.6 starts after GUI.5 is complete and its installed-product acceptance criteria are satisfied.
@@ -185,6 +185,7 @@ GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D
 - **Scope:** The pin, the vendored API description and its generated types, the price test data, and this record. No screen changes.
 - **Branch:** `chore/pin-engine-1.0.0rc1`.
 - **Detail:** The decisions are D670 to D672 in [Appendix S](#appendix-s-2026-12-23-decisions-for-gui5o). No separate slice plan is needed.
+- **Later pin:** On 2026-12-23 the pin moved to Engine `1.0.0rc2`, which carries two fixes and no API change. Only the version line of the vendored API description changed, at Engine commit `821ff2b95e76ad472ab4f2cec4c6f3c99d9ba79d`.
 
 ## Appendix A — approved decisions (2026-11-27)
 
