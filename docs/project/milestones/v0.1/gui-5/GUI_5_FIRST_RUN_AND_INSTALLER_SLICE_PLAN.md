@@ -121,7 +121,7 @@ The units run in the table's order, and keep their letters so that existing link
 - **Decision:** Make release production repeatable through GitHub Actions where practical, and require clean-machine acceptance testing of actual installed artifacts. The pinned engine comes from a release that [IAN API.26](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/api/API_CONTRACT_AND_SLICE_PLAN.md#api26--engine-release-production) produces (D385).
 - **Scope:** A release workflow, release notes, exact desktop and engine version records, checksums, and protected signing secrets. Clean-machine acceptance through the suite installer (EI13): fresh installation and first launch, engine setup and startup, SEC identity and sample onboarding, a representative analysis, network and provider failures, recovery, an update from the previous release, removal and reinstall, and user-data preservation. The suite installer owns updates and removal of the desktop (EI10), so the desktop has no updater, no signed updater metadata and no repair of its own. Windows signing and the Mac run move here from GUI.5c (D524). [Appendix Q](#appendix-q-2026-12-22-decisions-for-gui5e) holds the decisions.
 - **Branch:** one branch for each part (D694): `feat/gui-5e2-release-workflow` for GUI.5e2.
-- **Detail:** The decisions are D680 to D697 in [Appendix Q](#appendix-q-2026-12-22-decisions-for-gui5e). GUI.5e2, the release workflow and the notes file, is built. GUI.5e3 (version `0.9.0`) is built. GUI.5e4, the [acceptance checklist](../../../RELEASE_ACCEPTANCE.md), is built, except the updated fillable Mac guide, which waits for `1.0.0-rc.1`. GUI.5e5 is not built.
+- **Detail:** The decisions are D680 to D697 in [Appendix Q](#appendix-q-2026-12-22-decisions-for-gui5e). GUI.5e2, the release workflow and the notes file, is built. GUI.5e3 (version `0.9.0`) is built. GUI.5e4, the [acceptance checklist](../../../RELEASE_ACCEPTANCE.md), is built, except the updated fillable Mac guide, which waits for `1.0.0-rc.1`. GUI.5e5 is not built, and it does not block `1.0.0`: on 2026-12-23 the project owner decided that `1.0.0` ships unsigned on Windows and that signing comes in a later release (D684; the engine plan's N22 is amended to match).
 
 ### GUI.5f: App updates (dropped)
 
@@ -812,6 +812,8 @@ Release candidates are `1.0.0-rc.1`, `1.0.0-rc.2` and so on, the form that Tauri
 #### D684. The exit if SignPath refuses or does not answer
 The project owner decides at the end of the release-candidate round. Accepted: sign, then release `1.0.0`. Refused: release the desktop and suite `1.0.0` unsigned on Windows, say what Windows shows, and amend N22 to "signing as soon as a free route exists". No answer: wait up to three weeks after the round passes, then do as for refused. A paid certificate stays out while the budget is USD 0. The Engine's `1.0.0` never waits for signing.
 
+**Decided 2026-12-23:** the project owner took the refused outcome now. The desktop and suite installer `1.0.0` ship unsigned on Windows, and signing comes in a later release. The application to SignPath Foundation can still go in after `0.9.0` is public, but it no longer blocks `1.0.0`. Its change to N22 is in [N22 in the engine plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/IMPLEMENTATION_PLAN.md), which the engine's `1.0.0rc2` change amends.
+
 #### D685. The signing step
 When SignPath accepts, one pull request in each repository adds `signpath/github-action-submit-signing-request` between the Windows build and the release, only in the release workflow. It uses the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID` and `SIGNPATH_PROJECT_SLUG`, with the signing policy `release-signing`. The project owner approves each release in SignPath, never gives the token to a thread, and records what Windows shows on a clean machine. Issue 73 closes then.
 
@@ -852,11 +854,11 @@ Threads build the pull requests and stop with CI green until the coordinator's g
 1. Project owner: reopen issue 73 (done), file the suite signing issue, check multi-factor sign-in.
 2. GUI.5e1 and GUI.5e2, in parallel, after the suite installer `0.1.2` release merges.
 3. GUI.5e3: tag `v0.9.0`, then the catalogue pull request.
-4. Project owner applies to SignPath Foundation for both repositories.
+4. Project owner applies to SignPath Foundation for both repositories. The application no longer blocks `1.0.0` (D684, decided 2026-12-23).
 5. GUI.5e4, while SignPath reviews.
 6. Engine `1.0.0rc1`; the desktop pins it and releases `1.0.0-rc.1`; catalogue pull request; acceptance round on Windows, Linux and Mac; fix rounds.
-7. GUI.5e5 when SignPath accepts.
-8. The D684 decision, then `1.0.0` of the desktop and the suite installer, after the Engine's `1.0.0`.
+7. GUI.5e5 when SignPath accepts. It no longer blocks `1.0.0` (decision of 2026-12-23 under D684), so it may come in a later release.
+8. `1.0.0` of the desktop and the suite installer, unsigned on Windows, after the Engine's `1.0.0` (D684, decided 2026-12-23).
 
 ## Appendix R: 2026-12-22 decisions for GUI.5n
 
