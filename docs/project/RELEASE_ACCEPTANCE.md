@@ -52,4 +52,4 @@ Each item has a column for each platform. Write Pass, Fail or n/a. The Windows a
 
 Close the round's issue with one line: "Passed", or "Failed" with the list of the failed items and their issues. When the project owner rules a failure non-blocking, the issue says so and names the ruling.
 
-At the end of the last round of the release candidate series, the project owner decides what to do about Windows signing ([D684](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#d684-the-exit-if-signpath-refuses-or-does-not-answer)).
+Windows signing does not block `1.0.0`. The project owner decided on 2026-12-23 that the desktop and the suite installer `1.0.0` ship unsigned on Windows, and that signing comes in a later release ([D684](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#d684-the-exit-if-signpath-refuses-or-does-not-answer)). Item 1 of each Windows round therefore records the SmartScreen warning that the release notes describe.
