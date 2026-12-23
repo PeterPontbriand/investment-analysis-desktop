@@ -204,6 +204,7 @@
   },
   "runs": {
     "filters": {
+      "title": "[ar-XB] Filters",
       "ticker": "[ar-XB] Ticker",
       "strategy": "[ar-XB] Strategy",
       "outcome": "[ar-XB] Outcome",

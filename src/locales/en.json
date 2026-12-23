@@ -204,6 +204,7 @@
   },
   "runs": {
     "filters": {
+      "title": "Filters",
       "ticker": "Ticker",
       "strategy": "Strategy",
       "outcome": "Outcome",

@@ -10,6 +10,7 @@ import OutcomePill from '../components/OutcomePill.vue';
 import ScreenState from '../components/ScreenState.vue';
 import StrategyName from '../components/StrategyName.vue';
 import TickerButton from '../components/TickerButton.vue';
+import IconButton from '../components/IconButton.vue';
 import SortButton from '../components/SortButton.vue';
 import TableScroll from '../components/TableScroll.vue';
 import { formatInstant } from '../i18n/format.ts';
@@ -182,6 +183,15 @@ registerScreen({ label: () => t('nav.runs'), parents: () => [] });
 <template>
   <h1>{{ t('nav.runs') }}</h1>
   <form class="filters panel" @submit.prevent="applyTicker">
+    <div class="filters-title">
+      <h2>{{ t('runs.filters.title') }}</h2>
+      <IconButton
+        icon="clear"
+        type="button"
+        :label="t('runs.filters.clear')"
+        @click="clearFilters"
+      />
+    </div>
     <label>
       {{ t('runs.filters.ticker') }}
       <input
@@ -221,9 +231,6 @@ registerScreen({ label: () => t('nav.runs'), parents: () => [] });
         </option>
       </select>
     </label>
-    <button type="button" @click="clearFilters">
-      {{ t('runs.filters.clear') }}
-    </button>
   </form>
   <ScreenState
     v-if="list.state.value.kind !== 'ready'"
@@ -302,6 +309,17 @@ registerScreen({ label: () => t('nav.runs'), parents: () => [] });
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-block-end: var(--space-4);
+}
+
+.filters-title {
+  align-items: center;
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-2);
+}
+
+.filters-title h2 {
+  margin: 0;
 }
 
 .filters label {

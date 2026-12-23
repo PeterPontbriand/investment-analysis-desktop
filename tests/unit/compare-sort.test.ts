@@ -58,12 +58,12 @@ describe('sorting the refresh comparison', () => {
     expect(names(sortedRows(rows, byOutcome, order, text))[0]).toBe('A');
   });
 
-  it('cycles ascending, descending, then back to the engine order', () => {
+  it('reverses the direction on a repeated activation and never returns to the engine order', () => {
     const first = nextSort(null, rsi, sameSortKey);
     expect(first?.direction).toBe('ascending');
     const second = nextSort(first, rsi, sameSortKey);
     expect(second?.direction).toBe('descending');
-    expect(nextSort(second, rsi, sameSortKey)).toBeNull();
+    expect(nextSort(second, rsi, sameSortKey)?.direction).toBe('ascending');
     expect(nextSort(second, ticker, sameSortKey)?.direction).toBe('ascending');
   });
 });
