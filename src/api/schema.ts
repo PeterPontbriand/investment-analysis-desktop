@@ -337,7 +337,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show the current price of each ticker, or with as_of its price as of that date, without running an analysis. A price is reused from the engine's cache while the freshness rules allow and is otherwise asked of the data source; a fetched price is kept in that cache. A ticker whose price cannot be found gets an item with a reason code and never fails the request. Saves no run and changes no record. */
+        /** Show the current price of each ticker, or with as_of its price as of that date, without running an analysis. One request holds one kind of price; to get both, send two requests. A current price is the data source's latest price, which is the last close when the market is shut; the data source does not say when the market observed it, so its price_date is null and retrieved_at says when the data source gave it. A price as of a date is the close of the last finished session on or before that date, adjusted for later splits but not for dividends, from the history as the data source serves it now. Each price is in its quote_currency, exactly as the data source writes it and never converted: a code can name a smaller unit, such as GBp for pence. A price is reused from the engine's cache while the freshness rules allow and is otherwise asked of the data source; a fetched price is kept in that cache. A ticker whose price cannot be found gets an item with a reason code and never fails the request. Saves no run and changes no record. Through the MCP adapter in the data-use mode withhold, each price from a source whose terms allow personal use only is withheld. */
         get: operations["get_prices"];
         put?: never;
         post?: never;
@@ -1853,10 +1853,10 @@ export interface components {
             /**
              * Schema Version
              * @description The version of this document's shape. It rises when a field is added, removed or changes meaning.
-             * @default 2
+             * @default 3
              * @constant
              */
-            schema_version: 2;
+            schema_version: 3;
             /** @description What the running service reports about itself; null when no service answered. */
             service: components["schemas"]["EngineStatusDocument"] | null;
             /**
@@ -1923,10 +1923,10 @@ export interface components {
             /**
              * Schema Version
              * @description The version of this document's shape. It rises when a field is added, removed or changes meaning.
-             * @default 2
+             * @default 3
              * @constant
              */
-            schema_version: 2;
+            schema_version: 3;
             /**
              * Started At
              * Format: date-time
@@ -4247,12 +4247,12 @@ export interface components {
             outcome: components["schemas"]["PriceOutcome"];
             /**
              * Price
-             * @description The price, in `quote_currency` per share or unit, as the data source gives it and never converted. For an as-of price it is the close adjusted for the splits the data source knew when it was read, not for dividends. Null when unavailable; never zero.
+             * @description The price, in `quote_currency` per share or unit, as the data source gives it and never converted. For an as-of price it is the close adjusted for the splits the data source knew when it was read, not for dividends. A current price can be the last close when the market is shut. Null when unavailable; never zero.
              */
             price: number | null;
             /**
              * Price Date
-             * @description The date the price belongs to, as YYYY-MM-DD. For a current price, the UTC date the data source gave it. For an as-of price, the session the close is from, which is the requested date or the last session before it. Null when unavailable.
+             * @description For an as-of price, the session the close is from, as YYYY-MM-DD: the requested date or the last finished session before it. Null for a current price, because the data source does not say when the market observed it; `retrieved_at` says when the data source gave it. Null when unavailable.
              */
             price_date: string | null;
             /**
@@ -4262,7 +4262,7 @@ export interface components {
             provider_id: string;
             /**
              * Quote Currency
-             * @description The currency of the price as the data source writes it, such as `USD` or `CAD`; null when unknown.
+             * @description The currency of the price exactly as the data source writes it, such as `USD` or `CAD`. The case of the code matters: a code can name a smaller unit, such as `GBp` for pence, which is a hundredth of `GBP`. Null when unknown.
              */
             quote_currency: string | null;
             /** @description How the age of a current price compares with the freshness limit, in the same words the analyses use; `historical` for an as-of price. Null when the item has no price and its timing was never checked. */
@@ -4314,6 +4314,11 @@ export interface components {
              */
             provider_calls: number;
             /**
+             * Provider Requests
+             * @description The requests this process sent to a data source for its price lookups, including the ones that failed. A price can need more than one: a price as of a date asks for the history and, when the engine does not hold it yet, for the currency.
+             */
+            provider_requests: number;
+            /**
              * Shared Requests
              * @description The price requests that arrived while the same price was already being looked up and shared its answer.
              */
@@ -4364,10 +4369,10 @@ export interface components {
             /**
              * Schema Version
              * @description The version of this document's shape. It rises when a field is added, removed or changes meaning.
-             * @default 1
+             * @default 2
              * @constant
              */
-            schema_version: 1;
+            schema_version: 2;
         };
         /**
          * ProviderCheckItem
@@ -9760,7 +9765,7 @@ export interface operations {
             query: {
                 /** @description The tickers, separated by commas, at most 50; each is trimmed and upper-cased and may be given only once. The items keep this order. */
                 tickers: string;
-                /** @description A date, as YYYY-MM-DD, no later than today in UTC: the price is the close of the last session on or before it. Leave it out for current prices. */
+                /** @description A date, as YYYY-MM-DD, no later than today in UTC: the price is the close of the last finished session on or before it. A session dated on the day the data source gave its history may not have ended, so a request for today gives the close of the last earlier session, with the reason earlier_session. Leave it out for current prices. */
                 as_of?: string;
                 /** @description For current prices, the oldest a price reused from the cache may be, in seconds; a shorter age than the freshness limit makes the engine ask the data source again. Leave it out to use the freshness limit. Not allowed with as_of. */
                 max_age_seconds?: number;
