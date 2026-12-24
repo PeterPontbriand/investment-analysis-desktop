@@ -10,7 +10,7 @@ This list is the clean-machine check that every desktop release candidate passes
 4. A round passes when every item passes, or when the project owner rules a failure non-blocking and the failure has its own issue. A failure that is not fixed has an issue before the round closes.
 5. A fix makes a new release candidate. The new round re-runs only the items that the fix touches, plus items 1, 2 and 7.
 
-Windows and Linux run once for each release candidate, run by the project owner. macOS runs one round, on `1.0.0-rc.1`, run by the Mac tester with the fillable [Mac test guide](MAC_TEST_GUIDE.pdf). A later release candidate gets a Mac re-check only for fixes that touch code specific to macOS. The Mac round also covers the items of [issue 85](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/85) and the suite installer's Mac check.
+Windows and Linux run once for each release candidate, run by the project owner. macOS runs one round, on `1.0.0-rc.2`, run by the Mac tester with the fillable [Mac test guide](MAC_TEST_GUIDE.pdf). A later release candidate gets a Mac re-check only for fixes that touch code specific to macOS. The Mac round also covers the items of [issue 85](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/85) and the suite installer's Mac check.
 
 Record the engine version, the desktop version and the suite installer version at the top of the issue. The desktop and the Engine of the release candidate must be the pair that will ship.
 
