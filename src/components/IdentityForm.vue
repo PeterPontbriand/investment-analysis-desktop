@@ -67,6 +67,14 @@ async function save(): Promise<void> {
   emit('saved', `${stored.value.name} ${stored.value.email}`);
 }
 
+// Cancel puts the fields back as they were when the form opened.
+function cancel(): void {
+  name.value = props.initialName;
+  email.value = props.initialEmail;
+  blank.value = false;
+  action.clear();
+}
+
 async function edit(): Promise<void> {
   name.value = stored.value?.name ?? name.value;
   email.value = stored.value?.email ?? email.value;
@@ -124,13 +132,18 @@ watch(hasError, async (shown) => {
           @input="blank = false"
         />
         <p id="identity-example" class="example">{{ t('identity.example') }}</p>
-        <button
-          type="submit"
-          class="primary"
-          :aria-disabled="action.pending.value ? 'true' : 'false'"
-        >
-          {{ action.pending.value ? t('identity.saving') : saveLabel }}
-        </button>
+        <div class="actions">
+          <button
+            type="submit"
+            class="primary"
+            :aria-disabled="action.pending.value ? 'true' : 'false'"
+          >
+            {{ action.pending.value ? t('identity.saving') : saveLabel }}
+          </button>
+          <button type="button" @click="cancel()">
+            {{ t('actions.cancel') }}
+          </button>
+        </div>
         <p v-if="blank" :id="messageId" class="field-message" role="alert">
           {{ t('identity.required') }}
         </p>
@@ -178,6 +191,13 @@ label {
 input {
   flex: 1 1 20rem;
   max-inline-size: 32rem;
+}
+
+.actions {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-2);
+  justify-content: flex-end;
 }
 
 .example {

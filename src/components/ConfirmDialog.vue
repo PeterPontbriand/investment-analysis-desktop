@@ -48,9 +48,6 @@ function confirm(): void {
       <ActionFailure :error="error" @retry="$emit('retry')" />
     </div>
     <div class="actions">
-      <button type="button" @click="cancel()">
-        {{ cancelLabel ?? t('actions.cancel') }}
-      </button>
       <button
         type="button"
         class="danger"
@@ -58,6 +55,9 @@ function confirm(): void {
         @click="confirm()"
       >
         {{ pending ? pendingLabel : confirmLabel }}
+      </button>
+      <button type="button" @click="cancel()">
+        {{ cancelLabel ?? t('actions.cancel') }}
       </button>
     </div>
   </dialog>
