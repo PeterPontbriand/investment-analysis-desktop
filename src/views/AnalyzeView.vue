@@ -97,6 +97,12 @@ async function submit(): Promise<void> {
     await form.placeFailure(failure, chosenList, 'refreshEntries');
 }
 
+// Cancel puts every field back as it was when the screen opened.
+function cancel(): void {
+  tickerText.value = '';
+  form.reset();
+}
+
 const aboveButton = form.aboveButton;
 const describe = form.describe;
 const messagesAt = (target: string) => form.messagesAt(target);
@@ -259,6 +265,9 @@ registerScreen({ label: () => t('nav.analyze'), parents: () => [] });
             ? t('actions.starting')
             : t('analyze.analyze')
         }}
+      </button>
+      <button type="button" @click="cancel()">
+        {{ t('actions.cancel') }}
       </button>
     </div>
   </form>

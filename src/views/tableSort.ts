@@ -3,18 +3,20 @@
 export type SortDirection = 'ascending' | 'descending';
 export type TableSort<Key> = { key: Key; direction: SortDirection };
 
-// The next state when a sort control is activated: ascending, then descending,
-// then the engine's own order again.
+// The next state when a sort control is activated: ascending on a new column,
+// and the opposite direction on a repeated activation of the same column. The
+// engine's own order is the state before the first activation only.
 export function nextSort<Key>(
   current: TableSort<Key> | null,
   key: Key,
   same: (a: Key, b: Key) => boolean = (a, b) => a === b,
-): TableSort<Key> | null {
+): TableSort<Key> {
   if (current === null || !same(current.key, key))
     return { key, direction: 'ascending' };
-  return current.direction === 'ascending'
-    ? { key, direction: 'descending' }
-    : null;
+  return {
+    key,
+    direction: current.direction === 'ascending' ? 'descending' : 'ascending',
+  };
 }
 
 // The direction a header shows: that of the sort when it is on this key.

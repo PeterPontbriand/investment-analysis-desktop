@@ -367,9 +367,6 @@ registerScreen({
         <ActionFailure :error="aboveAddFailure" @retry="submit()" />
       </div>
       <div class="actions">
-        <button type="button" @click="cancel()">
-          {{ t('actions.cancel') }}
-        </button>
         <button
           type="submit"
           class="primary"
@@ -377,6 +374,9 @@ registerScreen({
         >
           <span v-if="adding" class="spinner" aria-hidden="true"></span
           >{{ adding ? t('addEntries.adding') : t('addEntries.add') }}
+        </button>
+        <button type="button" @click="cancel()">
+          {{ t('actions.cancel') }}
         </button>
       </div>
     </form>
