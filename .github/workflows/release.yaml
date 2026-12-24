@@ -12,6 +12,9 @@ name: Release
 # - Run by hand (Actions > Release > Run workflow), it builds the same files as workflow artifacts and publishes
 #   nothing: a rehearsal before a tag. A push or pull request that changes this workflow runs the same rehearsal
 #   without the macOS build.
+# - Run by hand with `attach_mac_to_tag` set to a published tag, it builds only the macOS files from that tag and adds them
+#   to its release. Use it when the macOS build of the tag's own run could not be re-run, for example after a fix to
+#   this workflow, because a re-run uses the workflow file of the tag's commit.
 #
 # The Windows setup program is kept as a workflow artifact before it is attached, so that a signing step can be added
 # between the build and the release without a new layout (D685). Builds are unsigned until that step exists. The
@@ -29,6 +32,12 @@ on:
       - '.github/workflows/release.yaml'
       - '.github/actions/build-release/action.yaml'
   workflow_dispatch:
+    inputs:
+      attach_mac_to_tag:
+        description: 'A published release tag (for example v1.0.0-rc.1): build only the macOS files from that tag and add them to its release'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -48,6 +57,8 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.attach_mac_to_tag || github.ref }}
       - id: version
         name: Compare the tag, the version files, the release text and the engine pin
         env:
@@ -100,6 +111,7 @@ jobs:
   build:
     name: Build (${{ matrix.name }})
     needs: prepare
+    if: inputs.attach_mac_to_tag == ''
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -125,12 +137,14 @@ jobs:
     name: Build (macOS (Apple silicon))
     needs: prepare
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 60
     env:
       APP_NAME: ${{ needs.prepare.outputs.app_name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.attach_mac_to_tag || github.ref }}
       - uses: ./.github/actions/build-release
         with:
           target: aarch64-apple-darwin
@@ -179,7 +193,7 @@ jobs:
   add-mac:
     name: Add the macOS files to the release
     needs: [prepare, publish, build-mac]
-    if: github.ref_type == 'tag'
+    if: ${{ !cancelled() && needs.build-mac.result == 'success' && (needs.publish.result == 'success' || inputs.attach_mac_to_tag != '') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -192,7 +206,7 @@ jobs:
           path: mac-files
       - name: Attach the macOS files and extend SHA256SUMS
         run: |
-          tag="${{ github.ref_name }}"
+          tag="${{ inputs.attach_mac_to_tag || github.ref_name }}"
           repo="${{ github.repository }}"
           gh release download "$tag" --repo "$repo" --pattern SHA256SUMS --dir sums
           (cd mac-files && sha256sum -- *) >> sums/SHA256SUMS
