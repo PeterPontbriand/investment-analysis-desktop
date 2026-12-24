@@ -186,6 +186,7 @@ GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D
 - **Branch:** `chore/pin-engine-1.0.0rc1`.
 - **Detail:** The decisions are D670 to D672 in [Appendix S](#appendix-s-2026-12-23-decisions-for-gui5o). No separate slice plan is needed.
 - **Later pin:** On 2026-12-23 the pin moved to Engine `1.0.0rc2`, which carries two fixes and no API change. Only the version line of the vendored API description changed, at Engine commit `821ff2b95e76ad472ab4f2cec4c6f3c99d9ba79d`.
+- **Later pin (2026-12-24):** the pin moved to Engine `1.0.0rc3`, which fixes a saved run in the Engine's sample. Only the version line of the vendored API description changed, at Engine commit `b9006daee348a1bc6dc5f74a545adda8df776a7b`. Desktop `1.0.0-rc.2` carries this pin, and the acceptance round runs on it instead of `1.0.0-rc.1`.
 
 ## Appendix A — approved decisions (2026-11-27)
 
