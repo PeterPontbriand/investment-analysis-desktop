@@ -455,9 +455,9 @@ test.describe('keyboard and text direction', () => {
     const cancel = page.getByRole('button', { name: ar.actions.cancel });
     const addBox = await addButton.boundingBox();
     const cancelBox = await cancel.boundingBox();
-    // Cancel comes first in the source, so in right-to-left text it is the
-    // button on the right.
-    expect((cancelBox?.x ?? 0) > (addBox?.x ?? 0)).toBe(true);
+    // Add comes first in the source, so in right-to-left text it is the
+    // button on the right, and Cancel is to its left.
+    expect((addBox?.x ?? 0) > (cancelBox?.x ?? 0)).toBe(true);
     await addButton.click();
     await expect(
       page.getByText(ar.addEntries.errors.tickersRequired),
