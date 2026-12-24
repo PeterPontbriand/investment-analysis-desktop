@@ -44,7 +44,7 @@ A [refresh](help:terms/refresh) runs every entry of a watchlist again with the l
 - Select **Stop refresh** on the progress screen to stop a refresh. This lets the entries being analyzed now finish and be saved. The others are not started.
 - When a refresh has finished, select **Open comparison** on the progress screen to see its results side by side.
 - The **Refreshes** screen lists every refresh. Select the time of a refresh to open its comparison.
-- Select **Schedule** on a watchlist in your own workspace to refresh it on chosen days and a time of day. A scheduled refresh runs while the computer is on and you are signed in to it, even when the app is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped. Select **Save schedule** to keep a schedule or **Remove schedule** to end it.
+- Select **Schedule** on a watchlist in your own workspace to refresh it on chosen days and a time of day. A scheduled refresh runs while the computer is on and you are signed in to it, even when the app is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped. Select **Save** to keep a schedule or **Remove schedule** to end it.
 
 Only one refresh runs at a time. While one runs, **Refresh now** is off, and **Show progress** beside it opens the running refresh. You cannot restore a backup or open the sample while a refresh runs.
 

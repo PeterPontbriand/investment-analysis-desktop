@@ -135,7 +135,7 @@
     "days": "Days",
     "time": "Time",
     "timeZone": "Time zone",
-    "save": "Save schedule",
+    "save": "Save",
     "remove": "Remove schedule",
     "daysRequired": "Choose at least one day.",
     "timeRequired": "Enter a time.",
@@ -277,19 +277,19 @@
     "restartBusy": {
       "title": "Restart the Engine while a refresh is running?",
       "body": "A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",
-      "confirm": "Restart anyway"
+      "confirm": "Restart"
     },
     "stopBusy": {
       "title": "Stop the Engine while a refresh is running?",
       "body": "A refresh is running or waiting. Stopping records the running refresh as interrupted, and the waiting refreshes do not start.",
       "scheduled": "Scheduled refreshes do not run while the Engine is stopped.",
-      "confirm": "Stop anyway"
+      "confirm": "Stop"
     },
     "permissions": {
       "button": "Change permissions",
       "title": "Change the permissions of {name}",
       "kept": "The permissions that stay as they are:",
-      "confirm": "Save permissions",
+      "confirm": "Save",
       "pending": "Saving…"
     },
     "remove": {
@@ -503,8 +503,7 @@
     "nameLabel": "Name",
     "nameRequired": "Enter a name.",
     "starting": "Starting…",
-    "stop": "Stop refresh",
-    "keepOpen": "Keep open"
+    "stop": "Stop refresh"
   },
   "selection": {
     "strategies": "Strategies",
@@ -607,7 +606,7 @@
   },
   "close": {
     "title": "A refresh is running. Entries that have not finished will not be saved. Close anyway?",
-    "closeAnyway": "Close anyway"
+    "closeAnyway": "Close"
   },
   "workspace": {
     "sampleName": "Sample workspace",
@@ -743,7 +742,7 @@
       "outside": "Your name and email address for the SEC are not removed.",
       "undone": "This cannot be undone.",
       "check": "I understand this cannot be undone",
-      "confirm": "Remove all my data",
+      "confirm": "Remove",
       "erasing": "Removing…",
       "sampleOpen": "Go back to your own workspace to remove your data.",
       "busy": "A refresh is running. Try again when it ends."

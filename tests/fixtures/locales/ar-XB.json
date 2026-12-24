@@ -135,7 +135,7 @@
     "days": "[ar-XB] Days",
     "time": "[ar-XB] Time",
     "timeZone": "[ar-XB] Time zone",
-    "save": "[ar-XB] Save schedule",
+    "save": "[ar-XB] Save",
     "remove": "[ar-XB] Remove schedule",
     "daysRequired": "[ar-XB] Choose at least one day.",
     "timeRequired": "[ar-XB] Enter a time.",
@@ -277,19 +277,19 @@
     "restartBusy": {
       "title": "[ar-XB] Restart the Engine while a refresh is running?",
       "body": "[ar-XB] A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",
-      "confirm": "[ar-XB] Restart anyway"
+      "confirm": "[ar-XB] Restart"
     },
     "stopBusy": {
       "title": "[ar-XB] Stop the Engine while a refresh is running?",
       "body": "[ar-XB] A refresh is running or waiting. Stopping records the running refresh as interrupted, and the waiting refreshes do not start.",
       "scheduled": "[ar-XB] Scheduled refreshes do not run while the Engine is stopped.",
-      "confirm": "[ar-XB] Stop anyway"
+      "confirm": "[ar-XB] Stop"
     },
     "permissions": {
       "button": "[ar-XB] Change permissions",
       "title": "[ar-XB] Change the permissions of {name}",
       "kept": "[ar-XB] The permissions that stay as they are:",
-      "confirm": "[ar-XB] Save permissions",
+      "confirm": "[ar-XB] Save",
       "pending": "[ar-XB] Saving…"
     },
     "remove": {
@@ -503,8 +503,7 @@
     "nameLabel": "[ar-XB] Name",
     "nameRequired": "[ar-XB] Enter a name.",
     "starting": "[ar-XB] Starting…",
-    "stop": "[ar-XB] Stop refresh",
-    "keepOpen": "[ar-XB] Keep open"
+    "stop": "[ar-XB] Stop refresh"
   },
   "selection": {
     "strategies": "[ar-XB] Strategies",
@@ -607,7 +606,7 @@
   },
   "close": {
     "title": "[ar-XB] A refresh is running. Entries that have not finished will not be saved. Close anyway?",
-    "closeAnyway": "[ar-XB] Close anyway"
+    "closeAnyway": "[ar-XB] Close"
   },
   "workspace": {
     "sampleName": "[ar-XB] Sample workspace",
@@ -743,7 +742,7 @@
       "outside": "[ar-XB] Your name and email address for the SEC are not removed.",
       "undone": "[ar-XB] This cannot be undone.",
       "check": "[ar-XB] I understand this cannot be undone",
-      "confirm": "[ar-XB] Remove all my data",
+      "confirm": "[ar-XB] Remove",
       "erasing": "[ar-XB] Removing…",
       "sampleOpen": "[ar-XB] Go back to your own workspace to remove your data.",
       "busy": "[ar-XB] A refresh is running. Try again when it ends."

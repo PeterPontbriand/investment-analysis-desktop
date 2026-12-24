@@ -50,7 +50,7 @@ engine.platform.onCloseRequested(() => {
   return true;
 });
 // A refresh that ends while the question is open takes away its reason, so
-// the window closes as if "Close anyway" had been chosen (D264).
+// the window closes as if "Close" had been chosen (D264).
 watch(
   () => engine.follower.running.value,
   (running) => {
@@ -416,7 +416,6 @@ onBeforeUnmount(() => headingWatch?.disconnect());
       :title="t('close.title')"
       :confirm-label="t('close.closeAnyway')"
       :pending-label="t('close.closeAnyway')"
-      :cancel-label="t('actions.keepOpen')"
       :pending="false"
       :error="null"
       :opener="null"
