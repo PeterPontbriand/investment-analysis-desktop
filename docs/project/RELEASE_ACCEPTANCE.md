@@ -41,7 +41,7 @@ Each item has a column for each platform. Write Pass, Fail or n/a. The Windows a
 | 4 | A representative analysis | Make a watchlist with one US ticker and one linked `.TO` ticker. Run a refresh. Save a run. Open its concise view and its detailed view. Open the Overview. Look up a price. | | | |
 | 5 | Failures | Turn off the network during a refresh. Add an unknown ticker. Each time, the desktop says what happened in plain words, and it does not show a blank screen or a raw error. | | | |
 | 6 | Recovery | Stop the Engine (in the Engine panel, or with `ian service stop`). The desktop reports that it stopped, and starts it again. Make the diagnostic report in the Engine panel and open it. | | | |
-| 7 | Update | Install the previous desktop release first (`0.9.0` in round 1). Add a watchlist. Update to the release candidate with the suite installer. The data and the watchlists are unchanged. | | | |
+| 7 | Update | Install the previous desktop release first. Add a watchlist. Update to the release candidate with the suite installer. The data and the watchlists are unchanged. Round 1 (`1.0.0-rc.1`) has no earlier desktop release, so write "n/a, first release"; the first round that runs this item is the one for `1.0.0-rc.2`. | | | |
 | 8 | Remove and install again | Remove the desktop with the suite installer, then install it again. The data is kept. "Remove everything" keeps the data, as the suite installer says. | | | |
 | 9 | Help and documentation | The Help screen, the user guide and the documentation website open. | | | |
 | 10 | Engine start at login (macOS) | After a restart and login, the Engine's service is running. This item is the engine item of issue 85. | n/a | n/a | |
