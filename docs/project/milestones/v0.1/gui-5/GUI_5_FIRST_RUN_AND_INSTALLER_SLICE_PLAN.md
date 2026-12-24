@@ -823,6 +823,8 @@ When SignPath accepts, one pull request in each repository adds `signpath/github
 
 **Changed 2026-12-23:** the project owner decided that Intel macOS is not worth a delay, after the Intel job of the `v0.9.0` run found no runner twice. The release workflow builds no Intel Mac files. The first public desktop release is `0.9.1`, because the `v0.9.0` tag points to a commit with the old workflow and was never published. Release notes say that there is no Intel Mac build. `package.yaml` keeps its Intel job for test builds.
 
+**Changed 2026-12-24:** GitHub did not give a macOS runner for the Apple silicon job of the `v0.9.1` run, and the job was cancelled after 16 minutes, which skipped the release. The macOS build is now its own job, `build-mac`. The release publishes from the Windows and Linux builds. The `add-mac` job then adds the macOS files and extends `SHA256SUMS` when `build-mac` passes. After a failed or cancelled `build-mac`, "Re-run failed jobs" repeats only `build-mac` and `add-mac`. The `v0.9.1` tag is moved to the commit with this change, because a tag runs the workflow of its own commit and nothing was published.
+
 #### D687. Each release goes into the catalogue
 After each desktop release, a catalogue pull request in the suite repository lists it, with the minimum engine set to the pinned version. Release builds read only the published catalogue (SR1), so a separate test catalogue would not test the real path.
 
