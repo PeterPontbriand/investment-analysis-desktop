@@ -825,6 +825,8 @@ When SignPath accepts, one pull request in each repository adds `signpath/github
 
 **Changed 2026-12-24:** GitHub did not give a macOS runner for the Apple silicon job of the `v0.9.1` run, and the job was cancelled after 16 minutes, which skipped the release. The macOS build is now its own job, `build-mac`. The release publishes from the Windows and Linux builds. The `add-mac` job then adds the macOS files and extends `SHA256SUMS` when `build-mac` passes. After a failed or cancelled `build-mac`, "Re-run failed jobs" repeats only `build-mac` and `add-mac`. The `v0.9.1` tag is moved to the commit with this change, because a tag runs the workflow of its own commit and nothing was published.
 
+**Corrected 2026-12-24:** the `v0.9.1` run was a capacity failure ("jobs targeting macOS arm64 runners may experience longer queue times"), and `v0.9.1` was never published. The `v1.0.0-rc.1` run then failed at once with "The configuration 'macos-14-arm64-us-default' is not supported", because `build-mac` used the label `macos-14`. The job uses `macos-latest` again, which built the Apple silicon file of the `v0.9.0` run. A re-run uses the workflow file of the tag's commit, so the workflow has a manual input, `attach_mac_to_tag`, that builds only the macOS files from a published tag and adds them to its release.
+
 #### D687. Each release goes into the catalogue
 After each desktop release, a catalogue pull request in the suite repository lists it, with the minimum engine set to the pinned version. Release builds read only the published catalogue (SR1), so a separate test catalogue would not test the real path.
 
