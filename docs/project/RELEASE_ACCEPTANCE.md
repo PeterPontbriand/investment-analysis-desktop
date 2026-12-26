@@ -32,7 +32,13 @@ The Mac tester runs a later release candidate only when the fix touches code spe
 
 The workflow is named `Acceptance` and is the file `.github/workflows/acceptance.yaml` in the [suite repository](https://github.com/PeterPontbriand/investment-analysis-suite). Start it from the repository's Actions tab: choose **Acceptance**, then **Run workflow**. It has three jobs, `Windows`, `Ubuntu` and `macOS`. Each job writes a table of Pass and Fail results into the run's summary page, so the link to the run is the link to give. Each job also uploads one artifact, `acceptance-windows`, `acceptance-ubuntu` or `acceptance-macos`, with the folders `screenshots` and `logs`. The `macOS` job installs, launches and checks that the Engine answers, and takes a screenshot.
 
-A network step that fails is run once more before it counts as a failure, because the SEC or Yahoo can be down for a short time.
+A network step that fails will be run once more before it counts as a failure, because the SEC or Yahoo can be down for a short time. This applies from the step that adds network checks.
+
+## What CI covers today
+
+Step 1 of the workflow is live. Each job checks that the download page file and its checksum are right, that the installer installs and opens, that the Engine installs through the installer and its service runs, that the Desktop installs through the installer and shows its window, and that the Engine still runs after that. That covers item 1 (without the first-run wording) and item 2. The artifact also holds `results.json` and `summary.md`.
+
+A cell that says "Planned" is not yet a CI check. Until it is, the item is checked by hand: items 3 to 6, 8 and 9 on Windows by the project owner, with the interim steps of the [Windows check guide](ACCEPTANCE_WINDOWS_GUIDE.md). Item 7 (update) is not checked until the update check exists; write "not checked, CI planned" in the issue, or ask for a manual check when a release changes how updating works. These items are not repeated on macOS. When a later step of the workflow adds a check, this document and the guides change in the same pull request as the workflow.
 
 ## The checklist
 
@@ -41,20 +47,20 @@ Each item names who checks it. Write Pass, Fail or n/a. A Fail has an issue befo
 | # | Item | What to check | CI | Your PC | Mac tester |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | Download and open the suite installer | Download it from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/) and open it. The installer lists the Engine and the desktop. The first-run warning of the system (SmartScreen on Windows, Open Anyway on macOS) is worded as the release notes say. | Download, open and list | SmartScreen wording on Windows | The warning and Open Anyway on macOS |
-| 2 | Install the Engine and the desktop | Use the suite installer. Open the desktop. It finds the Engine, and the Engine's service runs. | Yes | Yes, in the short look | n/a |
-| 3 | SEC identity and the sample | Enter a name and an email address when the desktop asks. Open the sample workspace and follow the Try it guide to its end. | Yes | The Try it guide reads well | n/a |
-| 4 | A representative analysis | Make a watchlist with one US ticker and one linked `.TO` ticker. Run a refresh. Save a run. Open its concise view and its detailed view. Open the Overview. Look up a price. | Yes | Yes, in the short look | n/a |
-| 5 | Failures | Turn off the network during a refresh. Add an unknown ticker. Each time, the desktop says what happened in plain words, and it does not show a blank screen or a raw error. | The messages are shown, and the screen is not blank | The words are plain | n/a |
-| 6 | Recovery | Stop the Engine, and the desktop reports it and starts it again. Make the diagnostic report and open it. | Yes | n/a | n/a |
-| 7 | Update | Install the previous desktop release first. Add a watchlist. Update to the release candidate with the suite installer. The data and the watchlists are unchanged. The first release candidate has no earlier release: write "n/a, first release". | Yes | n/a | n/a |
-| 8 | Remove and install again | Remove the desktop with the suite installer, then install it again. The data is kept. | Yes | n/a | n/a |
-| 9 | Help and documentation | The Help screen, the user guide and the documentation website open. | Yes | n/a | n/a |
+| 2 | Install the Engine and the desktop | Use the suite installer. Open the desktop. It finds the Engine, and the Engine's service runs. | Yes: Engine, service, Desktop and window | Yes, in the short look | n/a |
+| 3 | SEC identity and the sample | Enter a name and an email address when the desktop asks. Open the sample workspace and follow the Try it guide to its end. | Planned | The Try it guide reads well | n/a |
+| 4 | A representative analysis | Make a watchlist with one US ticker and one linked `.TO` ticker. Run a refresh. Save a run. Open its concise view and its detailed view. Open the Overview. Look up a price. | Planned (RA3) | Yes, in the short look | n/a |
+| 5 | Failures | Turn off the network during a refresh. Add an unknown ticker. Each time, the desktop says what happened in plain words, and it does not show a blank screen or a raw error. | Planned (RA3) | The words are plain | n/a |
+| 6 | Recovery | Stop the Engine, and the desktop reports it and starts it again. Make the diagnostic report and open it. | Planned (RA3) | n/a | n/a |
+| 7 | Update | Install the previous desktop release first. Add a watchlist. Update to the release candidate with the suite installer. The data and the watchlists are unchanged. The first release candidate has no earlier release: write "n/a, first release". | Planned (RA4) | n/a | n/a |
+| 8 | Remove and install again | Remove the desktop with the suite installer, then install it again. The data is kept. | Planned | n/a | n/a |
+| 9 | Help and documentation | The Help screen, the user guide and the documentation website open. | Planned | n/a | n/a |
 | 10 | Engine start at login (macOS) | After a restart and login, the Engine's service is running. | n/a | n/a | Yes |
 | 11 | Quit and focus items of [issue 85](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/85) (macOS) | Dock Quit while a refresh runs. Dock Quit when idle. F1 after a clicked checkbox. | n/a | n/a | Yes |
 | 12 | Suite installer update (macOS) | The suite installer updates itself, as the suite installer's Mac check says. | n/a | n/a | Yes |
-| 13 | No WebView2 Runtime (Windows) | On a Windows machine without the WebView2 Runtime, the installer shows its message and does not fail. | Yes, in a separate Windows job | n/a | n/a |
+| 13 | No WebView2 Runtime (Windows) | On a Windows machine without the WebView2 Runtime, the installer shows its message and does not fail. | Planned (RA7) | n/a | n/a |
 
-Item 13 is checked by CI whenever the installer's WebView2 code changes, and in each round of a release that changes it. Where CI cannot hide the runtime on its image, the project owner checks it by hand only for a release that changes that code.
+Item 13 will be checked by CI whenever the installer's WebView2 code changes, and in each round of a release that changes it. Where CI cannot hide the runtime on its image, the project owner checks it by hand only for a release that changes that code.
 
 ## What each person does not repeat
 

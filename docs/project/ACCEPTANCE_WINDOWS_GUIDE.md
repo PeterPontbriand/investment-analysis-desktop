@@ -1,6 +1,6 @@
 # Windows check guide
 
-This guide is for the project owner. It is the manual part of the [release acceptance](RELEASE_ACCEPTANCE.md) check on a real Windows PC. It takes about 15 minutes for each release candidate. CI does the install, update, failure, recovery and removal items on a clean runner, so this guide covers only what a person must judge: the first-run warning, the plain words of the messages, and whether the desktop looks and feels right.
+This guide is for the project owner. It is the manual part of the [release acceptance](RELEASE_ACCEPTANCE.md) check on a real Windows PC. It takes about 15 minutes for each release candidate, plus about 4 minutes for the interim step 5 until CI covers it. CI does the install and launch items on a clean runner now, and the update, failure, recovery and removal items when its later steps exist, so this guide covers only what a person must judge: the first-run warning, the plain words of the messages, and whether the desktop looks and feels right.
 
 Nothing needs to be installed before you start. The guide starts at the download page.
 
@@ -14,7 +14,7 @@ Nothing needs to be installed before you start. The guide starts at the download
 
 ## Step 1: read the CI result (3 minutes)
 
-1. Open the run of the `Acceptance` workflow that the issue links.
+1. Open the run of the `Acceptance` workflow that the issue links. If the issue links no run, open `https://github.com/PeterPontbriand/investment-analysis-suite/actions/workflows/acceptance.yaml`, select **Run workflow**, select the green **Run workflow** button, and open the new run when it appears. The `Windows` job takes about 2 minutes.
 2. Read the summary table of the `Windows` job. Every line must say Pass. Copy each line's result into the CI column of the issue.
 3. Download the artifact `acceptance-windows` from the run, open its `screenshots` folder, and look at each picture for anything that looks wrong: a blank screen, cut-off text, a raw error, an odd layout.
 4. If a line says Fail, write it in the issue and stop. The next step starts only after CI passes, because a failed run needs a fix and a new release candidate.
@@ -54,7 +54,17 @@ net user acceptance-test /add
 6. Select **Add entries**, type `ZZZZ9`, choose **Momentum**, select **Add**. The desktop says that the ticker is not known. Write the words down in the issue. Item 5 passes when the words are plain, with no raw error text, and the app stays usable.
 7. Write anything else that looks wrong, reads badly or feels slow in the issue, even if small.
 
-## Step 5: clean up (1 minute)
+## Step 5: interim steps, until CI covers them (4 minutes) — items 6, 8 and 9
+
+Do this step while the `Planned` cells in the [checklist](RELEASE_ACCEPTANCE.md#the-checklist) for items 6, 8 and 9 are not yet CI checks. Remove this step in the pull request that adds those CI checks.
+
+1. Item 6: go to **Settings**, then **Engine settings**, then **Engine status and controls**. Select **Stop the Engine** and confirm. The desktop reports that the Engine stopped. Select **Start the Engine**. The status shows a new start time. Select **Make a diagnostic report** and open the report.
+2. Item 8: close the desktop. Open **Investment Analysis Suite Installer** from the Start menu. Next to **Investment Analysis Desktop**, select **Remove** and confirm. Wait for "The Desktop app is removed". Select **Install** next to the desktop again and open it. The `Acceptance` watchlist is still there.
+3. Item 9: in the desktop, open **Help**, open the user guide from it, and check that the pages show text. In the installer, select **Read the documentation**. The documentation website opens in the browser and shows a page.
+
+Item 7 (update) is not part of this guide. See the checklist for how it is recorded.
+
+## Step 6: clean up (1 minute)
 
 1. Sign out of `acceptance-test`, and sign in as yourself.
 2. Open PowerShell as administrator, as in step 2, and run these commands:
@@ -66,6 +76,6 @@ Remove-Item -Recurse -Force C:\Users\acceptance-test
 
 ## After the guide
 
-1. Fill the "Your PC" column of the issue with Pass or Fail for items 1 to 5, and write what you saw where a step says so.
+1. Fill the "Your PC" column of the issue with Pass or Fail for items 1 to 5 (and 6, 8 and 9 while step 5 applies), and write what you saw where a step says so.
 2. For every Fail, open an issue in the [desktop issues](https://github.com/PeterPontbriand/investment-analysis-desktop/issues) with what you saw, and tell the coordinator the number. A failure has an issue before the round closes.
 3. When the Mac round is due (once for each release series), send the Mac tester the [Mac test guide](MAC_TEST_GUIDE.pdf). The release's test build also carries it as an attached file.
