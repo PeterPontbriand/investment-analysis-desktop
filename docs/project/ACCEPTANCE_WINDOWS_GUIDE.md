@@ -16,7 +16,7 @@ Nothing needs to be installed before you start. The guide starts at the download
 
 1. Open the run of the `Acceptance` workflow that the issue links. If the issue links no run, open `https://github.com/PeterPontbriand/investment-analysis-suite/actions/workflows/acceptance.yaml`, select **Run workflow**, select the green **Run workflow** button, and open the new run when it appears. The `Windows` job takes about 2 minutes.
 2. Read the summary table of the `Windows` job. Every line must say Pass. Copy each line's result into the CI column of the issue.
-3. Download the artifact `acceptance-windows` from the run, open its `screenshots` folder, and look at each picture for anything that looks wrong: a blank screen, cut-off text, a raw error, an odd layout.
+3. Download the artifact `acceptance-windows` with the PowerShell command that the issue gives for it (the command uses `gh run download`, because the browser can crash on an artifact download). Open the `screenshots` folder in the download and look at each picture for anything that looks wrong: a blank screen, cut-off text, a raw error, an odd layout.
 4. If a line says Fail, write it in the issue and stop. The next step starts only after CI passes, because a failed run needs a fix and a new release candidate.
 
 ## Step 2: make a new Windows user (2 minutes)
