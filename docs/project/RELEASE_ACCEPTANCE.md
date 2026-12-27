@@ -1,52 +1,72 @@
 # Release acceptance
 
-This list is the clean-machine check that every desktop release candidate passes before a release. It follows decisions D689 to D693 in [Appendix Q of the GUI.5 plan](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-q-2026-12-22-decisions-for-gui5e). The check runs through the suite installer, so it tests what a user gets.
+This list is the clean-machine check that every desktop release candidate passes before a release. It follows decisions D689 to D693 in [Appendix Q of the GUI.5 plan](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-q-2026-12-22-decisions-for-gui5e), as changed by decisions RA1 to RA10 of 2026-12-26 (CI on clean runners). The check runs through the suite installer, so it tests what a user gets.
+
+## How the check is split
+
+A machine does the work that a machine can do. A person does only what needs a person.
+
+| Who | What they check | Time for each release candidate |
+| :--- | :--- | :--- |
+| CI | The `Acceptance` workflow of the suite repository runs on a clean Windows, Ubuntu and macOS runner. It installs through the published installer and checks the items marked CI in the table below. | About 20 minutes, with no hands. |
+| The project owner | A short look on a real Windows PC, in a new local Windows user, with the [Windows check guide](ACCEPTANCE_WINDOWS_GUIDE.md). It covers the wording that a machine cannot judge. | About 15 minutes. |
+| The Mac tester | The items that need a Mac and a person, with the fillable [Mac test guide](MAC_TEST_GUIDE.pdf). | About 25 minutes, once for each release series. |
+
+Linux has no manual round. The Ubuntu runner covers it. A manual Linux look is added only for a release that changes code specific to Linux, for example the menu entry or the AppImage behavior.
+
+Windows Sandbox and virtual machines are not used. A real Windows PC has the WebView2 Runtime and a working temporary folder, as users' PCs do. The case "no WebView2 Runtime" is checked by CI.
 
 ## How a round works
 
-1. Make one issue for the release candidate, titled "Acceptance of `<version>`", for example "Acceptance of 1.0.0-rc.1". Copy the table below into it.
-2. Prepare one clean machine for each platform (see [Clean machines](#clean-machines)). A machine is clean when it has no suite installer, no Engine and no desktop installed.
-3. On the clean machine, run every item of the platform's column. Write Pass or Fail beside it, and write what the system showed where the item says so.
-4. A round passes when every item passes, or when the project owner rules a failure non-blocking and the failure has its own issue. A failure that is not fixed has an issue before the round closes.
-5. A fix makes a new release candidate. The new round re-runs only the items that the fix touches, plus items 1, 2 and 7.
+1. Make one issue for the release candidate, titled "Acceptance of `<version>`", for example "Acceptance of 1.0.0-rc.3". Copy the table below into it.
+2. Record the engine version, the desktop version and the suite installer version at the top of the issue. The desktop and the Engine of the release candidate must be the pair that will ship.
+3. Start the `Acceptance` workflow on the release candidate (see [Starting the workflow](#starting-the-workflow)). Link the run in the issue. Copy its Pass or Fail for each item into the CI column.
+4. The project owner follows the Windows check guide and fills the "Your PC" column.
+5. The Mac tester runs once for each release series, after CI has passed, and fills the "Mac tester" column.
+6. A round passes when every item passes, or when the project owner rules a failure non-blocking and the failure has its own issue. A failure that is not fixed has an issue before the round closes.
+7. A fix makes a new release candidate. CI runs again in full, because it takes no hands. The people re-run only the items that the fix touches.
 
-Windows and Linux run once for each release candidate, run by the project owner. macOS runs one round, on `1.0.0-rc.2`, run by the Mac tester with the fillable [Mac test guide](MAC_TEST_GUIDE.pdf). A later release candidate gets a Mac re-check only for fixes that touch code specific to macOS. The Mac round also covers the items of [issue 85](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/85) and the suite installer's Mac check.
+The Mac tester runs a later release candidate only when the fix touches code specific to macOS.
 
-Record the engine version, the desktop version and the suite installer version at the top of the issue. The desktop and the Engine of the release candidate must be the pair that will ship.
+## Starting the workflow
 
-## Clean machines
+The workflow is named `Acceptance` and is the file `.github/workflows/acceptance.yaml` in the [suite repository](https://github.com/PeterPontbriand/investment-analysis-suite). Start it from the repository's Actions tab: choose **Acceptance**, then **Run workflow**. It has three jobs, `Windows`, `Ubuntu` and `macOS`. Each job writes a table of Pass and Fail results into the run's summary page, so the link to the run is the link to give. Each job also uploads one artifact, `acceptance-windows`, `acceptance-ubuntu` or `acceptance-macos`, with the folders `screenshots` and `logs`. The `macOS` job installs, launches and checks that the Engine answers, and takes a screenshot.
 
-| Platform | Machine | Reset before each round |
-| :--- | :--- | :--- |
-| Windows | Windows Sandbox. On Windows Home, which has no Sandbox, a new local Windows user account. | Close the Sandbox, or delete the test user, so nothing from an earlier round stays. |
-| Linux | An Ubuntu Desktop LTS virtual machine. | Restore the snapshot taken right after the operating system install and its updates. |
-| macOS | A new macOS user account on the tester's Mac. | Delete the test account after the round, with its folder. |
+A network step that fails will be run once more before it counts as a failure, because the SEC or Yahoo can be down for a short time. This applies from the step that adds network checks.
 
-Linux virtual machine setup, done once:
+## What CI covers today
 
-1. Install a virtual machine program that the project owner already uses.
-2. Install the current Ubuntu Desktop LTS release in a virtual machine with at least 4 GB of memory and 30 GB of disk, and run all updates.
-3. Check that the machine reaches the internet and the project's download page.
-4. Take a snapshot and name it "clean". Restore it before each round.
+Step 1 of the workflow is live. Each job checks that the download page file and its checksum are right, that the installer installs and opens, that the Engine installs through the installer and its service runs, that the Desktop installs through the installer and shows its window, and that the Engine still runs after that. That covers item 1 (without the first-run wording) and item 2. The artifact also holds `results.json` and `summary.md`.
+
+A cell that says "Planned" is not yet a CI check. Until it is, the item is checked by hand: items 3 to 6, 8 and 9 on Windows by the project owner, with the interim steps of the [Windows check guide](ACCEPTANCE_WINDOWS_GUIDE.md). Item 7 (update) is not checked until the update check exists; write "not checked, CI planned" in the issue, or ask for a manual check when a release changes how updating works. These items are not repeated on macOS. When a later step of the workflow adds a check, this document and the guides change in the same pull request as the workflow.
 
 ## The checklist
 
-Each item has a column for each platform. Write Pass, Fail or n/a. The Windows and Linux columns are filled by the project owner, the macOS column by the Mac tester.
+Each item names who checks it. Write Pass, Fail or n/a. A Fail has an issue before the round closes.
 
-| # | Item | What to check | Windows | Linux | macOS |
+| # | Item | What to check | CI | Your PC | Mac tester |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Download and open the suite installer | Download it from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/) and open it. Write down what the system shows: SmartScreen on Windows, Open Anyway on macOS, the executable bit on Linux. | | | |
-| 2 | Install the Engine and the desktop | Use the suite installer. Open the desktop. It finds the Engine, and the Engine's service runs. | | | |
-| 3 | SEC identity and the sample | Enter a name and an email address when the desktop asks. Open the sample workspace and follow the Try it guide to its end. | | | |
-| 4 | A representative analysis | Make a watchlist with one US ticker and one linked `.TO` ticker. Run a refresh. Save a run. Open its concise view and its detailed view. Open the Overview. Look up a price. | | | |
-| 5 | Failures | Turn off the network during a refresh. Add an unknown ticker. Each time, the desktop says what happened in plain words, and it does not show a blank screen or a raw error. | | | |
-| 6 | Recovery | Stop the Engine (in the Engine panel, or with `ian service stop`). The desktop reports that it stopped, and starts it again. Make the diagnostic report in the Engine panel and open it. | | | |
-| 7 | Update | Install the previous desktop release first. Add a watchlist. Update to the release candidate with the suite installer. The data and the watchlists are unchanged. Round 1 (`1.0.0-rc.1`) has no earlier desktop release, so write "n/a, first release"; the first round that runs this item is the one for `1.0.0-rc.2`. | | | |
-| 8 | Remove and install again | Remove the desktop with the suite installer, then install it again. The data is kept. "Remove everything" keeps the data, as the suite installer says. | | | |
-| 9 | Help and documentation | The Help screen, the user guide and the documentation website open. | | | |
-| 10 | Engine start at login (macOS) | After a restart and login, the Engine's service is running. This item is the engine item of issue 85. | n/a | n/a | |
-| 11 | Quit and focus items of issue 85 (macOS) | Dock Quit while a refresh runs. Dock Quit when idle. F1 after a clicked checkbox. | n/a | n/a | |
-| 12 | Suite installer update (macOS) | The suite installer updates itself, as the suite installer's Mac check says. | n/a | n/a | |
+| 1 | Download and open the suite installer | Download it from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/) and open it. The installer lists the Engine and the desktop. The first-run warning of the system (SmartScreen on Windows, Open Anyway on macOS) is worded as the release notes say. | Download, open and list | SmartScreen wording on Windows | The warning and Open Anyway on macOS |
+| 2 | Install the Engine and the desktop | Use the suite installer. Open the desktop. It finds the Engine, and the Engine's service runs. | Yes: Engine, service, Desktop and window | Yes, in the short look | n/a |
+| 3 | SEC identity and the sample | Enter a name and an email address when the desktop asks. Open the sample workspace and follow the Try it guide to its end. | Planned | The Try it guide reads well | n/a |
+| 4 | A representative analysis | Make a watchlist with one US ticker and one linked `.TO` ticker. Run a refresh. Save a run. Open its concise view and its detailed view. Open the Overview. Look up a price. | Planned (RA3) | Yes, in the short look | n/a |
+| 5 | Failures | Turn off the network during a refresh. Add an unknown ticker. Each time, the desktop says what happened in plain words, and it does not show a blank screen or a raw error. | Planned (RA3) | The words are plain | n/a |
+| 6 | Recovery | Stop the Engine, and the desktop reports it and starts it again. Make the diagnostic report and open it. | Planned (RA3) | n/a | n/a |
+| 7 | Update | Install the previous desktop release first. Add a watchlist. Update to the release candidate with the suite installer. The data and the watchlists are unchanged. The first release candidate has no earlier release: write "n/a, first release". | Planned (RA4) | n/a | n/a |
+| 8 | Remove and install again | Remove the desktop with the suite installer, then install it again. The data is kept. | Planned | n/a | n/a |
+| 9 | Help and documentation | The Help screen, the user guide and the documentation website open. | Planned | n/a | n/a |
+| 10 | Engine start at login (macOS) | After a restart and login, the Engine's service is running. | n/a | n/a | Yes |
+| 11 | Quit and focus items of [issue 85](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/85) (macOS) | Dock Quit while a refresh runs. Dock Quit when idle. F1 after a clicked checkbox. | n/a | n/a | Yes |
+| 12 | Suite installer update (macOS) | The suite installer updates itself, as the suite installer's Mac check says. | n/a | n/a | Yes |
+| 13 | No WebView2 Runtime (Windows) | On a Windows machine without the WebView2 Runtime, the installer shows its message and does not fail. | Planned (RA7) | n/a | n/a |
+
+Item 13 will be checked by CI whenever the installer's WebView2 code changes, and in each round of a release that changes it. Where CI cannot hide the runtime on its image, the project owner checks it by hand only for a release that changes that code.
+
+## What each person does not repeat
+
+- The project owner does not install the previous release, cut the network, stop the Engine or remove and install again. CI does these on a clean runner.
+- The Mac tester does not make a watchlist, run a refresh or read the documentation. CI does these on a macOS runner.
+- Nobody types the SEC identity or the tickers by hand in more than one place. The guides give the exact values.
 
 ## Result
 
