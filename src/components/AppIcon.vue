@@ -15,18 +15,33 @@
     <circle cx="90" cy="74" r="11" fill="#7f95a6" />
     <circle cx="126" cy="74" r="11" fill="#7f95a6" />
     <circle cx="162" cy="74" r="11" fill="#60a5fa" />
-    <g transform="translate(256 292) scale(.7) translate(-256 -256)">
-      <path
-        d="M156 90V430M256 60V380M356 120V340"
-        stroke="#7f95a6"
-        stroke-width="12"
-        stroke-linecap="round"
-      />
-      <rect x="120" y="250" width="72" height="130" rx="16" fill="#7f95a6" />
-      <rect x="220" y="140" width="72" height="200" rx="16" fill="#e8eef2" />
-      <rect x="320" y="170" width="72" height="150" rx="16" fill="#60a5fa" />
-      <path d="M96 400L190 300L270 330L416 130" fill="none" stroke="#60a5fa" />
-    </g>
+    <rect x="84" y="160" width="150" height="40" rx="20" fill="#7f95a6" />
+    <rect x="84" y="240" width="190" height="40" rx="20" fill="#7f95a6" />
+    <rect x="84" y="320" width="130" height="40" rx="20" fill="#7f95a6" />
+    <rect x="84" y="400" width="160" height="40" rx="20" fill="#7f95a6" />
+    <circle
+      cx="316"
+      cy="272"
+      r="84"
+      fill="#16212b"
+      fill-opacity=".85"
+      stroke="#60a5fa"
+      stroke-width="26"
+    />
+    <path
+      d="M376 332l62 62"
+      stroke="#60a5fa"
+      stroke-width="30"
+      stroke-linecap="round"
+    />
+    <path
+      d="M282 290l22-24 22 14 24-34"
+      fill="none"
+      stroke="#e8eef2"
+      stroke-width="14"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
   </svg>
 </template>
 
