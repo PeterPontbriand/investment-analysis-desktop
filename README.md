@@ -2,9 +2,7 @@
 
 A desktop application for investors who want to use the [Investment Analysis Engine](https://github.com/PeterPontbriand/investment-analysis-engine) without a command line.
 
-This project is pre-release and is not ready for general use.
-
-**Platforms:** Windows, macOS and Linux. The project tries to keep the application usable on all three. Continuous integration runs the full quality gate on each platform after every merge. It checks pull requests on Linux only. The project does not claim that it has verified every operating system version. No installers or release binaries exist yet.
+**Platforms:** Windows and Linux are supported. macOS on Apple silicon is a preview: automated checks on a clean Mac test it, and no person has tested each release on a Mac. See [the platform tiers](docs/project/RELEASE_ACCEPTANCE.md#platform-tiers). Continuous integration runs the full quality gate on each platform after every merge. It checks pull requests on Linux only. The project does not claim that it has verified every operating system version.
 
 ## Using the app
 

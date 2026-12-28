@@ -2,6 +2,13 @@
 
 This list is the clean-machine check that every desktop release candidate passes before a release. It follows decisions D689 to D693 in [Appendix Q of the GUI.5 plan](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-q-2026-12-22-decisions-for-gui5e), as changed by decisions RA1 to RA10 of 2026-12-26 (CI on clean runners) and by decision [D698](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#d698-windows-checks-use-a-prepared-test-user) of 2026-12-27 (a prepared Windows test user). The check runs through the suite installer, so it tests what a user gets.
 
+## Platform tiers
+
+- **Supported:** a person has tested the platform on a real machine for this release series, and CI passes. Windows and Linux are supported.
+- **Preview:** CI passes on a clean runner, and no person has tested the platform. The project fixes problems that users report, but it does not promise that the platform works. macOS is a preview.
+
+A platform is a preview until a person completes one Mac round. That round moves it to supported. A Mac round is optional, and a release never waits for it (decision MP10 of 2026-12-28). The Mac test guide stays as it is and is not rebuilt for each release. The macOS items that CI cannot check are in [issue 85](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/85), which gets no new items. When CI covers an item, that item moves out of the "Mac tester" column.
+
 ## How the check is split
 
 A machine does the work that a machine can do. A person does only what needs a person.
@@ -10,7 +17,7 @@ A machine does the work that a machine can do. A person does only what needs a p
 | :--- | :--- | :--- |
 | CI | The `Acceptance` workflow of the suite repository runs on a clean Windows, Ubuntu and macOS runner. It installs through the published installer and checks the items marked CI in the table below. | About 20 minutes, with no hands. |
 | The Windows tester | A short look on a real Windows PC, in a new local Windows user, with the [Windows test guide](ACCEPTANCE_WINDOWS_GUIDE.md). It covers the wording that a machine cannot judge. The project owner prepares the user and collects the results with [Prepare the Windows check](ACCEPTANCE_WINDOWS_SETUP.md). | About 20 minutes, plus about 10 minutes to prepare and close. |
-| The Mac tester | The items that need a Mac and a person, with the fillable [Mac test guide](MAC_TEST_GUIDE.pdf). | About 25 minutes, once for each release series. |
+| The Mac tester (optional) | The items that need a Mac and a person, with the fillable [Mac test guide](MAC_TEST_GUIDE.pdf). Without this round, macOS stays a preview. | About 25 minutes, once for each release series. |
 
 Linux has no manual round. The Ubuntu runner covers it. A manual Linux look is added only for a release that changes code specific to Linux, for example the menu entry or the AppImage behavior.
 
@@ -24,8 +31,8 @@ Windows Sandbox is not used, because its WebView2 Runtime was faulty in an earli
 2. Record the engine version, the desktop version and the suite installer version at the top of the issue. The desktop and the Engine of the release candidate must be the pair that will ship.
 3. Start the `Acceptance` workflow on the release candidate (see [Starting the workflow](#starting-the-workflow)). Link the run in the issue. Copy its Pass or Fail for each item into the CI column.
 4. The project owner prepares the test user, and the Windows tester follows the Windows test guide. The project owner then copies the tester's results into the "Your PC" column. The tester does not use GitHub.
-5. The Mac tester runs once for each release series, after CI has passed, and fills the "Mac tester" column.
-6. A round passes when every item passes, or when the project owner rules a failure non-blocking and the failure has its own issue. A failure that is not fixed has an issue before the round closes.
+5. The Mac tester is optional. When a Mac tester takes part, they run once for each release series, after CI has passed, and fill the "Mac tester" column. Without one, write "preview, CI only" in that column.
+6. A round passes when every item of the supported platforms passes and CI passes on macOS, or when the project owner rules a failure non-blocking and the failure has its own issue. A failure that is not fixed has an issue before the round closes.
 7. A fix makes a new release candidate. CI runs again in full, because it takes no hands. The people re-run only the items that the fix touches.
 
 The Mac tester runs a later release candidate only when the fix touches code specific to macOS.

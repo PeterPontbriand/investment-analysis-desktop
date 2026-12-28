@@ -816,6 +816,8 @@ The project owner decides at the end of the release-candidate round. Accepted: s
 
 **Decided 2026-12-23:** the project owner took the refused outcome now. The desktop and suite installer `1.0.0` ship unsigned on Windows, and signing comes in a later release. The application to SignPath Foundation can still go in after `0.9.0` is public, but it no longer blocks `1.0.0`. Its change to N22 is in [N22 in the engine plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/IMPLEMENTATION_PLAN.md), which the engine's `1.0.0rc2` change amends.
 
+**Decided 2026-12-28:** macOS is a preview tier that CI gates, and no person has to test it. Desktop `1.0.0` ships for Windows and Linux, which passed the `1.0.0-rc.2` round, and the macOS build ships labelled as a preview. A Mac round is optional, and one round moves macOS to supported. The tiers are in [Release acceptance](../../../RELEASE_ACCEPTANCE.md#platform-tiers). The decision list is MP1 to MP11.
+
 #### D685. The signing step
 When SignPath accepts, one pull request in each repository adds `signpath/github-action-submit-signing-request` between the Windows build and the release, only in the release workflow. It uses the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID` and `SIGNPATH_PROJECT_SLUG`, with the signing policy `release-signing`. The project owner approves each release in SignPath, never gives the token to a thread, and records what Windows shows on a clean machine. Issue 73 closes then.
 
