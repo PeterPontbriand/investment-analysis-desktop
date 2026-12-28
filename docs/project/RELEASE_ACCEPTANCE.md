@@ -1,6 +1,6 @@
 # Release acceptance
 
-This list is the clean-machine check that every desktop release candidate passes before a release. It follows decisions D689 to D693 in [Appendix Q of the GUI.5 plan](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-q-2026-12-22-decisions-for-gui5e), as changed by decisions RA1 to RA10 of 2026-12-26 (CI on clean runners) and by decision [D698](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#d698-windows-checks-use-a-prepared-virtual-machine) of 2026-12-27 (a prepared Windows virtual machine). The check runs through the suite installer, so it tests what a user gets.
+This list is the clean-machine check that every desktop release candidate passes before a release. It follows decisions D689 to D693 in [Appendix Q of the GUI.5 plan](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-q-2026-12-22-decisions-for-gui5e), as changed by decisions RA1 to RA10 of 2026-12-26 (CI on clean runners) and by decision [D698](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#d698-windows-checks-use-a-prepared-test-user) of 2026-12-27 (a prepared Windows test user). The check runs through the suite installer, so it tests what a user gets.
 
 ## How the check is split
 
@@ -9,12 +9,12 @@ A machine does the work that a machine can do. A person does only what needs a p
 | Who | What they check | Time for each release candidate |
 | :--- | :--- | :--- |
 | CI | The `Acceptance` workflow of the suite repository runs on a clean Windows, Ubuntu and macOS runner. It installs through the published installer and checks the items marked CI in the table below. | About 20 minutes, with no hands. |
-| The project owner | A short look on a real Windows PC, in a new local Windows user, with the [Windows check guide](ACCEPTANCE_WINDOWS_GUIDE.md). It covers the wording that a machine cannot judge. | About 15 minutes. |
+| The Windows tester | A short look on a real Windows PC, in a new local Windows user, with the [Windows test guide](ACCEPTANCE_WINDOWS_GUIDE.md). It covers the wording that a machine cannot judge. The project owner prepares the user and collects the results with [Prepare the Windows check](ACCEPTANCE_WINDOWS_SETUP.md). | About 20 minutes, plus about 10 minutes to prepare and close. |
 | The Mac tester | The items that need a Mac and a person, with the fillable [Mac test guide](MAC_TEST_GUIDE.pdf). | About 25 minutes, once for each release series. |
 
 Linux has no manual round. The Ubuntu runner covers it. A manual Linux look is added only for a release that changes code specific to Linux, for example the menu entry or the AppImage behavior.
 
-The Windows look moves to a prepared Windows virtual machine in VirtualBox (D698). Each round starts from the same saved snapshot: the first-use screens are already done, and the installer and the guide are on the desktop. Until that virtual machine is built and tested, the Windows look uses a new local user on a real PC, as the guide says. The change that adds the virtual machine to the guide removes this sentence and the one before it, and updates the table above.
+The Windows look uses a new local user on a real PC. A script makes that user and puts every file that the tester needs on its desktop (D698). A virtual machine is not used while this works.
 
 Windows Sandbox is not used, because its WebView2 Runtime was faulty in an earlier round. The case "no WebView2 Runtime" is checked by CI.
 
@@ -23,7 +23,7 @@ Windows Sandbox is not used, because its WebView2 Runtime was faulty in an earli
 1. Make one issue for the release candidate, titled "Acceptance of `<version>`", for example "Acceptance of 1.0.0-rc.3". Copy the table below into it.
 2. Record the engine version, the desktop version and the suite installer version at the top of the issue. The desktop and the Engine of the release candidate must be the pair that will ship.
 3. Start the `Acceptance` workflow on the release candidate (see [Starting the workflow](#starting-the-workflow)). Link the run in the issue. Copy its Pass or Fail for each item into the CI column.
-4. The project owner follows the Windows check guide and fills the "Your PC" column.
+4. The project owner prepares the test user, and the Windows tester follows the Windows test guide. The project owner then copies the tester's results into the "Your PC" column. The tester does not use GitHub.
 5. The Mac tester runs once for each release series, after CI has passed, and fills the "Mac tester" column.
 6. A round passes when every item passes, or when the project owner rules a failure non-blocking and the failure has its own issue. A failure that is not fixed has an issue before the round closes.
 7. A fix makes a new release candidate. CI runs again in full, because it takes no hands. The people re-run only the items that the fix touches.
@@ -32,7 +32,7 @@ The Mac tester runs a later release candidate only when the fix touches code spe
 
 ## Starting the workflow
 
-The workflow is named `Acceptance` and is the file `.github/workflows/acceptance.yaml` in the [suite repository](https://github.com/PeterPontbriand/investment-analysis-suite). Start it from the repository's Actions tab: choose **Acceptance**, then **Run workflow**. It has three jobs, `Windows`, `Ubuntu` and `macOS`. Each job writes a table of Pass and Fail results into the run's summary page, so the link to the run is the link to give. Each job also uploads one artifact, `acceptance-windows`, `acceptance-ubuntu` or `acceptance-macos`, with the folders `screenshots` and `logs`. The `macOS` job installs, launches and checks that the Engine answers, and takes a screenshot.
+The workflow is named `Acceptance` and is the file `.github/workflows/acceptance.yaml` in the [suite repository](https://github.com/PeterPontbriand/investment-analysis-suite). Start it from the repository's Actions tab: choose **Acceptance**, then **Run workflow**. It has three jobs, `Windows`, `Ubuntu` and `macOS`. Each job writes a table of Pass and Fail results into the run's summary page, so the link to the run is the link to give. Give a run in which all three jobs ran in one attempt. A re-run of a single job replaces the run page's artifact list with the artifacts of that attempt only, so the other jobs' artifacts disappear from the page. Start a new run instead. Each job also uploads one artifact, `acceptance-windows`, `acceptance-ubuntu` or `acceptance-macos`, with the folders `screenshots` and `logs`. The `macOS` job installs, launches and checks that the Engine answers, and takes a screenshot.
 
 A network step that fails will be run once more before it counts as a failure, because the SEC or Yahoo can be down for a short time. This applies from the step that adds network checks.
 
@@ -40,7 +40,7 @@ A network step that fails will be run once more before it counts as a failure, b
 
 Step 1 of the workflow is live. Each job checks that the download page file and its checksum are right, that the installer installs and opens, that the Engine installs through the installer and its service runs, that the Desktop installs through the installer and shows its window, and that the Engine still runs after that. That covers item 1 (without the first-run wording) and item 2. The artifact also holds `results.json` and `summary.md`.
 
-A cell that says "Planned" is not yet a CI check. Until it is, the item is checked by hand: items 3 to 6, 8 and 9 on Windows by the project owner, with the interim steps of the [Windows check guide](ACCEPTANCE_WINDOWS_GUIDE.md). Item 7 (update) is not checked until the update check exists; write "not checked, CI planned" in the issue, or ask for a manual check when a release changes how updating works. These items are not repeated on macOS. When a later step of the workflow adds a check, this document and the guides change in the same pull request as the workflow.
+A cell that says "Planned" is not yet a CI check. Until it is, the item is checked by hand: items 3 to 6, 8 and 9 on Windows by the Windows tester, with the [Windows test guide](ACCEPTANCE_WINDOWS_GUIDE.md). Item 7 (update) is not checked until the update check exists; write "not checked, CI planned" in the issue, or ask for a manual check when a release changes how updating works. These items are not repeated on macOS. When a later step of the workflow adds a check, this document and the guides change in the same pull request as the workflow.
 
 ## The checklist
 
@@ -66,9 +66,9 @@ Item 13 will be checked by CI whenever the installer's WebView2 code changes, an
 
 ## What each person does not repeat
 
-- The project owner does not install the previous release, cut the network, stop the Engine or remove and install again. CI does these on a clean runner.
+- The Windows tester does not install the previous release or cut the network. Stopping the Engine and removing the app are in the guide only until CI covers items 6 and 8.
 - The Mac tester does not make a watchlist, run a refresh or read the documentation. CI does these on a macOS runner.
-- Nobody types the SEC identity or the tickers by hand in more than one place. The guides give the exact values.
+- The guides give the exact tickers to type. Each tester types their own name and email address as the SEC identity.
 
 ## Result
 

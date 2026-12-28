@@ -5,17 +5,21 @@ Prepares a Windows PC for the manual release acceptance check, or removes what i
 .DESCRIPTION
 Run it as administrator from your own Windows account. It creates the local user "acceptance-test" when it does not
 exist, turns off the first-use screens of Windows and Edge that a policy can turn off, and puts the folder
-"Acceptance check" on the desktop of every user of the PC. The folder holds the published suite installer, checked
-against the checksum that GitHub gives for it, and the Windows check guide as a page that opens in a browser.
+"Acceptance check" on the desktop of every user of the PC. The folder holds everything that the tester needs: the
+published suite installer, checked against the checksum that GitHub gives for it, the Windows test guide as a page that
+opens in a browser, the document for the test results, and an empty folder for pictures. The test user can change the
+files in the folder.
 
 The installer file is marked as downloaded from the internet, as a browser marks it, so that Windows shows the same
 SmartScreen warning.
 
 .PARAMETER Ref
-The branch or tag of the Desktop repository to take the guide from.
+The branch, tag or commit of the Desktop repository to take the guide and the results document from.
 
 .PARAMETER Remove
-Removes the folder, the two policies that this script set, and the user "acceptance-test" with its files.
+Copies the test results to the folder "Acceptance results" in your Documents. Then signs the user "acceptance-test" out
+and removes that user with its files, the folder, and the policies that this script set. It also finishes a removal that
+stopped halfway, for example when the user is already deleted but its files are not.
 #>
 param([string]$Ref = 'main', [switch]$Remove)
 
@@ -34,15 +38,61 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     throw 'Run this script in Terminal (Admin).'
 }
 
+# Copies what the tester wrote to the Documents of the person who runs the script.
+function Save-Results {
+    if (-not (Test-Path $kit)) { return }
+    $files = @(Get-ChildItem $kit | Where-Object { $_.Name -ne $installer -and $_.Extension -ne '.html' })
+    if (-not $files) { return }
+    $folder = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Acceptance results\$(Get-Date -Format 'yyyy-MM-dd HHmmss')"
+    New-Item -ItemType Directory -Force $folder | Out-Null
+    $files | Copy-Item -Destination $folder -Recurse
+    Write-Host "The test results are in $folder"
+}
+
 if ($Remove) {
+    Save-Results
+    $usersFolder = Split-Path $env:PUBLIC
+    # Windows adds a suffix to the folder name when an older folder of the same user is still there.
+    $isTestFolder = "^$([regex]::Escape((Join-Path $usersFolder $user)))(\.[^\\]+)?$"
     $account = Get-CimInstance Win32_UserAccount -Filter "LocalAccount=True AND Name='$user'"
+    $profiles = @(Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -match $isTestFolder })
+    $sids = @(@($profiles.SID) + @($account.SID) | Where-Object { $_ } | Select-Object -Unique)
+
+    # Open programs of the test user keep its files in use, so sign it out and end what is left.
+    function Get-TestUserProcess {
+        Get-CimInstance Win32_Process | Where-Object {
+            $sids -contains (Invoke-CimMethod -InputObject $_ -MethodName GetOwnerSid -ErrorAction SilentlyContinue).Sid
+        }
+    }
+    if ($sids) {
+        $ownSession = (Get-Process -Id $PID).SessionId
+        $sessions = @(Get-TestUserProcess | ForEach-Object SessionId | Sort-Object -Unique |
+                Where-Object { $_ -ne 0 -and $_ -ne $ownSession })
+        foreach ($session in $sessions) {
+            Write-Host "Signing $user out."
+            logoff $session
+        }
+        for ($try = 0; $try -lt 15 -and $sessions -and (Get-TestUserProcess); $try++) { Start-Sleep 2 }
+        Get-TestUserProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Start-Sleep 2
+    }
+
+    foreach ($userProfile in $profiles) {
+        try { $userProfile | Remove-CimInstance } catch { Write-Host "Windows did not remove the profile at once: $($_.Exception.Message)" }
+    }
     if ($account) {
-        $userProfile = Get-CimInstance Win32_UserProfile -Filter "SID='$($account.SID)'"
-        if ($userProfile -and $userProfile.Loaded) { throw "Sign out of $user first, then run this again." }
-        if ($userProfile) { $userProfile | Remove-CimInstance }
         net user $user /delete | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "Windows did not delete the user $user." }
     }
+    $folders = @(Get-ChildItem $usersFolder -Directory -Force | Where-Object { $_.FullName -match $isTestFolder })
+    foreach ($folder in $folders) {
+        # rd does not follow the links that a profile folder contains.
+        for ($try = 0; $try -lt 5 -and (Test-Path $folder.FullName); $try++) {
+            cmd /c "rd /s /q `"$($folder.FullName)`" >nul 2>&1"
+            if (Test-Path $folder.FullName) { Start-Sleep 2 }
+        }
+    }
+
     if (Test-Path $state) {
         $added = @(Get-Content $state)
         foreach ($policy in $policies) {
@@ -53,7 +103,13 @@ if ($Remove) {
         Remove-Item $state
     }
     if (Test-Path $kit) { Remove-Item -Recurse -Force $kit }
-    Write-Host 'Removed the test user, the folder and the settings.'
+
+    $left = @($folders | Where-Object { Test-Path $_.FullName })
+    if ($left) {
+        Write-Host "Windows still uses files in $($left.FullName -join ', '). Restart the PC, then run this again."
+        exit 1
+    }
+    Write-Host 'Removed the test user with its files, the folder and the settings.'
     return
 }
 
@@ -64,6 +120,10 @@ function New-Client {
     $client.Encoding = [Text.Encoding]::UTF8
     $client
 }
+
+# Results of an earlier round are kept before the folder is made again.
+Save-Results
+if (Test-Path $kit) { Remove-Item -Recurse -Force $kit }
 
 # The published installer, checked against the checksum of the release.
 New-Item -ItemType Directory -Force $kit | Out-Null
@@ -80,15 +140,21 @@ if ($hash -ne $asset.digest) {
 Set-Content -Path $target -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
 
 # The guide, turned into a page by GitHub.
-$guide = (New-Client).DownloadData("https://raw.githubusercontent.com/PeterPontbriand/investment-analysis-desktop/$Ref/docs/project/ACCEPTANCE_WINDOWS_GUIDE.md")
+$source = "https://raw.githubusercontent.com/PeterPontbriand/investment-analysis-desktop/$Ref"
+$guide = (New-Client).DownloadData("$source/docs/project/ACCEPTANCE_WINDOWS_GUIDE.md")
 $client = New-Client
 $client.Headers['Content-Type'] = 'text/plain'
 $body = [Text.Encoding]::UTF8.GetString($client.UploadData('https://api.github.com/markdown/raw', $guide))
-$page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Windows check guide</title>' +
-    '<base href="https://github.com/PeterPontbriand/investment-analysis-desktop/blob/main/docs/project/">' +
-    '<style>body{font:17px/1.5 Segoe UI,sans-serif;max-width:50rem;margin:2rem auto;padding:0 1rem}pre,code{background:#eee}pre{padding:.7rem}</style>' +
+$page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Windows test guide</title>' +
+    '<style>body{font:17px/1.5 Segoe UI,sans-serif;max-width:50rem;margin:2rem auto;padding:0 1rem}code{background:#eee}</style>' +
     "</head><body>$body</body></html>"
-[IO.File]::WriteAllText((Join-Path $kit 'Windows check guide.html'), $page, (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText((Join-Path $kit 'Windows test guide.html'), $page, (New-Object Text.UTF8Encoding $false))
+
+# The document for the results, with the installer version filled in, and the folder for pictures.
+$results = (New-Client).DownloadString("$source/tools/acceptance/windows-test-results.txt")
+$results = $results.Replace('@INSTALLER_VERSION@', $release.tag_name.TrimStart('v')) -replace "`r?`n", "`r`n"
+[IO.File]::WriteAllText((Join-Path $kit 'Test results.txt'), $results, (New-Object Text.UTF8Encoding $true))
+New-Item -ItemType Directory -Force (Join-Path $kit 'Pictures') | Out-Null
 
 # The first-use screens. A value that is already set stays as it is, and -Remove does not touch it.
 foreach ($policy in $policies) {
@@ -104,6 +170,13 @@ if (-not (Get-CimInstance Win32_UserAccount -Filter "LocalAccount=True AND Name=
     if ($LASTEXITCODE -ne 0) { throw "Windows did not create the user $user." }
 }
 
+# Without this, a standard user cannot save the results in a folder on the shared desktop.
+$sid = (Get-CimInstance Win32_UserAccount -Filter "LocalAccount=True AND Name='$user'").SID
+icacls $kit /grant "*${sid}:(OI)(CI)M" /T /Q | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Windows did not let $user change the files in $kit." }
+
 Write-Host "Ready. The desktop of $user has the folder 'Acceptance check' with:"
 Write-Host "  $installer (release $($release.tag_name), checksum correct)"
-Write-Host '  Windows check guide.html'
+Write-Host '  Windows test guide.html'
+Write-Host '  Test results.txt'
+Write-Host '  Pictures (empty)'
