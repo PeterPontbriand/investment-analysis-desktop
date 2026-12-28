@@ -2,7 +2,7 @@
 
 This guide is for the project owner. It is the manual part of the [release acceptance](RELEASE_ACCEPTANCE.md) check on a real Windows PC. It takes about 15 minutes for each release candidate, plus about 4 minutes for the interim step 5 until CI covers it. CI does the install and launch items on a clean runner now, and the update, failure, recovery and removal items when its later steps exist, so this guide covers only what a person must judge: the first-run warning, the plain words of the messages, and whether the desktop looks and feels right.
 
-Nothing needs to be installed before you start. The guide starts at the download page.
+Nothing needs to be installed before you start. A script puts the installer and this guide on the desktop of the test user, so that user does not have to download anything.
 
 ## Facts used below
 
@@ -19,24 +19,27 @@ Nothing needs to be installed before you start. The guide starts at the download
 3. Download the artifact `acceptance-windows` from the run, open its `screenshots` folder, and look at each picture for anything that looks wrong: a blank screen, cut-off text, a raw error, an odd layout.
 4. If a line says Fail, write it in the issue and stop. The next step starts only after CI passes, because a failed run needs a fix and a new release candidate.
 
-## Step 2: make a new Windows user (2 minutes)
+## Step 2: prepare the test user (3 minutes)
 
-A new local user starts clean, so nothing from an earlier round is on it.
+A new local user starts clean, so nothing from an earlier round is on it. The script [`prepare-windows-check.ps1`](../../tools/acceptance/prepare-windows-check.ps1) makes the user `acceptance-test`. It downloads the published suite installer, checks its checksum, and marks it as downloaded from the internet, so that Windows shows the warning that a user sees. It also turns off the first-use pages of Edge and the privacy questions of Windows. Windows can still show other welcome screens.
 
-1. Open PowerShell as administrator: right-click the Start button and choose **Terminal (Admin)**.
-2. Run this command:
+1. In your own account, right-click the Start button and choose **Terminal (Admin)**.
+2. Run these commands:
 
 ```powershell
-net user acceptance-test /add
+$script = "$env:TEMP\prepare-windows-check.ps1"
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/PeterPontbriand/investment-analysis-desktop/main/tools/acceptance/prepare-windows-check.ps1 -OutFile $script
+powershell -ExecutionPolicy Bypass -File $script
 ```
 
-3. Press Win+L. Choose the user `acceptance-test` at the lower left and sign in. The first sign-in takes a few minutes.
-4. Do the rest of this guide as that user.
+3. Wait for the line that starts with "Ready".
+4. Press Win+L. Choose the user `acceptance-test` at the lower left and sign in. It has no password. The first sign-in takes a few minutes.
+5. Open the folder **Acceptance check** on the desktop. Open **Windows check guide** in it, and do the rest of this guide as that user.
 
-## Step 3: download and install (4 minutes) — items 1 and 2
+## Step 3: install (4 minutes) — items 1 and 2
 
-1. In Microsoft Edge, go to the download page given above.
-2. Select **Download for Windows**. Open the downloaded file `Investment-Analysis-Suite-Installer-windows-x86_64-setup.exe` from the Downloads folder.
+1. Open the folder **Acceptance check** on the desktop. CI has already checked the download from the download page.
+2. Open the file `Investment-Analysis-Suite-Installer-windows-x86_64-setup.exe` in it.
 3. Windows shows "Windows protected your PC". Write down exactly what it shows in the "Your PC" column of item 1. It must match the SmartScreen warning that the release notes describe. Select **More info**, then **Run anyway**.
 4. Finish the setup program, then open **Investment Analysis Suite Installer** from the Start menu. It lists **Investment Analysis Engine** and **Investment Analysis Desktop**.
 5. Next to **Investment Analysis Engine**, tick **Start the Engine when I sign in to this computer**, then select **Install**. Wait for "The Engine is installed".
@@ -67,11 +70,12 @@ Item 7 (update) is not part of this guide. See the checklist for how it is recor
 ## Step 6: clean up (1 minute)
 
 1. Sign out of `acceptance-test`, and sign in as yourself.
-2. Open PowerShell as administrator, as in step 2, and run these commands:
+2. Open **Terminal (Admin)**, as in step 2, and run these commands. They delete the test user with its files, the folder **Acceptance check**, and the settings that the script made:
 
 ```powershell
-net user acceptance-test /delete
-Remove-Item -Recurse -Force C:\Users\acceptance-test
+$script = "$env:TEMP\prepare-windows-check.ps1"
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/PeterPontbriand/investment-analysis-desktop/main/tools/acceptance/prepare-windows-check.ps1 -OutFile $script
+powershell -ExecutionPolicy Bypass -File $script -Remove
 ```
 
 ## After the guide
