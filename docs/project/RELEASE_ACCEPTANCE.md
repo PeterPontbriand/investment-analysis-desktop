@@ -1,6 +1,6 @@
 # Release acceptance
 
-This list is the clean-machine check that every desktop release candidate passes before a release. It follows decisions D689 to D693 in [Appendix Q of the GUI.5 plan](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-q-2026-12-22-decisions-for-gui5e), as changed by decisions RA1 to RA10 of 2026-12-26 (CI on clean runners). The check runs through the suite installer, so it tests what a user gets.
+This list is the clean-machine check that every desktop release candidate passes before a release. It follows decisions D689 to D693 in [Appendix Q of the GUI.5 plan](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#appendix-q-2026-12-22-decisions-for-gui5e), as changed by decisions RA1 to RA10 of 2026-12-26 (CI on clean runners) and by decision [D698](milestones/v0.1/gui-5/GUI_5_FIRST_RUN_AND_INSTALLER_SLICE_PLAN.md#d698-windows-checks-use-a-prepared-virtual-machine) of 2026-12-27 (a prepared Windows virtual machine). The check runs through the suite installer, so it tests what a user gets.
 
 ## How the check is split
 
@@ -14,7 +14,9 @@ A machine does the work that a machine can do. A person does only what needs a p
 
 Linux has no manual round. The Ubuntu runner covers it. A manual Linux look is added only for a release that changes code specific to Linux, for example the menu entry or the AppImage behavior.
 
-Windows Sandbox and virtual machines are not used. A real Windows PC has the WebView2 Runtime and a working temporary folder, as users' PCs do. The case "no WebView2 Runtime" is checked by CI.
+The Windows look moves to a prepared Windows virtual machine in VirtualBox (D698). Each round starts from the same saved snapshot: the first-use screens are already done, and the installer and the guide are on the desktop. Until that virtual machine is built and tested, the Windows look uses a new local user on a real PC, as the guide says. The change that adds the virtual machine to the guide removes this sentence and the one before it, and updates the table above.
+
+Windows Sandbox is not used, because its WebView2 Runtime was faulty in an earlier round. The case "no WebView2 Runtime" is checked by CI.
 
 ## How a round works
 

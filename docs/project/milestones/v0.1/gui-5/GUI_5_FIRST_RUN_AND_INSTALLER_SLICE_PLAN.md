@@ -976,3 +976,12 @@ The API description changes in one operation and five schemas, with no operation
 
 #### D672. Where the decision lives
 The decisions are recorded here. The pull request has no issue to close.
+
+## Appendix T: 2026-12-27 decision for the Windows acceptance check
+
+The project owner approved this decision on 2026-12-27, during the acceptance round of `1.0.0-rc.2`.
+
+#### D698. Windows checks use a prepared virtual machine
+From now on, the manual Windows acceptance check runs in a Windows virtual machine in VirtualBox on one of the project owner's PCs. The virtual machine has a saved snapshot. In the snapshot, Windows is set up, the first-use screens are done, and the documents and files that the check needs are on the desktop. Each round starts from the snapshot. The machine has no development tools and no suite app installed.
+
+This replaces the Windows part of D689 and decision RA6 of 2026-12-26 (a real PC with a new local user). The reason: a new local user shows many first-use screens and has none of the files, which costs the project owner time in every round. The round of `1.0.0-rc.2` still uses a new local user, prepared by `tools/acceptance/prepare-windows-check.ps1`, because the virtual machine does not exist yet. The decision takes effect when the virtual machine is built and one trial round has worked.
