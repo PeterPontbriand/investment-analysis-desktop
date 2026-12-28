@@ -18,7 +18,7 @@ Settings has a Your data section for backups and removal. The guide explains [yo
 
 ## Code signing policy
 
-No Windows installer is signed yet. The project plans to apply for free code signing from SignPath.io before release 1.0.0. The policy below states what will apply once the project has signed builds.
+No Windows installer is signed yet. The project plans to apply for free code signing from SignPath.io. The policy below states what will apply once the project has signed builds.
 
 Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
