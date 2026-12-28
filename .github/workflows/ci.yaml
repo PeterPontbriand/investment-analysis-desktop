@@ -144,6 +144,9 @@ jobs:
               exit 0
             fi
             echo "Attempt ${attempt} failed or timed out."
+            # Stop an install that the timeout left running, so the next attempt does not wait for its lock.
+            sudo pkill -f 'apt-get|dpkg' || true
+            sudo dpkg --configure -a || true
           done
           exit 1
       - run: pnpm gate --part browser
