@@ -976,3 +976,14 @@ The API description changes in one operation and five schemas, with no operation
 
 #### D672. Where the decision lives
 The decisions are recorded here. The pull request has no issue to close.
+
+## Appendix T: 2026-12-27 decision for the Windows acceptance check
+
+The project owner approved this decision on 2026-12-27, during the acceptance round of `1.0.0-rc.2`.
+
+#### D698. Windows checks use a prepared test user
+The manual Windows check runs in a new local Windows user on a real PC, as decision RA6 of 2026-12-26 says. `tools/acceptance/prepare-windows-check.ps1` makes that user and puts every file that the tester needs on its desktop: the installer, the test guide, the document for the results and a folder for pictures. The same script collects the results and removes the user.
+
+The documents are split. `ACCEPTANCE_WINDOWS_GUIDE.md` is for the tester. It holds only what the tester does in the new user, and it does not mention GitHub. `ACCEPTANCE_WINDOWS_SETUP.md` is for the person who prepares and closes the check. The tester writes the results in a text document on the desktop, not in an issue.
+
+A VirtualBox virtual machine with a saved snapshot was approved earlier the same day. The project owner then used the script and found that it may make the virtual machine unnecessary. The virtual machine is not built. It is considered again only if first-use screens or leftover files still cost time in a later round. This replaces the Windows part of D689.
