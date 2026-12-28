@@ -134,8 +134,23 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install-deps chromium webkit
-        timeout-minutes: 8
+      # The runner's package mirror sometimes stalls on this download. Each attempt gets 4 minutes, and a stalled one is
+      # tried again, up to three times, so one slow mirror does not fail the shard.
+      - name: Install the browsers' system libraries
+        timeout-minutes: 14
+        run: |
+          # apt gives up on a stalled download after 30 seconds and tries again, instead of waiting without end.
+          printf 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "5";\n' | sudo tee /etc/apt/apt.conf.d/99ci-timeouts
+          for attempt in 1 2 3; do
+            if timeout --kill-after=10 240 pnpm exec playwright install-deps chromium webkit; then
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed or timed out."
+            # Stop an install that the timeout left running, so the next attempt does not wait for its lock.
+            sudo pkill -f 'apt-get|dpkg' || true
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - run: pnpm gate --part browser
       - uses: actions/upload-artifact@v7
         if: always()
