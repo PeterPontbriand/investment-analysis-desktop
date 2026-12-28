@@ -139,8 +139,10 @@ jobs:
       - name: Install the browsers' system libraries
         timeout-minutes: 14
         run: |
+          # apt gives up on a stalled download after 30 seconds and tries again, instead of waiting without end.
+          printf 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "5";\n' | sudo tee /etc/apt/apt.conf.d/99ci-timeouts
           for attempt in 1 2 3; do
-            if timeout 240 pnpm exec playwright install-deps chromium webkit; then
+            if timeout --kill-after=10 240 pnpm exec playwright install-deps chromium webkit; then
               exit 0
             fi
             echo "Attempt ${attempt} failed or timed out."
