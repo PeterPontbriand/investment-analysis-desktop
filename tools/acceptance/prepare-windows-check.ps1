@@ -58,12 +58,28 @@ if ($Remove) {
     $profiles = @(Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -match $isTestFolder })
     $sids = @(@($profiles.SID) + @($account.SID) | Where-Object { $_ } | Select-Object -Unique)
 
-    # Open programs of the test user keep its files in use, so sign it out and end what is left.
-    function Get-TestUserProcess {
-        Get-CimInstance Win32_Process | Where-Object {
-            $sids -contains (Invoke-CimMethod -InputObject $_ -MethodName GetOwnerSid -ErrorAction SilentlyContinue).Sid
-        }
-    }
+    # Open programs of the test user keep its files in use, so sign it out and end what is left. The owner is read from
+    # the program's token, because the usual commands name no owner once the user is deleted.
+    Add-Type -Namespace Acceptance -Name Token -MemberDefinition @'
+[DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(int access, bool inherit, int id);
+[DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr process, int access, out IntPtr token);
+[DllImport("advapi32.dll", SetLastError = true)] static extern bool GetTokenInformation(IntPtr token, int kind, IntPtr data, int size, out int needed);
+[DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+public static string OwnerSid(int id) {
+    IntPtr process = OpenProcess(0x1000, false, id), token;
+    if (process == IntPtr.Zero) return null;
+    try {
+        if (!OpenProcessToken(process, 8, out token)) return null;
+        IntPtr data = System.Runtime.InteropServices.Marshal.AllocHGlobal(256);
+        try {
+            int needed;
+            if (!GetTokenInformation(token, 1, data, 256, out needed)) return null;
+            return new System.Security.Principal.SecurityIdentifier(System.Runtime.InteropServices.Marshal.ReadIntPtr(data)).Value;
+        } finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(data); CloseHandle(token); }
+    } finally { CloseHandle(process); }
+}
+'@
+    function Get-TestUserProcess { Get-Process | Where-Object { $sids -contains [Acceptance.Token]::OwnerSid($_.Id) } }
     if ($sids) {
         $ownSession = (Get-Process -Id $PID).SessionId
         $sessions = @(Get-TestUserProcess | ForEach-Object SessionId | Sort-Object -Unique |
@@ -73,7 +89,7 @@ if ($Remove) {
             logoff $session
         }
         for ($try = 0; $try -lt 15 -and $sessions -and (Get-TestUserProcess); $try++) { Start-Sleep 2 }
-        Get-TestUserProcess | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Get-TestUserProcess | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
         Start-Sleep 2
     }
 
