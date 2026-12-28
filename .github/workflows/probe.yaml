@@ -1,0 +1,47 @@
+name: Probe
+on: { push: { branches: [probe-windows-check-kit] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $s='tools\acceptance\prepare-windows-check.ps1'; $kit='C:\Users\Public\Desktop\Acceptance check'
+          function Run { powershell -ExecutionPolicy Bypass -File $s @args; "exit $LASTEXITCODE"; $script:code=$LASTEXITCODE }
+          function Check($ok,$what){ if($ok){"OK   $what"}else{"FAIL $what"; $script:bad=1} }
+          function Login {
+            net user acceptance-test 'Pr0be-only-xy!' | Out-Null
+            $c=New-Object Management.Automation.PSCredential("$env:COMPUTERNAME\acceptance-test",(ConvertTo-SecureString 'Pr0be-only-xy!' -AsPlainText -Force))
+            Start-Process powershell -Credential $c -LoadUserProfile -WorkingDirectory C:\Windows -ArgumentList '-NoProfile','-Command',"Add-Content 'C:\Users\Public\Desktop\Acceptance check\Test results.txt' 'WRITTEN BY TESTER'; Set-Content 'C:\Users\Public\Desktop\Acceptance check\Pictures\a.png' x; `$f=[IO.File]::Open(`$env:USERPROFILE+'\locked.bin','Create','ReadWrite','None'); Start-Sleep 600"
+            Start-Sleep 15
+          }
+          Run -Ref $env:GITHUB_SHA; Check ($code -eq 0) 'prepare'
+          Get-ChildItem $kit; Get-Content "$kit\Test results.txt" -TotalCount 14
+          $h=[IO.File]::ReadAllText("$kit\Windows test guide.html"); Check ($h -match '<h2' -and $h -notmatch 'github') 'guide html without github'; ($h -split "`n")|Select -First 25
+          Login
+          Check (Test-Path C:\Users\acceptance-test\locked.bin) 'locked file exists'
+          Check ((Get-Content "$kit\Test results.txt" -Raw) -match 'WRITTEN BY TESTER') 'tester can save'
+          Run -Ref $env:GITHUB_SHA; Check ($code -eq 0) 'prepare again'
+          Check ((Get-Content "$kit\Test results.txt" -Raw) -notmatch 'WRITTEN BY TESTER') 'fresh results'
+          Run -Remove; Check ($code -eq 0) 'remove with program running'
+          Check (-not (Test-Path C:\Users\acceptance-test)) 'folder gone'
+          Check (-not (Get-LocalUser acceptance-test -EA SilentlyContinue)) 'user gone'
+          Check (-not (Test-Path $kit)) 'kit gone'
+          $r=@(Get-ChildItem ([Environment]::GetFolderPath('MyDocuments')+'\Acceptance results') -Recurse -File); $r.FullName
+          Check (@($r | Select-String 'WRITTEN BY TESTER').Count -eq 1) 'results kept'
+          Check (@($r | ? Name -eq 'a.png').Count -eq 1) 'picture kept'
+          '--- halfway state: user deleted by hand, program still running'
+          Run -Ref $env:GITHUB_SHA; Login
+          net user acceptance-test /delete
+          Remove-Item -Recurse -Force C:\Users\acceptance-test -ErrorAction SilentlyContinue
+          Check (Test-Path C:\Users\acceptance-test) 'folder stuck as reported'
+          Run -Remove; Check ($code -eq 0) 'remove from halfway'
+          Check (-not (Test-Path C:\Users\acceptance-test)) 'folder gone'
+          Check (-not (Get-CimInstance Win32_UserProfile | ? LocalPath -like '*acceptance-test*')) 'profile gone'
+          Run -Remove; Check ($code -eq 0) 'remove with nothing there'
+          if($bad){ throw 'PROBE FAILED' }; 'PROBE OK'
+          exit 0
