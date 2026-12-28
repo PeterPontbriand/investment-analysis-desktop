@@ -17,8 +17,6 @@ const props = defineProps<{
   error: unknown;
   // The control that opened the dialog.
   opener: HTMLElement | null;
-  // The cancel button's text when it is not "Cancel".
-  cancelLabel?: string;
   // True while the confirm button must not act yet, for example until a box is ticked.
   confirmDisabled?: boolean;
 }>();
@@ -48,9 +46,6 @@ function confirm(): void {
       <ActionFailure :error="error" @retry="$emit('retry')" />
     </div>
     <div class="actions">
-      <button type="button" @click="cancel()">
-        {{ cancelLabel ?? t('actions.cancel') }}
-      </button>
       <button
         type="button"
         class="danger"
@@ -58,6 +53,9 @@ function confirm(): void {
         @click="confirm()"
       >
         {{ pending ? pendingLabel : confirmLabel }}
+      </button>
+      <button type="button" @click="cancel()">
+        {{ t('actions.cancel') }}
       </button>
     </div>
   </dialog>

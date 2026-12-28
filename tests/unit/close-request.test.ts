@@ -117,7 +117,7 @@ describe('closing the window (D255)', () => {
     wrapper.unmount();
   });
 
-  it('asks first while a refresh runs, and "Keep open" keeps the window', async () => {
+  it('asks first while a refresh runs, and "Cancel" keeps the window', async () => {
     const { state, platform } = host();
     const { wrapper, engine } = await mountApp(platform);
     engine.follower.start(job());
@@ -126,7 +126,7 @@ describe('closing the window (D255)', () => {
     expect(document.querySelector('dialog h2')?.textContent).toBe(
       en.close.title,
     );
-    button(en.actions.keepOpen)?.dispatchEvent(
+    button(en.actions.cancel)?.dispatchEvent(
       new MouseEvent('click', { bubbles: true }),
     );
     await flushPromises();
@@ -137,7 +137,7 @@ describe('closing the window (D255)', () => {
     wrapper.unmount();
   });
 
-  it('"Close anyway" closes the window', async () => {
+  it('"Close" closes the window', async () => {
     const { state, platform } = host();
     const { wrapper, engine } = await mountApp(platform);
     engine.follower.start(job());
@@ -193,14 +193,14 @@ describe('closing the window (D255)', () => {
     wrapper.unmount();
   });
 
-  it('does not close the window after "Keep open" when the refresh then ends', async () => {
+  it('does not close the window after "Cancel" when the refresh then ends', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { state, platform } = host();
     const { wrapper, engine } = await mountApp(platform);
     engine.follower.start(job());
     state.handler?.();
     await flushPromises();
-    button(en.actions.keepOpen)?.dispatchEvent(
+    button(en.actions.cancel)?.dispatchEvent(
       new MouseEvent('click', { bubbles: true }),
     );
     await flushPromises();

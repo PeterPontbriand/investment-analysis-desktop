@@ -349,5 +349,20 @@ export function useStrategySelection(options: {
     clearProblems: () => {
       problems.value = [];
     },
+    // Puts every field back as it was when the form opened.
+    reset: () => {
+      asOf.value = '';
+      chosen.value.clear();
+      expanded.value.clear();
+      openWhenReady.clear();
+      bad.clear();
+      problems.value = [];
+      const fresh: Record<string, Values> = {};
+      for (const [method, form] of Object.entries(forms.value)) {
+        if (form.kind === 'ready')
+          fresh[method] = initialValues(form.form.fields);
+      }
+      values.value = fresh;
+    },
   };
 }

@@ -160,9 +160,6 @@ async function confirmRemove(): Promise<void> {
         <ActionFailure :error="remove.failure.value" @retry="confirmRemove()" />
       </div>
       <div class="actions">
-        <button type="button" class="confirm-cancel" @click="keepSchedule()">
-          {{ t('actions.cancel') }}
-        </button>
         <button
           type="button"
           class="danger"
@@ -174,6 +171,9 @@ async function confirmRemove(): Promise<void> {
               ? t('actions.removing')
               : t('schedule.removeAction')
           }}
+        </button>
+        <button type="button" class="confirm-cancel" @click="keepSchedule()">
+          {{ t('actions.cancel') }}
         </button>
       </div>
     </template>
@@ -258,15 +258,15 @@ async function confirmRemove(): Promise<void> {
           >
             {{ t('schedule.remove') }}
           </button>
-          <button type="button" @click="close()">
-            {{ t('actions.cancel') }}
-          </button>
           <button
             type="submit"
             class="primary"
             :aria-disabled="save.pending.value ? 'true' : 'false'"
           >
             {{ save.pending.value ? t('actions.saving') : t('schedule.save') }}
+          </button>
+          <button type="button" @click="close()">
+            {{ t('actions.cancel') }}
           </button>
         </div>
       </form>

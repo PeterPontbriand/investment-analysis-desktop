@@ -44,7 +44,7 @@ A [refresh](help:terms/refresh) runs every entry of a watchlist again with the l
 - Select **Stop refresh** on the progress screen to stop a refresh. This lets the entries being analyzed now finish and be saved. The others are not started.
 - When a refresh has finished, select **Open comparison** on the progress screen to see its results side by side.
 - The **Refreshes** screen lists every refresh. Select the time of a refresh to open its comparison.
-- Select **Schedule** on a watchlist in your own workspace to refresh it on chosen days and a time of day. A scheduled refresh runs while the computer is on and you are signed in to it, even when the app is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped. Select **Save schedule** to keep a schedule or **Remove schedule** to end it.
+- Select **Schedule** on a watchlist in your own workspace to refresh it on chosen days and a time of day. A scheduled refresh runs while the computer is on and you are signed in to it, even when the app is closed. When the computer is off at the scheduled time, the refresh runs once when it is on again, if it is less than 24 hours late. Otherwise that refresh is skipped. Select **Save** to keep a schedule or **Remove schedule** to end it.
 
 Only one refresh runs at a time. While one runs, **Refresh now** is off, and **Show progress** beside it opens the running refresh. You cannot restore a backup or open the sample while a refresh runs.
 
@@ -59,11 +59,11 @@ An "unavailable" or "not applicable" result is a valid outcome, not a fault. It 
 
 ## Saved runs and comparisons
 
-**Saved runs** lists every saved analysis. Filter the list by ticker, strategy or outcome, and select **Clear filters** to start again. The "Saved by" column says whether a refresh or a direct analysis made the run.
+**Saved runs** lists every saved analysis. Filter the list by ticker, strategy or outcome, and select the **Clear filters** icon beside the **Filters** heading to start again. The "Saved by" column says whether a refresh or a direct analysis made the run.
 
 Select the time in the "Completed" column to open a run. It shows what the strategy found, why, and the data behind it. Terms in the result are underlined: select one to read its meaning.
 
-A comparison shows the results of one refresh. It has one row for each ticker and a group of columns for each strategy, so you can compare the companies. Select a column's heading to sort by it. To open a comparison, select the time of a refresh on the **Refreshes** screen.
+A comparison shows the results of one refresh. It has one row for each ticker and a group of columns for each strategy, so you can compare the companies. Select a column's heading to sort by it, and select it again to reverse the order. To open a comparison, select the time of a refresh on the **Refreshes** screen.
 
 ## Your data and backups
 
