@@ -1,0 +1,73 @@
+name: Build a release file
+description: Build one desktop release build and keep its files as a workflow artifact (decision D686).
+inputs:
+  target:
+    description: The Rust target triple.
+    required: true
+  platform:
+    description: The platform name used in the release file names.
+    required: true
+  bundles:
+    description: The Tauri bundles to build.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: src-tauri
+        key: ${{ inputs.target }}
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+        cache-dependency-path: pnpm-lock.yaml
+    - name: Add the macOS target
+      if: runner.os == 'macOS'
+      shell: bash
+      run: rustup target add ${{ inputs.target }}
+    - name: Install the Linux build libraries
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes build-essential curl file libayatana-appindicator3-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf xdg-utils
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+    # No Apple variables are set, so the macOS build is unsigned (the budget rule of D436).
+    - name: Build the release build
+      shell: bash
+      run: pnpm tauri build --target ${{ inputs.target }} --bundles ${{ inputs.bundles }} -- --locked
+    - name: Give the files their release names
+      shell: bash
+      run: |
+        bundle="src-tauri/target/${{ inputs.target }}/release/bundle"
+        out="$GITHUB_WORKSPACE/release-files"
+        mkdir -p "$out"
+        one() {
+          local found=("$@")
+          if [ "${#found[@]}" -ne 1 ] || [ ! -e "${found[0]}" ]; then
+            echo "::error::Expected one file, found: ${found[*]}"
+            exit 1
+          fi
+          printf '%s' "${found[0]}"
+        }
+        case "${{ inputs.platform }}" in
+          windows-*)
+            cp "$(one "$bundle"/nsis/*-setup.exe)" "$out/$FILE_PREFIX-${{ inputs.platform }}-setup.exe"
+            ;;
+          macos-*)
+            cp "$(one "$bundle"/dmg/*.dmg)" "$out/$FILE_PREFIX-${{ inputs.platform }}.dmg"
+            tar -czf "$out/$FILE_PREFIX-${{ inputs.platform }}.app.tar.gz" -C "$bundle/macos" "$APP_NAME.app"
+            ;;
+          linux-*)
+            cp "$(one "$bundle"/appimage/*.AppImage)" "$out/$FILE_PREFIX-${{ inputs.platform }}.AppImage"
+            ;;
+        esac
+        ls -l "$out"
+    - uses: actions/upload-artifact@v7
+      with:
+        name: release-${{ inputs.platform }}
+        path: release-files/*
+        if-no-files-found: error

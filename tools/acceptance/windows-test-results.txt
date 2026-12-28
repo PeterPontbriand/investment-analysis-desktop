@@ -1,0 +1,56 @@
+TEST RESULTS: INVESTMENT ANALYSIS DESKTOP ON WINDOWS
+
+Write after each colon. Write Pass or Fail for each part, and what you saw.
+Press Ctrl+S to save.
+
+Your name:
+Date:
+
+Installer version: @INSTALLER_VERSION@
+Engine version (the installer shows it):
+Desktop version (the installer shows it):
+
+
+PART 1: OPEN THE INSTALLER
+Pass or Fail:
+Did you see "Windows protected your PC"? Yes or No:
+What you saw:
+
+
+PART 2: INSTALL THE APPS
+Pass or Fail:
+What you saw:
+
+
+PART 3: TRY THE SAMPLE
+Pass or Fail:
+What you saw:
+
+
+PART 4: ANALYZE TWO COMPANIES
+Pass or Fail:
+What you saw:
+
+
+PART 5: TYPE A WRONG TICKER
+Pass or Fail:
+The words that the app showed:
+
+
+PART 6: STOP AND START THE ENGINE
+Pass or Fail:
+What you saw:
+
+
+PART 7: REMOVE THE APP AND INSTALL IT AGAIN
+Pass or Fail:
+What you saw:
+
+
+PART 8: READ THE HELP
+Pass or Fail:
+What you saw:
+
+
+ANYTHING ELSE THAT LOOKED WRONG, READ BADLY OR FELT SLOW:
+

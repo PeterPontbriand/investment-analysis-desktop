@@ -186,6 +186,7 @@ GUI.5's existing first-run, sample workspace and SEC identity decisions D332–D
 - **Branch:** `chore/pin-engine-1.0.0rc1`.
 - **Detail:** The decisions are D670 to D672 in [Appendix S](#appendix-s-2026-12-23-decisions-for-gui5o). No separate slice plan is needed.
 - **Later pin:** On 2026-12-23 the pin moved to Engine `1.0.0rc2`, which carries two fixes and no API change. Only the version line of the vendored API description changed, at Engine commit `821ff2b95e76ad472ab4f2cec4c6f3c99d9ba79d`.
+- **Later pin (2026-12-24):** the pin moved to Engine `1.0.0rc3`, which fixes a saved run in the Engine's sample. Only the version line of the vendored API description changed, at Engine commit `b9006daee348a1bc6dc5f74a545adda8df776a7b`. Desktop `1.0.0-rc.2` carries this pin, and the acceptance round runs on it instead of `1.0.0-rc.1`.
 
 ## Appendix A — approved decisions (2026-11-27)
 
@@ -815,6 +816,8 @@ The project owner decides at the end of the release-candidate round. Accepted: s
 
 **Decided 2026-12-23:** the project owner took the refused outcome now. The desktop and suite installer `1.0.0` ship unsigned on Windows, and signing comes in a later release. The application to SignPath Foundation can still go in after `0.9.0` is public, but it no longer blocks `1.0.0`. Its change to N22 is in [N22 in the engine plan](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/milestones/v0.2/IMPLEMENTATION_PLAN.md), which the engine's `1.0.0rc2` change amends.
 
+**Decided 2026-12-28:** macOS is a preview tier that CI gates, and no person has to test it. Desktop `1.0.0` ships for Windows and Linux, which passed the `1.0.0-rc.2` round, and the macOS build ships labelled as a preview. A Mac round is optional, and one round moves macOS to supported. The tiers are in [Release acceptance](../../../RELEASE_ACCEPTANCE.md#platform-tiers). The decision list is MP1 to MP11.
+
 #### D685. The signing step
 When SignPath accepts, one pull request in each repository adds `signpath/github-action-submit-signing-request` between the Windows build and the release, only in the release workflow. It uses the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID` and `SIGNPATH_PROJECT_SLUG`, with the signing policy `release-signing`. The project owner approves each release in SignPath, never gives the token to a thread, and records what Windows shows on a clean machine. Issue 73 closes then.
 
@@ -822,6 +825,10 @@ When SignPath accepts, one pull request in each repository adds `signpath/github
 `.github/workflows/release.yaml` runs on a tag `v<version>`. It checks the version files, the notes file and the engine pin, builds the Windows setup program, the macOS `.dmg` and `.app.tar.gz` for Apple silicon and Intel, and the Linux AppImage, writes one `SHA256SUMS`, and makes a draft release that it publishes after it attaches every file. A version with `-rc`, `-beta` or `-alpha`, and `0.9.0`, is a pre-release; the workflow treats every version that starts with `0.` so. The setup program is kept as a workflow artifact before it is attached. `package.yaml` is unchanged. Built in GUI.5e2.
 
 **Changed 2026-12-23:** the project owner decided that Intel macOS is not worth a delay, after the Intel job of the `v0.9.0` run found no runner twice. The release workflow builds no Intel Mac files. The first public desktop release is `0.9.1`, because the `v0.9.0` tag points to a commit with the old workflow and was never published. Release notes say that there is no Intel Mac build. `package.yaml` keeps its Intel job for test builds.
+
+**Changed 2026-12-24:** GitHub did not give a macOS runner for the Apple silicon job of the `v0.9.1` run, and the job was cancelled after 16 minutes, which skipped the release. The macOS build is now its own job, `build-mac`. The release publishes from the Windows and Linux builds. The `add-mac` job then adds the macOS files and extends `SHA256SUMS` when `build-mac` passes. After a failed or cancelled `build-mac`, "Re-run failed jobs" repeats only `build-mac` and `add-mac`. The `v0.9.1` tag is moved to the commit with this change, because a tag runs the workflow of its own commit and nothing was published.
+
+**Corrected 2026-12-24:** the `v0.9.1` run was a capacity failure ("jobs targeting macOS arm64 runners may experience longer queue times"), and `v0.9.1` was never published. The `v1.0.0-rc.1` run then failed at once with "The configuration 'macos-14-arm64-us-default' is not supported", because `build-mac` used the label `macos-14`. The job uses `macos-latest` again, which built the Apple silicon file of the `v0.9.0` run. A re-run uses the workflow file of the tag's commit, so the workflow has a manual input, `attach_mac_to_tag`, that builds only the macOS files from a published tag and adds them to its release.
 
 #### D687. Each release goes into the catalogue
 After each desktop release, a catalogue pull request in the suite repository lists it, with the minimum engine set to the pinned version. Release builds read only the published catalogue (SR1), so a separate test catalogue would not test the real path.
@@ -971,3 +978,14 @@ The API description changes in one operation and five schemas, with no operation
 
 #### D672. Where the decision lives
 The decisions are recorded here. The pull request has no issue to close.
+
+## Appendix T: 2026-12-27 decision for the Windows acceptance check
+
+The project owner approved this decision on 2026-12-27, during the acceptance round of `1.0.0-rc.2`.
+
+#### D698. Windows checks use a prepared test user
+The manual Windows check runs in a new local Windows user on a real PC, as decision RA6 of 2026-12-26 says. `tools/acceptance/prepare-windows-check.ps1` makes that user and puts every file that the tester needs on its desktop: the installer, the test guide, the document for the results and a folder for pictures. The same script collects the results and removes the user.
+
+The documents are split. `ACCEPTANCE_WINDOWS_GUIDE.md` is for the tester. It holds only what the tester does in the new user, and it does not mention GitHub. `ACCEPTANCE_WINDOWS_SETUP.md` is for the person who prepares and closes the check. The tester writes the results in a text document on the desktop, not in an issue.
+
+A VirtualBox virtual machine with a saved snapshot was approved earlier the same day. The project owner then used the script and found that it may make the virtual machine unnecessary. The virtual machine is not built. It is considered again only if first-use screens or leftover files still cost time in a later round. This replaces the Windows part of D689.
