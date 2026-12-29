@@ -163,7 +163,7 @@ The second command puts an `ian` command in uv's command folder. Open a new Powe
 ian about
 ```
 
-It prints the engine's version and the checkout it runs from. Details and troubleshooting for the command are in the engine's [Installation & Configuration Guide](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/user/INSTALLATION.md).
+It prints the engine's version and the checkout it runs from. Details and troubleshooting for the command are in the engine's [Make the `ian` command available](https://github.com/PeterPontbriand/investment-analysis-engine/blob/main/docs/project/DEVELOPER_SETUP.md#make-the-ian-command-available) section.
 
 The engine checkout should be at the commit IAD vendors, which `vendor/ian/SOURCE.md` names. `pnpm sandbox` (below) switches the checkout to that commit for you, and puts it back afterwards.
 
