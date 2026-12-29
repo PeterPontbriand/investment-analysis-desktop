@@ -24,9 +24,7 @@ Settings has a Your data section for backups and removal. The guide explains [yo
 
 ## Code signing policy
 
-The Windows setup program is not signed. SignPath Foundation declined the project's application for free signing on 2026-12-29, because the project does not yet have enough public visibility. The project has no budget for a paid certificate. Windows therefore shows "Windows protected your PC" when you first open the setup program. Choose **More info**, then **Run anyway**. Download the setup program only from the [suite download page](https://peterpontbriand.github.io/investment-analysis-suite/) or this repository's releases, and compare its checksum with `SHA256SUMS` on the release when you want to check it. macOS and Linux builds are also unsigned.
-
-The project will apply again when it shows the signals that SignPath Foundation asked for: community use, independent articles or discussions, and a sustained record of releases. No date is set. The signing route will then set the rules for a code signing policy, and this section will become that policy.
+The installers do not carry a digital signature, so Windows shows "Windows protected your PC" when you first open the setup program. Choose **More info**, then **Run anyway**. The message does not mean that Windows found a problem with the file. Download the setup program only from the [suite download page](https://peterpontbriand.github.io/investment-analysis-suite/) or this repository's releases. To check your copy, compare its checksum with `SHA256SUMS` on the release. [Packaging and signing](docs/project/RELEASE_SIGNING.md) holds the details for contributors.
 
 ## Development setup
 
