@@ -178,7 +178,7 @@ If the start fails with "Access is denied" when removing the application's execu
 
 ## N. Navigation and About
 
-Check N1. The window opens on the Watchlists screen. The product name and the pre-release notice show beside a navigation with Analyze a ticker, Watchlists, Refreshes, Saved runs and About; the navigation sits at the start side of the window, and the current item is marked.
+Check N1. The window opens on the Watchlists screen. The product name shows beside a navigation with Analyze a ticker, Watchlists, Refreshes, Saved runs and About; the navigation sits at the start side of the window, and the current item is marked.
 
 Check N2. Each navigation link opens its screen, with its name as the heading, and the current navigation item follows. None of these five screens shows a breadcrumb trail above its heading, because no screen sits above any of them.
 
@@ -187,7 +187,7 @@ Check N3. About shows the engine's details. They are its version, API versions, 
 - Compare the engine version with the version `ian about` prints on its first line, and say in the record that this is what you compared with. `pnpm smoke` records the version `ian about` reported.
 - SEC identity shows configured when the engine's configuration holds an SEC EDGAR identification, and not configured otherwise.
 
-Check N4. The shell follows the look of the preview mock-ups. The navigation at the start side has a thin rule on its inner edge; the current item has a raised background with rounded corners; the product name and the pre-release notice sit above the navigation; the content area fills the rest of the window with the breadcrumb trail, on a screen that has one, as a small line above the heading.
+Check N4. The shell follows the look of the preview mock-ups. The navigation at the start side has a thin rule on its inner edge; the current item has a raised background with rounded corners; the product name sits above the navigation; the content area fills the rest of the window with the breadcrumb trail, on a screen that has one, as a small line above the heading.
 
 ## A. Analyze a ticker
 

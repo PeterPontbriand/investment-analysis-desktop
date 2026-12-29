@@ -73,7 +73,7 @@ function stubEngine() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('app shell', () => {
-  it('shows the product name, the notice and the navigation, and starts on the Overview (D569)', async () => {
+  it('shows the product name and the navigation, and starts on the Overview (D569)', async () => {
     stubEngine();
     const { wrapper, router } = await mountApp(
       platform(Promise.resolve(ready)),
@@ -81,7 +81,6 @@ describe('app shell', () => {
 
     expect(router.currentRoute.value.name).toBe('overview');
     expect(wrapper.get('.product').text()).toBe(en.app.name);
-    expect(wrapper.get('.notice').text()).toBe(en.app.preReleaseNotice);
     expect(wrapper.findAll('nav a').map((link) => link.text())).toEqual([
       en.nav.gettingStarted,
       en.nav.overview,

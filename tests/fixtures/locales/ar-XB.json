@@ -4,7 +4,6 @@
   },
   "app": {
     "name": "[ar-XB] Investment Analysis Desktop",
-    "preReleaseNotice": "[ar-XB] Pre-release: this application is under development.",
     "sampleName": "[ar-XB] {name} (Sample)"
   },
   "nav": {

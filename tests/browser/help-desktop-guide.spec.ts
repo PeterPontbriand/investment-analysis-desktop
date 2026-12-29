@@ -228,6 +228,8 @@ test.describe('the guide against the screens', () => {
   const elsewhere = [
     // In the trail, which shows only after a link; tested below.
     en.breadcrumb.lead,
+    // On the first-run screen; identity-and-workspace checks it.
+    en.firstRun.skip,
     en.refresh.showProgress,
     en.overview.check.heading,
     en.refresh.viewRun,
