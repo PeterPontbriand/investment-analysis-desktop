@@ -2,7 +2,7 @@
 
 A desktop application for investors who want to use the [Investment Analysis Engine](https://github.com/PeterPontbriand/investment-analysis-engine) without a command line.
 
-**Platforms:** Windows and Linux are supported. macOS on Apple silicon is a preview: automated checks on a clean Mac test it, and no person has tested each release on a Mac. See [the platform tiers](docs/project/RELEASE_ACCEPTANCE.md#platform-tiers). Continuous integration runs the full quality gate on Windows and Linux after every merge. The macOS check runs separately, is advisory, and no merge or release waits for it. It checks pull requests on Linux only. The project does not claim that it has verified every operating system version.
+**Platforms:** Windows and Linux are supported. macOS on Apple silicon is a preview: an advisory automated check on a clean Mac tests it, and no person has tested each release on a Mac. See [the platform tiers](docs/project/RELEASE_ACCEPTANCE.md#platform-tiers). Continuous integration runs the full quality gate on Windows and Linux after every merge. The macOS check runs separately, is advisory, and no merge or release waits for it. It checks pull requests on Linux only. The project does not claim that it has verified every operating system version.
 
 ## Using the app
 
