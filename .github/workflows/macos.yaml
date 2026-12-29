@@ -1,0 +1,110 @@
+name: macOS (advisory)
+
+# macOS is a preview platform, so this check is advisory: no merge and no release waits for it, and it is not a required
+# check. It runs the native gate on macOS after a push to main and on a manual run. GitHub sometimes gives no macOS runner
+# for hours, so the watchdog cancels this run when the macOS job is still queued after 20 minutes. A job that really ran
+# and failed opens or updates one `macos-advisory` issue.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer run for the same branch replaces an older one, so a queue of old runs never builds up.
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - id: classify
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          range=
+          if [ "$EVENT" = push ] && [[ "$BEFORE_SHA" =~ [^0] ]] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            range="$BEFORE_SHA..$AFTER_SHA"
+          fi
+          if [ -z "$range" ]; then
+            echo docs_only=false >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only -z --no-renames "$range" | node tools/ci/changes.ts | grep '^docs_only=' >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
+  macos-watchdog:
+    name: Watchdog
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
+    permissions:
+      actions: write
+      contents: read
+    uses: ./.github/workflows/macos-watchdog.yaml
+
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    timeout-minutes: 45
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm gate --part native
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-output-macos
+          path: gate-output.txt
+          if-no-files-found: warn
+
+  report:
+    name: Report a macOS failure
+    needs: macos
+    # Only a job that ran and failed counts. A cancelled run (no runner) and a skipped run report nothing.
+    if: needs.macos.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update the macOS advisory issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          gh label create macos-advisory --color FBCA04 --description "A macOS check failed on main. macOS is a preview platform, so nothing waits for it." 2>/dev/null || true
+          body="The advisory macOS check failed on commit $COMMIT_SHA. Run: $RUN_URL. macOS is a preview platform: no merge or release waits for this."
+          number="$(gh issue list --label macos-advisory --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --label macos-advisory --title "macOS advisory check failed on main" --body "$body"
+          fi
