@@ -54,10 +54,9 @@ The script first copies the results and the pictures to the folder **Acceptance 
 | 3 | 3 |
 | 4 | 4 |
 | 5 | 5 |
-| 6 | 6 |
-| 7 | 8 |
-| 8 | 9 |
+| 6 | 8 |
+| 7 | 9 |
 
 2. For every Fail, open an issue in the [desktop issues](https://github.com/PeterPontbriand/investment-analysis-desktop/issues) with what the tester saw. A failure has an issue before the round closes.
-3. Parts 6 to 8 are in the guide until CI covers items 6, 8 and 9. The pull request that adds such a CI check removes the part from the guide, from the results document and from the table above.
+3. Parts 6 and 7 are in the guide until CI covers items 8 and 9. The pull request that adds such a CI check removes the part from the guide, from the results document and from the table above.
 4. When the Mac round is due (once for each release series), send the Mac tester the [Mac test guide](MAC_TEST_GUIDE.pdf). The release's test build also carries it as an attached file.
