@@ -40,6 +40,9 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "windows/header.bmp",
+        "sidebarImage": "windows/sidebar.bmp",
         "customLanguageFiles": {
           "English": "./windows/English.nsh"
         }
