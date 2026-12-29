@@ -44,6 +44,12 @@ describe('isDocsOnly', () => {
     expect(isDocsOnly(['vendor/ian/SOURCE.md'])).toBe(false);
   });
 
+  it('is not docs-only for the guide that the application ships', () => {
+    const guide = 'docs/user/USING_THE_DESKTOP_APP.md';
+    expect(isDocsOnly([guide])).toBe(false);
+    expect(isDocsOnly(['README.md', guide])).toBe(false);
+  });
+
   it('does not treat a name that merely contains md as Markdown', () => {
     expect(isDocsOnly(['src/md', 'notes.mdx', 'documents/a.txt'])).toBe(false);
   });

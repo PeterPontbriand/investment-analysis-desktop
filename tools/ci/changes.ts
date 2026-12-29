@@ -2,15 +2,20 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { shellPathsChanged } from '../gate-scope.ts';
 
+// Folders that always take the full gate, Markdown included: the application
+// ships the guide in docs/user/ and tests compare it with the screens, and
+// tests read vendor/ian/SOURCE.md.
+const testedFolders = ['docs/user/', 'vendor/'];
+
 // A change is docs-only when it changes at least one path and every changed
-// path is a Markdown file anywhere or lies under docs/. Anything else takes the
-// full gate. vendor/ always takes the full gate: tests read vendor/ian/SOURCE.md.
+// path is a Markdown file anywhere or lies under docs/, outside the tested
+// folders. Anything else takes the full gate.
 export function isDocsOnly(paths: readonly string[]): boolean {
   return (
     paths.length > 0 &&
     paths.every(
       (path) =>
-        !path.startsWith('vendor/') &&
+        !testedFolders.some((folder) => path.startsWith(folder)) &&
         (path.endsWith('.md') || path.startsWith('docs/')),
     )
   );
