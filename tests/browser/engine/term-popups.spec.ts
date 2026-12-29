@@ -79,6 +79,13 @@ test('the "As of" column header on a watchlist explains itself with the engine\'
   await openApp(page, engine);
   await showWatchlists(page);
   await page.getByRole('link', { name: 'Engine Tests', exact: true }).click();
+  // The prices arrive after the screen opens, and the summary line or the
+  // failure notice they add moves the table down. A pointer resting on the
+  // header when that happens leaves it, and the preview never opens. Wait
+  // until the price request has ended before pointing at the header.
+  await expect(
+    page.getByRole('button', { name: words.prices.update }),
+  ).toHaveAttribute('aria-disabled', 'false');
   const header = page
     .getByRole('columnheader')
     .getByRole('button', { name: words.watchlist.columns.asOf, exact: true });
