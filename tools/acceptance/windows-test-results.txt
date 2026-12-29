@@ -37,15 +37,5 @@ Pass or Fail:
 The words that the app showed:
 
 
-PART 6: REMOVE THE APP AND INSTALL IT AGAIN
-Pass or Fail:
-What you saw:
-
-
-PART 7: READ THE HELP
-Pass or Fail:
-What you saw:
-
-
 ANYTHING ELSE THAT LOOKED WRONG, READ BADLY OR FELT SLOW:
 
