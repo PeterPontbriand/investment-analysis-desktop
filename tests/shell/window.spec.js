@@ -10,10 +10,9 @@ const en = JSON.parse(readFileSync('src/locales/en.json', 'utf8'));
 
 // The stub engine's fixed /v1/info document (src-tauri/src/bin/stub_engine.rs).
 describe('desktop shell', () => {
-  it('shows the product name and pre-release notice', async () => {
+  it('shows the product name', async () => {
     // Nothing is asserted about the start screen: the stub engine serves only /v1/info.
     assert.equal(await browser.$('.product').getText(), en.app.name);
-    assert.equal(await browser.$('.notice').getText(), en.app.preReleaseNotice);
   });
 
   it('sets the window title from the catalog', async () => {

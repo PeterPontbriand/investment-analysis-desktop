@@ -289,7 +289,6 @@ onBeforeUnmount(() => headingWatch?.disconnect());
   <div class="shell">
     <header class="sidebar">
       <p class="product">{{ t('app.name') }}</p>
-      <p class="notice">{{ t('app.preReleaseNotice') }}</p>
       <nav :aria-label="t('nav.label')">
         <ul>
           <li>
@@ -450,12 +449,6 @@ onBeforeUnmount(() => headingWatch?.disconnect());
 .product {
   font-size: var(--font-size-large);
   font-weight: var(--font-weight-medium);
-  margin-block: 0 var(--space-1);
-}
-
-.notice {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
   margin-block: 0 var(--space-6);
 }
 

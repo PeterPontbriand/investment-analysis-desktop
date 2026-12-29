@@ -15,7 +15,6 @@ test.describe('English', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(en.app.name);
     await expect(page.getByText(en.app.name, { exact: true })).toBeVisible();
-    await expect(page.getByText(en.app.preReleaseNotice)).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute(
       'dir',
@@ -53,7 +52,6 @@ test.describe('right-to-left pseudo-locale', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page).toHaveTitle(arXB.app.name);
     await expect(page.getByText(arXB.app.name, { exact: true })).toBeVisible();
-    await expect(page.getByText(arXB.app.preReleaseNotice)).toBeVisible();
     await expect(
       page.getByRole('navigation', { name: arXB.nav.label }),
     ).toBeVisible();

@@ -52,7 +52,6 @@ test.describe('shell and navigation', () => {
     await expect(
       nav.getByRole('link', { name: en.nav.overview }),
     ).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByText(en.app.preReleaseNotice)).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       en.nav.overview,
     );
