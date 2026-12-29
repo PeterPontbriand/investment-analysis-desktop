@@ -818,6 +818,8 @@ The project owner decides at the end of the release-candidate round. Accepted: s
 
 **Decided 2026-12-28:** macOS is a preview tier that CI gates, and no person has to test it. Desktop `1.0.0` ships for Windows and Linux, which passed the `1.0.0-rc.2` round, and the macOS build ships labelled as a preview. A Mac round is optional, and one round moves macOS to supported. The tiers are in [Release acceptance](../../../RELEASE_ACCEPTANCE.md#platform-tiers). The decision list is MP1 to MP11.
 
+**Decided 2026-12-29:** SignPath Foundation declined both applications (the desktop and the suite installer) for too little public visibility. Nothing blocks a later application. The reapplication signals are in [Release signing](../../../RELEASE_SIGNING.md#windows-a-code-signing-route-the-project-owner-arranges-it). Issue 73 stays open.
+
 #### D685. The signing step
 When SignPath accepts, one pull request in each repository adds `signpath/github-action-submit-signing-request` between the Windows build and the release, only in the release workflow. It uses the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID` and `SIGNPATH_PROJECT_SLUG`, with the signing policy `release-signing`. The project owner approves each release in SignPath, never gives the token to a thread, and records what Windows shows on a clean machine. Issue 73 closes then.
 

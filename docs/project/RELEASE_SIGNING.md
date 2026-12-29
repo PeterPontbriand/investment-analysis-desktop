@@ -27,7 +27,7 @@ Push a tag `v<version>`, for example `v0.9.0`, on `main`. The Release workflow (
 
 To rehearse a release without publishing, start the workflow by hand (Actions > Release > Run workflow). It builds the same files as workflow artifacts. A pull request that changes the workflow runs the rehearsal without the macOS builds. The Package workflow stays for test builds.
 
-The release builds are unsigned. When SignPath Foundation accepts the project, a signing step goes between the Windows build and the release (D685).
+The release builds are unsigned. SignPath Foundation declined the project on 2026-12-29, so no signing step exists. If a route accepts the project later, a signing step goes between the Windows build and the release (D685).
 
 ## Giving a tester a build
 
@@ -61,13 +61,13 @@ With these, the Package workflow signs the application and its bundled `uv`, ena
 
 ### Windows: a code-signing route (the project owner arranges it)
 
-The cheapest is SignPath Foundation. Choose one; each needs the project owner's identity checks:
+SignPath Foundation declined the project on 2026-12-29. Its answer was that the project does not yet show enough public trust: community use (stars, forks, contributors), independent articles or discussions, institutional backing, and a sustained record of activity. The same answer came for the suite installer. The budget is USD 0, so the other routes stay closed. Each route needs the project owner's identity checks:
 
-- SignPath Foundation: free for open-source projects, by application. Recommended first.
+- SignPath Foundation: free for open-source projects, by application. Apply again when the project shows the signals above. The project owner records the reapplication date here.
 - Azure Trusted Signing: about USD 10 a month, needs an Azure account and identity validation.
 - An EV or OV code-signing certificate from a certificate authority: recurring cost, the key lives on hardware or in a cloud key service.
 
-The build step that calls the chosen signer is added once the route is chosen, because it differs for each (a `signCommand` in the Tauri Windows bundle settings, or a signing step in the workflow). Until then the Windows installer is unsigned and Windows shows a SmartScreen warning.
+The build step that calls the chosen signer is added once the route is chosen, because it differs for each (a `signCommand` in the Tauri Windows bundle settings, or a signing step in the workflow). Until then the Windows installer is unsigned and Windows shows a SmartScreen warning. The README and the suite download page tell users how to open it.
 
 ### Linux
 

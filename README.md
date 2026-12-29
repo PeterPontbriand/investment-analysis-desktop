@@ -18,15 +18,9 @@ Settings has a Your data section for backups and removal. The guide explains [yo
 
 ## Code signing policy
 
-No Windows installer is signed yet. The project plans to apply for free code signing from SignPath.io. The policy below states what will apply once the project has signed builds.
+The Windows setup program is not signed. SignPath Foundation declined the project's application for free signing on 2026-12-29, because the project does not yet have enough public visibility. The project has no budget for a paid certificate. Windows therefore shows "Windows protected your PC" when you first open the setup program. Choose **More info**, then **Run anyway**. Download the setup program only from the [suite download page](https://peterpontbriand.github.io/investment-analysis-suite/) or this repository's releases, and compare its checksum with `SHA256SUMS` on the release when you want to check it. macOS and Linux builds are also unsigned.
 
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-- **Authors, reviewers and approvers:** the project owner, [PeterPontbriand](https://github.com/PeterPontbriand). The project owner changes the source code, reviews each proposed change and approves each signing request. Each release needs a separate manual approval.
-- **What is signed:** only the Windows installer that the project's Release workflow builds from this repository's source code. The signed files carry the product name "Investment Analysis Desktop" and one product version per build. The installer includes no Engine and no other project's binaries that the project does not build. macOS and Linux builds stay unsigned.
-- **Accounts:** everyone with access to the signing service or to this repository uses multi-factor authentication.
-- **Privacy:** the desktop application sends no information to other networked systems on its own. It talks only to the Engine on the same computer. The Engine sends requests to data providers, and it sends the SEC identity that you enter (a name and an email address) to the SEC, because the SEC requires it.
-- **Removal:** the installer includes an uninstaller. The application's Your data section explains how to remove the application's data.
+The project will apply again when it shows the signals that SignPath Foundation asked for: community use, independent articles or discussions, and a sustained record of releases. No date is set. The signing route will then set the rules for a code signing policy, and this section will become that policy.
 
 ## Development setup
 
