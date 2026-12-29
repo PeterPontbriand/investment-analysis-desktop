@@ -6,7 +6,7 @@ The Investment Analysis Engine (the Engine) does the analysis. It is a separate 
 
 ## Getting started
 
-The first time the Desktop app starts, it asks for your [SEC identity](help:terms/sec-identity). This is your name and an email address. The SEC asks every program that reads its company filings to say who is asking. After that, the app opens **Getting started**.
+The first time the Desktop app starts, it asks for your [SEC identity](help:terms/sec-identity). This is your name and an email address. The SEC asks every program that reads its company filings to say who is asking. To set it later in **Settings**, select **Skip for now**. After that, the app opens **Getting started**.
 
 **Getting started** lists the screens and what each one is for. It also offers the sample workspace, which lets you try the app with example data first. To explore the sample first, read [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
 

@@ -4,13 +4,19 @@ A desktop application for investors who want to use the [Investment Analysis Eng
 
 **Platforms:** Windows and Linux are supported. macOS on Apple silicon is a preview: an advisory automated check on a clean Mac tests it, and no person has tested each release on a Mac. See [the platform tiers](docs/project/RELEASE_ACCEPTANCE.md#platform-tiers). Continuous integration runs the full quality gate on Windows and Linux after every merge. The macOS check runs separately, is advisory, and no merge or release waits for it. It checks pull requests on Linux only. The project does not claim that it has verified every operating system version.
 
+## Install
+
+Get the suite installer from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/). It installs the Engine and the Desktop app. To see results at once, open the [sample workspace](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
+
+To build the app from its source code, see [Development setup](#development-setup).
+
 ## Using the app
 
 The [Using the Desktop app](docs/user/USING_THE_DESKTOP_APP.md) guide explains each screen. The application shows the same guide first on its Help screen, and each main screen has a Learn more link to the matching section.
 
 ## Try it
 
-The first time that the application starts, it asks for your SEC identity. This is a name and an email address. After that, the application opens Getting started, which offers a sample workspace of example watchlists and saved runs. The guide explains [the sample and the Try it guide](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
+The first time that the application starts, it asks for your SEC identity. This is a name and an email address. You can skip this and set it later in Settings. After that, the application opens Getting started, which offers a sample workspace of example watchlists and saved runs. The guide explains [the sample and the Try it guide](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
 
 ## Your data
 
