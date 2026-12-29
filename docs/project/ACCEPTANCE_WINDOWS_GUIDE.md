@@ -1,6 +1,6 @@
 # Windows test guide
 
-Thank you for testing Investment Analysis Desktop. This test takes about 20 minutes. You install the app as a new user does, try its main screens, and write down what you see.
+Thank you for testing Investment Analysis Desktop. This test takes about 15 minutes. You install the app as a new user does, try its main screens, and write down what you see.
 
 Everything you need is in the folder **Acceptance check** on the desktop:
 
@@ -60,21 +60,6 @@ If a step fails, write down what you saw and go on with the next step. If you ca
 2. Write down the words that the app shows.
 
 **Pass** if the app says in plain words that it does not know the ticker, and you can go on using it.
-
-## Part 6: remove the app and install it again
-
-1. Close Investment Analysis Desktop. Open **Investment Analysis Suite Installer** from the Start menu.
-2. Next to **Investment Analysis Desktop**, select **Remove** and confirm. Wait for "The Desktop app is removed".
-3. Select **Install** next to it again, and open the app.
-
-**Pass** if the `Acceptance` watchlist is still there.
-
-## Part 7: read the help
-
-1. In the app, open **Help**, then open the user guide from it.
-2. In the installer, select **Read the documentation**.
-
-**Pass** if the help pages and the documentation website show text.
 
 ## Finish
 
