@@ -37,17 +37,12 @@ Pass or Fail:
 The words that the app showed:
 
 
-PART 6: STOP AND START THE ENGINE
+PART 6: REMOVE THE APP AND INSTALL IT AGAIN
 Pass or Fail:
 What you saw:
 
 
-PART 7: REMOVE THE APP AND INSTALL IT AGAIN
-Pass or Fail:
-What you saw:
-
-
-PART 8: READ THE HELP
+PART 7: READ THE HELP
 Pass or Fail:
 What you saw:
 

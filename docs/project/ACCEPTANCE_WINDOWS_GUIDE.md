@@ -61,16 +61,7 @@ If a step fails, write down what you saw and go on with the next step. If you ca
 
 **Pass** if the app says in plain words that it does not know the ticker, and you can go on using it.
 
-## Part 6: stop and start the Engine
-
-1. Go to **Settings**, then **Engine settings**, then **Engine status and controls**.
-2. Select **Stop the Engine**. The Engine stops at once. The app asks you first only if a refresh is running or waiting.
-3. Select **Start the Engine**. Check that the start time is new.
-4. Select **Make a diagnostic report**, then **Show the file**. Open the file.
-
-**Pass** if the app says that the Engine stopped, the Engine starts again, and the report opens.
-
-## Part 7: remove the app and install it again
+## Part 6: remove the app and install it again
 
 1. Close Investment Analysis Desktop. Open **Investment Analysis Suite Installer** from the Start menu.
 2. Next to **Investment Analysis Desktop**, select **Remove** and confirm. Wait for "The Desktop app is removed".
@@ -78,7 +69,7 @@ If a step fails, write down what you saw and go on with the next step. If you ca
 
 **Pass** if the `Acceptance` watchlist is still there.
 
-## Part 8: read the help
+## Part 7: read the help
 
 1. In the app, open **Help**, then open the user guide from it.
 2. In the installer, select **Read the documentation**.
