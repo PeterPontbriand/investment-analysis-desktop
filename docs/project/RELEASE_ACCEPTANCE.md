@@ -67,9 +67,9 @@ Each item names who checks it. Write Pass, Fail or n/a. A Fail has an issue befo
 | 10 | Engine start at login (macOS) | After a restart and login, the Engine's service is running. | n/a | n/a | Yes |
 | 11 | Quit and focus items of [issue 85](https://github.com/PeterPontbriand/investment-analysis-desktop/issues/85) (macOS) | Dock Quit while a refresh runs. Dock Quit when idle. F1 after a clicked checkbox. | n/a | n/a | Yes |
 | 12 | Suite installer update (macOS) | The suite installer updates itself, as the suite installer's Mac check says. | n/a | n/a | Yes |
-| 13 | No WebView2 Runtime (Windows) | On a Windows machine without the WebView2 Runtime, the installer shows its message and does not fail. | Planned (RA7) | n/a | n/a |
+| 13 | No WebView2 Runtime (Windows) | On a Windows machine without the WebView2 Runtime, the installer shows its message and does not fail. | Yes: the job `Windows without WebView2` removes the runtime, runs setup, and checks that the runtime is back and the installer opens | n/a | n/a |
 
-Item 13 will be checked by CI whenever the installer's WebView2 code changes, and in each round of a release that changes it. Where CI cannot hide the runtime on its image, the project owner checks it by hand only for a release that changes that code.
+Item 13 is checked by the `Windows without WebView2` job of the `Acceptance` workflow, in every run. The job removes the runtime from the runner with its own uninstaller, runs the suite installer's setup, and checks that setup puts the runtime back and that the installed installer opens its window. If a runner image ever stops allowing the removal, the first check of that job fails with the reason, and the Windows tester checks item 13 by hand for a release that changes the installer's WebView2 code.
 
 ## What each person does not repeat
 
