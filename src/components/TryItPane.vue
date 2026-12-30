@@ -13,8 +13,9 @@ import TryItSteps from './TryItSteps.vue';
 
 // The Try it guide (D338, D459, D466, D467) beside the screen on show, so that
 // a person reads a step while doing it. It is the only place the guide shows.
-// It says the sample is a snapshot, from the date the engine gives. It names no
-// company, number or data source and keeps no tick marks.
+// It says the sample is a snapshot, from the date the engine gives. Its only
+// company names are the tickers it suggests for the entry to add, and it keeps
+// no tick marks.
 // The pane is as tall as its steps, and scrolls when they are taller than the
 // window.
 const { t, locale } = useMessages();

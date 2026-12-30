@@ -672,7 +672,7 @@
       "run": "Open a result on the {runs} screen and read what it says and why.",
       "compare": "Open the {refreshes} screen and compare the results of the sample's refresh.",
       "term": "Select an underlined term anywhere, such as {term}, to read what it means.",
-      "add": "Add a Momentum entry for a company you know to the sample watchlist: open it, choose Add entries, and enter its {ticker}.",
+      "add": "Add a Momentum entry to the sample watchlist: open it, choose Add entries, and enter a {ticker}: AAPL (Apple), COST (Costco), PG (Procter & Gamble), or another ticker of your choice.",
       "refresh": "Run a refresh of the sample watchlist and follow it from the {refreshes} screen.",
       "internet": "Make sure that your computer is connected to the Internet. The last two steps read live information.",
       "identity": "On the {settings} screen, enter your SEC identity if you have not already done so."
