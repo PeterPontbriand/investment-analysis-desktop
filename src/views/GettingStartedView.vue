@@ -7,6 +7,11 @@ import { useScreenData } from '../api/useScreenData.ts';
 import ScreenState from '../components/ScreenState.vue';
 import OpenSampleButton from '../components/OpenSampleButton.vue';
 import TermTrigger from '../components/TermTrigger.vue';
+import {
+  openTryIt,
+  tryItDocked,
+  tryItPaneId,
+} from '../composables/useTryIt.ts';
 import { useMessages } from '../i18n/index.ts';
 import { registerScreen } from '../composables/useTrail.ts';
 
@@ -201,7 +206,15 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
       tag="p"
     >
       <template #guide>
-        <RouterLink :to="{ name: 'try-it' }">{{ t('nav.tryIt') }}</RouterLink>
+        <button
+          type="button"
+          class="link"
+          :aria-controls="tryItPaneId"
+          :aria-expanded="tryItDocked"
+          @click="openTryIt()"
+        >
+          {{ t('nav.tryIt') }}
+        </button>
       </template>
     </i18n-t>
     <p v-else-if="engine.workspace.sampleAvailable.value === false">
@@ -215,6 +228,14 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
 </template>
 
 <style scoped>
+button.link {
+  background: none;
+  border: 0;
+  color: var(--color-accent);
+  padding: 0;
+  text-decoration-line: underline;
+}
+
 .text {
   max-inline-size: 48rem;
 }

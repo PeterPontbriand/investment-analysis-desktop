@@ -22,6 +22,7 @@ import EngineStopped from './components/EngineStopped.vue';
 import PreviewSwitch from './components/PreviewSwitch.vue';
 import RefreshMarker from './components/RefreshMarker.vue';
 import TryItPane from './components/TryItPane.vue';
+import { openTryIt, tryItDocked, tryItPaneId } from './composables/useTryIt.ts';
 import { closePanel } from './composables/useDetailsPanel.ts';
 import {
   currentScreen,
@@ -185,16 +186,25 @@ const currentValue = computed(() =>
     : 'page',
 );
 
+// Choosing a sidebar item while the first-run screen is up leaves it, as
+// "Skip for now" does (D497).
+function leaveFirstRun(): void {
+  if (!firstRunOpen.value) return;
+  firstRunClosed = true;
+  firstRunOpen.value = false;
+  setFirstRunDismissed();
+}
+
+// Try it opens its pane beside the screen on show and goes nowhere.
+function tryItFromSidebar(): void {
+  leaveFirstRun();
+  openTryIt();
+}
+
 // A sidebar item starts the trail afresh (D381), also when it names the screen
 // already shown, which makes no navigation.
 function fromSidebar(to: RouteLocationRaw): void {
-  // Choosing another screen while the first-run screen is up leaves it, as
-  // "Skip for now" does (D497).
-  if (firstRunOpen.value) {
-    firstRunClosed = true;
-    firstRunOpen.value = false;
-    setFirstRunDismissed();
-  }
+  leaveFirstRun();
   if (router.resolve(to).fullPath === route.fullPath) trail.value = [];
   else markSidebarNavigation();
 }
@@ -300,12 +310,15 @@ onBeforeUnmount(() => headingWatch?.disconnect());
             >
           </li>
           <li v-if="engine.workspace.active.value === 'sample'">
-            <RouterLink
-              :aria-current-value="currentValue"
-              :to="{ name: 'try-it' }"
-              @click="fromSidebar({ name: 'try-it' })"
-              >{{ t('nav.tryIt') }}</RouterLink
+            <button
+              type="button"
+              class="nav-action"
+              :aria-controls="tryItPaneId"
+              :aria-expanded="tryItDocked"
+              @click="tryItFromSidebar()"
             >
+              {{ t('nav.tryIt') }}
+            </button>
           </li>
           <li>
             <RouterLink
@@ -468,7 +481,8 @@ onBeforeUnmount(() => headingWatch?.disconnect());
   margin-block-end: var(--space-1);
 }
 
-.sidebar a {
+.sidebar a,
+.sidebar .nav-action {
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-control);
   color: var(--color-text-secondary);
@@ -480,6 +494,12 @@ onBeforeUnmount(() => headingWatch?.disconnect());
 .sidebar a:hover,
 .sidebar a:focus-visible {
   text-decoration-line: none;
+}
+
+.sidebar .nav-action {
+  background: none;
+  inline-size: 100%;
+  text-align: start;
 }
 
 .sidebar a[aria-current='page'] {

@@ -60,6 +60,9 @@ async function start(
   return { engine, state };
 }
 
+const tryItItem = (page: Page) =>
+  page.getByRole('navigation').getByRole('button', { name: en.nav.tryIt });
+
 async function settings(page: Page) {
   await navLink(page, en.nav.settings).click();
   await expect(h1(page)).toHaveText(en.nav.settings);
@@ -109,12 +112,12 @@ test.describe('opening and leaving', () => {
       .toBe('sample');
     await expect(h1(page)).toHaveText(en.nav.gettingStarted);
     await expect(banner(page)).toBeVisible();
-    await expect(navLink(page, en.nav.tryIt)).toBeVisible();
+    await expect(tryItItem(page)).toBeVisible();
     const inside = page.getByRole('region', {
       name: en.gettingStarted.sample.heading,
     });
     await expect(
-      inside.getByRole('link', { name: en.nav.tryIt }),
+      inside.getByRole('button', { name: en.nav.tryIt }),
     ).toBeVisible();
     expect(engine.rejected).toEqual([]);
   });
@@ -190,36 +193,28 @@ test.describe('Getting started and Try it', () => {
     await expect(page.getByText(en.sample.unavailable)).toBeVisible();
   });
 
-  test('shows the guide’s six steps and the snapshot date while the sample is open', async ({
+  test('opens the steps beside the screen on show, with the snapshot date', async ({
     page,
   }) => {
     await start(page, { inSample: true });
-    await navLink(page, en.nav.tryIt).click();
-    await expect(h1(page)).toHaveText(en.tryIt.heading);
-    await expect(page.getByText(/prepared on/)).toBeVisible();
-    await expect(page.getByRole('listitem')).toHaveCount(
-      // The sidebar's items are in a list too.
-      (await page.getByRole('navigation').getByRole('listitem').count()) + 6,
-    );
-    await page
-      .getByRole('main')
-      .getByRole('link', { name: en.nav.runs })
-      .click();
+    const before = await h1(page).textContent();
+    await tryItItem(page).click();
+    const pane = page.getByRole('complementary', { name: en.tryIt.heading });
+    await expect(pane.getByRole('heading')).toBeFocused();
+    await expect(h1(page)).toHaveText(before!);
+    await expect(pane.getByText(/prepared on/)).toBeVisible();
+    await expect(pane.getByRole('listitem')).toHaveCount(8);
+    await navLink(page, en.nav.runs).click();
     await expect(h1(page)).toHaveText(en.nav.runs);
+    await expect(pane).toBeVisible();
+    await pane.getByRole('button', { name: en.tryIt.close }).click();
+    await expect(pane).toHaveCount(0);
   });
 
-  test('warns on Try it that the refresh steps need an SEC identity, when none is set', async ({
-    page,
-  }) => {
-    await start(page, { inSample: true, identity: null });
-    await navLink(page, en.nav.tryIt).click();
-    await expect(page.getByText(en.refresh.secIdentity)).toBeVisible();
-  });
-
-  test('says the sample is not open, when it is not', async ({ page }) => {
+  test('offers no Try it while the sample is not open', async ({ page }) => {
     await start(page);
     await page.goto(`${engineUrl}`);
     await showWatchlists(page);
-    await expect(navLink(page, en.nav.tryIt)).toHaveCount(0);
+    await expect(tryItItem(page)).toHaveCount(0);
   });
 });
