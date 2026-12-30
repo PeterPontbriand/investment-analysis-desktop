@@ -12,7 +12,9 @@ import {
 import { insidePanel } from './panelScope.ts';
 
 // The one details panel (D285): non-modal, on the inline-end side, over the
-// content, which stays usable. Another trigger replaces its content. Opening
+// content, which stays usable. It is as tall as what it shows, so it hides as
+// little of the screen as it can, and scrolls when that is taller than the
+// window. Another trigger replaces its content. Opening
 // it moves focus to its heading. Escape closes it wherever focus is, unless a
 // modal dialog is open, and the close button does too; focus returns to the
 // trigger (D304). An open preview takes the Escape first. A term trigger
@@ -88,12 +90,15 @@ watch(
 <style scoped>
 .details-panel {
   background: var(--color-surface-raised);
+  border-block-end: var(--border-width) solid var(--color-border);
+  border-end-start-radius: var(--radius-control);
   border-inline-start: var(--border-width) solid var(--color-border);
   box-shadow: 0 0 var(--space-3) var(--color-shadow);
   box-sizing: border-box;
   inline-size: 22rem;
-  inset-block: 0;
+  inset-block-start: 0;
   inset-inline-end: 0;
+  max-block-size: 100%;
   max-inline-size: 100%;
   overflow-y: auto;
   padding: var(--space-4);

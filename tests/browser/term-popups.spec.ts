@@ -131,6 +131,34 @@ for (const direction of directions) {
       );
     });
 
+    test('the panel is as tall as what it shows, and scrolls in a short window', async ({
+      page,
+    }) => {
+      await start(page, direction);
+      await page.getByRole('link', { name: 'Core' }).click();
+      await page
+        .getByRole('columnheader')
+        .getByRole('button', {
+          name: words.watchlist.columns.asOf,
+          exact: true,
+        })
+        .click();
+      await expect(panel(page)).toContainText(term('as-of-date').definition);
+      const viewport = page.viewportSize()!;
+      const box = (await panel(page).boundingBox())!;
+      expect(box.y).toBe(0);
+      expect(box.height).toBeLessThan(viewport.height);
+      await page.setViewportSize({ width: viewport.width, height: 120 });
+      await expect
+        .poll(async () => (await panel(page).boundingBox())!.height)
+        .toBe(120);
+      expect(
+        await panel(page).evaluate(
+          (element) => element.scrollHeight > element.clientHeight,
+        ),
+      ).toBe(true);
+    });
+
     test('the "As of" column header takes the engine term of its label', async ({
       page,
     }) => {
