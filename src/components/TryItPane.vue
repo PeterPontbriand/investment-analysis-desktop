@@ -1,37 +1,60 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
-import { useRoute } from 'vue-router';
+/* global HTMLElement -- DOM types; src/ configures no browser globals */
+import { computed, nextTick, ref, watch } from 'vue';
 import { useEngine } from '../api/engine.ts';
-import { markSidebarNavigation } from '../composables/useTrail.ts';
-import { tryItDocked } from '../composables/useTryIt.ts';
+import {
+  tryItDocked,
+  tryItPaneId,
+  tryItRequests,
+} from '../composables/useTryIt.ts';
+import { formatDate } from '../i18n/format.ts';
 import { useMessages } from '../i18n/index.ts';
 import TryItSteps from './TryItSteps.vue';
 
-// The Try it steps beside the screen on show, so that a person reads a step
-// while doing it. A link here starts the trail afresh, as the sidebar does.
+// The Try it guide (D338, D459, D466, D467) beside the screen on show, so that
+// a person reads a step while doing it. It is the only place the guide shows.
+// It says the sample is a snapshot, from the date the engine gives. It names no
+// company, number or data source and keeps no tick marks.
 // The pane is as tall as its steps, and scrolls when they are taller than the
 // window.
-const { t } = useMessages();
-const route = useRoute();
+const { t, locale } = useMessages();
 const engine = useEngine();
+const heading = ref<HTMLElement | null>(null);
 const inSample = computed(() => engine.workspace.active.value === 'sample');
-const open = computed(
-  () => tryItDocked.value && inSample.value && route.name !== 'try-it',
+const open = computed(() => tryItDocked.value && inSample.value);
+const preparedOn = computed(() =>
+  engine.workspace.builtOn.value === null
+    ? null
+    : formatDate(locale.value, engine.workspace.builtOn.value),
 );
 watch(inSample, (value) => {
   if (!value) tryItDocked.value = false;
 });
+watch(tryItRequests, () => {
+  void nextTick(() => heading.value?.focus());
+});
 </script>
 
 <template>
-  <aside v-if="open" class="try-it-pane" aria-labelledby="try-it-pane-heading">
+  <aside
+    v-if="open"
+    :id="tryItPaneId"
+    class="try-it-pane"
+    aria-labelledby="try-it-pane-heading"
+  >
     <div class="head">
-      <h2 id="try-it-pane-heading">{{ t('tryIt.heading') }}</h2>
+      <h2 id="try-it-pane-heading" ref="heading" tabindex="-1">
+        {{ t('tryIt.heading') }}
+      </h2>
       <button type="button" @click="tryItDocked = false">
         {{ t('tryIt.close') }}
       </button>
     </div>
-    <TryItSteps @follow="markSidebarNavigation()" />
+    <p>{{ t('tryIt.intro') }}</p>
+    <p v-if="preparedOn !== null">
+      {{ t('tryIt.snapshot', { date: preparedOn }) }}
+    </p>
+    <TryItSteps />
   </aside>
 </template>
 

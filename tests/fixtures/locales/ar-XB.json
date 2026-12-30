@@ -660,27 +660,28 @@
   },
   "sample": {
     "heading": "[ar-XB] Sample workspace",
-    "intro": "[ar-XB] A set of example watchlists and saved runs for well-known companies, to explore. It comes with the application, so opening it needs no setup, no internet and no SEC identity.",
+    "intro": "[ar-XB] A set of example watchlists and saved runs for well-known companies, to explore. It comes with the application, so opening it needs no setup, no Internet and no SEC identity.",
     "preparedOn": "[ar-XB] This sample is a snapshot that was prepared on {date}. Its figures are not today's.",
     "unavailable": "[ar-XB] This installation of the analysis engine has no sample. Install it again with the installer to get one."
   },
   "tryIt": {
     "heading": "[ar-XB] Try it",
     "intro": "[ar-XB] Follow these steps in the sample workspace to see what the application does. Nothing you do here is kept.",
-    "notOpen": "[ar-XB] The sample workspace is not open. Open it from Getting started to follow these steps.",
     "steps": {
       "watchlist": "[ar-XB] Open the sample watchlist on the {watchlists} screen and read its entries.",
       "run": "[ar-XB] Open a result on the {runs} screen and read what it says and why.",
       "compare": "[ar-XB] Open the {refreshes} screen and compare the results of the sample's refresh.",
       "term": "[ar-XB] Select an underlined term anywhere, such as {term}, to read what it means.",
       "add": "[ar-XB] Add a Momentum entry for a company you know to the sample watchlist: open it, choose Add entries, and enter its {ticker}.",
-      "refresh": "[ar-XB] Run a refresh of the sample watchlist and follow it from the {refreshes} screen."
+      "refresh": "[ar-XB] Run a refresh of the sample watchlist and follow it from the {refreshes} screen.",
+      "internet": "[ar-XB] Make sure that your computer is connected to the Internet. The last two steps read live information.",
+      "identity": "[ar-XB] On the {settings} screen, enter your SEC identity if you have not already done so."
     },
     "terms": {
       "run": "[ar-XB] analysis run",
       "ticker": "[ar-XB] ticker"
     },
-    "snapshot": "[ar-XB] This sample is a snapshot that was prepared on {date}. Its figures are not today's. The first four steps need nothing set up. The last two read live information and need an SEC identity and the internet.",
+    "snapshot": "[ar-XB] This sample is a snapshot that was prepared on {date}. Its figures are not today's.",
     "close": "[ar-XB] Close steps"
   },
   "dataCare": {

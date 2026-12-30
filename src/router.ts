@@ -19,7 +19,6 @@ import RefreshCompareView from './views/RefreshCompareView.vue';
 import RunDetailView from './views/RunDetailView.vue';
 import RunsView from './views/RunsView.vue';
 import SettingsView from './views/SettingsView.vue';
-import TryItView from './views/TryItView.vue';
 import WatchlistView from './views/WatchlistView.vue';
 import WatchlistsView from './views/WatchlistsView.vue';
 
@@ -72,7 +71,6 @@ export function createAppRouter() {
         component: HelpDocumentView,
       },
       { path: '/settings', name: 'settings', component: SettingsView },
-      { path: '/try-it', name: 'try-it', component: TryItView },
       { path: '/about', name: 'about', component: AboutView },
     ],
   });

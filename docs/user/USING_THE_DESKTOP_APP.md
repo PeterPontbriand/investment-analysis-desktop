@@ -92,11 +92,11 @@ The Desktop app keeps your watchlists, saved runs and refreshed data on your com
 
 ## The sample and Try it
 
-The sample is a workspace of example watchlists and saved runs for well-known companies. It comes with the app, so opening it needs no setup, no internet and no SEC identity.
+The sample is a workspace of example watchlists and saved runs for well-known companies. It comes with the app, so opening it needs no setup, no Internet and no SEC identity.
 
 - Select **Open sample workspace** on **Getting started** or in **Settings**.
 - The sample is a snapshot, so its figures are not today's.
 - A banner on every screen says that you are in the sample. Anything you add there is not permanent and does not change your real data.
 - Select **Back to my workspace** to return to your own data. The app discards what you added to the sample.
 
-While the sample is open, the **Try it** guide in the sidebar walks through six steps. When you follow a link in a step, the steps stay open beside the screen until you select **Close steps**. The first four need nothing set up. The last two add an entry and refresh it, so they need an SEC identity and the internet.
+While the sample is open, the **Try it** guide in the sidebar opens a list of steps beside the screen you are on. The steps stay open until you select **Close steps**. The first four need nothing set up. Then the list has you check your Internet connection and set your SEC identity, because the last two steps add an entry and refresh it.

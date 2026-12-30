@@ -411,19 +411,21 @@ test.describe('the guide against the screens', () => {
       () => go(page, en.nav.gettingStarted),
       () => go(page, en.nav.settings),
       async () => {
-        await go(page, en.nav.tryIt);
-        await main.getByRole('link', { name: en.nav.watchlists }).click();
+        await page.getByRole('button', { name: en.nav.tryIt }).click();
+        await go(page, en.nav.watchlists);
         await expect(h1(page)).toHaveText(en.nav.watchlists);
-        await expect(pane.getByRole('listitem')).toHaveCount(6);
+        await expect(pane.getByRole('listitem')).toHaveCount(8);
       },
     ]);
-    // Through a step's link, the screen's own links and the sidebar.
+    // Through the screen's own links and the sidebar.
     await main.getByRole('link', { name: 'Core' }).click();
     await expect(h1(page)).toHaveText('Core');
     await expect(pane).toBeVisible();
-    await pane.getByRole('link', { name: en.nav.runs }).click();
+    await go(page, en.nav.runs);
     await expect(h1(page)).toHaveText(en.nav.runs);
     await expect(pane).toBeVisible();
+    // The steps name the screens and link to none of them.
+    await expect(pane.getByRole('link')).toHaveCount(0);
     // The steps are only as tall as they are, and scroll in a short window.
     const size = page.viewportSize()!;
     await page.setViewportSize({ width: size.width, height: 3000 });
@@ -437,9 +439,6 @@ test.describe('the guide against the screens', () => {
     const steps = (await pane.boundingBox())!;
     expect(steps.x + steps.width).toBeLessThanOrEqual(details.x);
     await page.keyboard.press('Escape');
-    // One set of steps on the guide's own screen.
-    await go(page, en.nav.tryIt);
-    await expect(pane).toHaveCount(0);
     await go(page, en.nav.overview);
     await expect(pane).toBeVisible();
     // Below the screen in a narrow window.
@@ -463,7 +462,7 @@ test.describe('the guide against the screens', () => {
     await go(page, en.nav.settings);
     await main.evaluate((element) => element.scrollTo(0, 400));
     expect(await main.evaluate((element) => element.scrollTop)).toBe(400);
-    await pane.getByRole('link', { name: en.nav.watchlists }).click();
+    await go(page, en.nav.watchlists);
     await expect(h1(page)).toHaveText(en.nav.watchlists);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(0);
     await page.setViewportSize({ width: 1200, height: 800 });
