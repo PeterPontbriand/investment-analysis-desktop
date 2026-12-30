@@ -9,6 +9,8 @@ import TryItSteps from './TryItSteps.vue';
 
 // The Try it steps beside the screen on show, so that a person reads a step
 // while doing it. A link here starts the trail afresh, as the sidebar does.
+// The pane is as tall as its steps, and scrolls when they are taller than the
+// window.
 const { t } = useMessages();
 const route = useRoute();
 const engine = useEngine();
@@ -37,11 +39,13 @@ watch(inSample, (value) => {
 .try-it-pane {
   align-self: flex-start;
   background: var(--color-surface-raised);
-  block-size: 100vh;
+  border-block-end: var(--border-width) solid var(--color-border);
+  border-end-end-radius: var(--radius-control);
   border-inline-end: var(--border-width) solid var(--color-border);
   box-sizing: border-box;
   flex: 0 0 17rem;
   inset-block-start: 0;
+  max-block-size: 100vh;
   overflow-y: auto;
   padding: var(--space-4);
   position: sticky;
@@ -70,7 +74,9 @@ watch(inSample, (value) => {
 @media (max-width: 60rem) {
   .try-it-pane {
     block-size: 35vh;
+    border-block-end: 0;
     border-block-start: var(--border-width) solid var(--color-border);
+    border-end-end-radius: 0;
     border-inline-end: 0;
     inset-block: auto 0;
     inset-inline: calc(

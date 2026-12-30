@@ -424,6 +424,13 @@ test.describe('the guide against the screens', () => {
     await pane.getByRole('link', { name: en.nav.runs }).click();
     await expect(h1(page)).toHaveText(en.nav.runs);
     await expect(pane).toBeVisible();
+    // The steps are only as tall as they are, and scroll in a short window.
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: size.width, height: 3000 });
+    expect((await pane.boundingBox())!.height).toBeLessThan(3000);
+    await page.setViewportSize({ width: size.width, height: 300 });
+    await expect.poll(async () => (await pane.boundingBox())!.height).toBe(300);
+    await page.setViewportSize(size);
     // A term's details leave the steps readable.
     await pane.getByRole('button', { name: en.tryIt.terms.run }).click();
     const details = (await page.locator('#details-panel').boundingBox())!;
