@@ -7,7 +7,7 @@ import type { SetupFailure } from '../platform/index.ts';
 
 // The setup screen (D550): shown in place of the screens when the installed
 // engine cannot be used. The suite installer installs and updates the engine,
-// so the screen says what is wrong and offers Open installer and Check again.
+// so the screen says what is wrong and offers Open Suite Manager and Check again.
 // While it shows, it also checks by itself every few seconds, so it goes away
 // soon after the installer has finished.
 const engine = useEngine();

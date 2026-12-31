@@ -78,7 +78,7 @@ const cases = [
 
 for (const item of cases) {
   test.describe(`when the engine cannot be used: ${item.failure}`, () => {
-    test('shows its heading and message with Open installer and Check again', async ({
+    test('shows its heading and message with Open Suite Manager and Check again', async ({
       page,
     }) => {
       await start(page, {
@@ -137,7 +137,7 @@ test('the screen checks again by itself', async ({ page }) => {
   expect(await page.evaluate(() => window.__calls)).toEqual(['retry']);
 });
 
-test('Open installer opens the download page when the installer cannot be found', async ({
+test('Open Suite Manager opens the download page when the installer cannot be found', async ({
   page,
 }) => {
   await start(page, {
@@ -162,7 +162,7 @@ test('Open installer opens the download page when the installer cannot be found'
   expect(await page.evaluate(() => window.__calls)).toEqual(['openInstaller']);
 });
 
-test('Open installer opens no page when the installer starts', async ({
+test('Open Suite Manager opens no page when the installer starts', async ({
   page,
 }) => {
   await start(
