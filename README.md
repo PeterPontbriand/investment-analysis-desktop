@@ -6,7 +6,7 @@ A desktop application for investors who want to use the [Investment Analysis Eng
 
 ## Install
 
-Get the suite installer from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/). It installs the Engine and the Desktop app. To see results at once, open the [sample workspace](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
+Get the Investment Analysis Suite Manager from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/). It installs the Engine and the Desktop app. To see results at once, open the [sample workspace](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
 
 To build the app from its source code, see [Development setup](#development-setup).
 
