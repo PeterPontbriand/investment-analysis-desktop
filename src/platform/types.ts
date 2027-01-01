@@ -9,6 +9,9 @@ export type EngineConnection =
   | { state: 'not_found' }
   | { state: 'launch_failed'; reasonCode: string | null }
   | { state: 'timed_out' }
+  // The engine service does not run, because it was stopped since the
+  // application connected to it. Only a reconnect answers this.
+  | { state: 'stopped' }
   // A browser build opened without an engine fragment (D70); not an engine state.
   | { state: 'no_engine' };
 
@@ -30,19 +33,9 @@ export type EngineSetup = { pinVersion: string | null } & (
     }
 );
 
-// What the Engine panel reads through the shell: whether the engine starts at
-// login, and the ID this application registered under (D581).
-export type EngineCare = { loginStart: boolean; clientId: string | null };
-
 // The care of the engine service that only the desktop shell can give: the
 // service's own commands (D581). A browser build has none.
 export interface EngineCarePlatform {
-  read(): Promise<EngineCare>;
-  setLoginStart(enabled: boolean): Promise<EngineCare>;
-  // Makes the diagnostic report and answers the path of the file (D537).
-  makeReport(): Promise<string>;
-  // Shows a file in the folder that holds it, with the file selected.
-  reveal(path: string): Promise<void>;
   // Starts the service again after the person stopped it, and answers the
   // new connection (D582).
   start(): Promise<EngineConnection>;

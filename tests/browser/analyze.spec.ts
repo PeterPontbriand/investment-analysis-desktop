@@ -62,7 +62,7 @@ test.describe('analyzing', () => {
       page
         .getByRole('navigation', { name: en.nav.label })
         .getByRole('link')
-        .nth(2),
+        .nth(1),
     ).toHaveText(en.nav.analyze);
     // Each visit opens an empty form with nothing chosen (D267, D269).
     await expect(ticker(page)).toHaveValue('');

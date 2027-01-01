@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '../components/AppIcon.vue';
 import PanelSection from '../components/PanelSection.vue';
 import { appVersion, sandboxMode } from '../appVersion.ts';
 import { useScreenData } from '../api/useScreenData.ts';
@@ -18,7 +19,10 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
   <h1>{{ t('nav.about') }}</h1>
   <PanelSection heading-id="app-heading">
     <template #title>{{ t('about.app.heading') }}</template>
-    <p>{{ t('about.app.intro') }}</p>
+    <div class="lead">
+      <AppIcon />
+      <p>{{ t('about.app.intro') }}</p>
+    </div>
     <dl>
       <dt>{{ t('about.app.labels.version') }}</dt>
       <dd>{{ appVersion }}</dd>
@@ -68,6 +72,21 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
 </template>
 
 <style scoped>
+.lead {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.lead p {
+  margin-block-start: 0;
+}
+
+.lead .app-icon {
+  block-size: 4rem;
+  inline-size: 4rem;
+}
+
 dt {
   font-weight: var(--font-weight-medium);
 }

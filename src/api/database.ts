@@ -21,24 +21,14 @@ export type Database = {
   upgradeNeeded: ComputedRef<boolean>;
   // The backups, newest first, as last read; null until read.
   backups: ShallowRef<Backup[] | null>;
-  // Counts the removals of all data; a screen that keeps a latch (the first-run
-  // screen) starts again when it changes (D483).
-  erased: ShallowRef<number>;
   // Reads GET /v1/database again.
   load(): Promise<DatabaseStatus | null>;
   // Reads GET /v1/database/backups again.
   loadBackups(): Promise<Backup[]>;
-  // Makes a backup and returns its document.
-  makeBackup(): Promise<Backup>;
-  // Deletes one backup, then reads the list again.
-  deleteBackup(id: string): Promise<void>;
   // Backs up and upgrades the data; returns what the engine did.
   upgrade(): Promise<DatabaseUpgrade>;
   // Replaces the data with a backup of it.
   restore(id: string): Promise<DatabaseStatus>;
-  // Removes all of the user's data. The backups are kept unless
-  // `deleteBackups` is true, and the choice is always sent (D490).
-  erase(deleteBackups: boolean): Promise<DatabaseStatus>;
 };
 
 // An engine without the database operations answers 404 or 405 for the path.
@@ -61,7 +51,6 @@ export function createDatabase(
   const status = shallowRef<DatabaseStatus | null>(null);
   const backups = shallowRef<Backup[] | null>(null);
   const unsupported = shallowRef(false);
-  const erased = shallowRef(0);
   const checked = shallowRef(false);
   let reading: Promise<DatabaseStatus | null> | null = null;
 
@@ -95,7 +84,6 @@ export function createDatabase(
   return {
     status,
     backups,
-    erased,
     checked,
     supported: computed(() =>
       unsupported.value ? false : status.value === null ? null : true,
@@ -103,21 +91,6 @@ export function createDatabase(
     upgradeNeeded: computed(() => status.value?.state === 'upgrade_required'),
     load,
     loadBackups,
-    async makeBackup() {
-      const api = await client();
-      const result = await api.post('/v1/database/backups');
-      await loadBackups();
-      await load();
-      return result.data;
-    },
-    async deleteBackup(id) {
-      const api = await client();
-      await api.delete('/v1/database/backups/{backup_id}', {
-        path: { backup_id: id },
-      });
-      await loadBackups();
-      await load();
-    },
     async upgrade() {
       const api = await client();
       const result = await api.post('/v1/database/upgrade');
@@ -132,19 +105,6 @@ export function createDatabase(
       });
       status.value = result.data;
       changed();
-      return result.data;
-    },
-    async erase(deleteBackups) {
-      const api = await client();
-      const result = await api.post('/v1/database/erase', {
-        body: { delete_backups: deleteBackups },
-      });
-      status.value = result.data;
-      backups.value = deleteBackups ? [] : null;
-      erased.value += 1;
-      changed();
-      // The backups that were kept are read again, so Settings shows them (D493).
-      if (!deleteBackups) await loadBackups().catch(() => {});
       return result.data;
     },
   };

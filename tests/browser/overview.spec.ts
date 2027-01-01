@@ -162,15 +162,14 @@ for (const direction of directions) {
   const words = direction.words;
 
   test.describe(`the Overview, ${direction.name}`, () => {
-    test('is the start screen, after Getting started in the sidebar (D569)', async ({
+    test('is the start screen, first in the sidebar (D569)', async ({
       page,
     }) => {
       await start(page, direction, panels(filled.items, filled.latest));
       await expect(h1(page)).toHaveText(words.nav.overview);
       const links = sidebar(page, direction).getByRole('link');
-      await expect(links.nth(0)).toHaveText(words.nav.gettingStarted);
-      await expect(links.nth(1)).toHaveText(words.nav.overview);
-      await expect(links.nth(2)).toHaveText(words.nav.analyze);
+      await expect(links.nth(0)).toHaveText(words.nav.overview);
+      await expect(links.nth(1)).toHaveText(words.nav.analyze);
     });
 
     test('lists the recent refreshes with their facts and links (D564, D566)', async ({

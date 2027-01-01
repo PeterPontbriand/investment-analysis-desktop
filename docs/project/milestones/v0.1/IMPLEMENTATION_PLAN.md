@@ -18,6 +18,7 @@
 | GUI.8 | [User guide, Help search and Learn more links](#gui8-user-guide-help-search-and-learn-more-links) | Complete | 2026-12-21 |
 | GUI.7 | [Shared engine](#gui7-shared-engine) | Complete | 2026-12-21 |
 | GUI.5 | [First-run screen and installer](#gui5-first-run-and-installer) | In progress | |
+| GUI.9 | [Menu, wording and Engine settings](#gui9-menu-wording-and-engine-settings) | In progress | |
 | GUI.6 | [Preview release and feedback intake](#gui6-preview-release-and-feedback) | Planned | |
 
 GUI.2, GUI.3, and GUI.4 cannot start until IAN API.2, API.4, and API.6 respectively have merged.
@@ -128,6 +129,14 @@ Q4's answer informs the approved signing and trust direction; the product-delive
 - **Branch:** `feat/gui-8-user-guide`.
 - **Detail:** [GUI.8 slice plan](gui-8/GUI_8_USER_GUIDE_SLICE_PLAN.md).
 
+### GUI.9: Menu, wording and Engine settings
+
+- **Problem:** the suite's applications arrange their screens differently, and the Engine's settings sit in the Desktop application, although they belong to the Engine that every application uses.
+- **Decision:** the project owner approved the UI sweep on 2026-12-31 ([appendix](#appendix-gui9-decisions)).
+- **Scope:** the title above the menu, the order of the menu, the About icon, the names "Analysis" and "Sample tour", the names of the programs in running text, and the Engine settings that move to the Suite Manager. This unit is released only after the Suite Manager release that holds those settings.
+- **Branch:** `feat/iad-ui-sweep`.
+- **Detail:** [the appendix](#appendix-gui9-decisions) holds the decisions.
+
 ## Acceptance criteria
 
 - The preview has screens for ticker analysis with chosen strategies, watchlist creation and editing, refresh progress and stop, refresh comparison, run detail (summary, details, diagnostics, and JSON), first-run SEC identity and sample workspace choice, the sample workspace settings, the "Try it" guide, and installation.
@@ -171,3 +180,16 @@ A5. EV/EBITDA and FCF yield - supports cross-checking valuation from two indepen
 Q6. Do you have, or want, a local AI model?
 
 A6. Not yet, but very interested in exploring this.
+
+## Appendix: GUI.9 decisions
+
+The project owner approved these decisions on 2026-12-31. The numbers are those of the approved list.
+
+- **UI1. Title.** Line 1 is "Investment Analysis Suite", on one line. Line 2 is "Desktop", sized to the same width. The window title does not change.
+- **UI2. Menu.** The screens of daily work stand at the top. Getting started, Help, Settings and About stand at the bottom, above the line over Show popups. This replaces the order of D569.
+- **UI3. About screen.** A larger application icon stands beside the text about the application.
+- **UI7. Names.** "Analyze a ticker" is named "Analysis". "Try it" is named "Sample tour" and stays at the top of the menu while the sample workspace is open.
+- **UI8. Program names.** Running text says "the Desktop app" and "the Engine". The sentence that said the application installs its own Engine is removed.
+- **UI17 and UI19. Settings.** Settings holds Appearance, SEC identity, Sample workspace and **Open Suite Manager**. Start at sign-in, the status of the Engine, Restart, Stop, the diagnostic report, connected applications, backups and removal of data are in the Suite Manager. This replaces D479 to D483 and D536 to D539 as far as they place these in the Desktop application. The one-time update of the saved data stays, with its offer to restore the backup.
+- **ES4. A stop holds.** When the Engine was stopped since the application connected, the application shows the stopped screen with its Start button. It does not start the Engine by itself. This is decision ES4 of the [shared Engine controls](https://github.com/PeterPontbriand/investment-analysis-suite/blob/main/docs/plans/SUI_SUITE_INSTALLER_PLAN.md#appendix-e-engine-and-link-control-decisions), which this unit needs because the application can no longer stop the Engine itself. It changes D531 for a stopped Engine.
+

@@ -119,7 +119,7 @@ for (const direction of directions) {
         .first()
         .click();
       await expect(
-        page.locator(`#${sectionElementId('the-sample-and-try-it')}`),
+        page.locator(`#${sectionElementId('the-sample-and-the-sample-tour')}`),
       ).toBeFocused();
       // The section left is a crumb, which goes back to it.
       const back = `${desktopGuide.title} ${words.common.separator} Getting started`;
@@ -237,13 +237,6 @@ test.describe('the guide against the screens', () => {
     en.actions.stop,
     en.schedule.save,
     en.schedule.remove,
-    en.engineCare.heading,
-    en.engineCare.loginStart,
-    en.engineCare.restart,
-    en.engineCare.stop,
-    en.engineCare.report,
-    en.engineCare.clientsHeading,
-    en.engineCare.permissions.button,
     // Shown only by an engine that lists the prices feature; watchlist-prices
     // checks both.
     en.watchlist.columns.price,
@@ -349,7 +342,7 @@ test.describe('the guide against the screens', () => {
         ).toBeVisible();
       },
     ]);
-    await expectNames(page, 'analyze-a-ticker', [
+    await expectNames(page, 'analysis', [
       async () => {
         await go(page, en.nav.analyze);
         await expect(
@@ -381,7 +374,7 @@ test.describe('the guide against the screens', () => {
     const settings = async () => {
       await go(page, en.nav.settings);
       await expect(
-        main.getByRole('button', { name: en.dataCare.backups.make }),
+        main.getByRole('button', { name: en.suiteManager.open }),
       ).toBeVisible();
       await expect(
         main
@@ -392,12 +385,7 @@ test.describe('the guide against the screens', () => {
       ).toBeVisible();
     };
     await expectNames(page, 'your-data-and-backups', [settings]);
-    await expectNames(
-      page,
-      'settings',
-      [settings],
-      [en.engineCare.remove.button],
-    );
+    await expectNames(page, 'settings', [settings]);
   });
 
   test('names only what the sample shows, and the steps stay open beside the screens', async ({
@@ -407,7 +395,7 @@ test.describe('the guide against the screens', () => {
     const main = page.getByRole('main');
     const pane = page.getByRole('complementary', { name: en.tryIt.heading });
     await expect(pane).toHaveCount(0);
-    await expectNames(page, 'the-sample-and-try-it', [
+    await expectNames(page, 'the-sample-and-the-sample-tour', [
       () => go(page, en.nav.gettingStarted),
       () => go(page, en.nav.settings),
       async () => {
@@ -495,7 +483,7 @@ test.describe('the guide against the screens', () => {
     for (const [name, id] of [
       [en.nav.overview, 'overview'],
       [en.nav.gettingStarted, 'getting-started'],
-      [en.nav.analyze, 'analyze-a-ticker'],
+      [en.nav.analyze, 'analysis'],
       [en.nav.watchlists, 'watchlists'],
       [en.nav.refreshes, 'refreshes'],
       [en.nav.runs, 'saved-runs-and-comparisons'],
@@ -517,10 +505,10 @@ test.describe('the guide against the screens', () => {
     await go(page, en.nav.gettingStarted);
     await main.getByRole('link', { name: /^Learn more/ }).click();
     await main
-      .getByRole('link', { name: 'The sample and Try it' })
+      .getByRole('link', { name: 'The sample and the sample tour' })
       .first()
       .click();
-    await expectAtTop(page, 'the-sample-and-try-it');
+    await expectAtTop(page, 'the-sample-and-the-sample-tour');
     await page
       .getByRole('navigation', { name: en.breadcrumb.label })
       .getByRole('link', { name: /Getting started$/ })

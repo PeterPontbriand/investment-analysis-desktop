@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, type ApiClient } from '../../src/api/client.ts';
 import { createDatabase } from '../../src/api/database.ts';
-import { backupDocument, databaseStatus } from '../fixtures/api/data.ts';
+import { databaseStatus } from '../fixtures/api/data.ts';
 
-function make(client: Partial<Record<'get' | 'post' | 'delete', unknown>>) {
+function make(client: Partial<Record<'get' | 'post', unknown>>) {
   const changed = vi.fn();
   const database = createDatabase(
     () => Promise.resolve(client as unknown as ApiClient),
@@ -47,44 +47,7 @@ describe('the database cache', () => {
     expect(database.supported.value).toBeNull();
   });
 
-  it('makes a backup and reads the list and status again', async () => {
-    const backup = backupDocument('manual', '2026-12-03T10:00:00Z');
-    const get = vi.fn((path: string) =>
-      Promise.resolve({
-        data:
-          path === '/v1/database/backups'
-            ? { schema_version: 1, backups: [backup] }
-            : databaseStatus('ready', 1),
-      }),
-    );
-    const post = vi.fn(() => Promise.resolve({ data: backup }));
-    const { database, changed } = make({ get, post });
-    await expect(database.makeBackup()).resolves.toEqual(backup);
-    expect(post).toHaveBeenCalledWith('/v1/database/backups');
-    expect(database.backups.value).toEqual([backup]);
-    expect(database.status.value?.backups).toBe(1);
-    expect(changed).not.toHaveBeenCalled();
-  });
-
-  it('deletes a backup by its id as a path parameter', async () => {
-    const del = vi.fn(() => Promise.resolve({ data: {} }));
-    const get = vi.fn((path: string) =>
-      Promise.resolve({
-        data:
-          path === '/v1/database/backups'
-            ? { schema_version: 1, backups: [] }
-            : databaseStatus(),
-      }),
-    );
-    const { database } = make({ get, delete: del });
-    await database.deleteBackup('bk-1');
-    expect(del).toHaveBeenCalledWith('/v1/database/backups/{backup_id}', {
-      path: { backup_id: 'bk-1' },
-    });
-    expect(database.backups.value).toEqual([]);
-  });
-
-  it('drops what the screens cached after an upgrade, a restore and an erase', async () => {
+  it('drops what the screens cached after an upgrade and a restore', async () => {
     const post = vi.fn((path: string) =>
       Promise.resolve({
         data:
@@ -108,33 +71,5 @@ describe('the database cache', () => {
       body: { backup_id: 'bk-1' },
     });
     expect(changed).toHaveBeenCalledTimes(2);
-    expect(database.erased.value).toBe(0);
-    await database.erase(true);
-    expect(post).toHaveBeenLastCalledWith('/v1/database/erase', {
-      body: { delete_backups: true },
-    });
-    expect(changed).toHaveBeenCalledTimes(3);
-    expect(database.erased.value).toBe(1);
-    expect(database.status.value?.state).toBe('missing');
-    expect(database.backups.value).toEqual([]);
-  });
-
-  it('keeps the backups and reads them again when an erase does not delete them', async () => {
-    const kept = {
-      schema_version: 1,
-      backups: [backupDocument('manual', '2026-12-01T15:45:00Z')],
-    };
-    const post = vi.fn(() =>
-      Promise.resolve({ data: databaseStatus('missing') }),
-    );
-    const get = vi.fn(() => Promise.resolve({ data: kept }));
-    const { database } = make({ get, post });
-    await database.erase(false);
-    expect(post).toHaveBeenLastCalledWith('/v1/database/erase', {
-      body: { delete_backups: false },
-    });
-    expect(get).toHaveBeenCalledWith('/v1/database/backups');
-    expect(database.backups.value).toEqual(kept.backups);
-    expect(database.erased.value).toBe(1);
   });
 });
