@@ -253,7 +253,7 @@ describe('the setup screen', () => {
     },
   );
 
-  it('offers Open installer and Check again', async () => {
+  it('offers Open Suite Manager and Check again', async () => {
     const { wrapper, engine } = mountScreen({
       kind: 'failed',
       failure: 'not_installed',

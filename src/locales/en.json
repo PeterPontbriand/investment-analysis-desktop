@@ -232,12 +232,12 @@
       "wouldNotStart": "The Investment Analysis Engine did not start"
     },
     "message": {
-      "notInstalled": "The Desktop app needs the Engine, which the installer installs. Open the installer, install the Engine, then come back here.",
-      "tooOld": "The Desktop app needs version {minimum} of the Engine or newer. This computer has version {installed}. Open the installer and update the Engine.",
-      "tooOldUnknown": "The Desktop app needs version {minimum} of the Engine or newer. Open the installer and update the Engine.",
+      "notInstalled": "The Desktop app needs the Engine, which the Suite Manager installs. Open the Suite Manager, install the Engine, then come back here.",
+      "tooOld": "The Desktop app needs version {minimum} of the Engine or newer. This computer has version {installed}. Open the Suite Manager and update the Engine.",
+      "tooOldUnknown": "The Desktop app needs version {minimum} of the Engine or newer. Open the Suite Manager and update the Engine.",
       "wouldNotStart": "The Engine is installed but did not start. Check again. If it still does not start, restart the computer, then check again. Nothing you saved is changed."
     },
-    "openInstaller": "Open installer",
+    "openInstaller": "Open Suite Manager",
     "checkAgain": "Check again"
   },
   "engineCare": {
@@ -308,7 +308,7 @@
   "about": {
     "app": {
       "heading": "Investment Analysis Desktop (IAD)",
-      "intro": "IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. The suite installer installs and updates IAN, and IAD starts it when it does not run.",
+      "intro": "IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. The Suite Manager installs and updates IAN, and IAD starts it when it does not run.",
       "labels": {
         "version": "Application version",
         "license": "License",
@@ -634,7 +634,7 @@
     "savedAs": "Saved as: {name}, {email}",
     "check": "Check that it reads the way you meant it.",
     "edit": "Edit",
-    "unsupported": "This version of the analysis engine is too old to keep an SEC identity. Update it with the installer to use this screen.",
+    "unsupported": "This version of the analysis engine is too old to keep an SEC identity. Update it with the Suite Manager to use this screen.",
     "nameLabel": "Your name",
     "emailLabel": "Your email address"
   },
@@ -662,7 +662,7 @@
     "heading": "Sample workspace",
     "intro": "A set of example watchlists and saved runs for well-known companies, to explore. It comes with the application, so opening it needs no setup, no Internet and no SEC identity.",
     "preparedOn": "This sample is a snapshot that was prepared on {date}. Its figures are not today's.",
-    "unavailable": "This installation of the analysis engine has no sample. Install it again with the installer to get one."
+    "unavailable": "This installation of the analysis engine has no sample. Install it again with the Suite Manager to get one."
   },
   "tryIt": {
     "heading": "Try it",
@@ -699,7 +699,7 @@
     "heading": "Your data",
     "intro": "Backups are copies of all your data: watchlists, saved results and refreshed data. You can go back to one if something goes wrong.",
     "sampleOpen": "You are in the sample workspace. Go back to your own workspace to look after your data.",
-    "unsupported": "This version of the analysis engine cannot make backups. Update it with the installer to use them.",
+    "unsupported": "This version of the analysis engine cannot make backups. Update it with the Suite Manager to use them.",
     "backups": {
       "heading": "Backups",
       "storage": "Backups are kept on this computer next to your data. They protect against mistakes and failed updates, not against a lost or damaged disk.",

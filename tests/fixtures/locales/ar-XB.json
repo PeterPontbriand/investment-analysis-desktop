@@ -232,12 +232,12 @@
       "wouldNotStart": "[ar-XB] The Investment Analysis Engine did not start"
     },
     "message": {
-      "notInstalled": "[ar-XB] The Desktop app needs the Engine, which the installer installs. Open the installer, install the Engine, then come back here.",
-      "tooOld": "[ar-XB] The Desktop app needs version {minimum} of the Engine or newer. This computer has version {installed}. Open the installer and update the Engine.",
-      "tooOldUnknown": "[ar-XB] The Desktop app needs version {minimum} of the Engine or newer. Open the installer and update the Engine.",
+      "notInstalled": "[ar-XB] The Desktop app needs the Engine, which the Suite Manager installs. Open the Suite Manager, install the Engine, then come back here.",
+      "tooOld": "[ar-XB] The Desktop app needs version {minimum} of the Engine or newer. This computer has version {installed}. Open the Suite Manager and update the Engine.",
+      "tooOldUnknown": "[ar-XB] The Desktop app needs version {minimum} of the Engine or newer. Open the Suite Manager and update the Engine.",
       "wouldNotStart": "[ar-XB] The Engine is installed but did not start. Check again. If it still does not start, restart the computer, then check again. Nothing you saved is changed."
     },
-    "openInstaller": "[ar-XB] Open installer",
+    "openInstaller": "[ar-XB] Open Suite Manager",
     "checkAgain": "[ar-XB] Check again"
   },
   "engineCare": {
@@ -308,7 +308,7 @@
   "about": {
     "app": {
       "heading": "[ar-XB] Investment Analysis Desktop (IAD)",
-      "intro": "[ar-XB] IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. The suite installer installs and updates IAN, and IAD starts it when it does not run.",
+      "intro": "[ar-XB] IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. The Suite Manager installs and updates IAN, and IAD starts it when it does not run.",
       "labels": {
         "version": "[ar-XB] Application version",
         "license": "[ar-XB] License",
@@ -634,7 +634,7 @@
     "savedAs": "[ar-XB] Saved as: {name}, {email}",
     "check": "[ar-XB] Check that it reads the way you meant it.",
     "edit": "[ar-XB] Edit",
-    "unsupported": "[ar-XB] This version of the analysis engine is too old to keep an SEC identity. Update it with the installer to use this screen.",
+    "unsupported": "[ar-XB] This version of the analysis engine is too old to keep an SEC identity. Update it with the Suite Manager to use this screen.",
     "nameLabel": "[ar-XB] Your name",
     "emailLabel": "[ar-XB] Your email address"
   },
@@ -662,7 +662,7 @@
     "heading": "[ar-XB] Sample workspace",
     "intro": "[ar-XB] A set of example watchlists and saved runs for well-known companies, to explore. It comes with the application, so opening it needs no setup, no Internet and no SEC identity.",
     "preparedOn": "[ar-XB] This sample is a snapshot that was prepared on {date}. Its figures are not today's.",
-    "unavailable": "[ar-XB] This installation of the analysis engine has no sample. Install it again with the installer to get one."
+    "unavailable": "[ar-XB] This installation of the analysis engine has no sample. Install it again with the Suite Manager to get one."
   },
   "tryIt": {
     "heading": "[ar-XB] Try it",
@@ -699,7 +699,7 @@
     "heading": "[ar-XB] Your data",
     "intro": "[ar-XB] Backups are copies of all your data: watchlists, saved results and refreshed data. You can go back to one if something goes wrong.",
     "sampleOpen": "[ar-XB] You are in the sample workspace. Go back to your own workspace to look after your data.",
-    "unsupported": "[ar-XB] This version of the analysis engine cannot make backups. Update it with the installer to use them.",
+    "unsupported": "[ar-XB] This version of the analysis engine cannot make backups. Update it with the Suite Manager to use them.",
     "backups": {
       "heading": "[ar-XB] Backups",
       "storage": "[ar-XB] Backups are kept on this computer next to your data. They protect against mistakes and failed updates, not against a lost or damaged disk.",
