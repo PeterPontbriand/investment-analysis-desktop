@@ -64,12 +64,7 @@ defineExpose({ focus: () => input.value?.focus() });
 </script>
 
 <template>
-  <form
-    class="name-form"
-    novalidate
-    @submit.prevent="submit()"
-    @keydown.esc="$emit('cancel')"
-  >
+  <form class="name-form" novalidate @submit.prevent="submit()">
     <label :for="inputId">{{ t('actions.nameLabel') }}</label>
     <input
       :id="inputId"
@@ -81,16 +76,6 @@ defineExpose({ focus: () => input.value?.focus() });
       :aria-describedby="hasError ? messageId : undefined"
       @input="blank = false"
     />
-    <button
-      type="submit"
-      class="primary"
-      :aria-disabled="pending ? 'true' : 'false'"
-    >
-      {{ pending ? pendingLabel : submitLabel }}
-    </button>
-    <button type="button" @click="$emit('cancel')">
-      {{ t('actions.cancel') }}
-    </button>
     <p v-if="blank" :id="messageId" class="field-message">
       {{ t('actions.nameRequired') }}
     </p>
@@ -101,6 +86,18 @@ defineExpose({ focus: () => input.value?.focus() });
       :error="error"
       @retry="retry()"
     />
+    <div class="actions">
+      <button
+        type="submit"
+        class="primary"
+        :aria-disabled="pending ? 'true' : 'false'"
+      >
+        {{ pending ? pendingLabel : submitLabel }}
+      </button>
+      <button type="button" @click="$emit('cancel')">
+        {{ t('actions.cancel') }}
+      </button>
+    </div>
   </form>
 </template>
 
@@ -110,7 +107,18 @@ defineExpose({ focus: () => input.value?.focus() });
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-block: var(--space-3);
+}
+
+.name-form input {
+  flex: 1;
+}
+
+/* The action, then Cancel, at the right side of their own row. */
+.actions {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-2);
+  justify-content: flex-end;
 }
 
 .field-message {

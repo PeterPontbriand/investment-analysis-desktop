@@ -35,6 +35,18 @@ A state that is a notification while it lasts becomes a summary when it ends. Th
 - A table's headers sort its rows where sorting means something. A header that is also a glossary term keeps its popup and gets a separate arrow button for sorting (`SortButton`). Sorting only orders what the engine sent.
 - A field's glossary mark sits on the same line as its label (`label-line`).
 
+## Header forms
+
+A form that a person opens when needed, such as a filter or a name, opens from an icon button in the title row. It slides down over the content, so nothing under it moves (project owner, 2027-01-01, for all applications of the suite). `HeaderPanel` draws it; the title row and the panel sit together in an element with the `header-anchor` class.
+
+- The same button and Escape close it. The button sets `aria-expanded`.
+- A press outside closes a filter only. A form with an action and Cancel stays, so a stray press loses no typed values.
+- With reduced motion, the panel shows and hides without the slide.
+- One header panel is open at a time.
+- A filter shows no separate button that removes it. Its button is highlighted while a filter is on.
+- A form that is a screen's main content, such as Analyze, stays on the screen.
+- A list that can be grouped has a "Group by" button that opens mutually exclusive choices. It is not a switch between two groupings.
+
 ## Rules
 
 - A button, not a link, takes the person to another screen from below a panel, for example "Show all refreshes". Links stay for the names and times inside a table or text.

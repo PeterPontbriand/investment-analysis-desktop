@@ -15,7 +15,8 @@ export type IconName =
   | 'details'
   | 'schedule'
   | 'prices'
-  | 'clear';
+  | 'clear'
+  | 'filter';
 
 defineProps<{ icon: IconName; label: string }>();
 
@@ -55,6 +56,8 @@ const paths: Record<IconName, string[]> = {
   prices: ['M12 2v20', 'M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
   // A circle with a cross: clears what a form holds.
   clear: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'm15 9-6 6', 'm9 9 6 6'],
+  // A funnel: what narrows a list.
+  filter: ['M22 3H2l8 9.46V19l4 2v-8.54z'],
   details: [
     'M12 16v-4',
     'M12 8h.01',
@@ -100,6 +103,12 @@ const paths: Record<IconName, string[]> = {
   min-inline-size: var(--control-size);
   padding: var(--space-1);
   position: relative;
+}
+
+.icon-button.highlighted {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-surface);
 }
 
 .tip {

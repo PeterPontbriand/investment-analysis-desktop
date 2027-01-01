@@ -208,6 +208,8 @@
   "runs": {
     "filters": {
       "title": "[ar-XB] Filters",
+      "open": "[ar-XB] Filter",
+      "openActive": "[ar-XB] Filter (on)",
       "ticker": "[ar-XB] Ticker",
       "strategy": "[ar-XB] Strategy",
       "outcome": "[ar-XB] Outcome",

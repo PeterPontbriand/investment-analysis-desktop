@@ -208,6 +208,8 @@
   "runs": {
     "filters": {
       "title": "Filters",
+      "open": "Filter",
+      "openActive": "Filter (on)",
       "ticker": "Ticker",
       "strategy": "Strategy",
       "outcome": "Outcome",

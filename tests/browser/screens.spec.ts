@@ -350,6 +350,10 @@ test.describe('refreshes', () => {
   });
 });
 
+// The filters are in the panel behind the Filter button.
+const openFilters = (page: Page) =>
+  page.getByRole('button', { name: en.runs.filters.open, exact: true }).click();
+
 test.describe('saved runs', () => {
   async function openRuns(
     page: Page,
@@ -436,6 +440,7 @@ test.describe('saved runs', () => {
     const engine = await openRuns(page);
     await page.getByRole('button', { name: en.common.showMore }).click();
     await expect(rows(page)).toHaveCount(55);
+    await openFilters(page);
 
     await expect(
       page.getByLabel(en.runs.filters.strategy).locator('option'),
@@ -486,10 +491,45 @@ test.describe('saved runs', () => {
     expect(last?.searchParams.get('offset')).toBe('0');
   });
 
+  test('opens the filters over the list, and closes them again', async ({
+    page,
+  }) => {
+    await openRuns(page);
+    const button = page.getByRole('button', {
+      name: en.runs.filters.open,
+      exact: true,
+    });
+    const panel = page.getByRole('region', { name: en.runs.filters.title });
+    const ticker = page.getByLabel(en.runs.filters.ticker);
+    await expect(panel).toHaveCount(0);
+    const table = await page.locator('table').boundingBox();
+    await button.click();
+    await expect(ticker).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    // The list does not move under the panel.
+    expect(await page.locator('table').boundingBox()).toEqual(table);
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await button.click();
+    await button.click();
+    await expect(panel).toHaveCount(0);
+    // A press elsewhere closes it and applies a ticker that was only typed.
+    await button.click();
+    await ticker.fill('zed');
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(rows(page)).toHaveCount(1);
+    await expect(
+      page.getByRole('button', { name: en.runs.filters.openActive }),
+    ).toHaveClass(/highlighted/);
+  });
+
   test('applies the ticker when the field loses focus, and sends no empty ticker', async ({
     page,
   }) => {
     const engine = await openRuns(page);
+    await openFilters(page);
     await page.getByLabel(en.runs.filters.ticker).fill('zed');
     await page.getByLabel(en.runs.filters.strategy).focus();
     await expect(rows(page)).toHaveCount(1);
@@ -511,6 +551,7 @@ test.describe('saved runs', () => {
         : undefined,
     );
     await expect(page.getByText(en.runs.empty)).toBeVisible();
+    await openFilters(page);
     await page.getByLabel(en.runs.filters.outcome).selectOption('failed');
     await expect(page.getByText(en.runs.emptyFiltered)).toBeVisible();
   });
@@ -587,6 +628,7 @@ test.describe('errors', () => {
         'Completed',
         en.runs.savedBy.direct,
       ]);
+    await openFilters(page);
     await expect(
       page.getByLabel(en.runs.filters.strategy).locator('option'),
     ).toHaveCount(4);

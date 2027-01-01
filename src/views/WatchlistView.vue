@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* global HTMLElement -- DOM types; src/ configures no browser globals */
 import PanelSection from '../components/PanelSection.vue';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError, type UnreadableEntry } from '../api/client.ts';
 import { useEngine } from '../api/engine.ts';
@@ -15,6 +15,7 @@ import ActionFailure from '../components/ActionFailure.vue';
 import DataTermsLine from '../components/DataTermsLine.vue';
 import PriceCell from '../components/PriceCell.vue';
 import EntryWarningLines from '../components/EntryWarningLines.vue';
+import HeaderPanel from '../components/HeaderPanel.vue';
 import NameForm from '../components/NameForm.vue';
 import IconButton from '../components/IconButton.vue';
 import NoticeGroup from '../components/NoticeGroup.vue';
@@ -27,7 +28,7 @@ import {
 import RefreshNowButton from '../components/RefreshNowButton.vue';
 import RefreshNowNote from '../components/RefreshNowNote.vue';
 import RefreshesTable from '../components/RefreshesTable.vue';
-import ScheduleDialog from '../components/ScheduleDialog.vue';
+import SchedulePanel from '../components/SchedulePanel.vue';
 import SortButton from '../components/SortButton.vue';
 import RemoveEntryButton from '../components/RemoveEntryButton.vue';
 import RemoveEntryDialog from '../components/RemoveEntryDialog.vue';
@@ -207,7 +208,13 @@ const renaming = ref(false);
 const renameButton = ref<{ focus: () => void } | null>(null);
 const rename = useAction();
 
-function openRename(): void {
+const renameId = useId();
+const scheduleId = useId();
+
+// One header panel is open at a time.
+function toggleRename(): void {
+  if (renaming.value) return closeRename();
+  scheduleOpen.value = false;
   rename.clear();
   renaming.value = true;
 }
@@ -498,7 +505,14 @@ const scheduleLine = computed(() => {
 const scheduleOpener = ref<HTMLElement | null>(null);
 const scheduleOpen = ref(false);
 
-function openSchedule(opener: HTMLElement): void {
+function closeSchedule(): void {
+  scheduleOpen.value = false;
+  void nextTick(() => scheduleOpener.value?.focus());
+}
+
+function toggleSchedule(opener: HTMLElement): void {
+  if (scheduleOpen.value) return closeSchedule();
+  if (renaming.value) closeRename();
   scheduleOpener.value = opener;
   scheduleOpen.value = true;
 }
@@ -567,84 +581,113 @@ registerScreen({
     </p>
   </template>
   <template v-else>
-    <div class="heading-row">
-      <NameForm
-        v-if="renaming"
-        :initial="state.data.display_name"
-        :submit-label="t('watchlist.save')"
-        :pending-label="t('actions.saving')"
-        :pending="rename.pending.value"
-        :error="rename.failure.value"
-        @submit="submitRename"
-        @cancel="closeRename()"
-      />
-      <h1 v-else ref="heading" tabindex="-1">{{ state.data.display_name }}</h1>
-      <div class="actions">
-        <IconButton
-          type="button"
-          icon="add"
-          :label="t('watchlist.addEntries')"
-          @click="
-            router.push({
-              name: 'watchlist-add',
-              params: { watchlistId: state.data.watchlist_id },
-            })
-          "
-        />
-        <IconButton
-          v-if="pricesOn && state.data.entries.length > 0"
-          type="button"
-          icon="prices"
-          :label="t('prices.update')"
-          :aria-disabled="prices.running.value ? 'true' : 'false'"
-          @click="updatePrices()"
-        />
-        <RefreshNowButton
-          v-if="state.data.entries.length > 0"
-          :refresh="refreshStart"
-          :watchlist-id="state.data.watchlist_id"
-        />
-        <IconButton
-          v-if="ownWorkspace && schedule.state.value.kind === 'ready'"
-          type="button"
-          icon="schedule"
-          :label="t('schedule.open')"
-          @click="openSchedule($event.currentTarget as HTMLElement)"
-        />
-        <IconButton
-          type="button"
-          icon="details"
-          :label="t('watchlist.details')"
-          :aria-controls="panelId"
-          :aria-expanded="isPanelOpenFor(detailsOwner)"
-          @click="
-            togglePanel({
-              owner: detailsOwner,
-              trigger: $event.currentTarget as HTMLElement,
-              title: t('watchlist.details'),
-              body: WatchlistDetails,
-              props: {
-                entryCount: state.data.entries.length,
-                createdAt: state.data.created_at,
-              },
-            })
-          "
-        />
-        <IconButton
-          ref="renameButton"
-          type="button"
-          icon="rename"
-          :label="t('watchlist.rename')"
-          @click="openRename()"
-        />
-        <IconButton
-          type="button"
-          class="danger"
-          icon="delete"
-          :label="t('watchlist.delete')"
-          @click="openDelete($event.currentTarget as HTMLElement)"
-        />
+    <div class="header-anchor">
+      <div class="heading-row">
+        <h1 ref="heading" tabindex="-1">{{ state.data.display_name }}</h1>
+        <div class="actions">
+          <IconButton
+            type="button"
+            icon="add"
+            :label="t('watchlist.addEntries')"
+            @click="
+              router.push({
+                name: 'watchlist-add',
+                params: { watchlistId: state.data.watchlist_id },
+              })
+            "
+          />
+          <IconButton
+            v-if="pricesOn && state.data.entries.length > 0"
+            type="button"
+            icon="prices"
+            :label="t('prices.update')"
+            :aria-disabled="prices.running.value ? 'true' : 'false'"
+            @click="updatePrices()"
+          />
+          <RefreshNowButton
+            v-if="state.data.entries.length > 0"
+            :refresh="refreshStart"
+            :watchlist-id="state.data.watchlist_id"
+          />
+          <IconButton
+            v-if="ownWorkspace && schedule.state.value.kind === 'ready'"
+            type="button"
+            icon="schedule"
+            :label="t('schedule.open')"
+            :aria-expanded="scheduleOpen ? 'true' : 'false'"
+            :aria-controls="scheduleId"
+            @click="toggleSchedule($event.currentTarget as HTMLElement)"
+          />
+          <IconButton
+            type="button"
+            icon="details"
+            :label="t('watchlist.details')"
+            :aria-controls="panelId"
+            :aria-expanded="isPanelOpenFor(detailsOwner)"
+            @click="
+              togglePanel({
+                owner: detailsOwner,
+                trigger: $event.currentTarget as HTMLElement,
+                title: t('watchlist.details'),
+                body: WatchlistDetails,
+                props: {
+                  entryCount: state.data.entries.length,
+                  createdAt: state.data.created_at,
+                },
+              })
+            "
+          />
+          <IconButton
+            ref="renameButton"
+            type="button"
+            icon="rename"
+            :label="t('watchlist.rename')"
+            :aria-expanded="renaming ? 'true' : 'false'"
+            :aria-controls="renameId"
+            @click="toggleRename()"
+          />
+          <IconButton
+            type="button"
+            class="danger"
+            icon="delete"
+            :label="t('watchlist.delete')"
+            @click="openDelete($event.currentTarget as HTMLElement)"
+          />
+        </div>
       </div>
+      <HeaderPanel
+        :id="renameId"
+        :open="renaming"
+        :title="t('watchlist.rename')"
+        @close="closeRename()"
+      >
+        <NameForm
+          :initial="state.data.display_name"
+          :submit-label="t('watchlist.save')"
+          :pending-label="t('actions.saving')"
+          :pending="rename.pending.value"
+          :error="rename.failure.value"
+          @submit="submitRename"
+          @cancel="closeRename()"
+        />
+      </HeaderPanel>
+      <HeaderPanel
+        :id="scheduleId"
+        :open="scheduleOpen && schedule.state.value.kind === 'ready'"
+        :title="t('schedule.title', { name: state.data.display_name })"
+        @close="closeSchedule()"
+      >
+        <SchedulePanel
+          v-if="schedule.state.value.kind === 'ready'"
+          :watchlist-id="state.data.watchlist_id"
+          :watchlist-name="state.data.display_name"
+          :schedule="schedule.state.value.data"
+          :opener="scheduleOpener"
+          @saved="scheduleSaved"
+          @removed="scheduleRemoved()"
+          @close="closeSchedule()"
+        />
+      </HeaderPanel>
     </div>
     <NoticeGroup v-if="status !== null || warnings.length > 0">
       <p v-if="status !== null">
@@ -810,16 +853,6 @@ registerScreen({
         empty-key="watchlist.noRefreshes"
       />
     </PanelSection>
-    <ScheduleDialog
-      v-if="scheduleOpen && schedule.state.value.kind === 'ready'"
-      :watchlist-id="state.data.watchlist_id"
-      :watchlist-name="state.data.display_name"
-      :schedule="schedule.state.value.data"
-      :opener="scheduleOpener"
-      @saved="scheduleSaved"
-      @removed="scheduleRemoved()"
-      @close="scheduleOpen = false"
-    />
     <RemoveEntryDialog
       v-if="removing !== null"
       :watchlist-name="state.data.display_name"

@@ -31,6 +31,11 @@ h1 {
   gap: var(--space-1);
 }
 
+/* The title row and the panels that slide down from under it (HeaderPanel). */
+.header-anchor {
+  position: relative;
+}
+
 /* A screen's title and the actions on what it names, on one line. */
 .heading-row {
   align-items: center;
