@@ -1,71 +1,56 @@
 <script setup lang="ts">
-/* global document, getComputedStyle, HTMLElement -- DOM types; src/ configures no browser globals */
-import { onMounted, ref } from 'vue';
+/* global document, SVGTextElement -- DOM types; src/ configures no browser globals */
+import { nextTick, onMounted, ref, watch } from 'vue';
 import { useMessages } from '../i18n/index.ts';
 
-// The name above the menu: the suite on one line, and below it the application, sized to the same width.
-const { t } = useMessages();
-const box = ref<HTMLElement | null>(null);
-const suite = ref<HTMLElement | null>(null);
-const application = ref<HTMLElement | null>(null);
+// The name above the menu: the suite on one line, and below it the application,
+// at the same width. Each line is a drawing whose frame is the measured text, so
+// both scale to the width of the panel without a style attribute, which the
+// content security policy refuses.
+const { t, locale } = useMessages();
+const lines = ['title.suite', 'title.desktop'] as const;
+const texts = ref<SVGTextElement[]>([]);
+const frames = ref<string[]>(['0 -13 176 16', '0 -13 60 16']);
 
-function fit(): void {
-  const first = suite.value;
-  const second = application.value;
-  const outer = box.value;
-  if (first === null || second === null || outer === null) return;
-  const padding = getComputedStyle(outer);
-  const room =
-    outer.clientWidth -
-    parseFloat(padding.paddingLeft) -
-    parseFloat(padding.paddingRight);
-  if (!(room > 0)) return;
-  first.style.fontSize = '';
-  second.style.fontSize = '';
-  let size = parseFloat(getComputedStyle(first).fontSize);
-  // A longer translation shrinks until it fits on one line.
-  while (first.offsetWidth > room && size > 8) {
-    size -= 0.25;
-    first.style.fontSize = `${size}px`;
-  }
-  if (second.offsetWidth > 0) {
-    const natural = parseFloat(getComputedStyle(second).fontSize);
-    second.style.fontSize = `${(natural * first.offsetWidth) / second.offsetWidth}px`;
-  }
+function measure(): void {
+  texts.value.forEach((text, index) => {
+    // A test environment with no layout cannot measure text.
+    const box = text.getBBox?.();
+    if (box === undefined || !(box.width > 0)) return;
+    frames.value[index] = `${box.x} ${box.y} ${box.width} ${box.height}`;
+  });
 }
 
 onMounted(() => {
-  fit();
+  measure();
   // The width changes once the fonts have loaded.
-  void document.fonts?.ready.then(fit);
+  void document.fonts?.ready.then(measure);
 });
+watch(locale, () => void nextTick(measure));
 </script>
 
 <template>
-  <p ref="box" class="product">
-    <span ref="suite" class="suite">{{ t('title.suite') }}</span>
-    <span ref="application" class="application">{{ t('title.desktop') }}</span>
+  <p class="product">
+    <svg v-for="(line, index) in lines" :key="line" :viewBox="frames[index]">
+      <text ref="texts">{{ t(line) }}</text>
+    </svg>
   </p>
 </template>
+
 <style scoped>
 .product {
   font-weight: var(--font-weight-medium);
-  line-height: 1.15;
   margin-block: 0 var(--space-6);
   padding-inline: var(--space-2);
 }
 
-span {
+svg {
   display: block;
-  inline-size: max-content;
-  white-space: nowrap;
+  inline-size: 100%;
 }
 
-.suite {
-  font-size: 0.95rem;
-}
-
-.application {
-  font-size: var(--font-size-title);
+text {
+  fill: currentcolor;
+  font-size: var(--font-size-body);
 }
 </style>

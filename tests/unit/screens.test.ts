@@ -80,7 +80,7 @@ describe('app shell', () => {
     );
 
     expect(router.currentRoute.value.name).toBe('overview');
-    expect(wrapper.findAll('.product span').map((line) => line.text())).toEqual(
+    expect(wrapper.findAll('.product text').map((line) => line.text())).toEqual(
       [en.title.suite, en.title.desktop],
     );
     expect(wrapper.findAll('nav a').map((link) => link.text())).toEqual([

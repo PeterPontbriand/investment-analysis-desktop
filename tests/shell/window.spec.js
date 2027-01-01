@@ -12,7 +12,13 @@ const en = JSON.parse(readFileSync('src/locales/en.json', 'utf8'));
 describe('desktop shell', () => {
   it('shows the product name', async () => {
     // Nothing is asserted about the start screen: the stub engine serves only /v1/info.
-    assert.equal(await browser.$('.product').getText(), en.app.name);
+    // The name is drawn on two lines, as one drawing each.
+    const lines = await browser.execute(() =>
+      [...document.querySelectorAll('.product text')].map((line) =>
+        line.textContent.trim(),
+      ),
+    );
+    assert.deepEqual(lines, [en.title.suite, en.title.desktop]);
   });
 
   it('sets the window title from the catalog', async () => {
