@@ -782,6 +782,9 @@ test.describe('breadcrumbs', () => {
     page,
   }) => {
     const engine = await openRuns(page);
+    await page
+      .getByRole('button', { name: en.runs.filters.open, exact: true })
+      .click();
     await page.getByLabel(en.runs.filters.ticker).fill('msft');
     await page.getByLabel(en.runs.filters.ticker).press('Enter');
     await expect(rows(page)).toHaveCount(2);
@@ -796,6 +799,10 @@ test.describe('breadcrumbs', () => {
       .getByRole('navigation', { name: en.breadcrumb.label })
       .getByRole('link', { name: en.nav.runs })
       .click();
+    // The panel is closed again; its button says that a filter is on.
+    await page
+      .getByRole('button', { name: en.runs.filters.openActive })
+      .click();
     await expect(page.getByLabel(en.runs.filters.ticker)).toHaveValue('msft');
     await expect(page.getByLabel(en.runs.filters.outcome)).toHaveValue(
       'unavailable',
@@ -809,6 +816,9 @@ test.describe('breadcrumbs', () => {
     // The navigation item starts again with no filters.
     await nav(page).getByRole('link', { name: en.nav.refreshes }).click();
     await nav(page).getByRole('link', { name: en.nav.runs }).click();
+    await page
+      .getByRole('button', { name: en.runs.filters.open, exact: true })
+      .click();
     await expect(page.getByLabel(en.runs.filters.ticker)).toHaveValue('');
     await expect(rows(page)).toHaveCount(50);
   });

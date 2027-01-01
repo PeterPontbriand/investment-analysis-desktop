@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /* global HTMLElement -- DOM types; src/ configures no browser globals */
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, useId } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
 import { readSchedules } from '../api/schedules.ts';
 import { readWatchlists } from '../api/watchlists.ts';
 import { useScreenData } from '../api/useScreenData.ts';
 import EmptyMessage from '../components/EmptyMessage.vue';
+import HeaderPanel from '../components/HeaderPanel.vue';
 import NameForm from '../components/NameForm.vue';
 import IconButton from '../components/IconButton.vue';
 import NoticeGroup from '../components/NoticeGroup.vue';
@@ -112,8 +113,10 @@ const columns = computed(() =>
 const creating = ref(false);
 const newButton = ref<{ focus: () => void } | null>(null);
 const create = useAction();
+const formId = useId();
 
-function openForm(): void {
+function toggleForm(): void {
+  if (creating.value) return closeForm();
   create.clear();
   creating.value = true;
 }
@@ -140,16 +143,35 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
 </script>
 
 <template>
-  <div class="heading-row">
-    <h1 ref="heading" tabindex="-1">{{ t('nav.watchlists') }}</h1>
-    <IconButton
-      v-if="!creating"
-      ref="newButton"
-      type="button"
-      icon="add"
-      :label="t('watchlists.newWatchlist')"
-      @click="openForm()"
-    />
+  <div class="header-anchor">
+    <div class="heading-row">
+      <h1 ref="heading" tabindex="-1">{{ t('nav.watchlists') }}</h1>
+      <IconButton
+        ref="newButton"
+        type="button"
+        icon="add"
+        :label="t('watchlists.newWatchlist')"
+        :aria-expanded="creating ? 'true' : 'false'"
+        :aria-controls="formId"
+        @click="toggleForm()"
+      />
+    </div>
+    <HeaderPanel
+      :id="formId"
+      :open="creating"
+      :title="t('watchlists.newWatchlist')"
+      @close="closeForm()"
+    >
+      <NameForm
+        initial=""
+        :submit-label="t('watchlists.create')"
+        :pending-label="t('actions.saving')"
+        :pending="create.pending.value"
+        :error="create.failure.value"
+        @submit="submit"
+        @cancel="closeForm()"
+      />
+    </HeaderPanel>
   </div>
   <NoticeGroup v-if="notice !== null">
     <p>
@@ -160,16 +182,6 @@ registerScreen({ label: () => t('nav.watchlists'), parents: () => [] });
       }}
     </p>
   </NoticeGroup>
-  <NameForm
-    v-if="creating"
-    initial=""
-    :submit-label="t('watchlists.create')"
-    :pending-label="t('actions.saving')"
-    :pending="create.pending.value"
-    :error="create.failure.value"
-    @submit="submit"
-    @cancel="closeForm()"
-  />
   <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="reload()" />
   <EmptyMessage v-else-if="state.data.items.length === 0">{{
     t('watchlists.empty')

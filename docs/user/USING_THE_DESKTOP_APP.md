@@ -59,7 +59,7 @@ An "unavailable" or "not applicable" result is a valid outcome, not a fault. It 
 
 ## Saved runs and comparisons
 
-**Saved runs** lists every saved analysis. Filter the list by ticker, strategy or outcome, and select the **Clear filters** icon beside the **Filters** heading to start again. The "Saved by" column says whether a refresh or a direct analysis made the run.
+**Saved runs** lists every saved analysis. Select the **Filter** icon beside the title to filter the list by ticker, strategy or outcome. The icon stays highlighted while a filter is on. Select the **Clear filters** icon beside the **Filters** heading to start again. The "Saved by" column says whether a refresh or a direct analysis made the run.
 
 Select the time in the "Completed" column to open a run. It shows what the strategy found, why, and the data behind it. Terms in the result are underlined: select one to read its meaning.
 

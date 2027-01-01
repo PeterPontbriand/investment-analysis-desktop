@@ -370,6 +370,10 @@ test.describe('the guide against the screens', () => {
     ]);
     await expectNames(page, 'saved-runs-and-comparisons', [
       () => go(page, en.nav.runs),
+      () =>
+        main
+          .getByRole('button', { name: en.runs.filters.open, exact: true })
+          .click(),
     ]);
     const settings = async () => {
       await go(page, en.nav.settings);

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+/* global HTMLInputElement -- DOM types; src/ configures no browser globals */
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useEngine } from '../api/engine.ts';
 import { runIdentitySource } from '../api/identitySource.ts';
@@ -10,6 +11,7 @@ import OutcomePill from '../components/OutcomePill.vue';
 import ScreenState from '../components/ScreenState.vue';
 import StrategyName from '../components/StrategyName.vue';
 import TickerButton from '../components/TickerButton.vue';
+import HeaderPanel from '../components/HeaderPanel.vue';
 import IconButton from '../components/IconButton.vue';
 import SortButton from '../components/SortButton.vue';
 import TableScroll from '../components/TableScroll.vue';
@@ -84,6 +86,26 @@ function clearFilters(): void {
 const filtered = computed(
   () => ticker.value !== '' || method.value !== '' || outcome.value !== '',
 );
+
+const filtersId = useId();
+const filtering = ref(false);
+const filterButton = ref<{ focus: () => void } | null>(null);
+const tickerInput = ref<HTMLInputElement | null>(null);
+
+async function toggleFilters(): Promise<void> {
+  if (filtering.value) return closeFilters('escape');
+  filtering.value = true;
+  await nextTick();
+  tickerInput.value?.focus();
+}
+
+// A ticker typed but not yet entered is applied, as leaving the field does.
+// After a press elsewhere, focus stays where the press put it.
+function closeFilters(by: 'escape' | 'outside'): void {
+  applyTicker();
+  filtering.value = false;
+  if (by === 'escape') filterButton.value?.focus();
+}
 
 // The strategy options in declared order, the outcome options in served order.
 const strategies = ref<{ method: string; name: ResolvedName }[]>([]);
@@ -181,57 +203,81 @@ registerScreen({ label: () => t('nav.runs'), parents: () => [] });
 </script>
 
 <template>
-  <h1>{{ t('nav.runs') }}</h1>
-  <form class="filters panel" @submit.prevent="applyTicker">
-    <div class="filters-title">
-      <h2>{{ t('runs.filters.title') }}</h2>
+  <div class="header-anchor">
+    <div class="heading-row">
+      <h1>{{ t('nav.runs') }}</h1>
       <IconButton
-        icon="clear"
+        ref="filterButton"
         type="button"
-        :label="t('runs.filters.clear')"
-        @click="clearFilters"
+        icon="filter"
+        :class="{ highlighted: filtered }"
+        :label="
+          filtered ? t('runs.filters.openActive') : t('runs.filters.open')
+        "
+        :aria-expanded="filtering ? 'true' : 'false'"
+        :aria-controls="filtersId"
+        @click="toggleFilters()"
       />
     </div>
-    <label>
-      {{ t('runs.filters.ticker') }}
-      <input
-        v-model="tickerText"
-        type="text"
-        autocomplete="off"
-        @change="applyTicker"
-      />
-    </label>
-    <label>
-      {{ t('runs.filters.strategy') }}
-      <select v-model="method">
-        <option value="">{{ t('runs.filters.allStrategies') }}</option>
-        <option
-          v-for="item in strategies"
-          :key="item.method"
-          :value="item.method"
-          :lang="item.name.lang ?? undefined"
-          :data-term-id="item.name.termId ?? undefined"
-        >
-          {{ item.name.text }}
-        </option>
-      </select>
-    </label>
-    <label>
-      {{ t('runs.filters.outcome') }}
-      <select v-model="outcome">
-        <option value="">{{ t('runs.filters.allOutcomes') }}</option>
-        <option
-          v-for="item in outcomes"
-          :key="item.code"
-          :value="item.code"
-          :lang="item.name.lang ?? undefined"
-          :data-term-id="item.name.termId ?? undefined"
-        >
-          {{ item.name.text }}
-        </option>
-      </select>
-    </label>
-  </form>
+    <HeaderPanel
+      :id="filtersId"
+      :open="filtering"
+      :title="t('runs.filters.title')"
+      outside-closes
+      @close="closeFilters"
+    >
+      <template #actions>
+        <IconButton
+          icon="clear"
+          type="button"
+          :label="t('runs.filters.clear')"
+          @click="clearFilters"
+        />
+      </template>
+      <form class="filters" @submit.prevent="applyTicker">
+        <label>
+          {{ t('runs.filters.ticker') }}
+          <input
+            ref="tickerInput"
+            v-model="tickerText"
+            type="text"
+            autocomplete="off"
+            @change="applyTicker"
+          />
+        </label>
+        <label>
+          {{ t('runs.filters.strategy') }}
+          <select v-model="method">
+            <option value="">{{ t('runs.filters.allStrategies') }}</option>
+            <option
+              v-for="item in strategies"
+              :key="item.method"
+              :value="item.method"
+              :lang="item.name.lang ?? undefined"
+              :data-term-id="item.name.termId ?? undefined"
+            >
+              {{ item.name.text }}
+            </option>
+          </select>
+        </label>
+        <label>
+          {{ t('runs.filters.outcome') }}
+          <select v-model="outcome">
+            <option value="">{{ t('runs.filters.allOutcomes') }}</option>
+            <option
+              v-for="item in outcomes"
+              :key="item.code"
+              :value="item.code"
+              :lang="item.name.lang ?? undefined"
+              :data-term-id="item.name.termId ?? undefined"
+            >
+              {{ item.name.text }}
+            </option>
+          </select>
+        </label>
+      </form>
+    </HeaderPanel>
+  </div>
   <ScreenState
     v-if="list.state.value.kind !== 'ready'"
     :state="list.state.value"
@@ -308,18 +354,6 @@ registerScreen({ label: () => t('nav.runs'), parents: () => [] });
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-  margin-block-end: var(--space-4);
-}
-
-.filters-title {
-  align-items: center;
-  display: flex;
-  flex-basis: 100%;
-  gap: var(--space-2);
-}
-
-.filters-title h2 {
-  margin: 0;
 }
 
 .filters label {

@@ -1,4 +1,4 @@
-// The schedule dialog against a real engine (GUI.7b): what the dialog saves is
+// The schedule panel against a real engine (GUI.7b): what the panel saves is
 // the schedule the engine then serves, the next scheduled refresh the summary line
 // and the watchlists list show is the engine's `next_run_at`, and Remove
 // deletes the engine's schedule. No provider is reached. The test makes its
@@ -16,7 +16,7 @@ const navLink = (page: Page, name: string) =>
     .getByRole('navigation', { name: en.nav.label })
     .getByRole('link', { name });
 
-test('the schedule dialog saves, shows and removes the engine’s schedule', async ({
+test('the schedule panel saves, shows and removes the engine’s schedule', async ({
   page,
   engine,
 }, testInfo) => {
@@ -38,13 +38,13 @@ test('the schedule dialog saves, shows and removes the engine’s schedule', asy
       exact: true,
     });
     await openButton.click();
-    let dialog = page.getByRole('dialog');
-    const days = dialog.getByRole('group', { name: en.schedule.days });
+    let panel = page.getByRole('region').filter({ has: page.locator('form') });
+    const days = panel.getByRole('group', { name: en.schedule.days });
     await days.getByRole('checkbox', { name: 'Tuesday' }).check();
     await days.getByRole('checkbox', { name: 'Thursday' }).check();
-    await dialog.getByLabel(en.schedule.time, { exact: true }).fill('07:45');
-    await dialog.getByLabel(en.schedule.timeZone).selectOption('UTC');
-    await dialog.getByRole('button', { name: en.schedule.save }).click();
+    await panel.getByLabel(en.schedule.time, { exact: true }).fill('07:45');
+    await panel.getByLabel(en.schedule.timeZone).selectOption('UTC');
+    await panel.getByRole('button', { name: en.schedule.save }).click();
     await expect(
       page.getByRole('status').filter({ hasText: en.schedule.saved }),
     ).toBeVisible();
@@ -80,9 +80,10 @@ test('the schedule dialog saves, shows and removes the engine’s schedule', asy
     // Remove deletes the engine's schedule.
     await page.getByRole('link', { name, exact: true }).click();
     await openButton.click();
-    dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: en.schedule.remove }).click();
-    await dialog
+    panel = page.getByRole('region').filter({ has: page.locator('form') });
+    await panel.getByRole('button', { name: en.schedule.remove }).click();
+    await page
+      .getByRole('dialog')
       .getByRole('button', { name: en.schedule.removeAction })
       .click();
     await expect(

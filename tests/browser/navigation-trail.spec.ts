@@ -130,6 +130,10 @@ for (const direction of directions) {
     test('Saved runs filters survive the round trip (b)', async ({ page }) => {
       await start(page, direction);
       await menu(page, direction, nav.runs).click();
+      const filters = direction.words.runs.filters;
+      await page
+        .getByRole('button', { name: filters.open, exact: true })
+        .click();
       await page
         .getByLabel(direction.words.runs.filters.ticker)
         .fill(firstRun.ticker.toLowerCase());
@@ -144,11 +148,12 @@ for (const direction of directions) {
       await runToHelp(page, direction);
       await crumbs(page, direction).nth(0).click();
       await expect(h1(page)).toHaveText(nav.runs);
-      await expect(
-        page.getByLabel(direction.words.runs.filters.ticker),
-      ).toHaveValue(firstRun.ticker.toLowerCase());
       await expect(rows(page)).toHaveCount(filtered);
       await expect(h1(page)).toBeFocused();
+      await page.getByRole('button', { name: filters.openActive }).click();
+      await expect(page.getByLabel(filters.ticker)).toHaveValue(
+        firstRun.ticker.toLowerCase(),
+      );
     });
 
     test('a sidebar item starts the trail afresh (c)', async ({ page }) => {
