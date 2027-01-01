@@ -80,17 +80,19 @@ describe('app shell', () => {
     );
 
     expect(router.currentRoute.value.name).toBe('overview');
-    expect(wrapper.get('.product').text()).toBe(en.app.name);
+    expect(wrapper.findAll('.product text').map((line) => line.text())).toEqual(
+      [en.title.suite, en.title.desktop],
+    );
     expect(wrapper.findAll('nav a').map((link) => link.text())).toEqual([
-      en.nav.gettingStarted,
       en.nav.overview,
       en.nav.analyze,
       en.nav.watchlists,
       en.nav.refreshes,
       en.nav.runs,
+      en.nav.gettingStarted,
       en.nav.help,
-      en.nav.about,
       en.nav.settings,
+      en.nav.about,
     ]);
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe(en.meta.direction);
@@ -193,14 +195,27 @@ describe('About screen', () => {
       '4.5.6',
       en.engine.labels.apiVersions,
       'v1',
-      en.engine.labels.schemaVersion,
       en.engine.labels.secIdentity,
       en.engine.secIdentity.notConfigured,
-      en.engine.labels.languages,
-      'English',
     ])
       expect(text).toContain(expected);
-    expect(wrapper.findAll('dd').at(-1)?.attributes('lang')).toBe('en');
     expect(wrapper.get('dl').attributes('lang')).toBeUndefined();
+  });
+});
+
+describe('an engine stopped from outside the application', () => {
+  it('shows the stopped screen instead of starting it again', async () => {
+    const stub = stubEngine();
+    const host: Platform = {
+      ...platform(Promise.resolve(ready)),
+      reconnectEngine: () => Promise.resolve({ state: 'stopped' as const }),
+    };
+    const { wrapper, router } = await mountApp(host);
+    await flushPromises();
+    stub.mockRejectedValue(new TypeError('no answer'));
+    await router.push('/watchlists');
+    await flushPromises();
+
+    expect(wrapper.get('main h1').text()).toBe(en.engineCare.stopped.heading);
   });
 });

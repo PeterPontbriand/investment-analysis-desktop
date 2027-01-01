@@ -20,6 +20,7 @@ import DetailsPanel from './components/DetailsPanel.vue';
 import EngineSetup from './components/EngineSetup.vue';
 import EngineStopped from './components/EngineStopped.vue';
 import PreviewSwitch from './components/PreviewSwitch.vue';
+import TitleLockup from './components/TitleLockup.vue';
 import RefreshMarker from './components/RefreshMarker.vue';
 import TryItPane from './components/TryItPane.vue';
 import { openTryIt, tryItDocked, tryItPaneId } from './composables/useTryIt.ts';
@@ -80,16 +81,6 @@ watch(
   },
   { immediate: true },
 );
-// After all data was removed the person is new again: the first-run screen
-// shows once more (D483).
-watch(
-  () => engine.database.erased.value,
-  () => {
-    firstRunClosed = false;
-    firstRunOpen.value = false;
-  },
-);
-
 // The one-time update of the saved data (D475): shown in place of every
 // screen until the person continues, so its result stays readable.
 const upgradeOpen = ref(false);
@@ -298,17 +289,9 @@ onBeforeUnmount(() => headingWatch?.disconnect());
 <template>
   <div class="shell">
     <header class="sidebar">
-      <p class="product">{{ t('app.name') }}</p>
+      <TitleLockup />
       <nav :aria-label="t('nav.label')">
         <ul>
-          <li>
-            <RouterLink
-              :aria-current-value="currentValue"
-              :to="{ name: 'getting-started' }"
-              @click="fromSidebar({ name: 'getting-started' })"
-              >{{ t('nav.gettingStarted') }}</RouterLink
-            >
-          </li>
           <li v-if="engine.workspace.active.value === 'sample'">
             <button
               type="button"
@@ -361,6 +344,16 @@ onBeforeUnmount(() => headingWatch?.disconnect());
               >{{ t('nav.runs') }}</RouterLink
             >
           </li>
+        </ul>
+        <ul class="lower">
+          <li>
+            <RouterLink
+              :aria-current-value="currentValue"
+              :to="{ name: 'getting-started' }"
+              @click="fromSidebar({ name: 'getting-started' })"
+              >{{ t('nav.gettingStarted') }}</RouterLink
+            >
+          </li>
           <li>
             <RouterLink
               :aria-current-value="currentValue"
@@ -372,17 +365,17 @@ onBeforeUnmount(() => headingWatch?.disconnect());
           <li>
             <RouterLink
               :aria-current-value="currentValue"
-              :to="{ name: 'about' }"
-              @click="fromSidebar({ name: 'about' })"
-              >{{ t('nav.about') }}</RouterLink
+              :to="{ name: 'settings' }"
+              @click="fromSidebar({ name: 'settings' })"
+              >{{ t('nav.settings') }}</RouterLink
             >
           </li>
           <li>
             <RouterLink
               :aria-current-value="currentValue"
-              :to="{ name: 'settings' }"
-              @click="fromSidebar({ name: 'settings' })"
-              >{{ t('nav.settings') }}</RouterLink
+              :to="{ name: 'about' }"
+              @click="fromSidebar({ name: 'about' })"
+              >{{ t('nav.about') }}</RouterLink
             >
           </li>
         </ul>
@@ -459,16 +452,22 @@ onBeforeUnmount(() => headingWatch?.disconnect());
   position: sticky;
 }
 
-.product {
-  font-size: var(--font-size-large);
-  font-weight: var(--font-weight-medium);
-  margin-block: 0 var(--space-6);
-}
-
 .preferences {
   border-block-start: var(--border-width) solid var(--color-border);
   margin-block-start: auto;
   padding-block-start: var(--space-3);
+}
+
+.sidebar nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Getting started, Help, Settings and About stand at the bottom of the menu. */
+.sidebar .lower {
+  margin-block-start: auto;
+  padding-block: var(--space-4) var(--space-2);
 }
 
 .sidebar ul {

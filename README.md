@@ -6,7 +6,7 @@ A desktop application for investors who want to use the [Investment Analysis Eng
 
 ## Install
 
-Get the Investment Analysis Suite Manager from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/). It installs the Engine and the Desktop app. To see results at once, open the [sample workspace](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
+Get the Investment Analysis Suite Manager from the [download page](https://peterpontbriand.github.io/investment-analysis-suite/). It installs the Engine and the Desktop app. To see results at once, open the [sample workspace](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-the-sample-tour).
 
 To build the app from its source code, see [Development setup](#development-setup).
 
@@ -16,11 +16,11 @@ The [Using the Desktop app](docs/user/USING_THE_DESKTOP_APP.md) guide explains e
 
 ## Try it
 
-The first time that the application starts, it asks for your SEC identity. This is a name and an email address. You can skip this and set it later in Settings. After that, the application opens Getting started, which offers a sample workspace of example watchlists and saved runs. The guide explains [the sample and the Try it guide](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-try-it).
+The first time that the application starts, it asks for your SEC identity. This is a name and an email address. You can skip this and set it later in Settings. After that, the application opens Getting started, which offers a sample workspace of example watchlists and saved runs. The guide explains [the sample and the sample tour](docs/user/USING_THE_DESKTOP_APP.md#the-sample-and-the-sample-tour).
 
 ## Your data
 
-Settings has a Your data section for backups and removal. The guide explains [your data and backups](docs/user/USING_THE_DESKTOP_APP.md#your-data-and-backups). Backups stay on the same computer as your data. They do not protect against a lost or damaged disk.
+The Settings screen of the Suite Manager holds backups and the removal of data. The guide explains [your data and backups](docs/user/USING_THE_DESKTOP_APP.md#your-data-and-backups). Backups stay on the same computer as your data. They do not protect against a lost or damaged disk.
 
 ## Code signing policy
 

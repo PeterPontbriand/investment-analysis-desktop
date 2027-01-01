@@ -39,6 +39,8 @@ export function connectionMessage(
       return 'engine.noEngine';
     case 'not_found':
       return 'engine.state.notFound';
+    case 'stopped':
+      return 'engineCare.stopped.heading';
     case 'timed_out':
       return 'engine.state.timedOut';
     case 'launch_failed':

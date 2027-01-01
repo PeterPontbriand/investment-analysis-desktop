@@ -8,9 +8,9 @@ The Investment Analysis Engine (the Engine) does the analysis. It is a separate 
 
 The first time the Desktop app starts, it asks for your [SEC identity](help:terms/sec-identity). This is your name and an email address. The SEC asks every program that reads its company filings to say who is asking. To set it later in **Settings**, select **Skip for now**. After that, the app opens **Getting started**.
 
-**Getting started** lists the screens and what each one is for. It also offers the sample workspace, which lets you try the app with example data first. To explore the sample first, read [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
+**Getting started** lists the screens and what each one is for. It also offers the sample workspace, which lets you try the app with example data first. To explore the sample first, read [The sample and the sample tour](help:desktop-guide#the-sample-and-the-sample-tour).
 
-The sidebar on the left holds the main screens: **Overview**, **Analyze a ticker**, **Watchlists**, **Refreshes**, **Saved runs** and **Settings**. **Getting started**, **Help** and **About** are there too. On each main screen, a **Learn more** link opens the matching section of this guide. When you follow a link, the line that starts with **Back to:** at the top of the screen lists where you came from. Select a name in it to return there.
+The sidebar on the left holds the main screens at the top: **Overview**, **Analysis**, **Watchlists**, **Refreshes** and **Saved runs**. **Getting started**, **Help**, **Settings** and **About** are at the bottom. On each main screen, a **Learn more** link opens the matching section of this guide. When you follow a link, the line that starts with **Back to:** at the top of the screen lists where you came from. Select a name in it to return there.
 
 Some buttons show only a symbol. Point at one, or move to it with the Tab key, to read its name. This guide uses those names.
 
@@ -30,9 +30,9 @@ For how the Engine keeps watchlists, saved runs and refreshes, read the Engine g
 
 Leave "As of" empty to use the latest data. A date makes the analysis use only what was known on that date.
 
-## Analyze a ticker
+## Analysis
 
-Use **Analyze a ticker** to analyze one company without a watchlist. Enter the ticker, choose one or more [analysis strategies](help:terms/analysis-strategy) and select **Analyze**. Each result is saved as a [saved run](help:terms/analysis-run) that you can read as soon as it finishes.
+Use the **Analysis** screen to analyze one company without a watchlist. Enter the ticker, choose one or more [analysis strategies](help:terms/analysis-strategy) and select **Analyze**. Each result is saved as a [saved run](help:terms/analysis-run) that you can read as soon as it finishes.
 
 To analyze several tickers together, build a watchlist instead.
 
@@ -67,30 +67,24 @@ A comparison shows the results of one refresh. It has one row for each ticker an
 
 ## Your data and backups
 
-The Desktop app keeps your watchlists, saved runs and refreshed data on your computer. **Settings** has a **Your data** section for looking after them. To use it, first leave the sample if it is open.
+The Desktop app keeps your watchlists, saved runs and refreshed data on your computer.
 
 - A newer version of the Desktop app can need a one-time update of your saved data. A screen then says so. The app makes a backup first and then makes the update. Nothing is lost.
-- Select **Make a backup now** at any time. Backups stay on the same computer as your data. They protect against mistakes and failed updates. They do not protect against a lost or damaged disk.
-- Select **Restore** to return all your data to how it was when you made a backup. The app makes a backup of your current data first. Anything added since is lost.
-- Select **Delete** to delete a backup. Your current data does not change.
-- Select **Remove all my data** to remove everything the app keeps for you. You cannot undo this. Your backups stay unless you also choose to delete them.
+- To make, restore or delete a backup, or to remove all your data, use the Suite Manager. In **Settings**, select **Open Suite Manager**, then open the Settings screen of the Suite Manager.
+- Backups stay on the same computer as your data. They protect against mistakes and failed updates. They do not protect against a lost or damaged disk.
+
+For where the Engine stores your data and how backups work, read the Engine guide [Your data and backups](help:documents/your-data-and-backups).
 
 ## Settings
 
-**Settings** holds the choices that you make once and rarely change. It has two groups: **Desktop settings** and **Engine settings**.
+**Settings** holds the choices that you make once and rarely change.
 
-**Desktop settings** change only how the Desktop app looks.
+- **Appearance**: the **Theme** choice. Choose **Use the system setting**, **Light** or **Dark**. It changes only how the Desktop app looks.
+- **SEC identity**: your name and email address, as described in [Getting started](help:desktop-guide#getting-started). This is a setting of the Engine, so every app that uses the Engine shares it. Strategies that read company filings need it. Without it, those analyses fail.
+- **Sample workspace**: opens the sample, as described in [The sample and the sample tour](help:desktop-guide#the-sample-and-the-sample-tour).
+- **Suite Manager**: **Open Suite Manager** opens the program that installs and updates the Suite applications. It holds the other settings of the Engine: its start at sign-in, your backups and your data, and the applications connected to it. The Suite Manager also starts, stops and restarts the Engine.
 
-- **Appearance**: the **Theme** choice. Choose **Use the system setting**, **Light** or **Dark**.
-
-**Engine settings** change what the Engine does and keeps for you.
-
-- **SEC identity**: your name and email address, as described in [Getting started](help:desktop-guide#getting-started). Strategies that read company filings need it. Without it, those analyses fail.
-- **Sample workspace**: opens the sample, as described in [The sample and Try it](help:desktop-guide#the-sample-and-try-it).
-- **Your data**: backups and removal, as described in [Your data and backups](help:desktop-guide#your-data-and-backups). For where the Engine stores your data and how backups work, read the Engine guide [Your data and backups](help:documents/your-data-and-backups).
-- **Engine status and controls**: shows the Engine's version, when it started, whether a refresh is running or waiting, the next scheduled refresh and the latest error. This panel shows only when the Engine keeps running after the app closes. There you can choose **Start the Engine when I log in**, **Restart the Engine** or **Stop the Engine**. A restart or a stop while a refresh runs or waits asks you first, because the running refresh is then recorded as interrupted and the waiting refreshes do not start. Scheduled refreshes do not run while the Engine is stopped. **Make a diagnostic report** saves a file on your computer. The app does not send it anywhere. Attach it to a problem report. **Connected applications** lists the programs that use the Engine, including this app. For each of the others you can select **Change permissions** or **Remove**.
-
-## The sample and Try it
+## The sample and the sample tour
 
 The sample is a workspace of example watchlists and saved runs for well-known companies. It comes with the app, so opening it needs no setup, no Internet and no SEC identity.
 
@@ -99,4 +93,4 @@ The sample is a workspace of example watchlists and saved runs for well-known co
 - A banner on every screen says that you are in the sample. Anything you add there is not permanent and does not change your real data.
 - Select **Back to my workspace** to return to your own data. The app discards what you added to the sample.
 
-While the sample is open, the **Try it** guide in the sidebar opens a list of steps beside the screen you are on. The steps stay open until you select **Close steps**. The first four need nothing set up. Then the list has you check your Internet connection and set your SEC identity, because the last two steps add an entry and refresh it.
+While the sample is open, the **Sample tour** in the sidebar opens a list of steps beside the screen you are on. The steps stay open until you select **Close steps**. The first four need nothing set up. Then the list has you check your Internet connection and set your SEC identity, because the last two steps add an entry and refresh it.

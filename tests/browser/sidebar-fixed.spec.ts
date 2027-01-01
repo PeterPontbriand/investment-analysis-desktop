@@ -65,15 +65,15 @@ for (const direction of directions) {
       await start(page, direction);
       await openRuns(page, direction);
       await expect(menu(page, direction)).toHaveText([
-        direction.words.nav.gettingStarted,
         direction.words.nav.overview,
         direction.words.nav.analyze,
         direction.words.nav.watchlists,
         direction.words.nav.refreshes,
         direction.words.nav.runs,
+        direction.words.nav.gettingStarted,
         direction.words.nav.help,
-        direction.words.nav.about,
         direction.words.nav.settings,
+        direction.words.nav.about,
       ]);
       expect(await scrollWindow(page, 'bottom')).toBeGreaterThan(500);
       await expect(menu(page, direction).first()).toBeInViewport({ ratio: 1 });
@@ -81,7 +81,7 @@ for (const direction of directions) {
       await expect(page.getByRole('switch')).toBeInViewport({ ratio: 1 });
       await menu(page, direction).last().click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        direction.words.nav.settings,
+        direction.words.nav.about,
       );
     });
 

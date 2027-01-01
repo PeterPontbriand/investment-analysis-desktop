@@ -39,15 +39,15 @@ test.describe('shell and navigation', () => {
     await open(page, undefined, true);
     const nav = page.getByRole('navigation', { name: en.nav.label });
     await expect(nav.getByRole('link')).toHaveText([
-      en.nav.gettingStarted,
       en.nav.overview,
       en.nav.analyze,
       en.nav.watchlists,
       en.nav.refreshes,
       en.nav.runs,
+      en.nav.gettingStarted,
       en.nav.help,
-      en.nav.about,
       en.nav.settings,
+      en.nav.about,
     ]);
     await expect(
       nav.getByRole('link', { name: en.nav.overview }),
@@ -100,8 +100,6 @@ test.describe('shell and navigation', () => {
     await expect(list).toContainText('4.5.6');
     await expect(list).toContainText('v1');
     await expect(list).toContainText(en.engine.secIdentity.notConfigured);
-    await expect(list).toContainText('English');
-    await expect(page.locator('dd').last()).toHaveAttribute('lang', 'en');
     const [request] = engine.requests.filter(
       (r) => r.url.pathname === '/v1/info',
     );

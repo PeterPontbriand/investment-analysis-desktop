@@ -1,4 +1,8 @@
 {
+  "title": {
+    "suite": "[ar-XB] Investment Analysis Suite",
+    "desktop": "[ar-XB] Desktop"
+  },
   "meta": {
     "direction": "rtl"
   },
@@ -10,7 +14,7 @@
     "label": "[ar-XB] Main",
     "gettingStarted": "[ar-XB] Getting started",
     "overview": "[ar-XB] Overview",
-    "analyze": "[ar-XB] Analyze a ticker",
+    "analyze": "[ar-XB] Analysis",
     "watchlists": "[ar-XB] Watchlists",
     "refreshes": "[ar-XB] Refreshes",
     "runs": "[ar-XB] Saved runs",
@@ -21,7 +25,7 @@
     "refreshFinished": "[ar-XB] Refresh finished",
     "refreshStopped": "[ar-XB] Refresh stopped",
     "refreshFailed": "[ar-XB] Refresh failed",
-    "tryIt": "[ar-XB] Try it",
+    "tryIt": "[ar-XB] Sample tour",
     "refreshQueued": "[ar-XB] Refresh waiting"
   },
   "breadcrumb": {
@@ -241,63 +245,6 @@
     "checkAgain": "[ar-XB] Check again"
   },
   "engineCare": {
-    "heading": "[ar-XB] Engine status and controls",
-    "version": "[ar-XB] Version",
-    "since": "[ar-XB] Running since",
-    "refresh": "[ar-XB] Refresh",
-    "refreshNone": "[ar-XB] No refresh is running.",
-    "refreshRunning": "[ar-XB] A refresh is running.",
-    "refreshWaiting": "[ar-XB] {count} refresh is waiting. | {count} refreshes are waiting.",
-    "next": "[ar-XB] Next scheduled refresh",
-    "nextNone": "[ar-XB] None",
-    "error": "[ar-XB] Latest error",
-    "errorNone": "[ar-XB] None",
-    "requestId": "[ar-XB] Request ID: {id}",
-    "copy": "[ar-XB] Copy request ID",
-    "copied": "[ar-XB] Copied",
-    "checking": "[ar-XB] Checking…",
-    "checkedAt": "[ar-XB] Checked at {time}.",
-    "loginStart": "[ar-XB] Start the Engine when I log in",
-    "restart": "[ar-XB] Restart the Engine",
-    "stop": "[ar-XB] Stop the Engine",
-    "working": "[ar-XB] Working…",
-    "reportHeading": "[ar-XB] Diagnostic report",
-    "report": "[ar-XB] Make a diagnostic report",
-    "reporting": "[ar-XB] Making the report…",
-    "reportSaved": "[ar-XB] The report is saved in {path}. It is not sent anywhere. Attach it to a problem report.",
-    "reveal": "[ar-XB] Show the file",
-    "clientsHeading": "[ar-XB] Connected applications",
-    "columns": {
-      "name": "[ar-XB] Application",
-      "added": "[ar-XB] Added",
-      "permissions": "[ar-XB] Permissions",
-      "actions": "[ar-XB] Actions"
-    },
-    "restartBusy": {
-      "title": "[ar-XB] Restart the Engine while a refresh is running?",
-      "body": "[ar-XB] A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",
-      "confirm": "[ar-XB] Restart"
-    },
-    "stopBusy": {
-      "title": "[ar-XB] Stop the Engine while a refresh is running?",
-      "body": "[ar-XB] A refresh is running or waiting. Stopping records the running refresh as interrupted, and the waiting refreshes do not start.",
-      "scheduled": "[ar-XB] Scheduled refreshes do not run while the Engine is stopped.",
-      "confirm": "[ar-XB] Stop"
-    },
-    "permissions": {
-      "button": "[ar-XB] Change permissions",
-      "title": "[ar-XB] Change the permissions of {name}",
-      "kept": "[ar-XB] The permissions that stay as they are:",
-      "confirm": "[ar-XB] Save",
-      "pending": "[ar-XB] Saving…"
-    },
-    "remove": {
-      "button": "[ar-XB] Remove",
-      "title": "[ar-XB] Remove {name}?",
-      "body": "[ar-XB] {name} stops working with the Engine at once. To use it again, connect it again.",
-      "confirm": "[ar-XB] Remove",
-      "pending": "[ar-XB] Removing…"
-    },
     "stopped": {
       "heading": "[ar-XB] The Engine is stopped",
       "body": "[ar-XB] Nothing can be shown or refreshed until you start it. Scheduled refreshes do not run while it is stopped.",
@@ -307,8 +254,8 @@
   },
   "about": {
     "app": {
-      "heading": "[ar-XB] Investment Analysis Desktop (IAD)",
-      "intro": "[ar-XB] IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. The Suite Manager installs and updates IAN, and IAD starts it when it does not run.",
+      "heading": "[ar-XB] Investment Analysis Desktop",
+      "intro": "[ar-XB] The Desktop app shows the analysis of the Investment Analysis Engine and explains each result. The Suite Manager installs and updates the Engine, and the Desktop app starts it when it does not run.",
       "labels": {
         "version": "[ar-XB] Application version",
         "license": "[ar-XB] License",
@@ -322,16 +269,14 @@
     }
   },
   "engine": {
-    "heading": "[ar-XB] Investment Analysis Engine (IAN)",
+    "heading": "[ar-XB] Investment Analysis Engine",
     "loading": "[ar-XB] Connecting to the analysis engine…",
     "noEngine": "[ar-XB] No analysis engine is connected.",
     "unreachable": "[ar-XB] The analysis engine did not respond as expected.",
     "labels": {
       "version": "[ar-XB] Engine version",
       "apiVersions": "[ar-XB] API versions",
-      "schemaVersion": "[ar-XB] Schema version",
-      "secIdentity": "[ar-XB] SEC identity",
-      "languages": "[ar-XB] Languages"
+      "secIdentity": "[ar-XB] SEC identity"
     },
     "secIdentity": {
       "configured": "[ar-XB] Configured",
@@ -441,9 +386,8 @@
     "f1": "[ar-XB] Press F1 for details."
   },
   "gettingStarted": {
-    "intro": "[ar-XB] Investment Analysis Desktop (IAD) helps you study companies by running {strategies} on the {tickers} you choose, and it explains every result and term it shows.",
-    "engine": "[ar-XB] The Investment Analysis Engine (IAN) does the analysis. IAN is a separate program in the same suite of applications as IAD. IAN gathers publicly reported financial data about each company, then applies the analysis strategies that you choose to this data. IAD asks IAN for the results and shows them with explanations.",
-    "included": "[ar-XB] You do not need to install IAN yourself: IAD sets up and starts its own copy of it for you.",
+    "intro": "[ar-XB] Investment Analysis Desktop helps you study companies by running {strategies} on the {tickers} you choose, and it explains every result and term it shows.",
+    "engine": "[ar-XB] The Investment Analysis Engine does the analysis. It is a separate program in the same suite of applications as the Desktop app. The Engine gathers publicly reported financial data about each company, then applies the analysis strategies that you choose to this data. The Desktop app asks the Engine for the results and shows them with explanations.",
     "advice": "[ar-XB] It explains; it does not recommend buying or selling anything.",
     "listHeading": "[ar-XB] What you can do here",
     "analyze": "[ar-XB] {screen}: run one or more strategies on a single {ticker} and read the results.",
@@ -543,7 +487,7 @@
     }
   },
   "analyze": {
-    "heading": "[ar-XB] Analyze a ticker",
+    "heading": "[ar-XB] Analysis",
     "intro": "[ar-XB] Use this screen to run analysis strategies on a single {ticker}. Enter the company's ticker, choose one or more {strategies} and select Analyze. Each result is saved as an {run} that you can read as soon as it finishes.",
     "several": "[ar-XB] To analyze several tickers together, build a list of them on the {screen} screen instead.",
     "tickerHint": "[ar-XB] The company's stock symbol, for example AAPL.",
@@ -636,20 +580,19 @@
     "edit": "[ar-XB] Edit",
     "unsupported": "[ar-XB] This version of the analysis engine is too old to keep an SEC identity. Update it with the Suite Manager to use this screen.",
     "nameLabel": "[ar-XB] Your name",
-    "emailLabel": "[ar-XB] Your email address"
+    "emailLabel": "[ar-XB] Your email address",
+    "engineSetting": "[ar-XB] This is a setting of the Investment Analysis Engine, so every app that uses the Engine shares it."
   },
   "firstRun": {
     "heading": "[ar-XB] Welcome",
     "intro": "[ar-XB] Before you start, tell the SEC who you are. This is needed once.",
-    "backupsKept": "[ar-XB] Your backups were kept. To restore one, open Settings, then Your data.",
+    "backupsKept": "[ar-XB] Your backups were kept. To restore one, open the Suite Manager, then Settings.",
     "later": "[ar-XB] Without it, strategies that read company filings cannot run. You can set it later in Settings.",
     "continue": "[ar-XB] Continue",
     "skip": "[ar-XB] Skip for now"
   },
   "settings": {
-    "heading": "[ar-XB] Settings",
-    "desktop": "[ar-XB] Desktop settings",
-    "engine": "[ar-XB] Engine settings"
+    "heading": "[ar-XB] Settings"
   },
   "appearance": {
     "heading": "[ar-XB] Appearance",
@@ -665,7 +608,7 @@
     "unavailable": "[ar-XB] This installation of the analysis engine has no sample. Install it again with the Suite Manager to get one."
   },
   "tryIt": {
-    "heading": "[ar-XB] Try it",
+    "heading": "[ar-XB] Sample tour",
     "intro": "[ar-XB] Follow these steps in the sample workspace to see what the application does. Nothing you do here is kept.",
     "steps": {
       "watchlist": "[ar-XB] Open the sample watchlist on the {watchlists} screen and read its entries.",
@@ -696,57 +639,6 @@
       "restoreLatest": "[ar-XB] Restore that backup",
       "restoring": "[ar-XB] Restoring…"
     },
-    "heading": "[ar-XB] Your data",
-    "intro": "[ar-XB] Backups are copies of all your data: watchlists, saved results and refreshed data. You can go back to one if something goes wrong.",
-    "sampleOpen": "[ar-XB] You are in the sample workspace. Go back to your own workspace to look after your data.",
-    "unsupported": "[ar-XB] This version of the analysis engine cannot make backups. Update it with the Suite Manager to use them.",
-    "backups": {
-      "heading": "[ar-XB] Backups",
-      "storage": "[ar-XB] Backups are kept on this computer next to your data. They protect against mistakes and failed updates, not against a lost or damaged disk.",
-      "pruning": "[ar-XB] Backups made automatically before an update or a restore are kept only for the latest few. Backups you make yourself are kept until you delete them.",
-      "none": "[ar-XB] No backups yet.",
-      "made": "[ar-XB] {time}",
-      "size": "[ar-XB] {size}",
-      "kind": {
-        "manual": "[ar-XB] Made by you",
-        "before_upgrade": "[ar-XB] Made before an update",
-        "before_restore": "[ar-XB] Made before a restore"
-      },
-      "make": "[ar-XB] Make a backup now",
-      "making": "[ar-XB] Making a backup…",
-      "delete": "[ar-XB] Delete",
-      "deleting": "[ar-XB] Deleting…",
-      "deleteTitle": "[ar-XB] Delete this backup?",
-      "deleteBody": "[ar-XB] The backup from {time} is deleted. Your current data is not changed.",
-      "restore": "[ar-XB] Restore",
-      "restoring": "[ar-XB] Restoring…",
-      "restoreTitle": "[ar-XB] Restore the backup from {time}?",
-      "restoreBody": "[ar-XB] All your data changes back to how it was on {time}: watchlists, saved results and refreshed data. Anything added since is lost. A backup of your current data is made first.",
-      "busy": "[ar-XB] A refresh is running. Try again when it ends."
-    },
-    "erase": {
-      "heading": "[ar-XB] Remove all my data",
-      "intro": "[ar-XB] Removes everything this application keeps for you. Your backups are kept unless you choose to delete them too.",
-      "button": "[ar-XB] Remove all my data",
-      "title": "[ar-XB] Remove all your data?",
-      "body": "[ar-XB] This removes, for good:",
-      "item": {
-        "watchlists": "[ar-XB] all your watchlists and saved results",
-        "refreshed": "[ar-XB] all refreshed data",
-        "sample": "[ar-XB] the sample workspace",
-        "backups": "[ar-XB] every backup"
-      },
-      "kept": "[ar-XB] Your backups are kept. They still contain the data that they were made from. You can delete the backups one by one in Settings.",
-      "alsoDelete": "[ar-XB] Also delete all my backups",
-      "checkBackups": "[ar-XB] I understand my backups will be permanently deleted, and that I cannot get my data back from them afterwards",
-      "outside": "[ar-XB] Your name and email address for the SEC are not removed.",
-      "undone": "[ar-XB] This cannot be undone.",
-      "check": "[ar-XB] I understand this cannot be undone",
-      "confirm": "[ar-XB] Remove",
-      "erasing": "[ar-XB] Removing…",
-      "sampleOpen": "[ar-XB] Go back to your own workspace to remove your data.",
-      "busy": "[ar-XB] A refresh is running. Try again when it ends."
-    },
     "failure": {
       "upgradeRequired": "[ar-XB] Your saved data needs a one-time update first.",
       "newerVersion": "[ar-XB] Your saved data was made by a newer version of this application. Update the application to open it.",
@@ -765,7 +657,7 @@
     "screens": {
       "overview": "[ar-XB] Overview",
       "gettingStarted": "[ar-XB] Getting started",
-      "analyze": "[ar-XB] Analyze a ticker",
+      "analyze": "[ar-XB] Analysis",
       "watchlists": "[ar-XB] Watchlists",
       "watchlist": "[ar-XB] this watchlist",
       "refreshes": "[ar-XB] Refreshes",
@@ -775,5 +667,10 @@
       "run": "[ar-XB] this saved run",
       "settings": "[ar-XB] Settings"
     }
+  },
+  "suiteManager": {
+    "heading": "[ar-XB] Suite Manager",
+    "text": "[ar-XB] The Suite Manager installs and updates the Suite applications. It holds the other settings of the Engine: its start at sign-in, your backups and your data, and the applications connected to it.",
+    "open": "[ar-XB] Open Suite Manager"
   }
 }

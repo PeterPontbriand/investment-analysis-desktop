@@ -97,15 +97,19 @@ for (const direction of directions) {
   ] as const;
 
   test.describe(`getting started (${direction.name})`, () => {
-    test('is first in the sidebar, with Help just above About and Settings last, and the application opens on the Overview', async ({
+    test('is in the lower group of the sidebar, before Help, Settings and About, and the application opens on the Overview', async ({
       page,
     }) => {
       await start(page, direction);
       await expect(h1(page)).toHaveText(nav.overview);
       await expect(sidebar(page, direction).getByRole('link')).toHaveText([
+        ...screens
+          .filter((screen) => screen !== 'help' && screen !== 'about')
+          .map((screen) => nav[screen]),
         nav.gettingStarted,
-        ...screens.map((screen) => nav[screen]),
+        nav.help,
         nav.settings,
+        nav.about,
       ]);
     });
 
@@ -198,7 +202,7 @@ for (const direction of directions) {
           : undefined,
       );
       await expect(main(page).getByRole('button').first()).toBeVisible();
-      await expect(paragraphs(page)).toHaveCount(4);
+      await expect(paragraphs(page)).toHaveCount(3);
     });
   });
 

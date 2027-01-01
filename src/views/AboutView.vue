@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '../components/AppIcon.vue';
 import PanelSection from '../components/PanelSection.vue';
 import { appVersion, sandboxMode } from '../appVersion.ts';
 import { useScreenData } from '../api/useScreenData.ts';
@@ -17,7 +18,9 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
 <template>
   <h1>{{ t('nav.about') }}</h1>
   <PanelSection heading-id="app-heading">
-    <template #title>{{ t('about.app.heading') }}</template>
+    <template #title>
+      <span class="lead"><AppIcon />{{ t('about.app.heading') }}</span>
+    </template>
     <p>{{ t('about.app.intro') }}</p>
     <dl>
       <dt>{{ t('about.app.labels.version') }}</dt>
@@ -44,8 +47,6 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
       <dd>{{ state.data.data.engine_version }}</dd>
       <dt>{{ t('engine.labels.apiVersions') }}</dt>
       <dd>{{ formatList(locale, state.data.data.api_versions) }}</dd>
-      <dt>{{ t('engine.labels.schemaVersion') }}</dt>
-      <dd>{{ state.data.data.schema_version }}</dd>
       <dt>{{ t('engine.labels.secIdentity') }}</dt>
       <dd>
         {{
@@ -54,20 +55,22 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
             : t('engine.secIdentity.notConfigured')
         }}
       </dd>
-      <dt>{{ t('engine.labels.languages') }}</dt>
-      <dd :lang="state.data.contentLanguage ?? undefined">
-        {{
-          formatList(
-            locale,
-            state.data.data.locales.map((item) => item.name),
-          )
-        }}
-      </dd>
     </dl>
   </PanelSection>
 </template>
 
 <style scoped>
+.lead {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.lead .app-icon {
+  block-size: 4rem;
+  inline-size: 4rem;
+}
+
 dt {
   font-weight: var(--font-weight-medium);
 }

@@ -117,9 +117,6 @@ export function createEngine(
   const state = shallowRef<EngineState>({ kind: 'pending' });
   const setup = shallowRef<SetupView>({ kind: 'none' });
   const keepsRunning = shallowRef(false);
-  // True while the person has stopped or restarts the engine: a request that
-  // cannot reach it must not start it again (D582).
-  let holdReconnect = false;
   // The setup state is read while the connection is pending: the engine's
   // installation, and then its start, take a while.
   let connecting = true;
@@ -161,8 +158,13 @@ export function createEngine(
       locale,
       client: appVersion === '' ? undefined : `desktop/${appVersion}`,
       reconnect: async () => {
-        if (holdReconnect) return null;
         const renewed = await platform.reconnectEngine();
+        // A stop in the Suite Manager holds: the application shows the
+        // stopped screen and does not start the engine by itself.
+        if (renewed.state === 'stopped') {
+          state.value = { kind: 'stopped' };
+          follower.forget();
+        }
         return renewed.state === 'ready'
           ? { baseUrl: renewed.baseUrl, token: renewed.token }
           : null;
@@ -252,11 +254,7 @@ export function createEngine(
     platform.care === undefined
       ? null
       : createEngineCare({
-          client,
           platform: platform.care,
-          hold: (held) => {
-            holdReconnect = held;
-          },
           setState: (next) => {
             state.value = { kind: next };
             // The refresh that was running is not known to run any more.

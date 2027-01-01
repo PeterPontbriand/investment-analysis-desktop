@@ -149,11 +149,7 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
   <h1>{{ t('nav.overview') }}</h1>
   <ScreenState v-if="state.kind !== 'ready'" :state="state" @retry="reload()" />
   <template v-else>
-    <PanelSection
-      v-if="state.data.showChecks"
-      heading-id="watchlists-to-check"
-      bare
-    >
+    <PanelSection v-if="state.data.showChecks" heading-id="watchlists-to-check">
       <template #title>{{ t('overview.check.heading') }}</template>
       <EmptyMessage v-if="state.data.toCheck.length === 0">{{
         t('overview.check.empty')
@@ -252,7 +248,7 @@ registerScreen({ label: () => t('nav.overview'), parents: () => [] });
         </p>
       </template>
     </PanelSection>
-    <PanelSection heading-id="recent-refreshes" bare>
+    <PanelSection heading-id="recent-refreshes">
       <template #title>{{ t('overview.recent.heading') }}</template>
       <template v-if="state.data.refreshes.length === 0">
         <EmptyMessage>{{ t('overview.recent.empty') }}</EmptyMessage>

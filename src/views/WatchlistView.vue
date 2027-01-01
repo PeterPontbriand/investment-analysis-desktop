@@ -803,7 +803,7 @@ registerScreen({
         </tbody>
       </table>
     </TableScroll>
-    <PanelSection heading-id="watchlist-refreshes-heading" bare>
+    <PanelSection heading-id="watchlist-refreshes-heading">
       <template #title>{{ t('watchlist.refreshesHeading') }}</template>
       <RefreshesTable
         :watchlist-id="state.data.watchlist_id"

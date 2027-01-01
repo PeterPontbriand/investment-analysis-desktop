@@ -25,13 +25,13 @@ describe('the Desktop app guide', () => {
     expect(desktopGuide.sections.map((section) => section.id)).toEqual([
       'getting-started',
       'watchlists',
-      'analyze-a-ticker',
+      'analysis',
       'refreshes',
       'overview',
       'saved-runs-and-comparisons',
       'your-data-and-backups',
       'settings',
-      'the-sample-and-try-it',
+      'the-sample-and-the-sample-tour',
     ]);
     for (const section of desktopGuide.sections)
       expect(section.markdown).not.toBe('');

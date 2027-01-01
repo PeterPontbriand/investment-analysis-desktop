@@ -307,6 +307,13 @@ pub fn engine_reconnect(handle: tauri::AppHandle) -> tauri::ipc::Response {
         }
     );
     if uses_service {
+        // A service that was stopped since, as by the Suite Manager, stays stopped until the user starts it.
+        let stopped = with_service(&handle, |service| service.status())
+            .flatten()
+            .is_some_and(|status| !status.running);
+        if stopped {
+            return tauri::ipc::Response::new(r#"{"state":"stopped"}"#.to_string());
+        }
         run_launch(&engine, &setup);
     }
     tauri::ipc::Response::new(engine.wait_for_connection().to_json())
@@ -322,36 +329,6 @@ fn with_service<T>(handle: &tauri::AppHandle, action: impl FnOnce(&Service) -> T
         return None;
     };
     Some(action(&service_of(&ian, &context, &pin)))
-}
-
-/// How the Engine panel reads the start at login and this application's client ID: `{"login_start":…,
-/// "client_id":…}`.
-#[tauri::command(async)]
-pub fn engine_care(handle: tauri::AppHandle) -> Result<tauri::ipc::Response, String> {
-    with_service(&handle, |service| service.care())
-        .flatten()
-        .map(|care| tauri::ipc::Response::new(care.to_json()))
-        .ok_or_else(|| "The engine did not say whether it starts at login.".to_string())
-}
-
-/// Turns the start at login on or off, and answers the same document as `engine_care`.
-#[tauri::command(async)]
-pub fn engine_set_login_start(
-    handle: tauri::AppHandle,
-    enabled: bool,
-) -> Result<tauri::ipc::Response, String> {
-    with_service(&handle, |service| service.set_login_start(enabled))
-        .flatten()
-        .map(|care| tauri::ipc::Response::new(care.to_json()))
-        .ok_or_else(|| "The start at login was not changed.".to_string())
-}
-
-/// Makes the diagnostic report, and answers the path of the file.
-#[tauri::command(async)]
-pub fn engine_diagnostics(handle: tauri::AppHandle) -> Result<String, String> {
-    with_service(&handle, |service| service.diagnostics())
-        .flatten()
-        .ok_or_else(|| "The diagnostic report was not made.".to_string())
 }
 
 /// How many times a start waits for a service that is ending, and the pause between the checks.

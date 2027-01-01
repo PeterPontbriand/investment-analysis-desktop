@@ -74,7 +74,6 @@ registerScreen({ label: () => t('nav.gettingStarted'), parents: () => [] });
       </i18n-t>
     </div>
     <p>{{ t('gettingStarted.engine') }}</p>
-    <p>{{ t('gettingStarted.included') }}</p>
     <p>{{ t('gettingStarted.advice') }}</p>
     <ScreenState
       v-if="state.kind !== 'ready'"

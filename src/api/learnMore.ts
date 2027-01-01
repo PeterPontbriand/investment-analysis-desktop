@@ -17,7 +17,7 @@ export const learnMoreTargets: Record<string, LearnMoreTarget> = {
     section: 'getting-started',
     screen: 'learnMore.screens.gettingStarted',
   },
-  analyze: { section: 'analyze-a-ticker', screen: 'learnMore.screens.analyze' },
+  analyze: { section: 'analysis', screen: 'learnMore.screens.analyze' },
   watchlists: { section: 'watchlists', screen: 'learnMore.screens.watchlists' },
   watchlist: { section: 'watchlists', screen: 'learnMore.screens.watchlist' },
   refreshes: { section: 'refreshes', screen: 'learnMore.screens.refreshes' },

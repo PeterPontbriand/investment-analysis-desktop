@@ -12,7 +12,13 @@ const en = JSON.parse(readFileSync('src/locales/en.json', 'utf8'));
 describe('desktop shell', () => {
   it('shows the product name', async () => {
     // Nothing is asserted about the start screen: the stub engine serves only /v1/info.
-    assert.equal(await browser.$('.product').getText(), en.app.name);
+    // The name is drawn on two lines, as one drawing each.
+    const lines = await browser.execute(() =>
+      [...document.querySelectorAll('.product text')].map((line) =>
+        line.textContent.trim(),
+      ),
+    );
+    assert.deepEqual(lines, [en.title.suite, en.title.desktop]);
   });
 
   it('sets the window title from the catalog', async () => {
@@ -33,12 +39,10 @@ describe('desktop shell', () => {
         // The application's own panel comes first, then the engine's.
         const list = document.querySelectorAll('dl')[1];
         if (!list) return null;
-        const definitions = [...list.querySelectorAll('dd')];
         return {
           heading: document.querySelectorAll('h2')[1]?.textContent ?? '',
           text: list.textContent ?? '',
           listLang: list.getAttribute('lang'),
-          lastLang: definitions.at(-1)?.getAttribute('lang') ?? null,
         };
       });
     await browser.waitUntil(async () => (await read()) !== null, {
@@ -53,16 +57,11 @@ describe('desktop shell', () => {
       '0.0.0-stub',
       en.engine.labels.apiVersions,
       'v1',
-      en.engine.labels.schemaVersion,
-      '2',
       en.engine.labels.secIdentity,
       en.engine.secIdentity.configured,
-      en.engine.labels.languages,
-      'English',
     ])
       assert.ok(text.includes(expected), `${expected} is shown`);
     assert.equal(page.listLang, null);
-    assert.equal(page.lastLang, 'en');
   });
 
   it('delivers F1 to the application and keeps it from the webview (D328)', async () => {

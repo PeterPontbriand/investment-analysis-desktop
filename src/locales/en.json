@@ -1,4 +1,8 @@
 {
+  "title": {
+    "suite": "Investment Analysis Suite",
+    "desktop": "Desktop"
+  },
   "meta": {
     "direction": "ltr"
   },
@@ -10,7 +14,7 @@
     "label": "Main",
     "gettingStarted": "Getting started",
     "overview": "Overview",
-    "analyze": "Analyze a ticker",
+    "analyze": "Analysis",
     "watchlists": "Watchlists",
     "refreshes": "Refreshes",
     "runs": "Saved runs",
@@ -21,7 +25,7 @@
     "refreshFinished": "Refresh finished",
     "refreshStopped": "Refresh stopped",
     "refreshFailed": "Refresh failed",
-    "tryIt": "Try it",
+    "tryIt": "Sample tour",
     "refreshQueued": "Refresh waiting"
   },
   "breadcrumb": {
@@ -241,63 +245,6 @@
     "checkAgain": "Check again"
   },
   "engineCare": {
-    "heading": "Engine status and controls",
-    "version": "Version",
-    "since": "Running since",
-    "refresh": "Refresh",
-    "refreshNone": "No refresh is running.",
-    "refreshRunning": "A refresh is running.",
-    "refreshWaiting": "{count} refresh is waiting. | {count} refreshes are waiting.",
-    "next": "Next scheduled refresh",
-    "nextNone": "None",
-    "error": "Latest error",
-    "errorNone": "None",
-    "requestId": "Request ID: {id}",
-    "copy": "Copy request ID",
-    "copied": "Copied",
-    "checking": "Checking…",
-    "checkedAt": "Checked at {time}.",
-    "loginStart": "Start the Engine when I log in",
-    "restart": "Restart the Engine",
-    "stop": "Stop the Engine",
-    "working": "Working…",
-    "reportHeading": "Diagnostic report",
-    "report": "Make a diagnostic report",
-    "reporting": "Making the report…",
-    "reportSaved": "The report is saved in {path}. It is not sent anywhere. Attach it to a problem report.",
-    "reveal": "Show the file",
-    "clientsHeading": "Connected applications",
-    "columns": {
-      "name": "Application",
-      "added": "Added",
-      "permissions": "Permissions",
-      "actions": "Actions"
-    },
-    "restartBusy": {
-      "title": "Restart the Engine while a refresh is running?",
-      "body": "A refresh is running or waiting. Restarting records the running refresh as interrupted, and the waiting refreshes do not start.",
-      "confirm": "Restart"
-    },
-    "stopBusy": {
-      "title": "Stop the Engine while a refresh is running?",
-      "body": "A refresh is running or waiting. Stopping records the running refresh as interrupted, and the waiting refreshes do not start.",
-      "scheduled": "Scheduled refreshes do not run while the Engine is stopped.",
-      "confirm": "Stop"
-    },
-    "permissions": {
-      "button": "Change permissions",
-      "title": "Change the permissions of {name}",
-      "kept": "The permissions that stay as they are:",
-      "confirm": "Save",
-      "pending": "Saving…"
-    },
-    "remove": {
-      "button": "Remove",
-      "title": "Remove {name}?",
-      "body": "{name} stops working with the Engine at once. To use it again, connect it again.",
-      "confirm": "Remove",
-      "pending": "Removing…"
-    },
     "stopped": {
       "heading": "The Engine is stopped",
       "body": "Nothing can be shown or refreshed until you start it. Scheduled refreshes do not run while it is stopped.",
@@ -307,8 +254,8 @@
   },
   "about": {
     "app": {
-      "heading": "Investment Analysis Desktop (IAD)",
-      "intro": "IAD is the desktop application that you are using. It shows the analysis of the Investment Analysis Engine (IAN) and explains each result. The Suite Manager installs and updates IAN, and IAD starts it when it does not run.",
+      "heading": "Investment Analysis Desktop",
+      "intro": "The Desktop app shows the analysis of the Investment Analysis Engine and explains each result. The Suite Manager installs and updates the Engine, and the Desktop app starts it when it does not run.",
       "labels": {
         "version": "Application version",
         "license": "License",
@@ -322,16 +269,14 @@
     }
   },
   "engine": {
-    "heading": "Investment Analysis Engine (IAN)",
+    "heading": "Investment Analysis Engine",
     "loading": "Connecting to the analysis engine…",
     "noEngine": "No analysis engine is connected.",
     "unreachable": "The analysis engine did not respond as expected.",
     "labels": {
       "version": "Engine version",
       "apiVersions": "API versions",
-      "schemaVersion": "Schema version",
-      "secIdentity": "SEC identity",
-      "languages": "Languages"
+      "secIdentity": "SEC identity"
     },
     "secIdentity": {
       "configured": "Configured",
@@ -441,9 +386,8 @@
     "f1": "Press F1 for details."
   },
   "gettingStarted": {
-    "intro": "Investment Analysis Desktop (IAD) helps you study companies by running {strategies} on the {tickers} you choose, and it explains every result and term it shows.",
-    "engine": "The Investment Analysis Engine (IAN) does the analysis. IAN is a separate program in the same suite of applications as IAD. IAN gathers publicly reported financial data about each company, then applies the analysis strategies that you choose to this data. IAD asks IAN for the results and shows them with explanations.",
-    "included": "You do not need to install IAN yourself: IAD sets up and starts its own copy of it for you.",
+    "intro": "Investment Analysis Desktop helps you study companies by running {strategies} on the {tickers} you choose, and it explains every result and term it shows.",
+    "engine": "The Investment Analysis Engine does the analysis. It is a separate program in the same suite of applications as the Desktop app. The Engine gathers publicly reported financial data about each company, then applies the analysis strategies that you choose to this data. The Desktop app asks the Engine for the results and shows them with explanations.",
     "advice": "It explains; it does not recommend buying or selling anything.",
     "listHeading": "What you can do here",
     "analyze": "{screen}: run one or more strategies on a single {ticker} and read the results.",
@@ -543,7 +487,7 @@
     }
   },
   "analyze": {
-    "heading": "Analyze a ticker",
+    "heading": "Analysis",
     "intro": "Use this screen to run analysis strategies on a single {ticker}. Enter the company's ticker, choose one or more {strategies} and select Analyze. Each result is saved as an {run} that you can read as soon as it finishes.",
     "several": "To analyze several tickers together, build a list of them on the {screen} screen instead.",
     "tickerHint": "The company's stock symbol, for example AAPL.",
@@ -636,20 +580,19 @@
     "edit": "Edit",
     "unsupported": "This version of the analysis engine is too old to keep an SEC identity. Update it with the Suite Manager to use this screen.",
     "nameLabel": "Your name",
-    "emailLabel": "Your email address"
+    "emailLabel": "Your email address",
+    "engineSetting": "This is a setting of the Investment Analysis Engine, so every app that uses the Engine shares it."
   },
   "firstRun": {
     "heading": "Welcome",
     "intro": "Before you start, tell the SEC who you are. This is needed once.",
-    "backupsKept": "Your backups were kept. To restore one, open Settings, then Your data.",
+    "backupsKept": "Your backups were kept. To restore one, open the Suite Manager, then Settings.",
     "later": "Without it, strategies that read company filings cannot run. You can set it later in Settings.",
     "continue": "Continue",
     "skip": "Skip for now"
   },
   "settings": {
-    "heading": "Settings",
-    "desktop": "Desktop settings",
-    "engine": "Engine settings"
+    "heading": "Settings"
   },
   "appearance": {
     "heading": "Appearance",
@@ -665,7 +608,7 @@
     "unavailable": "This installation of the analysis engine has no sample. Install it again with the Suite Manager to get one."
   },
   "tryIt": {
-    "heading": "Try it",
+    "heading": "Sample tour",
     "intro": "Follow these steps in the sample workspace to see what the application does. Nothing you do here is kept.",
     "steps": {
       "watchlist": "Open the sample watchlist on the {watchlists} screen and read its entries.",
@@ -696,57 +639,6 @@
       "restoreLatest": "Restore that backup",
       "restoring": "Restoring…"
     },
-    "heading": "Your data",
-    "intro": "Backups are copies of all your data: watchlists, saved results and refreshed data. You can go back to one if something goes wrong.",
-    "sampleOpen": "You are in the sample workspace. Go back to your own workspace to look after your data.",
-    "unsupported": "This version of the analysis engine cannot make backups. Update it with the Suite Manager to use them.",
-    "backups": {
-      "heading": "Backups",
-      "storage": "Backups are kept on this computer next to your data. They protect against mistakes and failed updates, not against a lost or damaged disk.",
-      "pruning": "Backups made automatically before an update or a restore are kept only for the latest few. Backups you make yourself are kept until you delete them.",
-      "none": "No backups yet.",
-      "made": "{time}",
-      "size": "{size}",
-      "kind": {
-        "manual": "Made by you",
-        "before_upgrade": "Made before an update",
-        "before_restore": "Made before a restore"
-      },
-      "make": "Make a backup now",
-      "making": "Making a backup…",
-      "delete": "Delete",
-      "deleting": "Deleting…",
-      "deleteTitle": "Delete this backup?",
-      "deleteBody": "The backup from {time} is deleted. Your current data is not changed.",
-      "restore": "Restore",
-      "restoring": "Restoring…",
-      "restoreTitle": "Restore the backup from {time}?",
-      "restoreBody": "All your data changes back to how it was on {time}: watchlists, saved results and refreshed data. Anything added since is lost. A backup of your current data is made first.",
-      "busy": "A refresh is running. Try again when it ends."
-    },
-    "erase": {
-      "heading": "Remove all my data",
-      "intro": "Removes everything this application keeps for you. Your backups are kept unless you choose to delete them too.",
-      "button": "Remove all my data",
-      "title": "Remove all your data?",
-      "body": "This removes, for good:",
-      "item": {
-        "watchlists": "all your watchlists and saved results",
-        "refreshed": "all refreshed data",
-        "sample": "the sample workspace",
-        "backups": "every backup"
-      },
-      "kept": "Your backups are kept. They still contain the data that they were made from. You can delete the backups one by one in Settings.",
-      "alsoDelete": "Also delete all my backups",
-      "checkBackups": "I understand my backups will be permanently deleted, and that I cannot get my data back from them afterwards",
-      "outside": "Your name and email address for the SEC are not removed.",
-      "undone": "This cannot be undone.",
-      "check": "I understand this cannot be undone",
-      "confirm": "Remove",
-      "erasing": "Removing…",
-      "sampleOpen": "Go back to your own workspace to remove your data.",
-      "busy": "A refresh is running. Try again when it ends."
-    },
     "failure": {
       "upgradeRequired": "Your saved data needs a one-time update first.",
       "newerVersion": "Your saved data was made by a newer version of this application. Update the application to open it.",
@@ -765,7 +657,7 @@
     "screens": {
       "overview": "Overview",
       "gettingStarted": "Getting started",
-      "analyze": "Analyze a ticker",
+      "analyze": "Analysis",
       "watchlists": "Watchlists",
       "watchlist": "this watchlist",
       "refreshes": "Refreshes",
@@ -775,5 +667,10 @@
       "run": "this saved run",
       "settings": "Settings"
     }
+  },
+  "suiteManager": {
+    "heading": "Suite Manager",
+    "text": "The Suite Manager installs and updates the Suite applications. It holds the other settings of the Engine: its start at sign-in, your backups and your data, and the applications connected to it.",
+    "open": "Open Suite Manager"
   }
 }
