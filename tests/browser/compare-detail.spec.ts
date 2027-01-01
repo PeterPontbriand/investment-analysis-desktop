@@ -467,17 +467,17 @@ test.describe('run detail', () => {
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.warnings })
-        .locator('xpath=following-sibling::div[1]/ul/li'),
+        .locator('xpath=following-sibling::ul[1]/li'),
     ).toHaveText(['The quote is older than a day.']);
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.limitations })
-        .locator('xpath=following-sibling::div[1]/ul'),
+        .locator('xpath=following-sibling::ul[1]'),
     ).toHaveAttribute('lang', 'en');
     await expect(
       page
         .getByRole('heading', { name: en.runDetail.limitations })
-        .locator('xpath=following-sibling::div[1]/ul/li'),
+        .locator('xpath=following-sibling::ul[1]/li'),
     ).toHaveCount(2);
   });
 

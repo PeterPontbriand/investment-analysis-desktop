@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* global HTMLElement, ResizeObserver -- DOM types; src/ configures no browser globals */
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { inject, onBeforeUnmount, onMounted, ref } from 'vue';
+import { inTitledPanelKey } from './panelLevel.ts';
 
 // A table that scrolls sideways. With a `sticky` selector naming the table's
 // sticky first column, the scroll container keeps that column's measured width
@@ -11,6 +12,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 // step in both text directions (D317).
 const props = defineProps<{ sticky?: string }>();
 
+// Inside a titled panel the table is already framed.
+const framed = inject(inTitledPanelKey, false);
 const box = ref<HTMLElement | null>(null);
 const width = ref<number | null>(null);
 let observer: ResizeObserver | null = null;
@@ -32,7 +35,7 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <div class="table-panel panel">
+  <div :class="framed ? undefined : 'table-panel panel'">
     <div
       ref="box"
       class="table-scroll"

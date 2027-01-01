@@ -77,15 +77,10 @@ For where the Engine stores your data and how backups work, read the Engine guid
 
 ## Settings
 
-**Settings** holds the choices that you make once and rarely change. It has two groups: **Desktop settings** and **Engine settings**.
+**Settings** holds the choices that you make once and rarely change.
 
-**Desktop settings** change only how the Desktop app looks.
-
-- **Appearance**: the **Theme** choice. Choose **Use the system setting**, **Light** or **Dark**.
-
-**Engine settings** change what the Engine does and keeps for you.
-
-- **SEC identity**: your name and email address, as described in [Getting started](help:desktop-guide#getting-started). Strategies that read company filings need it. Without it, those analyses fail.
+- **Appearance**: the **Theme** choice. Choose **Use the system setting**, **Light** or **Dark**. It changes only how the Desktop app looks.
+- **SEC identity**: your name and email address, as described in [Getting started](help:desktop-guide#getting-started). This is a setting of the Engine, so every app that uses the Engine shares it. Strategies that read company filings need it. Without it, those analyses fail.
 - **Sample workspace**: opens the sample, as described in [The sample and the sample tour](help:desktop-guide#the-sample-and-the-sample-tour).
 - **Suite Manager**: **Open Suite Manager** opens the program that installs and updates the Suite applications. It holds the other settings of the Engine: its start at sign-in, your backups and your data, and the applications connected to it. The Suite Manager also starts, stops and restarts the Engine.
 

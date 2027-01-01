@@ -18,11 +18,10 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
 <template>
   <h1>{{ t('nav.about') }}</h1>
   <PanelSection heading-id="app-heading">
-    <template #title>{{ t('about.app.heading') }}</template>
-    <div class="lead">
-      <AppIcon />
-      <p>{{ t('about.app.intro') }}</p>
-    </div>
+    <template #title>
+      <span class="lead"><AppIcon />{{ t('about.app.heading') }}</span>
+    </template>
+    <p>{{ t('about.app.intro') }}</p>
     <dl>
       <dt>{{ t('about.app.labels.version') }}</dt>
       <dd>{{ appVersion }}</dd>
@@ -48,8 +47,6 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
       <dd>{{ state.data.data.engine_version }}</dd>
       <dt>{{ t('engine.labels.apiVersions') }}</dt>
       <dd>{{ formatList(locale, state.data.data.api_versions) }}</dd>
-      <dt>{{ t('engine.labels.schemaVersion') }}</dt>
-      <dd>{{ state.data.data.schema_version }}</dd>
       <dt>{{ t('engine.labels.secIdentity') }}</dt>
       <dd>
         {{
@@ -58,28 +55,15 @@ registerScreen({ label: () => t('nav.about'), parents: () => [] });
             : t('engine.secIdentity.notConfigured')
         }}
       </dd>
-      <dt>{{ t('engine.labels.languages') }}</dt>
-      <dd :lang="state.data.contentLanguage ?? undefined">
-        {{
-          formatList(
-            locale,
-            state.data.data.locales.map((item) => item.name),
-          )
-        }}
-      </dd>
     </dl>
   </PanelSection>
 </template>
 
 <style scoped>
 .lead {
-  align-items: flex-start;
+  align-items: center;
   display: flex;
   gap: var(--space-3);
-}
-
-.lead p {
-  margin-block-start: 0;
 }
 
 .lead .app-icon {

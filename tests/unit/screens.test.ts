@@ -195,14 +195,10 @@ describe('About screen', () => {
       '4.5.6',
       en.engine.labels.apiVersions,
       'v1',
-      en.engine.labels.schemaVersion,
       en.engine.labels.secIdentity,
       en.engine.secIdentity.notConfigured,
-      en.engine.labels.languages,
-      'English',
     ])
       expect(text).toContain(expected);
-    expect(wrapper.findAll('dd').at(-1)?.attributes('lang')).toBe('en');
     expect(wrapper.get('dl').attributes('lang')).toBeUndefined();
   });
 });

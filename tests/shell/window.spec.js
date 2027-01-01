@@ -39,12 +39,10 @@ describe('desktop shell', () => {
         // The application's own panel comes first, then the engine's.
         const list = document.querySelectorAll('dl')[1];
         if (!list) return null;
-        const definitions = [...list.querySelectorAll('dd')];
         return {
           heading: document.querySelectorAll('h2')[1]?.textContent ?? '',
           text: list.textContent ?? '',
           listLang: list.getAttribute('lang'),
-          lastLang: definitions.at(-1)?.getAttribute('lang') ?? null,
         };
       });
     await browser.waitUntil(async () => (await read()) !== null, {
@@ -59,16 +57,11 @@ describe('desktop shell', () => {
       '0.0.0-stub',
       en.engine.labels.apiVersions,
       'v1',
-      en.engine.labels.schemaVersion,
-      '2',
       en.engine.labels.secIdentity,
       en.engine.secIdentity.configured,
-      en.engine.labels.languages,
-      'English',
     ])
       assert.ok(text.includes(expected), `${expected} is shown`);
     assert.equal(page.listLang, null);
-    assert.equal(page.lastLang, 'en');
   });
 
   it('delivers F1 to the application and keeps it from the webview (D328)', async () => {

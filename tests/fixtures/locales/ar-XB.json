@@ -276,9 +276,7 @@
     "labels": {
       "version": "[ar-XB] Engine version",
       "apiVersions": "[ar-XB] API versions",
-      "schemaVersion": "[ar-XB] Schema version",
-      "secIdentity": "[ar-XB] SEC identity",
-      "languages": "[ar-XB] Languages"
+      "secIdentity": "[ar-XB] SEC identity"
     },
     "secIdentity": {
       "configured": "[ar-XB] Configured",
@@ -582,7 +580,8 @@
     "edit": "[ar-XB] Edit",
     "unsupported": "[ar-XB] This version of the analysis engine is too old to keep an SEC identity. Update it with the Suite Manager to use this screen.",
     "nameLabel": "[ar-XB] Your name",
-    "emailLabel": "[ar-XB] Your email address"
+    "emailLabel": "[ar-XB] Your email address",
+    "engineSetting": "[ar-XB] This is a setting of the Investment Analysis Engine, so every app that uses the Engine shares it."
   },
   "firstRun": {
     "heading": "[ar-XB] Welcome",
@@ -593,9 +592,7 @@
     "skip": "[ar-XB] Skip for now"
   },
   "settings": {
-    "heading": "[ar-XB] Settings",
-    "desktop": "[ar-XB] Desktop settings",
-    "engine": "[ar-XB] Engine settings"
+    "heading": "[ar-XB] Settings"
   },
   "appearance": {
     "heading": "[ar-XB] Appearance",

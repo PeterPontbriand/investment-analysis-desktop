@@ -100,8 +100,6 @@ test.describe('shell and navigation', () => {
     await expect(list).toContainText('4.5.6');
     await expect(list).toContainText('v1');
     await expect(list).toContainText(en.engine.secIdentity.notConfigured);
-    await expect(list).toContainText('English');
-    await expect(page.locator('dd').last()).toHaveAttribute('lang', 'en');
     const [request] = engine.requests.filter(
       (r) => r.url.pathname === '/v1/info',
     );

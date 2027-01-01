@@ -3,7 +3,7 @@ import { expect, test } from './fixtures.ts';
 import { engineUrl, mockEngine } from './engine-mock.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
-test('Settings has a Desktop group with a theme choice, then an Engine group', async ({
+test('Settings holds the theme choice, the SEC identity and the Suite Manager', async ({
   page,
 }) => {
   await mockEngine(page, () => undefined);
@@ -14,8 +14,9 @@ test('Settings has a Desktop group with a theme choice, then an Engine group', a
       .getByRole('link', { name: en.nav.settings })
       .click();
   await settings();
-  const groups = page.getByRole('heading', { level: 2 });
-  await expect(groups).toHaveText([en.settings.desktop, en.settings.engine]);
+  const panels = page.getByRole('heading', { level: 2 });
+  await expect(panels.first()).toHaveText(en.appearance.heading);
+  await expect(page.getByText(en.identity.engineSetting)).toBeVisible();
   await expect(
     page.getByRole('button', { name: en.suiteManager.open }),
   ).toBeVisible();

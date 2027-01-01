@@ -276,9 +276,7 @@
     "labels": {
       "version": "Engine version",
       "apiVersions": "API versions",
-      "schemaVersion": "Schema version",
-      "secIdentity": "SEC identity",
-      "languages": "Languages"
+      "secIdentity": "SEC identity"
     },
     "secIdentity": {
       "configured": "Configured",
@@ -582,7 +580,8 @@
     "edit": "Edit",
     "unsupported": "This version of the analysis engine is too old to keep an SEC identity. Update it with the Suite Manager to use this screen.",
     "nameLabel": "Your name",
-    "emailLabel": "Your email address"
+    "emailLabel": "Your email address",
+    "engineSetting": "This is a setting of the Investment Analysis Engine, so every app that uses the Engine shares it."
   },
   "firstRun": {
     "heading": "Welcome",
@@ -593,9 +592,7 @@
     "skip": "Skip for now"
   },
   "settings": {
-    "heading": "Settings",
-    "desktop": "Desktop settings",
-    "engine": "Engine settings"
+    "heading": "Settings"
   },
   "appearance": {
     "heading": "Appearance",
