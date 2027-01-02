@@ -29,7 +29,6 @@ export type World = {
     state: Schemas['DatabaseStateName'];
     backups: Schemas['BackupDocument'][];
     // The failure code the next upgrade ends in; null when it succeeds.
-    upgradeFails: Schemas['FailureReasonCode'] | null;
   };
 };
 
@@ -38,7 +37,7 @@ export const newWorld = (world: Partial<World> = {}): World => ({
   samples: [],
   sampleAvailable: true,
   refreshRunning: false,
-  database: { state: 'ready', backups: [], upgradeFails: null },
+  database: { state: 'ready', backups: [] },
   ...world,
 });
 
@@ -129,9 +128,6 @@ export function engineWorld(world: World): Handler {
   };
 }
 
-// The newest `before_*` backups the engine keeps (DC7).
-const keptAutomatic = 5;
-
 function databaseReply(
   world: World,
   path: string,
@@ -160,22 +156,6 @@ function databaseReply(
       return failure(404, 'backup_not_found', 'No such backup.');
     database.backups = database.backups.filter((backup) => backup.id !== id);
     return ok({ schema_version: 1, backups: database.backups });
-  }
-  if (path === '/v1/database/upgrade' && method === 'POST') {
-    if (refused !== null) return refused;
-    if (database.upgradeFails !== null)
-      return failure(500, database.upgradeFails, 'The update failed.');
-    const from = status().current_revision;
-    const backup = backupDocument('before_upgrade', now());
-    database.backups = [backup, ...database.backups].slice(0, keptAutomatic);
-    database.state = 'ready';
-    return ok({
-      schema_version: 1,
-      outcome: 'upgraded',
-      backup,
-      from_revision: from,
-      to_revision: status().expected_revision,
-    });
   }
   if (path === '/v1/database/restore' && method === 'POST') {
     if (refused !== null) return refused;

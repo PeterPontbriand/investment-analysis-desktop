@@ -19,6 +19,7 @@
 | GUI.7 | [Shared engine](#gui7-shared-engine) | Complete | 2026-12-21 |
 | GUI.5 | [First-run screen and installer](#gui5-first-run-and-installer) | In progress | |
 | GUI.9 | [Menu, wording and Engine settings](#gui9-menu-wording-and-engine-settings) | In progress | |
+| GUI.10 | [Update of the saved data in the Suite Manager](#gui10-update-of-the-saved-data-in-the-suite-manager) | In progress | |
 | GUI.6 | [Preview release and feedback intake](#gui6-preview-release-and-feedback) | Planned | |
 
 GUI.2, GUI.3, and GUI.4 cannot start until IAN API.2, API.4, and API.6 respectively have merged.
@@ -136,6 +137,14 @@ Q4's answer informs the approved signing and trust direction; the product-delive
 - **Scope:** the title above the menu, the order of the menu, the About icon, the names "Analysis" and "Sample tour", the names of the programs in running text, and the Engine settings that move to the Suite Manager. This unit is released only after the Suite Manager release that holds those settings.
 - **Branch:** `feat/iad-ui-sweep`.
 - **Detail:** [the appendix](#appendix-gui9-decisions) holds the decisions.
+
+### GUI.10: Update of the saved data in the Suite Manager
+
+- **Problem:** only the Desktop application could make the one-time update of the saved data. A person without it could not make the update.
+- **Decision:** D699 (project owner, 2027-01-02). The Suite Manager makes the update. The update screen (D475) opens the Suite Manager instead of calling `POST /v1/database/upgrade`. This replaces the update button and the restore offer of D476. The backups, the restore and the removal of data stay as they are.
+- **Scope:** the update screen, the user guide and their tests. This unit is released only after the Suite Manager release that offers **Update my data**.
+- **Branch:** `claude/project-thread-tmas2u`.
+- **Detail:** this section.
 
 ## Acceptance criteria
 

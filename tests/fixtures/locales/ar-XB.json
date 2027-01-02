@@ -632,14 +632,9 @@
   "dataCare": {
     "upgrade": {
       "title": "[ar-XB] Your saved data needs a one-time update",
-      "intro": "[ar-XB] Nothing is lost. A backup of your data is made first.",
-      "button": "[ar-XB] Update my data",
-      "running": "[ar-XB] Updating your data… Keep this window open.",
-      "done": "[ar-XB] Your data is up to date.",
-      "backupMade": "[ar-XB] A backup of your data from {time} was made first.",
-      "continue": "[ar-XB] Continue",
-      "restoreLatest": "[ar-XB] Restore that backup",
-      "restoring": "[ar-XB] Restoring…"
+      "intro": "[ar-XB] Open the Suite Manager and select Update my data. Nothing is lost. A backup of your data is made first.",
+      "host": "[ar-XB] If this computer uses an Engine host, do this on the host computer.",
+      "checkAgain": "[ar-XB] Check again"
     },
     "failure": {
       "upgradeRequired": "[ar-XB] Your saved data needs a one-time update first.",

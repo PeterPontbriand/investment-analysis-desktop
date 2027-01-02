@@ -69,7 +69,7 @@ A comparison shows the results of one refresh. It has one row for each ticker an
 
 The Desktop app keeps your watchlists, saved runs and refreshed data on your computer.
 
-- A newer version of the Desktop app can need a one-time update of your saved data. A screen then says so. The app makes a backup first and then makes the update. Nothing is lost.
+- A newer version of the Engine can need a one-time update of your saved data. A screen then says so. Select **Open Suite Manager**, then update your data in the Suite Manager. A backup is made first. Nothing is lost.
 - To make, restore or delete a backup, or to remove all your data, use the Suite Manager. In **Settings**, select **Open Suite Manager**, then open the Settings screen of the Suite Manager.
 - Backups stay on the same computer as your data. They protect against mistakes and failed updates. They do not protect against a lost or damaged disk.
 

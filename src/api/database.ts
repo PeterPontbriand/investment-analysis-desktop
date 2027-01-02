@@ -3,7 +3,6 @@ import { ApiError, type ApiClient } from './client.ts';
 import type { components } from './schema.ts';
 
 export type DatabaseStatus = components['schemas']['DatabaseStatusDocument'];
-export type DatabaseUpgrade = components['schemas']['DatabaseUpgradeDocument'];
 export type Backup = components['schemas']['BackupDocument'];
 
 export type Database = {
@@ -25,8 +24,6 @@ export type Database = {
   load(): Promise<DatabaseStatus | null>;
   // Reads GET /v1/database/backups again.
   loadBackups(): Promise<Backup[]>;
-  // Backs up and upgrades the data; returns what the engine did.
-  upgrade(): Promise<DatabaseUpgrade>;
   // Replaces the data with a backup of it.
   restore(id: string): Promise<DatabaseStatus>;
 };
@@ -59,7 +56,12 @@ export function createDatabase(
       .then((api) => api.get('/v1/database'))
       .then((result) => {
         unsupported.value = false;
+        // The Suite Manager updated the data since the last read (D699).
+        const updated =
+          status.value?.state === 'upgrade_required' &&
+          result.data.state !== 'upgrade_required';
         status.value = result.data;
+        if (updated) changed();
         return result.data;
       })
       .catch((error: unknown) => {
@@ -91,13 +93,6 @@ export function createDatabase(
     upgradeNeeded: computed(() => status.value?.state === 'upgrade_required'),
     load,
     loadBackups,
-    async upgrade() {
-      const api = await client();
-      const result = await api.post('/v1/database/upgrade');
-      changed();
-      await load();
-      return result.data;
-    },
     async restore(id) {
       const api = await client();
       const result = await api.post('/v1/database/restore', {

@@ -47,29 +47,27 @@ describe('the database cache', () => {
     expect(database.supported.value).toBeNull();
   });
 
-  it('drops what the screens cached after an upgrade and a restore', async () => {
-    const post = vi.fn((path: string) =>
-      Promise.resolve({
-        data:
-          path === '/v1/database/upgrade'
-            ? {
-                schema_version: 1,
-                outcome: 'upgraded',
-                backup: null,
-                from_revision: '0006',
-                to_revision: '0010',
-              }
-            : databaseStatus(path.endsWith('erase') ? 'missing' : 'ready'),
-      }),
-    );
-    const get = vi.fn(() => Promise.resolve({ data: databaseStatus() }));
-    const { database, changed } = make({ get, post });
-    await database.upgrade();
-    expect(changed).toHaveBeenCalledTimes(1);
+  it('drops what the screens cached after a restore', async () => {
+    const post = vi.fn(() => Promise.resolve({ data: databaseStatus() }));
+    const { database, changed } = make({ post });
     await database.restore('bk-1');
     expect(post).toHaveBeenLastCalledWith('/v1/database/restore', {
       body: { backup_id: 'bk-1' },
     });
-    expect(changed).toHaveBeenCalledTimes(2);
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops what the screens cached when a read finds the data updated', async () => {
+    const states = ['upgrade_required', 'ready', 'ready'] as const;
+    let read = 0;
+    const get = vi.fn(() =>
+      Promise.resolve({ data: databaseStatus(states[read++]) }),
+    );
+    const { database, changed } = make({ get });
+    await database.load();
+    expect(changed).not.toHaveBeenCalled();
+    await database.load();
+    await database.load();
+    expect(changed).toHaveBeenCalledTimes(1);
   });
 });

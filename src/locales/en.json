@@ -632,14 +632,9 @@
   "dataCare": {
     "upgrade": {
       "title": "Your saved data needs a one-time update",
-      "intro": "Nothing is lost. A backup of your data is made first.",
-      "button": "Update my data",
-      "running": "Updating your data… Keep this window open.",
-      "done": "Your data is up to date.",
-      "backupMade": "A backup of your data from {time} was made first.",
-      "continue": "Continue",
-      "restoreLatest": "Restore that backup",
-      "restoring": "Restoring…"
+      "intro": "Open the Suite Manager and select Update my data. Nothing is lost. A backup of your data is made first.",
+      "host": "If this computer uses an Engine host, do this on the host computer.",
+      "checkAgain": "Check again"
     },
     "failure": {
       "upgradeRequired": "Your saved data needs a one-time update first.",

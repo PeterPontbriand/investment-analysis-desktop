@@ -81,18 +81,13 @@ watch(
   },
   { immediate: true },
 );
-// The one-time update of the saved data (D475): shown in place of every
-// screen until the person continues, so its result stays readable.
-const upgradeOpen = ref(false);
-watch(
-  () => engine.database.upgradeNeeded.value,
-  (needed) => {
-    if (needed) upgradeOpen.value = true;
-  },
-  { immediate: true },
-);
+// The one-time update of the saved data (D475, D699): shown in place of every
+// screen while the data needs it.
+const upgradeOpen = computed(() => engine.database.upgradeNeeded.value);
+watch(upgradeOpen, (needed) => {
+  if (!needed) void finishUpgrade();
+});
 async function finishUpgrade(): Promise<void> {
-  upgradeOpen.value = false;
   closePanel({ returnFocus: false });
   trail.value = [];
   // The Overview is the home screen (D569).
@@ -129,8 +124,9 @@ function keepF1(event: KeyboardEvent): void {
 function readWorkspace(): void {
   if (engine.info.supportsWorkspaces.value === true)
     void engine.workspace.load().catch(() => {});
-  // The data can have been changed with the command line too (D475).
-  if (engine.database.supported.value === true && !upgradeOpen.value)
+  // The data can have been changed by the Suite Manager or the command line
+  // (D475, D699).
+  if (engine.database.supported.value === true)
     void engine.database.load().catch(() => {});
 }
 onMounted(() => {
@@ -394,7 +390,7 @@ onBeforeUnmount(() => headingWatch?.disconnect());
       </div>
       <EngineSetup v-if="engine.setup.value.kind !== 'none'" />
       <EngineStopped v-else-if="engine.state.value.kind === 'stopped'" />
-      <DataUpgrade v-else-if="upgradeOpen" @done="finishUpgrade()" />
+      <DataUpgrade v-else-if="upgradeOpen" />
       <FirstRun v-else-if="firstRunOpen" @done="finishFirstRun($event)" />
       <div v-else-if="renderFailed" role="alert" class="failure">
         <p>{{ t('state.renderFailed') }}</p>
