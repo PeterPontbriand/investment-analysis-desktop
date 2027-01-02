@@ -262,7 +262,6 @@ test.describe('the guide against the screens', () => {
         database: {
           state: 'ready',
           backups: [backupDocument('manual', '2026-12-01T15:45:00Z')],
-          upgradeFails: null,
         },
       }),
     );

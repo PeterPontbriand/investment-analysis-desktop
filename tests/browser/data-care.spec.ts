@@ -1,6 +1,5 @@
-// The one-time update of the saved data, the backups in Settings, restoring a
-// backup and removing all data (GUI.5d), against the engine mock. The engine
-// keeps the data and its backups; the mock stands in for both.
+// The one-time update of the saved data (GUI.5d, GUI.10), against the engine
+// mock. The mock stands in for the engine and its data.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { engineUrl, mockEngine, showWatchlists } from './engine-mock.ts';
@@ -10,8 +9,6 @@ import {
   workspaceKey,
   type World,
 } from './engine-world.ts';
-import { instantText, plain } from './expected-text.ts';
-import { backupDocument } from '../fixtures/api/data.ts';
 import { selectionHandler } from '../fixtures/api/selection.ts';
 import en from '../../src/locales/en.json' with { type: 'json' };
 
@@ -58,83 +55,28 @@ async function start(
 
 test.describe('the one-time update of the saved data', () => {
   // The engine refuses other requests with 503 while the data needs it.
-  test.use({ allowedHttpStatuses: [503, 500] });
+  test.use({ allowedHttpStatuses: [503] });
 
-  test('shows the update screen in place of every screen, makes the update and continues', async ({
+  test('shows the update screen in place of every screen and goes on after the update', async ({
     page,
   }) => {
     const { engine, state } = await start(page, {
-      database: { state: 'upgrade_required', backups: [], upgradeFails: null },
+      database: { state: 'upgrade_required', backups: [] },
     });
     await expect(h1(page)).toHaveText(en.dataCare.upgrade.title);
     await expect(page.getByText(en.dataCare.upgrade.intro)).toBeVisible();
-    await page
-      .getByRole('button', { name: en.dataCare.upgrade.button })
-      .click();
-    await expect(page.getByText(en.dataCare.upgrade.done)).toBeVisible();
-    const made = state.database.backups[0]!;
-    const time = await instantText(page, made.created_at);
+    await expect(page.getByText(en.dataCare.upgrade.host)).toBeVisible();
     await expect(
-      page.getByText(
-        plain(en.dataCare.upgrade.backupMade.replace('{time}', time)),
-      ),
+      page.getByRole('button', { name: en.suiteManager.open }),
     ).toBeVisible();
-    expect(engine.actions('POST', '/v1/database/upgrade')).toHaveLength(1);
+    // The Suite Manager makes the update; the application makes none.
+    state.database.state = 'ready';
     await page
-      .getByRole('button', { name: en.dataCare.upgrade.continue })
+      .getByRole('button', { name: en.dataCare.upgrade.checkAgain })
       .click();
     // The application goes on to the Overview, its home screen (D569).
     await expect(h1(page)).toHaveText(en.nav.overview);
+    expect(engine.actions('POST', '/v1/database/upgrade')).toHaveLength(0);
     expect(engine.rejected).toEqual([]);
-  });
-
-  test('says nothing was changed when the backup could not be made, and lets the person try again', async ({
-    page,
-  }) => {
-    const { state } = await start(page, {
-      database: {
-        state: 'upgrade_required',
-        backups: [],
-        upgradeFails: 'database_backup_failed',
-      },
-    });
-    await page
-      .getByRole('button', { name: en.dataCare.upgrade.button })
-      .click();
-    await expect(
-      page.getByText(en.dataCare.failure.backupFailed),
-    ).toBeVisible();
-    state.database.upgradeFails = null;
-    await page
-      .getByRole('button', { name: en.dataCare.upgrade.button })
-      .click();
-    await expect(page.getByText(en.dataCare.upgrade.done)).toBeVisible();
-  });
-
-  test('offers to restore the backup made first when the update fails midway', async ({
-    page,
-  }) => {
-    const before = backupDocument('before_upgrade', '2026-12-03T11:00:00Z');
-    const { engine } = await start(page, {
-      database: {
-        state: 'upgrade_required',
-        backups: [before],
-        upgradeFails: 'database_migration_failed',
-      },
-    });
-    await page
-      .getByRole('button', { name: en.dataCare.upgrade.button })
-      .click();
-    await expect(
-      page.getByText(en.dataCare.failure.updateFailed),
-    ).toBeVisible();
-    await page
-      .getByRole('button', { name: en.dataCare.upgrade.restoreLatest })
-      .click();
-    const posts = await engine.recordedActions('POST', '/v1/database/restore');
-    expect(posts[0]?.body).toEqual({ backup_id: before.id });
-    await expect(
-      page.getByRole('button', { name: en.dataCare.upgrade.restoreLatest }),
-    ).toHaveCount(0);
   });
 });
